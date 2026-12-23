@@ -4,6 +4,72 @@ import XCTest
 
 @MainActor
 final class LiveWebTests: XCTestCase {
+    func testOnePixelWebDifferenceIsExactEvenForLongLinesAndMixedDisplays() async throws {
+        let standard = UUID(), retina = UUID()
+        let scales = [standard: Calibration(pixelsPerPoint: 1, browserZoom: 1.25),
+                      retina: Calibration(pixelsPerPoint: 2, browserZoom: 1.25)]
+        for size: CGFloat in [32, 65_534] {
+            for source in [retina, standard] {
+                var journal = Journal()
+                let base = source == retina ? size : size / 2
+                journal.add(Segment(start: .zero, end: CGPoint(x: base, y: 0)), source: source)
+                let plus = try XCTUnwrap(journal.add(
+                    Segment(start: .zero, end: CGPoint(x: size + 1, y: 0)), source: retina))
+                let minus = try XCTUnwrap(journal.add(
+                    Segment(start: .zero, end: CGPoint(x: size, y: 0)), source: retina))
+                for (line, difference): (Reading, CGFloat) in [(plus, 0.4), (minus, -0.4)] {
+                    let result = try XCTUnwrap(journal.comparison(for: line, unit: .css) { scales[$0] })
+                    XCTAssertEqual(result.difference, difference)
+                    XCTAssertFalse(Readout.isRounded(result.difference, digits: 1))
+                    // Even at zero requested decimals Pica preserves a sub-unit difference
+                    // that would otherwise be printed as zero.
+                    XCTAssertFalse(Readout.isRounded(result.difference, digits: 0))
+                }
+                journal.useTarget(try XCTUnwrap(TargetLength(size / 2.5, unit: .css)))
+                XCTAssertEqual(journal.comparison(for: plus, unit: .css) { scales[$0] }?.difference, 0.4)
+                XCTAssertEqual(journal.comparison(for: plus, unit: .pixel) { scales[$0] }?.difference, 1)
+                XCTAssertEqual(journal.comparison(for: minus, unit: .css) { scales[$0] }?.difference, 0)
+            }
+        }
+    }
+
+    func testRangeAndTargetPreviewUseTheSamePixelDifference() async throws {
+        let first = Picture(name: "1×", raster: try Raster(width: 40, height: 40) { _ in }, kind: .capture,
+                            calibration: Calibration(pixelsPerPoint: 1, browserZoom: 1.25), scaleHint: "")
+        let second = Picture(name: "2×", raster: try Raster(width: 80, height: 80) { _ in }, kind: .capture,
+                             calibration: Calibration(pixelsPerPoint: 2, browserZoom: 1.25), scaleHint: "")
+        let board = Board(first)
+        XCTAssertNil(board.lengthRange(in: .css))
+        let a = Segment(start: .zero, end: CGPoint(x: 16, y: 0))
+        let b = Segment(start: .zero, end: CGPoint(x: 33, y: 0))
+        board.add(a)
+        XCTAssertEqual(board.lengthRange(in: .css), 0)
+        board.append(second)
+        board.add(b)
+        XCTAssertEqual(board.lengthRange(in: .css), 0.4)
+        XCTAssertEqual(board.lengthRange(in: .point), 0.5)
+        XCTAssertEqual(board.lengthRange(in: .pixel), 17)
+        XCTAssertNil(board.lengthRange(in: .millimeter))
+        let target = try XCTUnwrap(TargetLength(12.8, unit: .css))
+        board.setTarget(target)
+        XCTAssertEqual(target.difference(for: b, in: .css, scale: second.calibration), 0.4)
+        XCTAssertEqual(board.differenceSummary(in: .css)?.difference, 0.4)
+        XCTAssertTrue(Readout.isRounded(board.length(try XCTUnwrap(board.selected), in: .css), digits: 0))
+    }
+
+    func testFractionalDifferenceSurvivesPageZoomAndDisplayRounding() async throws {
+        let source = UUID()
+        let scale = Calibration(pixelsPerPoint: 2, browserZoom: 1.1)
+        var journal = Journal()
+        journal.add(Segment(start: .zero, end: CGPoint(x: 32, y: 0)), source: source)
+        let fraction = try XCTUnwrap(journal.add(
+            Segment(start: .zero, end: CGPoint(x: 32.0000001, y: 0)), source: source))
+        let result = try XCTUnwrap(journal.comparison(for: fraction, unit: .css) { _ in scale })
+        XCTAssertGreaterThan(result.difference, 0)
+        XCTAssertEqual(result.difference, 0.0000001 / 2.2, accuracy: 1e-14)
+        XCTAssertTrue(Readout.isRounded(result.difference, digits: 6))
+    }
+
     func testChangingPageZoomIsAtomicAndDoesNotModifyEarlierScreenshotsOrPixels() async throws {
         let model = RulerModel()
         model.snap = false

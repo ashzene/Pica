@@ -274,9 +274,8 @@ struct TargetEditor: View {
             if unit.isPhysical && model.board.current.calibration.pixelsPerInch == nil {
                 Text("Calibrate each image in Image Scale before comparing physical lengths.")
                     .font(.callout).foregroundStyle(.secondary)
-            } else if let target, let line = model.board.selected, let amount = target.amount(for: line.line),
-                      let value = model.board.current.calibration.convert(line.line.length, to: unit) {
-                let delta = Readout.delta(value, amount)
+            } else if let target, let line = model.board.selected,
+                      let delta = target.difference(for: line.line, in: unit, scale: model.board.current.calibration) {
                 Text(delta == 0 ? model.text("%@ matches the target.", line.tag) :
                      model.text("%@ is %@ from the target.", line.tag, model.display(delta, in: unit, signed: true)))
                     .font(.callout).monospacedDigit()

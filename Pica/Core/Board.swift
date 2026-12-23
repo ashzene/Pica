@@ -169,6 +169,19 @@ final class Board: Identifiable {
         journal.comparison(for: reading, unit: unit, scale: scale)
     }
 
+    func lengthRange(in unit: RulerUnit) -> CGFloat? {
+        guard let first = journal.readings.first, let initial = length(first, in: unit) else { return nil }
+        var high = (first, initial), low = high
+        for line in journal.readings.dropFirst() {
+            guard let value = length(line, in: unit) else { return nil }
+            if value > high.1 { high = (line, value) }
+            if value < low.1 { low = (line, value) }
+        }
+        guard let reference = scale(low.0.source) else { return nil }
+        return scale(high.0.source)?.difference(high.0.line.length, from: low.0.line.length,
+                                                scale: reference, in: unit)
+    }
+
     /// The reference can belong to another screenshot. Its estimated point
     /// scale still matters when the displayed image is from a known display.
     func scaleToVerify(for reading: Reading, in unit: RulerUnit) -> Reading? {

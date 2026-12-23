@@ -148,6 +148,21 @@ struct Calibration: Equatable, Sendable, Codable {
         return pixels / factor
     }
 
+    /// Subtract before dividing. At 125% on a 2× display, even 33/2.5 − 32/2.5
+    /// can look rounded when the exact difference is one pixel, or 0.4 CSS px.
+    func difference(_ pixels: CGFloat, from reference: CGFloat, scale other: Calibration,
+                    in unit: RulerUnit) -> CGFloat? {
+        guard let divisor = pixelsPerUnit(unit), let otherDivisor = other.pixelsPerUnit(unit) else { return nil }
+        if divisor == otherDivisor { return Readout.delta(pixels, reference) / divisor }
+
+        // Put both lengths over a common denominator. Keep the rounding error
+        // of the second product when the two scaled lengths are almost equal.
+        let right = reference * divisor
+        guard Readout.delta(pixels * otherDivisor, right) != 0 else { return 0 }
+        let error = right.addingProduct(-reference, divisor)
+        return ((-right).addingProduct(pixels, otherDivisor) + error) / (divisor * otherDivisor)
+    }
+
     /// Calibrate from a known distance in the same image.
     mutating func calibrate(pixels: CGFloat, length: CGFloat, unit: RulerUnit) -> Bool {
         let ratio = pixels / length

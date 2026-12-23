@@ -328,13 +328,12 @@ struct Inspector: View {
     }
 
     private var rangeSummary: some View {
-        let lengths = board.journal.readings.compactMap { board.length($0, in: model.unit) }
-        return HStack {
+        HStack {
             Text("Longest − shortest").foregroundStyle(.secondary)
             Spacer()
-            if let high = lengths.max(), let low = lengths.min(), lengths.count == board.journal.readings.count {
+            if let range = board.lengthRange(in: model.unit) {
                 let estimate = board.journal.readings.contains { board.picture($0.source)?.estimatesScale(for: model.unit) == true }
-                Text(model.caption(Readout.delta(high, low), estimated: estimate)).monospacedDigit().lineLimit(1)
+                Text(model.caption(range, estimated: estimate)).monospacedDigit().lineLimit(1)
             } else { Text("—") }
         }
     }

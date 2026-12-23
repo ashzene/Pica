@@ -45,6 +45,11 @@ struct TargetLength: Equatable, Sendable, Codable {
         amount(for: line).map { Readout.length($0, unit: unit, digits: 6) }
     }
 
+    func difference(for line: Segment, in displayUnit: RulerUnit, scale: Calibration) -> CGFloat? {
+        guard let factor = scale.pixelsPerUnit(unit), let length = amount(for: line) else { return nil }
+        return scale.convert(Readout.delta(line.length, length * factor), to: displayUnit)
+    }
+
     func value(for line: Segment, in displayUnit: RulerUnit, scale: Calibration) -> CGFloat? {
         guard let pixels = scale.pixelsPerUnit(unit), let length = amount(for: line) else { return nil }
         if unit == displayUnit { return length }
@@ -109,16 +114,18 @@ struct Journal: Equatable, Sendable {
     }
 
     func comparison(for reading: Reading, unit: RulerUnit, scale: (UUID) -> Calibration?) -> Comparison? {
-        guard let calibration = scale(reading.source),
-              let measured = calibration.convert(reading.line.length, to: unit) else { return nil }
+        guard let calibration = scale(reading.source) else { return nil }
         if let target {
             guard let value = target.value(for: reading.line, in: unit, scale: calibration),
+                  let difference = target.difference(for: reading.line, in: unit, scale: calibration),
                   let caption = target.label(for: reading.line) else { return nil }
-            return Comparison(reference: caption, value: value, difference: Readout.delta(measured, value))
+            return Comparison(reference: caption, value: value, difference: difference)
         }
-        guard let reference = reference(for: reading.id),
-              let value = scale(reference.source)?.convert(reference.line.length, to: unit) else { return nil }
-        return Comparison(reference: reference.tag, value: value, difference: Readout.delta(measured, value))
+        guard let reference = reference(for: reading.id), let other = scale(reference.source),
+              let value = other.convert(reference.line.length, to: unit),
+              let difference = calibration.difference(reading.line.length, from: reference.line.length,
+                                                       scale: other, in: unit) else { return nil }
+        return Comparison(reference: reference.tag, value: value, difference: difference)
     }
 
     mutating func select(_ id: Int?) { selectedID = reading(id)?.id }
