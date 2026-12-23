@@ -1,0 +1,222 @@
+---
+name: Pica for macOS
+description: A compact Mac ruler that expands in place to compare measurements on a frozen image.
+colors:
+  selection: "rgb(1% 39.5% 89%)"
+  reference: "rgb(75% 29% 1.5%)"
+  graphite: "rgb(12% 15% 20% / 92%)"
+  halo: "rgb(100% 100% 100% / 93%)"
+  on-ink: "#ffffff"
+  loupe: "rgb(10.5% 11% 13%)"
+typography:
+  meter:
+    fontFamily: "-apple-system, system-ui, sans-serif"
+    fontSize: "35px"
+    fontWeight: 500
+  inspector:
+    fontFamily: "-apple-system, system-ui, sans-serif"
+    fontSize: "36px"
+    fontWeight: 500
+  screen:
+    fontFamily: "-apple-system, system-ui, sans-serif"
+    fontSize: "25px"
+    fontWeight: 500
+  toolbar:
+    fontFamily: "-apple-system, system-ui, sans-serif"
+    fontSize: "14px"
+    fontWeight: 600
+  body:
+    fontFamily: "-apple-system, system-ui, sans-serif"
+  annotation:
+    fontFamily: "-apple-system, system-ui, sans-serif"
+    fontSize: "11.5px"
+    fontWeight: 600
+  ruler:
+    fontFamily: "-apple-system, system-ui, sans-serif"
+    fontSize: "10px"
+    fontWeight: 400
+  hex:
+    fontFamily: "ui-monospace, monospace"
+    fontSize: "10.5px"
+    fontWeight: 500
+rounded:
+  label: "6px"
+  pixels: "8px"
+  meter-aperture: "10px"
+  loupe: "13px"
+  screen-meter: "22px"
+  screen-bar: "26px"
+spacing:
+  label: "4px"
+  inline: "5px"
+  tools: "8px"
+  group: "10px"
+  previews: "12px"
+  panel: "14px"
+  inspector: "16px"
+  margin: "18px"
+components:
+  meter-content:
+    width: "452px"
+    height: "188px"
+    padding: "0 18px"
+  meter-aperture:
+    width: "166px"
+    height: "132px"
+    rounded: "{rounded.meter-aperture}"
+  meter-value:
+    typography: "{typography.meter}"
+    height: "48px"
+  inspector-value:
+    typography: "{typography.inspector}"
+  screen-value:
+    typography: "{typography.screen}"
+    height: "31px"
+  screen-meter:
+    width: "361px"
+    padding: "{spacing.panel}"
+    rounded: "{rounded.screen-meter}"
+  screen-bar:
+    padding: "9px 17px"
+    rounded: "{rounded.screen-bar}"
+  screen-pixels:
+    width: "116px"
+    height: "100px"
+    rounded: "{rounded.pixels}"
+  cursor-loupe:
+    rounded: "{rounded.loupe}"
+    backgroundColor: "{colors.loupe}"
+    textColor: "{colors.on-ink}"
+  endpoint-preview:
+    height: "52px"
+    rounded: "{rounded.pixels}"
+  endpoint-input:
+    typography: "{typography.body}"
+  endpoint-picker:
+    typography: "{typography.body}"
+  annotation-active:
+    backgroundColor: "{colors.selection}"
+    textColor: "{colors.on-ink}"
+    typography: "{typography.annotation}"
+    rounded: "{rounded.label}"
+    height: "22px"
+  annotation-reference:
+    backgroundColor: "{colors.reference}"
+    textColor: "{colors.on-ink}"
+    typography: "{typography.annotation}"
+    rounded: "{rounded.label}"
+    height: "22px"
+  annotation-resting:
+    backgroundColor: "{colors.graphite}"
+    textColor: "{colors.on-ink}"
+    typography: "{typography.annotation}"
+    rounded: "{rounded.label}"
+    height: "22px"
+  button-copy:
+    typography: "{typography.body}"
+  button-done:
+    typography: "{typography.body}"
+  toggle-tool:
+    size: "32px"
+  inspector-row:
+    typography: "{typography.body}"
+  footer:
+    height: "36px"
+---
+
+# Pica for macOS
+
+## Overview
+
+**Digital Color Meter for distance**
+
+Open a small Mac utility, find an edge in the magnified image and read the distance beside it. When a second line matters, expand the same window. The selected line, its reference and the undo history travel together.
+
+The image explains the number. Keep its pixels sharp, place labels away from the measured edges and let macOS draw the surrounding controls. This system covers the native SwiftUI and AppKit app. The Chinese HTML guide and report have their own layouts.
+
+**Key characteristics**
+
+- An editable aperture beside a live length and a signed comparison.
+- One window with independent placement and magnification for each view.
+- A native inspector with aligned number columns and keyboard-accessible endpoints.
+- Stable marks over the image and adaptive controls around it.
+
+## Colors
+
+The fixed sRGB tokens describe ink drawn over arbitrary images. The window, inspector, menus, list selection, focus rings and secondary text follow the current macOS appearance and accent.
+
+### Primary
+
+**Selection blue** marks the working line, hovered lines and free crosshairs. The active endpoint has a filled center. The opposite handle has a white center.
+
+### Secondary
+
+**Reference orange** takes precedence on a pinned line, even when selected. A pin, “Base” or “Ref” identifies its role. The same orange traces detected edges, dashed gap previews and midpoint diamonds.
+
+### Neutral
+
+**Graphite** recedes behind the active line. **White** lettering and a translucent **halo** preserve contrast over dark and light pixels. The cursor loupe uses its own dark backing. The surrounding canvas uses the system window background with a subtle black wash that deepens in dark mode.
+
+### Signed differences
+
+Show direction with a sign and a named reference. Keep the difference in the foreground text color.
+
+## Typography
+
+Use the Mac system font with tabular digits for measurements, coordinates, percentages and zoom. Keep line names proportional. Reserve fully monospaced text for hex samples and formulas. Use native headline, body, callout and caption styles for the rest of the interface.
+
+Medium-weight lengths lead in the inspector, meter and screen panel. Align the smaller unit menu on the first baseline. Semibold labels identify lines on the image. Small, regular ruler numbers stay at the edges.
+
+### Reading alignment
+
+Keep the sign, value and unit together. Let secondary pixels or percentages wrap in the inspector or disappear from the meter before truncating the reading. Update numbers immediately.
+
+## Layout
+
+Dimensions in the token preview use one CSS pixel per Mac layout point. Source pixels, display backing pixels and calibrated points are separate quantities. A 4× meter draws each source pixel four backing pixels wide, regardless of display density.
+
+- **Meter.** The fixed content size excludes the native toolbar. Use the left column for the editable aperture and its zoom controls. Across a 19 pt gap, align the line menu, length, comparison, original X/Y coordinates and endpoint controls. The meter floats by default and can return to normal window level.
+- **Expanded workspace.** Expand with ⌘2 and return with ⌘1. The first expanded frame targets 1080 × 666 pt and stays within the visible display. The canvas column has a 510 × 465 pt minimum. Allow 21 pt for optional rulers at the top and left, then inset the fitted image. Place the dismissible study hint above the footer.
+- **Inspector.** Open the native trailing inspector on expansion. Its column ranges from 282 to 400 pt, ideally 302 pt. Keep the reading above a scrolling list and the endpoints below it. Show both endpoint crops when the inspector is at least 280 × 585 pt, the loupe is enabled and the set has at most three lines. Otherwise show coordinate rows.
+- **Frozen screen.** With the compact meter and loupe enabled, put the reading and pixel grid at the trailing corner. Otherwise center a single control bar. Move either overlay between the top and bottom with T.
+
+## Elevation & Depth
+
+Draw the frozen raster, committed marks and pointer feedback in separate layers. Give the image a light shadow only where the canvas shows around it. Small label shadows keep the text separate from the image. A deeper shadow lifts the moving loupe. Keep list rows inside the system inspector.
+
+### Materials
+
+Apply regular Liquid Glass to floating screen controls on macOS 26 and later. Use regular material with a thin separator and shadow on earlier supported systems. Keep sampled pixels clear of material effects.
+
+## Shapes
+
+The image keeps square corners. Clip magnified crops to gently rounded rectangles and use a thin separator around the meter aperture. A selected endpoint preview gains a 2 pt accent outline and a filled selection indicator. The screen tool switches use circles with a stronger outline under increased contrast.
+
+Draw a short perpendicular tick at each end of a line. For spans longer than 10 pt on screen, give the editable endpoints round handles. Draw midpoint guides with a diamond and a dashed span. Place the compact rectangular labels in view coordinates so their size stays constant as the image zooms.
+
+## Components
+
+### Meter and toolbar
+
+Keep capture and expansion in the unified toolbar. The meter aperture accepts direct edits and leaves captions to the adjacent readout. The zoom slider steps through Fit, 2×, 4×, 6×, 8×, 12×, 20× and 32×. With no selection, show the fitted image and an em dash. Disable actions that require a committed line during a draft.
+
+### Inspector and comparison list
+
+Use the system inset list. Right-align length and difference, allow long values to stack and include the source name when several images share a set. Hover highlights the corresponding line. Selection reveals it. The pin remains a separate accessible action. Mark estimated or rounded values with ≈ and offer verification for the source that needs it.
+
+### Endpoints and pixel loupe
+
+Use a segmented Start/End picker in the meter. In the editor, pair each magnified crop with right-aligned X and Y fields. Disable confirmation for invalid or identical points. Keep the crosshair on the exact source coordinate and draw the grid one backing pixel wide. Position the cursor loupe clear of the pointer, labels and short spans where space permits.
+
+### Floating controls
+
+Use system symbols with help and accessibility labels. A selected snap or loupe switch gains a filled, outlined circle and a selected accessibility state. Keep Done prominent. Let the system manage focus, disabled states and transitions.
+
+## Do's and Don'ts
+
+- **Do** preserve the selected line and its reference when expanding or collapsing.
+- **Do** check long fractional readings, multiple image names and both appearances in the native window.
+- **Do** keep fractional source coordinates visible when the displayed length rounds.
+- **Don't** substitute the system accent for the measurement ink or hard-code an inspector background.
+- **Don't** animate measured numbers or move the image beneath a dragged endpoint.
+- **Don't** use the colors or card shapes inside the practice image as app chrome.
