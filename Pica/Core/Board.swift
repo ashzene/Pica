@@ -49,9 +49,9 @@ final class Board {
     func picture(_ id: UUID) -> Picture? { pictures.first { $0.id == id } }
     func scale(_ id: UUID) -> Calibration? { picture(id)?.calibration }
 
-    func updateScale(_ calibration: Calibration) {
-        guard let index = pictures.firstIndex(where: { $0.id == currentID }) else { return }
-        if calibration.pixelsPerPoint != current.calibration.pixelsPerPoint {
+    func updateScale(_ calibration: Calibration, for source: UUID? = nil) {
+        guard let index = pictures.firstIndex(where: { $0.id == (source ?? currentID) }) else { return }
+        if calibration.pixelsPerPoint != pictures[index].calibration.pixelsPerPoint {
             pictures[index].scaleHint = "Set manually"
         }
         pictures[index].calibration = calibration
@@ -63,14 +63,15 @@ final class Board {
         show(picture.id)
     }
 
-    /// Closing a picture explicitly releases its buffer and any undo states that refer to it.
+    /// Release this buffer. Undo can still revisit every edit on the remaining pictures.
     func closeCurrent() {
         guard pictures.count > 1 else { return }
-        // Dismissing an untouched screen grab must not erase earlier undo steps.
-        if !visible.isEmpty || history.mentions(currentID) { history = History() }
-        journal.remove(Set(visible.map(\.id)))
-        pictures.removeAll { $0.id == currentID }
-        show(pictures[pictures.count - 1].id)
+        let id = currentID
+        let index = pictureIndex
+        journal.removeSource(id)
+        pictures.remove(at: index)
+        show(pictures[min(index, pictures.count - 1)].id)
+        history.discard(id, current: journal)
     }
 
     func show(_ id: UUID) {

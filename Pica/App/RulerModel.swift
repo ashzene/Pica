@@ -22,7 +22,11 @@ final class RulerModel {
     var board: Board { isPractice ? practice : (personal ?? practice) }
     var showingTips = true
     var inspector = true
-    var sheet: Sheet?
+    var sheet: Sheet? { didSet { if sheet != .calibration { calibrationPurpose = nil } } }
+    private enum CalibrationPurpose {
+        case switchUnit(RulerUnit), compareTarget(RulerUnit), compareReference(Reading)
+    }
+    private var calibrationPurpose: CalibrationPurpose?
     var notice: Notice?
     var toast: String?
     var isReading = false
@@ -117,9 +121,47 @@ final class RulerModel {
     }
 
     func selectUnit(_ newUnit: RulerUnit) {
-        unit = newUnit
-        if newUnit.isPhysical && board.current.calibration.pixelsPerInch == nil && !inOverlay {
+        if newUnit.isPhysical && board.current.calibration.pixelsPerInch == nil {
+            guard !inOverlay else { return }
+            calibrationPurpose = .switchUnit(newUnit)
             sheet = .calibration
+        } else {
+            unit = newUnit
+        }
+    }
+
+    // A missing physical scale can belong to a reference on a different image.
+    // Offer that line for calibration without moving the current selection.
+    var calibrationReading: Reading? {
+        if case .compareReference(let reference) = calibrationPurpose { return reference }
+        return board.selected
+    }
+    var calibrationUnit: RulerUnit {
+        switch calibrationPurpose {
+        case .switchUnit(let choice), .compareTarget(let choice): choice
+        default: unit
+        }
+    }
+    var calibrationPicture: Picture {
+        calibrationReading.flatMap { board.picture($0.source) } ?? board.current
+    }
+
+    func calibrateToCompare(_ item: Reading) {
+        if unit.isPhysical, board.current.calibration.pixelsPerInch != nil,
+           let reference = board.journal.reference(for: item.id),
+           board.scale(reference.source)?.pixelsPerInch == nil {
+            calibrationPurpose = .compareReference(reference)
+        } else if let goal = board.journal.target, goal.unit.isPhysical, !unit.isPhysical {
+            // The target needs a PPI. Keep the display unit chosen by the user.
+            calibrationPurpose = .compareTarget(goal.unit)
+        }
+        sheet = .calibration
+    }
+
+    func applyCalibration(_ scale: Calibration) {
+        board.updateScale(scale, for: calibrationPicture.id)
+        if case .switchUnit(let choice) = calibrationPurpose, scale.pixelsPerUnit(choice) != nil {
+            unit = choice
         }
     }
 

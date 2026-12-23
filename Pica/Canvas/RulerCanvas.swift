@@ -63,7 +63,10 @@ final class RulerCanvas: NSView {
 
     override func viewDidMoveToWindow() {
         super.viewDidMoveToWindow()
+        NotificationCenter.default.removeObserver(self, name: NSWindow.didResignKeyNotification, object: nil)
         guard let window else { return }
+        NotificationCenter.default.addObserver(self, selector: #selector(releaseKeys),
+            name: NSWindow.didResignKeyNotification, object: window)
         window.acceptsMouseMovedEvents = true
         if !fullScreen { model.mainWindow = window }
         window.makeFirstResponder(self)
@@ -231,6 +234,15 @@ final class RulerCanvas: NSView {
         completing = false
         didDrag = false
         needsDisplay = true
+    }
+
+    /// Escape unwinds the innermost gesture before leaving the display.
+    func cancelInteraction() -> Bool {
+        guard gapHeld || anchor != nil || spaceDown || isPanning else { return false }
+        releaseKeys()
+        cancelDraft()
+        hideCursorInfo()
+        return true
     }
 
     override func draw(_ dirtyRect: NSRect) {
@@ -460,10 +472,15 @@ final class RulerCanvas: NSView {
         else { super.keyUp(with: event) }
     }
 
-    override func resignFirstResponder() -> Bool {
+    @objc private func releaseKeys() {
         setGapHeld(false)
         spaceDown = false
-        if !isPanning { hideCursorInfo() }
+        if isPanning || startedAt != nil { cancelDraft() }
+        hideCursorInfo()
+    }
+
+    override func resignFirstResponder() -> Bool {
+        releaseKeys()
         return super.resignFirstResponder()
     }
 }

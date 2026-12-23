@@ -23,15 +23,14 @@ extension RulerCanvas {
             if !event.isARepeat { setGapHeld(true, at: position, flags: flags) }
             return true
         }
+        if event.keyCode == 53 && cancelInteraction() { return true }
         if gapHeld {
-            if event.keyCode == 53 { setGapHeld(false) }
             if (event.keyCode == 36 || event.keyCode == 76) && !event.isARepeat { keepGap() }
             return true
         }
         switch event.keyCode {
         case 53:
-            if anchor != nil { cancelDraft(); hideCursorInfo() }
-            else if fullScreen { model.capture.dismiss() }
+            if fullScreen { model.capture.dismiss() }
             else { board.select(nil); hideCursorInfo() }
         case 36, 76:
             if anchor != nil { commitDraft() }

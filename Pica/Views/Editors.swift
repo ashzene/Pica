@@ -76,17 +76,17 @@ struct CalibrationEditor: View {
 
     init(model: RulerModel) {
         self.model = model
-        _entry = State(initialValue: ScaleEntry(model.board.current.calibration, unit: model.unit))
+        _entry = State(initialValue: ScaleEntry(model.calibrationPicture.calibration, unit: model.calibrationUnit))
     }
 
-    var scale: Calibration? { entry.calibrated(with: model.board.selected?.line.length) }
-    var missingLength: Bool { model.unit.isPhysical && scale?.pixelsPerInch == nil }
+    var scale: Calibration? { entry.calibrated(with: model.calibrationReading?.line.length) }
+    var missingLength: Bool { model.calibrationUnit.isPhysical && scale?.pixelsPerInch == nil }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             VStack(alignment: .leading, spacing: 4) {
                 Text("Image Scale").font(.title2.bold())
-                Text(model.board.current.name + "  ·  " + model.board.current.sizeLabel)
+                Text(model.calibrationPicture.name + "  ·  " + model.calibrationPicture.sizeLabel)
                     .font(.callout).foregroundStyle(.secondary).lineLimit(1)
             }.padding(.horizontal, 20).padding(.top, 20)
             Form {
@@ -99,7 +99,7 @@ struct CalibrationEditor: View {
                         }
                         field("Scale", $entry.density, width: 64)
                     }
-                    Text(model.board.current.scaleHint + ". A 2× image has two pixels per point.")
+                    Text(model.calibrationPicture.scaleHint + ". A 2× image has two pixels per point.")
                         .font(.callout).foregroundStyle(.secondary)
                 }
                 Section("Web") {
@@ -122,7 +122,7 @@ struct CalibrationEditor: View {
                         .font(.callout).foregroundStyle(.secondary)
                 }
             }.formStyle(.grouped)
-            if let item = model.board.selected {
+            if let item = model.calibrationReading {
                 Divider()
                 VStack(alignment: .leading, spacing: 6) {
                     Text("Calibrate using line " + item.tag).font(.headline)
@@ -151,13 +151,13 @@ struct CalibrationEditor: View {
                 Button("Cancel") { dismiss() }.keyboardShortcut(.cancelAction)
                 Button("Done") {
                     guard let scale else { return }
-                    model.board.updateScale(scale)
+                    model.applyCalibration(scale)
                     dismiss()
                 }.keyboardShortcut(.defaultAction).disabled(scale == nil || missingLength)
             }
             .padding(.horizontal, 20).padding(.bottom, 17).padding(.top, 4)
         }
-        .frame(width: 496, height: model.board.selected == nil ? 528 : 613)
+        .frame(width: 496, height: model.calibrationReading == nil ? 528 : 613)
     }
 
     private func field(_ name: String, _ value: Binding<String>, width: CGFloat = 95) -> some View {

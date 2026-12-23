@@ -136,6 +136,14 @@ struct Journal: Equatable, Sendable {
         if let selectedID, ids.contains(selectedID) { self.selectedID = readings.last?.id }
         if readings.isEmpty { nextID = 1 }
     }
+
+    mutating func removeSource(_ id: UUID) {
+        remove(Set(readings.lazy.filter { $0.source == id }.map(\.id)))
+    }
+
+    func hasSameMeasurements(as other: Journal) -> Bool {
+        fixedID == other.fixedID && target == other.target && readings == other.readings
+    }
 }
 
 /// Snapshots contain only numbers and names, never image buffers.
@@ -145,11 +153,21 @@ struct History {
     var canUndo: Bool { !past.isEmpty }
     var canRedo: Bool { !future.isEmpty }
 
-    func mentions(_ source: UUID) -> Bool {
-        func containsImage(_ journal: Journal) -> Bool {
-            journal.readings.contains { $0.source == source }
+    /// A snapshot that differs only in selection or next tag is not an undo step.
+    /// Each stack pops from the end, so compare from newest to oldest.
+    mutating func discard(_ id: UUID, current: Journal) {
+        func kept(_ entries: [Journal]) -> [Journal] {
+            var result: [Journal] = []
+            for var entry in entries.reversed() {
+                entry.removeSource(id)
+                if !entry.hasSameMeasurements(as: result.last ?? current) {
+                    result.append(entry)
+                }
+            }
+            return result.reversed()
         }
-        return past.contains(where: containsImage) || future.contains(where: containsImage)
+        past = kept(past)
+        future = kept(future)
     }
 
     mutating func record(_ journal: Journal) {

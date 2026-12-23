@@ -314,8 +314,7 @@ final class RulerPanel: NSPanel {
     override func constrainFrameRect(_ frameRect: NSRect, to screen: NSScreen?) -> NSRect { frameRect }
     override func cancelOperation(_ sender: Any?) {
         if let canvas = firstResponder as? RulerCanvas {
-            if canvas.anchor != nil { canvas.cancelDraft(); canvas.hideCursorInfo() }
-            else { canvas.model.capture.dismiss() }
+            if !canvas.cancelInteraction() { canvas.model.capture.dismiss() }
         } else { super.cancelOperation(sender) }
     }
 }

@@ -55,7 +55,7 @@ struct Workbench: View {
         .alert("Close this image?", isPresented: $confirmClose) {
             Button("Cancel", role: .cancel) {}
             Button("Close Image", role: .destructive) { model.closePicture() }
-        } message: { Text("This removes its lines and clears the undo history. Your original file stays untouched.") }
+        } message: { Text("This removes the image and its lines from Pica. Your original file stays untouched.") }
         .alert("Forget all images and lines?", isPresented: $confirmForget) {
             Button("Cancel", role: .cancel) {}
             Button("Forget All", role: .destructive) { model.forgetPersonal() }

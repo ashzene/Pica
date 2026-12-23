@@ -73,7 +73,7 @@ struct Inspector: View {
             } else if let item, let target = board.journal.target, target.amount(for: item.line) == nil {
                 Text("Axis targets skip diagonals.").foregroundStyle(.secondary)
             } else if let item, board.journal.reference(for: item.id) != nil || board.journal.target != nil {
-                Button("Calibrate images to compare…") { model.sheet = .calibration }.buttonStyle(.link)
+                Button("Calibrate to compare…") { model.calibrateToCompare(item) }.buttonStyle(.link)
             } else {
                 Text(summaryHint).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.78)
             }
