@@ -40,6 +40,25 @@ final class LiveMeasurement {
 
     init(model: RulerModel) { self.model = model }
 
+    // The study panel always edits the existing study, even if a private set
+    // is open in the background. A desktop session can never write to it.
+    private(set) var studyScreen: LiveScreen?
+    var workingBoard: Board? { studyScreen == nil ? model.personal : model.practice }
+
+    func useStudy(on screen: LiveScreen) {
+        if !model.isPractice { model.showStudy() }
+        studyScreen = screen
+        let study = model.practice
+        sources[screen.id] = study.currentID
+        // Seed the existing inset and preserve any edits the learner has made.
+        for line in study.visible {
+            marks[line.id] = Mark(screen: screen, group: 0)
+        }
+        if study.journal.nextID > 1 {
+            marks[study.journal.nextID - 1] = Mark(screen: screen, group: 0)
+        }
+    }
+
     private struct Gesture {
         let screen: LiveScreen
         let picture: Picture
@@ -62,7 +81,7 @@ final class LiveMeasurement {
     private var marks: [Int: Mark] = [:]
 
     private var group: Int? {
-        guard let journal = model.personal?.journal else { return nil }
+        guard let journal = workingBoard?.journal else { return nil }
         return marks[journal.nextID - 1]?.group
     }
 
@@ -93,7 +112,7 @@ final class LiveMeasurement {
     var previewing: Bool { dragging || hoveringGap }
     var highlighted: Int?
     var hasInk: Bool {
-        model.personal?.journal.readings.contains { visibleScreen(for: $0.id) != nil } ?? false
+        workingBoard?.journal.readings.contains { visibleScreen(for: $0.id) != nil } ?? false
     }
     var hasMeasurements: Bool { !sources.isEmpty }
     var canSave: Bool { hasMeasurements && !previewing && !isStarting }
@@ -104,14 +123,14 @@ final class LiveMeasurement {
     /// Use the captured image while nudging, even if the underlying view animates.
     /// Reading the line from the journal also keeps the loupe in sync with Undo.
     var adjustedLine: Reading? {
-        guard let adjustment, let line = model.personal?.selected, line.id == adjustment.id,
+        guard let adjustment, let line = workingBoard?.selected, line.id == adjustment.id,
               visibleScreen(for: line.id) != nil else { return nil }
         return line
     }
 
     var lens: LiveLens? {
         guard let line = adjustedLine, let screen = visibleScreen(for: line.id),
-              let source = model.personal?.picture(line.source) else { return pointerLens }
+              let source = workingBoard?.picture(line.source) else { return pointerLens }
         let hit = SnapResult(point: line.line[model.board.activeEnd])
         return LiveLens(raster: source.raster, source: hit, local: hit, screen: screen)
     }
@@ -119,7 +138,7 @@ final class LiveMeasurement {
     @discardableResult
     func focusEndpoint(of id: Int, end: Segment.End, at pointer: CGPoint) -> Bool {
         guard !dragging, !gapHeld, !isStarting, visibleScreen(for: id) != nil,
-              let board = model.personal, board.journal.reading(id) != nil else { return false }
+              let board = workingBoard, board.journal.reading(id) != nil else { return false }
         board.select(id, end: end)
         adjustment = (id, pointer)
         highlighted = id
@@ -137,33 +156,50 @@ final class LiveMeasurement {
     }
 
     func hover(at position: CGPoint, frame: LiveFrame, flags: NSEvent.ModifierFlags = []) throws {
-        guard !dragging, frame.screen.contains(position) else { return }
-        if let adjustment, adjustedLine != nil, !gapHeld, adjustment.pointer.distance(to: position) <= 1 { return }
+        guard studyScreen == nil, canHover(at: position, on: frame.screen) else { return }
+        pointerLens = try frame.sample { plane in
+            hoverHit(at: position, on: frame.screen, raster: plane, flags: flags)
+        }
+    }
+
+    func hoverStudy(at position: CGPoint, flags: NSEvent.ModifierFlags) {
+        guard let studyScreen, canHover(at: position, on: studyScreen) else { return }
+        let raster = model.practice.current.raster
+        let hit = hoverHit(at: position, on: studyScreen, raster: raster, flags: flags)
+        pointerLens = LiveLens(raster: raster, source: hit, local: hit, screen: studyScreen)
+    }
+
+    private func canHover(at position: CGPoint, on screen: LiveScreen) -> Bool {
+        guard !dragging, screen.contains(position) else { return false }
+        if let adjustment, adjustedLine != nil, !gapHeld, adjustment.pointer.distance(to: position) <= 1 { return false }
         adjustment = nil
         outside = false
-        let point = frame.screen.source(position)
-        pointerLens = try frame.sample { plane in
-            if hoveringGap {
-                gapPreview = GapFinder.resolve(point, raster: plane, zoom: 1 / frame.screen.scale,
-                                               alternate: flags.contains(.option))
-                return gapPreview?.nearestEnd(to: point) ?? SnapResult(point: point.roundedToPixel())
-            }
-            return resolve(point, raster: plane, on: frame.screen, flags: flags)
+        return true
+    }
+
+    private func hoverHit(at position: CGPoint, on screen: LiveScreen, raster: some PixelSource,
+                          flags: NSEvent.ModifierFlags) -> SnapResult {
+        let point = screen.source(position)
+        if hoveringGap {
+            gapPreview = GapFinder.resolve(point, raster: raster, zoom: 1 / screen.scale,
+                                           alternate: flags.contains(.option))
+            return gapPreview?.nearestEnd(to: point) ?? SnapResult(point: point.roundedToPixel())
         }
+        return resolve(point, raster: raster, on: screen, flags: flags)
     }
 
     /// Actions on a visible stroke also work on its larger number label.
     var actionLine: Reading? {
         guard !isStarting, !outside, !dragging, !gapHeld else { return nil }
         if let highlighted, visibleScreen(for: highlighted) != nil,
-           let line = model.personal?.journal.reading(highlighted) { return line }
+           let line = workingBoard?.journal.reading(highlighted) { return line }
         return readout?.reading
     }
 
     @discardableResult
     func removeVisibleLine(_ id: Int) -> Bool {
         guard !previewing, visibleScreen(for: id) != nil,
-              let board = model.personal, board.journal.reading(id) != nil else { return false }
+              let board = workingBoard, board.journal.reading(id) != nil else { return false }
         board.remove(id)
         if adjustment?.id == id { adjustment = nil }
         highlighted = nil
@@ -188,25 +224,25 @@ final class LiveMeasurement {
     }
 
     func ink(on screen: LiveScreen) -> [Reading] {
-        model.personal?.journal.readings.filter { visibleScreen(for: $0.id) == screen } ?? []
+        workingBoard?.journal.readings.filter { visibleScreen(for: $0.id) == screen } ?? []
     }
 
     var readout: LiveReadout? {
         guard !outside else { return nil }
         if let gesture {
-            if let id = gesture.clickedID, let existing = model.personal?.journal.reading(id) {
+            if let id = gesture.clickedID, let existing = workingBoard?.journal.reading(id) {
                 return value(for: existing)
             }
             let line = Segment(start: gesture.start.point, end: gesture.tip.point)
-            let reading = Reading(id: model.personal?.journal.nextID ?? 1, source: gesture.picture.id, line: line)
+            let reading = Reading(id: workingBoard?.journal.nextID ?? 1, source: gesture.picture.id, line: line)
             return value(for: reading)
         }
         if hoveringGap {
             guard let gapPreview else { return nil }
-            return value(for: Reading(id: model.personal?.journal.nextID ?? 1, source: previewID, line: gapPreview.line))
+            return value(for: Reading(id: workingBoard?.journal.nextID ?? 1, source: previewID, line: gapPreview.line))
         }
         if let adjustedLine { return value(for: adjustedLine) }
-        guard let journal = model.personal?.journal else { return nil }
+        guard let journal = workingBoard?.journal else { return nil }
         if let id = highlighted, visibleScreen(for: id) != nil, id != journal.fixedID, let line = journal.reading(id) {
             return value(for: line)
         }
@@ -224,16 +260,18 @@ final class LiveMeasurement {
 
     func sourcePicture(for reading: Reading) -> Picture? {
         if let gesture, reading.source == gesture.picture.id { return gesture.picture }
-        return model.personal?.picture(reading.source)
+        return workingBoard?.picture(reading.source)
     }
 
     func value(for reading: Reading) -> LiveReadout {
-        var journal = model.personal?.journal ?? Journal()
-        if model.personal == nil, let target = model.practice.journal.target { journal.useTarget(target) }
+        var journal = workingBoard?.journal ?? Journal()
+        if workingBoard == nil, let target = model.practice.journal.target { journal.useTarget(target) }
         func scale(_ id: UUID) -> Calibration? {
-            if id == previewID, let lens { return Calibration(pixelsPerPoint: lens.screen.scale) }
+            if id == previewID, let lens {
+                return studyScreen == nil ? Calibration(pixelsPerPoint: lens.screen.scale) : model.practice.current.calibration
+            }
             if let gesture, id == gesture.picture.id { return gesture.picture.calibration }
-            return model.personal?.scale(id)
+            return workingBoard?.scale(id)
         }
         return LiveReadout(reading: reading, length: scale(reading.source)?.convert(reading.line.length, to: model.unit),
                            comparison: journal.comparison(for: reading, unit: model.unit, scale: scale))
@@ -271,7 +309,10 @@ final class LiveMeasurement {
             end = point
         }
         let picture: Picture
-        if let id = sources[screen.id], let previous = model.personal?.picture(id),
+        if let studyScreen {
+            guard screen == studyScreen, raster === model.practice.current.raster else { throw PictureError.differentScale }
+            picture = model.practice.current
+        } else if let id = sources[screen.id], let previous = workingBoard?.picture(id),
            previous.calibration.pixelsPerPoint == screen.scale, previous.raster.matches(raster) {
             picture = previous
         } else {
@@ -311,19 +352,25 @@ final class LiveMeasurement {
         gesture = nil
         guard !outside else { return }
         if let id = completed.clickedID {
-            model.personal?.toggleReference(id)
+            workingBoard?.toggleReference(id)
             return
         }
         guard completed.gap || completed.press != position, completed.start.point != completed.tip.point else { return }
-        if let board = model.personal, board.picture(completed.picture.id) != nil {
+        if let board = workingBoard, board.picture(completed.picture.id) != nil {
             board.show(completed.picture.id)
         } else {
-            guard model.accept(completed.picture) else { return }
+            guard studyScreen == nil, model.accept(completed.picture) else { return }
             sources[completed.screen.id] = completed.picture.id
         }
         let keepGroup = completed.keep ? group : nil
         if completed.gap { keptGap = true }
-        model.board.add(Segment(start: completed.start.point, end: completed.tip.point))
+        let line = Segment(start: completed.start.point, end: completed.tip.point)
+        if studyScreen != nil, let index = missingInset,
+           SpacingStudy.matches(Reading(id: 0, source: completed.picture.id, line: line), inset: index) {
+            model.board.add(line, name: SpacingStudy.names[index], studyLabel: true)
+        } else {
+            model.board.add(line)
+        }
         if let id = model.board.selected?.id { marks[id] = Mark(screen: completed.screen, group: keepGroup ?? id) }
     }
 }

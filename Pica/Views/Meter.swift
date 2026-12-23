@@ -43,8 +43,8 @@ struct LiveMeter: View {
             .onChange(of: model.unit) { model.liveControl.draw() }
             .onChange(of: model.precision) { model.liveControl.draw() }
             .onChange(of: model.trailingZeros) { model.liveControl.draw() }
-            .onChange(of: model.resolvedLanguage) { model.liveControl.draw() }
-            .onChange(of: model.personal?.journal) { model.liveControl.refresh() }
+            .onChange(of: model.resolvedLanguage) { model.liveControl.refresh() }
+            .onChange(of: live.workingBoard?.journal) { model.liveControl.refresh() }
     }
 
     private var zoom: some View {

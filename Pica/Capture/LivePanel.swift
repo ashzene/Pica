@@ -9,9 +9,25 @@ final class LivePanel: NSPanel {
     let source: LiveScreen
     private weak var owner: LiveCoordinator?
 
-    init(feed: LiveFeed, session: LiveMeasurement, owner: LiveCoordinator) {
-        let rect = feed.screen.frame
-        self.source = feed.screen
+    let feed: LiveFeed?
+
+    convenience init(feed: LiveFeed, session: LiveMeasurement, owner: LiveCoordinator) {
+        self.init(feed: feed, source: feed.screen, session: session, owner: owner)
+    }
+
+    convenience init(study: LiveScreen, session: LiveMeasurement, owner: LiveCoordinator) {
+        self.init(feed: nil, source: study, session: session, owner: owner)
+        hasShadow = true
+        title = session.model.text("Live Practice")
+        contentView?.setAccessibilityElement(true)
+        contentView?.setAccessibilityRole(.group)
+        contentView?.setAccessibilityLabel(session.studyHint)
+    }
+
+    private init(feed: LiveFeed?, source: LiveScreen, session: LiveMeasurement, owner: LiveCoordinator) {
+        let rect = source.frame
+        self.source = source
+        self.feed = feed
         self.owner = owner
         super.init(contentRect: rect, styleMask: .borderless, backing: .buffered, defer: false)
         level = Self.levelForInk
@@ -25,7 +41,7 @@ final class LivePanel: NSPanel {
         hidesOnDeactivate = false
         ignoresMouseEvents = false
         acceptsMouseMovedEvents = true
-        contentView = LiveSurface(feed: feed, session: session, owner: owner)
+        contentView = LiveSurface(feed: feed, source: source, session: session, owner: owner)
         setFrame(rect, display: true)
     }
 
@@ -42,7 +58,8 @@ final class LivePanel: NSPanel {
 
 @MainActor
 private final class LiveSurface: NSView {
-    let feed: LiveFeed
+    let feed: LiveFeed?
+    let source: LiveScreen
     let session: LiveMeasurement
     weak var owner: LiveCoordinator?
     private var labels = [(rect: CGRect, id: Int)]()
@@ -51,11 +68,12 @@ private final class LiveSurface: NSView {
     override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
     override func resetCursorRects() { addCursorRect(bounds, cursor: .crosshair) }
 
-    init(feed: LiveFeed, session: LiveMeasurement, owner: LiveCoordinator) {
+    init(feed: LiveFeed?, source: LiveScreen, session: LiveMeasurement, owner: LiveCoordinator) {
         self.feed = feed
+        self.source = source
         self.session = session
         self.owner = owner
-        super.init(frame: CGRect(origin: .zero, size: feed.screen.frame.size))
+        super.init(frame: CGRect(origin: .zero, size: source.frame.size))
         autoresizingMask = [.width, .height]
     }
 
@@ -69,7 +87,7 @@ private final class LiveSurface: NSView {
         guard let window, !session.previewing else { return nil }
         let point = window.convertPoint(toScreen: event.locationInWindow)
         let hit = label(at: convert(event.locationInWindow, from: nil))
-            ?? session.line(at: point, on: feed.screen)?.id
+            ?? session.line(at: point, on: source)?.id
         guard let id = hit, let line = visibleLine(id) else { return nil }
         let model = session.model
         let menu = NSMenu()
@@ -91,7 +109,7 @@ private final class LiveSurface: NSView {
     }
 
     private func visibleLine(_ id: Int) -> Reading? {
-        session.ink(on: feed.screen).first { $0.id == id }
+        session.ink(on: source).first { $0.id == id }
     }
 
     @objc private func copyLength(_ item: NSMenuItem) {
@@ -121,10 +139,17 @@ private final class LiveSurface: NSView {
     override func mouseDown(with event: NSEvent) {
         guard let window, !session.dragging else { return }
         do {
-            guard let frame = try feed.latest() else { return }
+            let raster: Raster
+            if let feed {
+                guard let frame = try feed.latest() else { return }
+                raster = try frame.snapshot()
+            } else {
+                guard session.studyScreen == source else { return }
+                raster = session.model.practice.current.raster
+            }
             let point = window.convertPoint(toScreen: event.locationInWindow)
             let hit = label(at: convert(event.locationInWindow, from: nil))
-            try session.press(at: point, on: feed.screen, raster: frame.snapshot(), flags: event.modifierFlags, label: hit)
+            try session.press(at: point, on: source, raster: raster, flags: event.modifierFlags, label: hit)
             owner?.draw()
         } catch { owner?.failed(error) }
     }
@@ -148,9 +173,15 @@ private final class LiveSurface: NSView {
 
     override func draw(_ dirtyRect: NSRect) {
         NSGraphicsContext.current?.cgContext.clear(dirtyRect)
+        if feed == nil {
+            let border = NSBezierPath(roundedRect: bounds, xRadius: 18, yRadius: 18)
+            border.addClip()
+            session.drawStudy(in: bounds)
+            setAccessibilityLabel(session.studyHint)
+        }
         let meter = window.flatMap { panel in
             session.model.mainWindow.map { convert(panel.convertFromScreen($0.frame), from: nil) }
         }
-        labels = LiveRuler(session: session, screen: feed.screen).draw(in: bounds, avoiding: meter)
+        labels = LiveRuler(session: session, screen: source).draw(in: bounds, avoiding: meter)
     }
 }

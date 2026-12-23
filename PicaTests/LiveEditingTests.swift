@@ -4,6 +4,13 @@ import XCTest
 
 @MainActor
 final class LiveEditingTests: XCTestCase {
+    func testPracticeOffersRealLiveGesturesWithoutDesktopAccess() async throws {
+        let action = "Try Live Measure on the Sample"
+        XCTAssertNotEqual(AppText.chinese(action), AppText.english(action))
+        let help = "Shift-drag from the left edge to the lower divider."
+        XCTAssertNotEqual(AppText.chinese(help), AppText.english(help))
+    }
+
     func testGlobalShortcutsHonorVoiceOverAndNeverBeginASecondSession() async throws {
         typealias Command = ScreenShortcut.Command
         XCTAssertEqual(Command.enabled(live: true, freeze: true, voiceOver: true), [])

@@ -17,18 +17,28 @@ struct LiveAccess: View {
                     NSWorkspace.shared.open(url)
                 }
             }.buttonStyle(.link)
+            Divider()
+            VStack(alignment: .leading, spacing: 5) {
+                Button("Try Live Measure on the Sample") { proceed { model.liveControl.tryStudy() } }
+                Text("Practice with the built-in image. No screen access needed.")
+                    .font(.callout).foregroundStyle(.secondary)
+            }
             HStack {
                 Button("Cancel") { dismiss() }.keyboardShortcut(.cancelAction)
                 Spacer()
-                Button("Allow Screen Access…") {
-                    dismiss()
-                    Task { @MainActor in
-                        try? await Task.sleep(for: .milliseconds(280))
-                        model.liveControl.requestAccess()
-                    }
-                }.keyboardShortcut(.defaultAction)
+                Button("Allow Screen Access…") { proceed { model.liveControl.requestAccess() } }
+                    .keyboardShortcut(.defaultAction)
             }
         }.fixedSize(horizontal: false, vertical: true).padding(23).frame(width: 435)
+    }
+
+    private func proceed(_ action: @escaping @MainActor () -> Void) {
+        dismiss()
+        Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(280))
+            guard model.ready else { return }
+            action()
+        }
     }
 }
 

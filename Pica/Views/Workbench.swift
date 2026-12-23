@@ -71,7 +71,7 @@ struct Workbench: View {
                 model.meter.present(in: window, restore: false)
             }
         }
-        .navigationTitle(model.live != nil ? model.text("Live") :
+        .navigationTitle(model.live != nil ? model.text(model.live?.studyScreen == nil ? "Live" : "Live Practice") :
                             (model.meter.compact ? "Pica" : model.text.pictureName(board.current)))
         .navigationSubtitle(model.sets.count > 1 && !model.isPractice && !model.meter.compact ? model.setName(board) : "")
         .onOpenURL { url in model.load(files: [url]) }
@@ -171,6 +171,9 @@ struct Workbench: View {
         Menu {
             if model.meter.compact {
                 Button { model.liveControl.begin() } label: { Label("Live Measure", systemImage: "ruler") }
+            }
+            Button { model.liveControl.tryStudy() } label: {
+                Label("Try Live Measure on the Sample", systemImage: "cursorarrow.rays")
             }
             Button { model.capture.begin() } label: { Label("Freeze Screen", systemImage: "camera.viewfinder") }
             Button("Choose Window or Display…") { model.capture.choose() }

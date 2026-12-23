@@ -13,6 +13,7 @@ final class LiveCoordinator: NSObject {
     private var timer: Timer?
     private var keys: Any?
     private var savedUnit: RulerUnit?
+    private var studyPlacement: (before: CGRect, automatic: CGRect)?
     private var lastPoint: CGPoint?
     private weak var lastFrame: LiveFrame?
     private var lastFlags: NSEvent.ModifierFlags = []
@@ -34,16 +35,28 @@ final class LiveCoordinator: NSObject {
         else { begin() }
     }
 
-    func begin() {
-        guard model.ready else { return }
+    private func mayBegin() -> Bool {
+        guard model.ready else { return false }
         guard model.workCanvas?.anchor == nil else {
             model.announce(model.text("Finish the line or press Esc first."), symbol: "ruler")
-            return
+            return false
         }
         guard model.mainWindow?.styleMask.contains(.fullScreen) != true else {
             model.announce(model.text("Exit full screen to switch views."), symbol: "rectangle.compress.vertical")
-            return
+            return false
         }
+        return true
+    }
+
+    func tryStudy() {
+        guard mayBegin() else { return }
+        model.showMeter(true)
+        model.showMain()
+        startSession(.study)
+    }
+
+    func begin() {
+        guard mayBegin() else { return }
         guard CGPreflightScreenCaptureAccess() else { model.show(.liveAccess); return }
         model.showMeter(true)
         model.showMain()
@@ -76,6 +89,15 @@ final class LiveCoordinator: NSObject {
     /// The content provider can also be a single, app-owned test window.
     /// Never intercept the first click before every source has a usable frame.
     func start(_ makeFeeds: @escaping @MainActor () async throws -> [LiveFeed]) {
+        startSession(.desktop(makeFeeds))
+    }
+
+    private enum Input {
+        case desktop(@MainActor () async throws -> [LiveFeed])
+        case study
+    }
+
+    private func startSession(_ input: Input) {
         guard model.ready else { return }
         let session = LiveMeasurement(model: model)
         model.meter.tracking = nil
@@ -89,6 +111,18 @@ final class LiveCoordinator: NSObject {
         startup = Task { @MainActor [weak self, weak model] in
             do {
                 try Task.checkCancellation()
+                guard case let .desktop(makeFeeds) = input else {
+                    // Let SwiftUI finish switching from the canvas to the meter.
+                    for _ in 0..<90 {
+                        try await Task.sleep(for: .milliseconds(16))
+                        guard let self, let model, model.live === session else { return }
+                        if let window = model.mainWindow, window.frame.width <= MeterState.width + 8 {
+                            try self.presentStudy(session, meter: window)
+                            return
+                        }
+                    }
+                    throw CaptureError.displayUnavailable
+                }
                 let sources = try await makeFeeds()
                 try Task.checkCancellation()
                 guard let self, let model, model.live === session else { return }
@@ -116,16 +150,37 @@ final class LiveCoordinator: NSObject {
         }
     }
 
+    private func presentStudy(_ session: LiveMeasurement, meter: NSWindow) throws {
+        guard let screen = meter.screen ?? NSScreen.main, let id = screen.screenID else {
+            throw CaptureError.displayUnavailable
+        }
+        let layout = try StudyPlacement(in: screen.visibleFrame, meter: meter.frame.size,
+                                        backingScale: screen.backingScaleFactor)
+        let grid = try LiveScreen(id: id, frame: layout.study, scale: layout.scale)
+        guard grid.pixels == model.practice.current.raster.size else { throw PictureError.differentScale }
+        let original = meter.frame
+        meter.setFrame(layout.meter, display: true)
+        studyPlacement = (original, meter.frame)
+        session.useStudy(on: grid)
+        if model.unit.isPhysical { model.unit = .point }
+        // Start the loupe on the lower inset. The first pointer move takes over.
+        let divider = CGPoint(x: grid.frame.minX + SpacingStudy.panel.minX * SpacingStudy.density / grid.scale,
+                              y: grid.frame.maxY - SpacingStudy.rules[1] * SpacingStudy.density / grid.scale)
+        session.hoverStudy(at: divider, flags: [])
+        present(session)
+    }
+
     private func present(_ session: LiveMeasurement) {
         guard model.live === session, let window = model.mainWindow else { return }
         model.meter.setFloatingLevel(in: window, measuring: true)
         if let preferencesWindow { attachSettings(preferencesWindow) }
         let panelScreen = NSScreen.underPointer?.screenID
-        for feed in feeds {
-            let panel = LivePanel(feed: feed, session: session, owner: self)
-            panels.append(panel)
-            panel.orderFront(nil)
+        if let study = session.studyScreen {
+            panels = [LivePanel(study: study, session: session, owner: self)]
+        } else {
+            panels = feeds.map { LivePanel(feed: $0, session: session, owner: self) }
         }
+        for panel in panels { panel.orderFront(nil) }
         let current = panels.first { $0.source.id == panelScreen } ?? panels.first
         current?.makeKeyAndOrderFront(nil)
         current?.makeFirstResponder(current?.contentView)
@@ -146,9 +201,10 @@ final class LiveCoordinator: NSObject {
         do {
             let position = NSEvent.mouseLocation
             let flags = NSEvent.modifierFlags.intersection([.option, .control, .shift])
-            for feed in feeds {
-                guard let frame = try feed.latest(), !session.dragging,
-                      NSMouseInRect(position, feed.screen.frame, false) else { continue }
+            for panel in panels {
+                let frame = try panel.feed?.latest()
+                guard frame != nil || session.studyScreen != nil, !session.dragging,
+                      NSMouseInRect(position, panel.source.frame, false) else { continue }
                 guard lastPoint != position || lastFrame !== frame || lastFlags != flags else { continue }
                 lastPoint = position
                 lastFrame = frame
@@ -159,10 +215,11 @@ final class LiveCoordinator: NSObject {
                 let prior = session.lens?.source
                 let old = session.highlighted
                 let adjusting = session.adjustedLine != nil
-                try session.hover(at: position, frame: frame, flags: flags)
+                if let frame { try session.hover(at: position, frame: frame, flags: flags) }
+                else { session.hoverStudy(at: position, flags: flags) }
                 session.highlighted = session.adjustedLine?.id
-                    ?? panels.first(where: { $0.source == feed.screen })?.hitLabel(at: position)
-                    ?? session.line(at: position, on: feed.screen)?.id
+                    ?? panel.hitLabel(at: position)
+                    ?? session.line(at: position, on: panel.source)?.id
                 let next = session.lens?.source
                 let markerMoved = (prior?.hasSnap == true || next?.hasSnap == true) && prior != next
                 if old != session.highlighted || markerMoved || session.hoveringGap || adjusting != (session.adjustedLine != nil) { draw() }
@@ -215,6 +272,11 @@ final class LiveCoordinator: NSObject {
         feeds.removeAll()
         lastPoint = nil
         lastFrame = nil
+        if let pair = studyPlacement, let window = model.mainWindow, window.frame == pair.automatic,
+           NSScreen.screens.contains(where: { $0.visibleFrame.contains(pair.before) }) {
+            window.setFrame(pair.before, display: true)
+        }
+        studyPlacement = nil
         if let savedUnit, !session.hasMeasurements, model.unit == .point { model.unit = savedUnit }
         savedUnit = nil
         preferencesWindow?.level = .normal
@@ -305,7 +367,7 @@ final class LiveCoordinator: NSObject {
         case "u": model.cycleUnit()
         case "r":
             guard let line = session.actionLine else { return false }
-            model.personal?.toggleReference(line.id)
+            session.workingBoard?.toggleReference(line.id)
         case "h": model.showLabels.toggle()
         case " ": session.clearInk()
         default: return false

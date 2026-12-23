@@ -197,6 +197,7 @@ struct PicaCommands: Commands {
         }
         CommandGroup(replacing: .help) {
             Button(model.text("Pica Help")) { model.show(.help) }.keyboardShortcut("/", modifiers: [.command, .shift])
+            Button(model.text("Try Live Measure on the Sample")) { model.liveControl.tryStudy() }.disabled(!model.ready)
             Button(model.text("Reset Spacing Study")) { model.resetStudy(); model.showMain() }.disabled(!model.ready)
         }
     }

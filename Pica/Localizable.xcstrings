@@ -1717,6 +1717,17 @@
         }
       }
     },
+    "Drag from the left edge to the upper divider.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "从相簿左边缘拖到上方分隔线的起点。"
+          }
+        }
+      }
+    },
     "Drag here": {
       "extractionState": "manual",
       "localizations": {
@@ -2933,6 +2944,17 @@
         }
       }
     },
+    "Line canceled": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已取消这条线"
+          }
+        }
+      }
+    },
     "Line name": {
       "extractionState": "manual",
       "localizations": {
@@ -2984,6 +3006,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "实时测量"
+          }
+        }
+      }
+    },
+    "Live Practice": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "试量示例"
           }
         }
       }
@@ -3527,6 +3560,17 @@
         }
       }
     },
+    "Move the pointer over the sample": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "将指针移到示例图上"
+          }
+        }
+      }
+    },
     "Move the pointer to inspect": {
       "extractionState": "manual",
       "localizations": {
@@ -3743,6 +3787,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "相差 1 个像素"
+          }
+        }
+      }
+    },
+    "One pixel apart. Click a line to compare, or press Esc to finish.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "两处相差 1 px。点线切换基准，按 Esc 结束。"
           }
         }
       }
@@ -4161,6 +4216,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "原图坐标。按 ⇧⌘K 可复制该像素的颜色。"
+          }
+        }
+      }
+    },
+    "Practice with the built-in image. No screen access needed.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "用内置图片练习，无需录屏权限。"
           }
         }
       }
@@ -4770,6 +4836,28 @@
         }
       }
     },
+    "Shift-drag from the left edge to the lower divider.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "按住 Shift，从相簿左边缘拖到下方分隔线的起点。"
+          }
+        }
+      }
+    },
+    "Shift-drag from the left edge to the upper divider.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "按住 Shift，从相簿左边缘拖到上方分隔线的起点。"
+          }
+        }
+      }
+    },
     "Shift-drag to add a line": {
       "extractionState": "manual",
       "localizations": {
@@ -5221,6 +5309,17 @@
         }
       }
     },
+    "Stay inside the sample": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请在示例图内测量"
+          }
+        }
+      }
+    },
     "Stay on one display": {
       "extractionState": "manual",
       "localizations": {
@@ -5514,6 +5613,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "再试一次"
+          }
+        }
+      }
+    },
+    "Try Live Measure on the Sample": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在示例图上试量"
           }
         }
       }

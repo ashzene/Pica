@@ -80,7 +80,7 @@ struct LiveValues: View {
     }
 
     private func status(_ sample: LiveReadout?) -> String {
-        if live.outside { return model.text("Stay on one display") }
+        if live.outside { return model.text(live.studyScreen == nil ? "Stay on one display" : "Stay inside the sample") }
         if live.isStarting { return model.text("Starting live preview…") }
         if live.hoveringGap { return model.text(sample == nil ? "No edge pair" : "Click to keep") }
         if let line = sample?.reading { return model.text("Measuring %@", line.tag) }
@@ -116,16 +116,16 @@ struct LiveValues: View {
 
     @ViewBuilder private func comparison(_ sample: LiveReadout?) -> some View {
         if live.outside {
-            Text("Cross-display line canceled").foregroundStyle(.secondary)
+            Text(model.text(live.studyScreen == nil ? "Cross-display line canceled" : "Line canceled")).foregroundStyle(.secondary)
         } else if let sample, let result = sample.comparison {
             let difference = model.differenceText(result.difference, for: sample.reading)
             let label = model.text("%@ vs %@", difference, result.reference)
             Text(label).lineLimit(1).minimumScaleFactor(0.72).monospacedDigit().help(label)
-        } else if let sample, model.personal?.journal.fixedID == sample.reading.id {
+        } else if let sample, live.workingBoard?.journal.fixedID == sample.reading.id {
             Label("Reference", systemImage: "pin.fill").foregroundStyle(.secondary)
-        } else if let goal = model.personal?.journal.target, let sample, goal.amount(for: sample.reading.line) == nil {
+        } else if let goal = live.workingBoard?.journal.target, let sample, goal.amount(for: sample.reading.line) == nil {
             Text("Axis targets skip diagonals.").foregroundStyle(.secondary)
-        } else if live.hasMeasurements && model.personal?.journal.referenceForNext != nil && live.dragging {
+        } else if live.hasMeasurements && live.workingBoard?.journal.referenceForNext != nil && live.dragging {
             Text("Calibration required").foregroundStyle(.secondary)
         } else {
             Text("Shift-drag to add a line").foregroundStyle(.secondary).lineLimit(1)
@@ -133,15 +133,15 @@ struct LiveValues: View {
     }
 
     private var referenceMenu: some View {
-        let journal = model.personal?.journal
+        let journal = live.workingBoard?.journal
         let label = journal?.fixed.map { model.text("Ref %@", $0.tag) }
             ?? journal?.target?.title ?? model.text("Previous")
         return Menu {
-            Button("Compare with Previous") { model.personal?.setReference(nil) }
+            Button("Compare with Previous") { live.workingBoard?.setReference(nil) }
             Divider()
             ForEach(journal?.readings ?? []) { item in
                 Button {
-                    model.personal?.setReference(item.id)
+                    live.workingBoard?.setReference(item.id)
                 } label: {
                     let title = item.tag + "    " + model.lengthText(item)
                     if journal?.fixedID == item.id { Label(title, systemImage: "checkmark") }
@@ -174,13 +174,14 @@ private struct LivePosition: View {
                     Text(model.text(model.board.activeEnd.rawValue)).font(.callout.weight(.medium))
                 } else {
                     Text(hit.hasSnap ? model.text(hit.midpoint == nil ? "Edge" : "Midpoint")
-                         : Readout.number(lens.screen.scale) + "×").font(.callout).foregroundStyle(.secondary)
+                         : Readout.number(live.studyScreen == nil ? lens.screen.scale : model.practice.current.calibration.pixelsPerPoint) + "×").font(.callout).foregroundStyle(.secondary)
                 }
             }
             .monospacedDigit().lineLimit(1).minimumScaleFactor(0.72)
             .accessibilityElement(children: .combine)
         } else {
-            Text("Move the pointer outside Pica").foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.8)
+            Text(model.text(live.studyScreen == nil ? "Move the pointer outside Pica" : "Move the pointer over the sample"))
+                .foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.8)
         }
     }
 }
