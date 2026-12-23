@@ -6,19 +6,19 @@ struct PrecisionMenu: View {
     @Bindable var model: RulerModel
 
     var body: some View {
-        Section("Decimal Places") {
-            Picker("Decimal Places", selection: $model.precision) {
+        Section(model.text("Decimal Places")) {
+            Picker(model.text("Decimal Places"), selection: $model.precision) {
                 ForEach(0...6, id: \.self) { n in
                     let example = Readout.number(16.528475, digits: n, padded: true)
                     Text("\(n)    ·    \(example)").monospacedDigit().tag(n)
                 }
             }
             .pickerStyle(.inline)
-            Toggle("Show Trailing Zeros", isOn: $model.trailingZeros)
+            Toggle(model.text("Show Trailing Zeros"), isOn: $model.trailingZeros)
                 .disabled(model.precision == 0)
         }
         Divider()
-        Picker("Arrow Key Step", selection: $model.arrowStep) {
+        Picker(model.text("Arrow Key Step"), selection: $model.arrowStep) {
             ForEach(ArrowStep.allCases) { step in Text(step.label).tag(step) }
         }
     }

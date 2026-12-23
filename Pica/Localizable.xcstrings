@@ -1,0 +1,5644 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "%@ (%@). Open the menu for more sources.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@（%2$@）。打开菜单可选择其他来源。"
+          }
+        }
+      }
+    },
+    "%@ Each selected image is saved in full.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@所选图像将完整保存。"
+          }
+        }
+      }
+    },
+    "%@ Reference %@ is excluded. The copy compares with the previous line.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@未包含基准线 %2$@，副本将与上一条线比较。"
+          }
+        }
+      }
+    },
+    "%@ and %@.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@、%2$@。"
+          }
+        }
+      }
+    },
+    "%@ image": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 张图像"
+          }
+        }
+      }
+    },
+    "%@ images": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 张图像"
+          }
+        }
+      }
+    },
+    "%@ is %@ from the target.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ 与目标值相差 %2$@。"
+          }
+        }
+      }
+    },
+    "%@ line": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 条线"
+          }
+        }
+      }
+    },
+    "%@ lines": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 条线"
+          }
+        }
+      }
+    },
+    "%@ matches the target.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 与目标值一致。"
+          }
+        }
+      }
+    },
+    "%@ measurement": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 条测量记录"
+          }
+        }
+      }
+    },
+    "%@ measurements": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 条测量记录"
+          }
+        }
+      }
+    },
+    "%@ photos": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 张照片"
+          }
+        }
+      }
+    },
+    "%@ pixel grid": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@像素网格"
+          }
+        }
+      }
+    },
+    "%@ pixels": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 像素"
+          }
+        }
+      }
+    },
+    "%@ times": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 倍"
+          }
+        }
+      }
+    },
+    "%@ vs %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "相对 %2$@   %1$@"
+          }
+        }
+      }
+    },
+    "%@ · Switch images (⌘[ and ⌘])": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · 切换图像（⌘[ 和 ⌘]）"
+          }
+        }
+      }
+    },
+    "%@. A 2× image has two pixels per point.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@。在 2× 图像中，1 pt 对应 2 px。"
+          }
+        }
+      }
+    },
+    "%@. Set image scale, web zoom or physical calibration.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@。设置图像比例、网页缩放或校准实际尺寸。"
+          }
+        }
+      }
+    },
+    "(unverified)": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "（待确认）"
+          }
+        }
+      }
+    },
+    "1 CSS px = %@ image px. One image pixel spans %@.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 CSS px 对应 %1$@ 个图像像素。1 个图像像素相当于 %2$@。"
+          }
+        }
+      }
+    },
+    "3 Seconds": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3 秒"
+          }
+        }
+      }
+    },
+    "5 Seconds": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "5 秒"
+          }
+        }
+      }
+    },
+    "A file name or image metadata can suggest a scale. Check it with Command-I. Editing only web or physical units leaves the point scale unconfirmed. Click Verify A to check a reference on another image. Command-Z undoes a scale change.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pica 会根据文件名或图像信息估算比例。按 ⌘I 检查。仅修改网页或实际尺寸的设置时，仍需确认点与像素的比例。如果基准线 A 来自另一张图像，点按「核对 A」可查看它的比例。按 ⌘Z 可撤销比例更改。"
+          }
+        }
+      }
+    },
+    "Accuracy": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "准确度"
+          }
+        }
+      }
+    },
+    "Active endpoint": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "当前端点"
+          }
+        }
+      }
+    },
+    "Add": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "添加"
+          }
+        }
+      }
+    },
+    "Add a line using exact coordinates": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "用精确坐标添加线段"
+          }
+        }
+      }
+    },
+    "Add by Coordinates…": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "输入坐标添加…"
+          }
+        }
+      }
+    },
+    "Add by coordinates": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "输入坐标添加"
+          }
+        }
+      }
+    },
+    "Add…": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "添加…"
+          }
+        }
+      }
+    },
+    "Albums": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "相簿"
+          }
+        }
+      }
+    },
+    "All": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "全部"
+          }
+        }
+      }
+    },
+    "All %@ match": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 条线均匹配"
+          }
+        }
+      }
+    },
+    "All images in this set": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这组测量中的所有图像"
+          }
+        }
+      }
+    },
+    "All lines on the selected images": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "所选图像上的全部线段"
+          }
+        }
+      }
+    },
+    "All personal measurements and images will be released from memory. Files you saved remain on disk.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "所有个人图像和测量记录都会从内存中移除。已保存的文件会保留在磁盘上。"
+          }
+        }
+      }
+    },
+    "Allow Pica in System Settings → Privacy & Security → Screen & System Audio Recording. Reopen Pica if macOS asks. You can also use Choose Window or Display.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在「系统设置」的「隐私与安全性」中打开「屏幕与系统录音」，允许 Pica 截屏。如果 macOS 提示重新打开 Pica，请按提示操作。也可以使用「选择窗口或显示器」。"
+          }
+        }
+      }
+    },
+    "And %@ more.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "另有 %@ 项。"
+          }
+        }
+      }
+    },
+    "Angle": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "角度"
+          }
+        }
+      }
+    },
+    "Arrow Key Step": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "方向键步长"
+          }
+        }
+      }
+    },
+    "Arrow key step": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "方向键步长"
+          }
+        }
+      }
+    },
+    "Arrow step": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "方向键步长"
+          }
+        }
+      }
+    },
+    "Arrows": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "方向键"
+          }
+        }
+      }
+    },
+    "Arrows · %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "步长 · %@"
+          }
+        }
+      }
+    },
+    "Assumed · verify scale": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "估算值 · 请核对比例"
+          }
+        }
+      }
+    },
+    "At 100% page zoom, Pica assumes one CSS pixel per point. Enter the page zoom or calibrate with a known width. A measured ratio stays fixed when you change pixels per point. One CSS pica equals 16 CSS pixels. One rem uses the root font size.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "网页缩放为 100% 时，Pica 默认将 1 CSS px 视为 1 pt。可以输入网页缩放比例，也可以用已知宽度校准。校准后，调整图像的点倍率不会改变这一比例。1 CSS 派卡等于 16 CSS px，1 rem 对应网页根元素的字号。"
+          }
+        }
+      }
+    },
+    "At 2× and 125% zoom, 17 CSS px would span 42.5 image pixels. A browser may draw 43. Pica reports the visible 43 ÷ 2.5 = 17.2 CSS px. A screenshot cannot recover the original style rule.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在 2× 显示器上，网页放大至 125% 时，17 CSS px 理论上占 42.5 个图像像素，浏览器可能将它画成 43 个。Pica 量到的宽度就是 43 ÷ 2.5 = 17.2 CSS px。仅凭截图无法还原网页原本的样式规则。"
+          }
+        }
+      }
+    },
+    "Axis Targets": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "分方向设定"
+          }
+        }
+      }
+    },
+    "Axis targets skip diagonals.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "斜线不参与分方向比较。"
+          }
+        }
+      }
+    },
+    "Base": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "基准"
+          }
+        }
+      }
+    },
+    "Based on an estimated image scale": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "图像比例为估算值"
+          }
+        }
+      }
+    },
+    "Begin the next line at the exact midpoint (M)": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "从所选线段的精确中点开始测量（M）"
+          }
+        }
+      }
+    },
+    "Built-in sample": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "内置示例"
+          }
+        }
+      }
+    },
+    "By axis": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "分方向"
+          }
+        }
+      }
+    },
+    "CSS picas": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CSS 派卡"
+          }
+        }
+      }
+    },
+    "CSS pixels": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CSS 像素"
+          }
+        }
+      }
+    },
+    "Calibrate %@…": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "校准 %@…"
+          }
+        }
+      }
+    },
+    "Calibrate a real length": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "校准实际尺寸"
+          }
+        }
+      }
+    },
+    "Calibrate each image in Image Scale before comparing physical lengths.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "比较实际尺寸前，请在「图像比例」中逐张校准。"
+          }
+        }
+      }
+    },
+    "Calibrate to compare…": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "校准后比较…"
+          }
+        }
+      }
+    },
+    "Calibrate using line %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "用线段 %@ 校准"
+          }
+        }
+      }
+    },
+    "Cancel": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "取消"
+          }
+        }
+      }
+    },
+    "Cancel a line or return to the previous app": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "取消画线或返回上一个 App"
+          }
+        }
+      }
+    },
+    "Canvas zoom. Measurements stay at the original scale.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "缩放画布不会改变原始测量比例。"
+          }
+        }
+      }
+    },
+    "Capture Delay": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "截屏延时"
+          }
+        }
+      }
+    },
+    "Center on the selected line": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "居中显示所选线段"
+          }
+        }
+      }
+    },
+    "Center on the selected line (Z)": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "居中显示所选线段（Z）"
+          }
+        }
+      }
+    },
+    "Centimeters": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "厘米"
+          }
+        }
+      }
+    },
+    "Change language": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "切换语言"
+          }
+        }
+      }
+    },
+    "Change units or precision": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "更改单位或精度"
+          }
+        }
+      }
+    },
+    "Check an estimate": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "核对估算值"
+          }
+        }
+      }
+    },
+    "Check the image scale before confirming a match": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "确认是否一致前，请先核对图像比例"
+          }
+        }
+      }
+    },
+    "Check the length and scale values.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请检查长度与比例。"
+          }
+        }
+      }
+    },
+    "Choose Language in the Pica menu or press Command-Comma to open Settings. Your measurements stay in place when you switch.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在 Pica 菜单中选择「语言 / Language」，或按 ⌘, 打开设置。切换后，线段和比较基准都会保留。"
+          }
+        }
+      }
+    },
+    "Choose Measure → Precision for decimal places and the arrow key step. ≈ marks rounding or an estimated scale. Endpoint coordinates keep fractional steps visible. Comparisons use original values. Extra digits don’t add detail to the image.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在「测量」中打开「精度」，设置小数位数和方向键步长。≈ 表示读数经过舍入，或图像比例尚未确认。即使只显示整数，端点坐标仍会显示小数部分。比较时使用原始数值。增加小数位数无法让图像呈现更多细节。"
+          }
+        }
+      }
+    },
+    "Choose Window or Display…": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "选择窗口或显示器…"
+          }
+        }
+      }
+    },
+    "Choose a line or change its reference": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "选择线段或更改比较基准"
+          }
+        }
+      }
+    },
+    "Choose full images and lines for a local copy.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "选择要保存在本机的完整图像和线段。"
+          }
+        }
+      }
+    },
+    "Choose original images or Pica measurement sets.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "选择原始图像或 Pica 测量集。"
+          }
+        }
+      }
+    },
+    "Choose the arrow key step in original pixels": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "以原图像素为单位设置方向键步长"
+          }
+        }
+      }
+    },
+    "Choose the endpoint to adjust (Tab). Use arrow keys to move it.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "选择要调整的端点（Tab）。用方向键移动。"
+          }
+        }
+      }
+    },
+    "Clear": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "透明"
+          }
+        }
+      }
+    },
+    "Clear Measurements": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "清除测量记录"
+          }
+        }
+      }
+    },
+    "Click a boundary, then press arrow keys to nudge this endpoint.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "点按像素边界，再用方向键微调端点。"
+          }
+        }
+      }
+    },
+    "Click a grid to reposition.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "点按网格可移动端点。"
+          }
+        }
+      }
+    },
+    "Click the camera to freeze the screen. Its menu lets you choose a window, a display or a delay. Drag to measure on the frozen image. Press T to move the floating controls. Opening, dropping or pasting screenshots takes you to the full canvas.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "点按相机定格屏幕，也可以在相机菜单中选择窗口、显示器或截屏延时。在定格画面上拖动即可测量。按 T 移动浮动控制栏。打开、拖入或粘贴截图后会自动展开画布。"
+          }
+        }
+      }
+    },
+    "Click to keep": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "点按以保留"
+          }
+        }
+      }
+    },
+    "Click to keep a gap. Release G before saving.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "点按以保留间距，松开 G 后再保存。"
+          }
+        }
+      }
+    },
+    "Clipboard": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "剪贴板"
+          }
+        }
+      }
+    },
+    "Close Image": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "关闭图像"
+          }
+        }
+      }
+    },
+    "Close Image…": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "关闭图像…"
+          }
+        }
+      }
+    },
+    "Close Measurement Set…": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "关闭测量集…"
+          }
+        }
+      }
+    },
+    "Close Set": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "关闭测量集"
+          }
+        }
+      }
+    },
+    "Close an image first": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请先关闭一张图像"
+          }
+        }
+      }
+    },
+    "Close an image to make space in the 384 MB workspace.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "工作区可用内存为 384 MB。请先关闭一张图像。"
+          }
+        }
+      }
+    },
+    "Close this image?": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "要关闭这张图像吗？"
+          }
+        }
+      }
+    },
+    "Close this measurement set?": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "要关闭这个测量集吗？"
+          }
+        }
+      }
+    },
+    "Compact Meter": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "测量小窗"
+          }
+        }
+      }
+    },
+    "Compare": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "比较"
+          }
+        }
+      }
+    },
+    "Compare Insets": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "比较缩进"
+          }
+        }
+      }
+    },
+    "Compare Insets measures the second gap. Open Expand to see both lines. Try dragging from the album list’s left edge to the start of the lower divider.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "点按「比较缩进」量出第二处间距，再点按「展开」查看两条线。也可以自己从相簿列表的左边缘拖到下方分隔线的起点。"
+          }
+        }
+      }
+    },
+    "Compare a whole set": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "比较多条线"
+          }
+        }
+      }
+    },
+    "Compare all lines with a target length": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "将所有线段与目标长度比较"
+          }
+        }
+      }
+    },
+    "Compare each line with the previous one": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "将每条线与上一条线比较"
+          }
+        }
+      }
+    },
+    "Compare every line with a fixed length, even when you change the display unit.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "所有线段都与同一个固定长度比较。切换显示单位不会改变目标长度。"
+          }
+        }
+      }
+    },
+    "Compare horizontal and vertical gaps separately. Diagonals keep their length without a target.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "分别比较水平和垂直间距。斜线仍显示长度，不参与目标比较。"
+          }
+        }
+      }
+    },
+    "Compare with": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "比较基准"
+          }
+        }
+      }
+    },
+    "Compare with Previous": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "与上一条比较"
+          }
+        }
+      }
+    },
+    "Confirm Scale": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "确认比例"
+          }
+        }
+      }
+    },
+    "Confirmed in Pica": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已在 Pica 中确认"
+          }
+        }
+      }
+    },
+    "Coordinates": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "坐标"
+          }
+        }
+      }
+    },
+    "Copied %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已复制 %@"
+          }
+        }
+      }
+    },
+    "Copied all measurements": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已复制全部测量记录"
+          }
+        }
+      }
+    },
+    "Copied measurement details": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已复制测量详情"
+          }
+        }
+      }
+    },
+    "Copy %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "复制 %@"
+          }
+        }
+      }
+    },
+    "Copy Details": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "复制详情"
+          }
+        }
+      }
+    },
+    "Copy Length": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "复制长度"
+          }
+        }
+      }
+    },
+    "Copy Pixel Color": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "复制像素颜色"
+          }
+        }
+      }
+    },
+    "Copy Table": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "复制表格"
+          }
+        }
+      }
+    },
+    "Copy a screenshot or image files, then paste here.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请先复制截图或图像文件，再粘贴到 Pica。"
+          }
+        }
+      }
+    },
+    "Copy length": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "复制长度"
+          }
+        }
+      }
+    },
+    "Copy length (⌘C)": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "复制长度（⌘C）"
+          }
+        }
+      }
+    },
+    "Copy length or details": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "复制长度或详情"
+          }
+        }
+      }
+    },
+    "Copy the full table": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "复制整张表格"
+          }
+        }
+      }
+    },
+    "Corner": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "角点"
+          }
+        }
+      }
+    },
+    "Couldn’t capture this image": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法截取这张图像"
+          }
+        }
+      }
+    },
+    "Couldn’t open files": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法打开文件"
+          }
+        }
+      }
+    },
+    "Couldn’t save file": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法保存文件"
+          }
+        }
+      }
+    },
+    "Couldn’t save this set": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法保存测量集"
+          }
+        }
+      }
+    },
+    "Current": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "当前"
+          }
+        }
+      }
+    },
+    "Cycle units or pin the reference": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "切换单位或固定比较基准"
+          }
+        }
+      }
+    },
+    "Decimal Places": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "小数位数"
+          }
+        }
+      }
+    },
+    "Decimal places": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "小数位数"
+          }
+        }
+      }
+    },
+    "Delete Line": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "删除线段"
+          }
+        }
+      }
+    },
+    "Display": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "显示器"
+          }
+        }
+      }
+    },
+    "Divide by %@ px per %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "除以每 %2$@ 对应的像素数 %1$@"
+          }
+        }
+      }
+    },
+    "Done": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "完成"
+          }
+        }
+      }
+    },
+    "Drag a handle in the magnified image or choose Start or End and use the arrow keys. Use the slider to zoom. Choose Keep Meter on Top in View to change how the meter floats.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "拖动放大图中的端点，或选中「起点」或「终点」后用方向键微调。拖动滑块可改变放大倍数。在「显示」菜单中切换「小窗置顶」，决定小窗是否始终显示在其他窗口上方。"
+          }
+        }
+      }
+    },
+    "Drag a line or hold G over a gap.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "拖动画线，或在空隙处按住 G。"
+          }
+        }
+      }
+    },
+    "Drag a line, or hold G over a gap and click to measure it.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "拖动画线，或在空隙处按住 G 并点按以测量间距。"
+          }
+        }
+      }
+    },
+    "Drag between edges or hold G for a gap. Use the arrow keys to adjust an endpoint by the selected step.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在两条边缘之间拖动，或按住 G 测量间距。用方向键按设定的步长微调端点。"
+          }
+        }
+      }
+    },
+    "Drag between the orange marks, or hold G there and click.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在橙色标记之间拖动，或在空隙处按住 G 并点按。"
+          }
+        }
+      }
+    },
+    "Drag from a flat window edge to a letter’s visible ink, or click the two points. Hold Shift to lock an axis or Option to ignore snapping.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "从窗口的直边拖到文字笔画的边缘，也可以依次点按两个端点。按住 Shift 锁定方向，按住 Option 暂停吸附。"
+          }
+        }
+      }
+    },
+    "Drag from the album list’s left edge to each divider.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "从相簿列表的左边缘分别拖到两条分隔线的起点。"
+          }
+        }
+      }
+    },
+    "Drag here": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在此拖动"
+          }
+        }
+      }
+    },
+    "Drag or hold G for gaps": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "拖动测量，按住 G 量间距"
+          }
+        }
+      }
+    },
+    "Drag to measure.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "拖动即可测量。"
+          }
+        }
+      }
+    },
+    "Draw another line to compare.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "再画一条线即可比较。"
+          }
+        }
+      }
+    },
+    "Edge": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "边缘"
+          }
+        }
+      }
+    },
+    "Edge · Horizontal": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "边缘 · 水平"
+          }
+        }
+      }
+    },
+    "Edge · Vertical": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "边缘 · 垂直"
+          }
+        }
+      }
+    },
+    "Edit Endpoints…": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "编辑端点…"
+          }
+        }
+      }
+    },
+    "Edit Target…": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "编辑目标值…"
+          }
+        }
+      }
+    },
+    "Edit endpoint coordinates (⌘E)": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "编辑端点坐标（⌘E）"
+          }
+        }
+      }
+    },
+    "Edit…": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "编辑…"
+          }
+        }
+      }
+    },
+    "Enable Quick Capture…": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "启用快速截屏…"
+          }
+        }
+      }
+    },
+    "End": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "终点"
+          }
+        }
+      }
+    },
+    "End point": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "终点"
+          }
+        }
+      }
+    },
+    "Endpoint": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "端点"
+          }
+        }
+      }
+    },
+    "Endpoints": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "端点"
+          }
+        }
+      }
+    },
+    "Enter Coordinates…": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "输入坐标…"
+          }
+        }
+      }
+    },
+    "Enter a known length or image PPI.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请输入已知长度或图像的 PPI。"
+          }
+        }
+      }
+    },
+    "Enter a new line by coordinates (⌘N)": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "输入坐标添加线段（⌘N）"
+          }
+        }
+      }
+    },
+    "Enter two different points within the image. X starts at the left edge and Y at the top.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请在图像内输入两个不同的点。X 从左边缘起算，Y 从上边缘起算。"
+          }
+        }
+      }
+    },
+    "Estimated scale": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "比例为估算值"
+          }
+        }
+      }
+    },
+    "Estimated scale for %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 的图像比例为估算值"
+          }
+        }
+      }
+    },
+    "Every new line compares with the previous line, even on a different image. Pin any row to compare all lines with it. Choose Set Target for a fixed length or a different gap on each axis. With three or more lines, click the largest difference to find it.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "每条新线默认与上一条比较，即使两条线来自不同图像。点按任意一行的图钉，即可将它设为所有线段的比较基准。选「设定目标值」可指定一个长度，或分别指定水平和垂直间距。有三条及以上线段时，点按最大差值即可找到对应的线。"
+          }
+        }
+      }
+    },
+    "Exit full screen to switch views.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请先退出全屏再切换视图。"
+          }
+        }
+      }
+    },
+    "Expand": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "展开"
+          }
+        }
+      }
+    },
+    "Expand this image for measuring": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "全屏测量当前图像"
+          }
+        }
+      }
+    },
+    "Expand to Compare": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "展开比较"
+          }
+        }
+      }
+    },
+    "Expand to Measure": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "展开测量"
+          }
+        }
+      }
+    },
+    "Expand to compare": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "展开比较"
+          }
+        }
+      }
+    },
+    "Export CSV…": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "导出 CSV…"
+          }
+        }
+      }
+    },
+    "Export Marked Image…": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "导出标注图…"
+          }
+        }
+      }
+    },
+    "Export Measurements…": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "导出测量记录…"
+          }
+        }
+      }
+    },
+    "Export a marked image for the current picture or a CSV for all lines in this set. A marked image includes the original content. The spacing study stays separate.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "当前图像可以导出为标注图，整个测量集可以导出为 CSV 表格。标注图会包含原图内容。间距练习和个人测量分开保存。"
+          }
+        }
+      }
+    },
+    "Export all measurements as a table.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "将所有测量记录导出为表格。"
+          }
+        }
+      }
+    },
+    "Fill the target with the full unrounded length": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "用未经舍入的完整长度填入目标值"
+          }
+        }
+      }
+    },
+    "Find a gap": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "测量空隙"
+          }
+        }
+      }
+    },
+    "Find the middle": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "找到中点"
+          }
+        }
+      }
+    },
+    "Fine-tune Endpoints": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "微调端点"
+          }
+        }
+      }
+    },
+    "Finish Measuring": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "完成测量"
+          }
+        }
+      }
+    },
+    "Finish a line or review a screen capture": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "完成画线或查看截屏结果"
+          }
+        }
+      }
+    },
+    "Finish the line or press Esc before saving.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请先完成画线或按 Esc，再保存。"
+          }
+        }
+      }
+    },
+    "Finish the line or press Esc first.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请先完成画线或按 Esc。"
+          }
+        }
+      }
+    },
+    "First line in this set": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这是本组的第一条线"
+          }
+        }
+      }
+    },
+    "Fit": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "适合"
+          }
+        }
+      }
+    },
+    "Fit the image or zoom to the line": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "适合窗口或放大至所选线段"
+          }
+        }
+      }
+    },
+    "Fit to Window": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "适合窗口"
+          }
+        }
+      }
+    },
+    "Fixed reference": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已固定为基准"
+          }
+        }
+      }
+    },
+    "Follow System": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Follow System"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "跟随系统"
+          }
+        }
+      }
+    },
+    "For direct screen measurement, allow Screen Recording in Privacy & Security. Pica will only capture when you ask.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "如需直接测量屏幕，请在「隐私与安全性」中允许 Pica 录制屏幕。Pica 只在你发起测量时截取画面。"
+          }
+        }
+      }
+    },
+    "Forget All": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "全部移除"
+          }
+        }
+      }
+    },
+    "Forget All Images…": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "移除所有图像…"
+          }
+        }
+      }
+    },
+    "Forget all images and lines?": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "要移除所有图像和线段吗？"
+          }
+        }
+      }
+    },
+    "Free": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自由"
+          }
+        }
+      }
+    },
+    "From ScreenCaptureKit": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "来自系统截屏"
+          }
+        }
+      }
+    },
+    "From image metadata · verify scale": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "来自图像信息 · 请核对比例"
+          }
+        }
+      }
+    },
+    "From the filename": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "来自文件名"
+          }
+        }
+      }
+    },
+    "Gap": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "间距"
+          }
+        }
+      }
+    },
+    "Height": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "高度"
+          }
+        }
+      }
+    },
+    "Hide Inspector": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "隐藏检查器"
+          }
+        }
+      }
+    },
+    "Hide Loupe": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "隐藏放大镜"
+          }
+        }
+      }
+    },
+    "Hide practice tip": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "隐藏练习提示"
+          }
+        }
+      }
+    },
+    "High Sierra": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "内华达山脉"
+          }
+        }
+      }
+    },
+    "Hold G": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "按住 G"
+          }
+        }
+      }
+    },
+    "Hold G between edges. The shorter gap appears first. Hold Shift for the other axis, click to keep the line, then release G.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在两条边缘之间按住 G，Pica 会先显示较短的间距。再按住 Shift 可改用另一个方向。点按保留线段，然后松开 G。"
+          }
+        }
+      }
+    },
+    "Horizontal": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "水平"
+          }
+        }
+      }
+    },
+    "Horizontal gap": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "水平间距"
+          }
+        }
+      }
+    },
+    "Image %@ of %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "第 %1$@ 张，共 %2$@ 张"
+          }
+        }
+      }
+    },
+    "Image Scale": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "图像比例"
+          }
+        }
+      }
+    },
+    "Image Scale…": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "图像比例…"
+          }
+        }
+      }
+    },
+    "Image pixels": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "图像像素"
+          }
+        }
+      }
+    },
+    "Image pixels per inch": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "每英寸的图像像素数"
+          }
+        }
+      }
+    },
+    "Image scale %@ · Change in Scale": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "图像比例为 %@ · 可在「图像比例」中更改"
+          }
+        }
+      }
+    },
+    "Images": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "图像"
+          }
+        }
+      }
+    },
+    "Inches": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "英寸"
+          }
+        }
+      }
+    },
+    "Include": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "包含"
+          }
+        }
+      }
+    },
+    "Include Images": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "选取图像"
+          }
+        }
+      }
+    },
+    "Include Lines": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "选取线段"
+          }
+        }
+      }
+    },
+    "Input": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "输入方式"
+          }
+        }
+      }
+    },
+    "Inspect %@ at %@×. Use arrows to adjust.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "以 %2$@ 倍查看%1$@，用方向键微调。"
+          }
+        }
+      }
+    },
+    "Inspector": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "检查器"
+          }
+        }
+      }
+    },
+    "Keep Meter on Top": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "小窗置顶"
+          }
+        }
+      }
+    },
+    "Keep what you need": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "只保存需要的内容"
+          }
+        }
+      }
+    },
+    "Keyboard Shortcut": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "键盘快捷键"
+          }
+        }
+      }
+    },
+    "Known length (optional)": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已知长度（可选）"
+          }
+        }
+      }
+    },
+    "Largest absolute difference, shown with its sign": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "按绝对值找出最大差值，保留正负号"
+          }
+        }
+      }
+    },
+    "Largest difference": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最大差值"
+          }
+        }
+      }
+    },
+    "Largest Δ · %@/%@": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最大差值 · %1$@/%2$@"
+          }
+        }
+      }
+    },
+    "Largest Δ · estimate": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最大差值 · 估算"
+          }
+        }
+      }
+    },
+    "Length": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "长度"
+          }
+        }
+      }
+    },
+    "Line": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "线段"
+          }
+        }
+      }
+    },
+    "Line %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "线段 %@"
+          }
+        }
+      }
+    },
+    "Line actions": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "线段操作"
+          }
+        }
+      }
+    },
+    "Line name": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "线段名称"
+          }
+        }
+      }
+    },
+    "Line name (optional)": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "线段名称（可选）"
+          }
+        }
+      }
+    },
+    "Lines": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "线段"
+          }
+        }
+      }
+    },
+    "Lock to the nearer axis": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "锁定至更接近的水平或垂直方向"
+          }
+        }
+      }
+    },
+    "Longest − shortest": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最长与最短之差"
+          }
+        }
+      }
+    },
+    "Loupe": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "放大镜"
+          }
+        }
+      }
+    },
+    "Loupe Zoom": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "放大镜倍率"
+          }
+        }
+      }
+    },
+    "Loupe magnification": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "放大镜倍率"
+          }
+        }
+      }
+    },
+    "Lower inset": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下方缩进"
+          }
+        }
+      }
+    },
+    "Magnification": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "放大倍率"
+          }
+        }
+      }
+    },
+    "Magnified measurement": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "测量放大区"
+          }
+        }
+      }
+    },
+    "Magnified pixels": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "放大的像素"
+          }
+        }
+      }
+    },
+    "Measure": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "测量"
+          }
+        }
+      }
+    },
+    "Measure Full Screen": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "全屏测量"
+          }
+        }
+      }
+    },
+    "Measure Screen": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "测量屏幕"
+          }
+        }
+      }
+    },
+    "Measure a Screen": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "测量屏幕"
+          }
+        }
+      }
+    },
+    "Measure a known distance, open Image Scale, enter its length and click Done. Physical units require a calibration for each source.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "先量出一段已知距离，打开「图像比例」，填入它的实际长度并点按「完成」。不同来源的图像需要分别校准。"
+          }
+        }
+      }
+    },
+    "Measure from any app with ⌃⌥M": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在任意 App 中按 ⌃⌥M 测量"
+          }
+        }
+      }
+    },
+    "Measure in %@s": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 秒后测量"
+          }
+        }
+      }
+    },
+    "Measure the display under the pointer": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "测量指针所在的显示器"
+          }
+        }
+      }
+    },
+    "Measure the lower inset": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "测量下方缩进"
+          }
+        }
+      }
+    },
+    "Measure the second inset using edge detection": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通过边缘检测测量第二处缩进"
+          }
+        }
+      }
+    },
+    "Measure the two insets": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "测量两处缩进"
+          }
+        }
+      }
+    },
+    "Measure this image full screen (⇧⌘F)": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "全屏测量当前图像（⇧⌘F）"
+          }
+        }
+      }
+    },
+    "Measure your own work": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "测量自己的界面"
+          }
+        }
+      }
+    },
+    "Measurement": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "测量"
+          }
+        }
+      }
+    },
+    "Measurement Sets": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "测量集"
+          }
+        }
+      }
+    },
+    "Measurement actions": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "测量操作"
+          }
+        }
+      }
+    },
+    "Measurement canvas": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "测量画布"
+          }
+        }
+      }
+    },
+    "Measurements": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "测量记录"
+          }
+        }
+      }
+    },
+    "Measuring": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "测量中"
+          }
+        }
+      }
+    },
+    "Measuring…": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在测量…"
+          }
+        }
+      }
+    },
+    "Meter": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "小窗"
+          }
+        }
+      }
+    },
+    "Midpoint": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "中点"
+          }
+        }
+      }
+    },
+    "Millimeters": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "毫米"
+          }
+        }
+      }
+    },
+    "Minimum zoom": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最小倍率"
+          }
+        }
+      }
+    },
+    "Mojave": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "莫哈韦沙漠"
+          }
+        }
+      }
+    },
+    "Move %@ %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "向%2$@移动%1$@"
+          }
+        }
+      }
+    },
+    "Move between open images": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在已打开的图像间切换"
+          }
+        }
+      }
+    },
+    "Move by ten pixels or half a pixel": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "移动 10 像素或半个像素"
+          }
+        }
+      }
+    },
+    "Move halfway between parallel dividers or two lines you drew. An orange diamond marks the midpoint between their centers. Press M to start at the midpoint of a single selected line.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在两条平行分隔线或自己画的两条线之间移动指针。橙色菱形标出两条线中心之间的中点。选中单条线后按 M，可以从该线的中点开始下一次测量。"
+          }
+        }
+      }
+    },
+    "Move meter": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "移动小窗"
+          }
+        }
+      }
+    },
+    "Move meter (T)": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "移动小窗（T）"
+          }
+        }
+      }
+    },
+    "Move the full-screen controls": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "移动全屏控制栏"
+          }
+        }
+      }
+    },
+    "Move the pointer to inspect": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "移动指针查看像素"
+          }
+        }
+      }
+    },
+    "Move toolbar": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "移动工具栏"
+          }
+        }
+      }
+    },
+    "Move toolbar (T)": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "移动工具栏（T）"
+          }
+        }
+      }
+    },
+    "New Measurement": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新建测量"
+          }
+        }
+      }
+    },
+    "New Measurement…": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新建测量…"
+          }
+        }
+      }
+    },
+    "Next Image": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下一张图像"
+          }
+        }
+      }
+    },
+    "No Delay": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无延时"
+          }
+        }
+      }
+    },
+    "No Measurements": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "暂无测量记录"
+          }
+        }
+      }
+    },
+    "No comparable measurements": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "暂无线段可比较"
+          }
+        }
+      }
+    },
+    "No edge pair": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未找到两侧边缘"
+          }
+        }
+      }
+    },
+    "No image found": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "找不到图像"
+          }
+        }
+      }
+    },
+    "No line selected": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未选择线段"
+          }
+        }
+      }
+    },
+    "None": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无"
+          }
+        }
+      }
+    },
+    "Nudge by the selected step (default 1 px)": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "按设定的步长微调（默认 1 px）"
+          }
+        }
+      }
+    },
+    "Off": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "关"
+          }
+        }
+      }
+    },
+    "On": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "开"
+          }
+        }
+      }
+    },
+    "One length": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "统一长度"
+          }
+        }
+      }
+    },
+    "One pixel apart": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "相差 1 个像素"
+          }
+        }
+      }
+    },
+    "Only comparable lines count. Check scales and axis targets.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "仅统计可比较的线段。请核对图像比例和各方向的目标值。"
+          }
+        }
+      }
+    },
+    "Only the active line on the selected images": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "仅保留所选图像中的当前线段"
+          }
+        }
+      }
+    },
+    "Only the current image": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "仅保留当前图像"
+          }
+        }
+      }
+    },
+    "Open": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打开"
+          }
+        }
+      }
+    },
+    "Open System Settings…": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打开系统设置…"
+          }
+        }
+      }
+    },
+    "Open an Image…": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打开图像…"
+          }
+        }
+      }
+    },
+    "Open images or measurement sets (⌘O). You can also drop or paste screenshots.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打开图像或测量集（⌘O）。也可以拖入或粘贴截图。"
+          }
+        }
+      }
+    },
+    "Open or paste images or sets": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打开或粘贴图像或测量集"
+          }
+        }
+      }
+    },
+    "Open settings and change language": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打开设置并切换语言"
+          }
+        }
+      }
+    },
+    "Opened %@  ·  %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已打开 %1$@ · %2$@"
+          }
+        }
+      }
+    },
+    "Opened %@ images  ·  Switch with ⌘[ and ⌘]": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已打开 %@ 张图像 · 按 ⌘[ 或 ⌘] 切换"
+          }
+        }
+      }
+    },
+    "Opened %@ of %@ files": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "共 %2$@ 个文件，已打开 %1$@ 个"
+          }
+        }
+      }
+    },
+    "Opening files…": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在打开文件…"
+          }
+        }
+      }
+    },
+    "Open…": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打开…"
+          }
+        }
+      }
+    },
+    "Original length. One image pixel spans %@.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "原始长度。1 个图像像素相当于 %@。"
+          }
+        }
+      }
+    },
+    "Pacific Coast": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "太平洋沿岸"
+          }
+        }
+      }
+    },
+    "Page scale": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "网页比例"
+          }
+        }
+      }
+    },
+    "Page zoom": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "网页缩放"
+          }
+        }
+      }
+    },
+    "Page zoom (%)": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "网页缩放（%）"
+          }
+        }
+      }
+    },
+    "Pan a zoomed image": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "平移已放大的图像"
+          }
+        }
+      }
+    },
+    "Paste": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "粘贴"
+          }
+        }
+      }
+    },
+    "Physical length": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "实际尺寸"
+          }
+        }
+      }
+    },
+    "Pica Help": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pica 帮助"
+          }
+        }
+      }
+    },
+    "Pica Help (⌘?)": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pica 帮助（⌘?）"
+          }
+        }
+      }
+    },
+    "Pica Markup.png": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pica 标注图.png"
+          }
+        }
+      }
+    },
+    "Pica Measurements.csv": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pica 测量记录.csv"
+          }
+        }
+      }
+    },
+    "Pica couldn’t preserve an image at its original pixel dimensions.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pica 无法按原始像素尺寸保存图像。"
+          }
+        }
+      }
+    },
+    "Pica freezes one image. Nothing is recorded continuously, uploaded or saved automatically.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pica 只定格一张画面，不会持续录制、上传或自动保存。"
+          }
+        }
+      }
+    },
+    "Pica measures the distance between boundaries. A span from x = 10 to x = 50 is 40 image pixels. At 2× it measures 20 macOS points. A backing pixel may differ from a physical screen pixel.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pica 计算的是边界之间的距离。从 x = 10 到 x = 50，长度是 40 个图像像素。在 2× 的图像上，这等于 20 pt。用于绘制画面的像素和显示面板的物理像素可能不同。"
+          }
+        }
+      }
+    },
+    "Pin Reference": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "固定为基准"
+          }
+        }
+      }
+    },
+    "Pin reference": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "固定为基准"
+          }
+        }
+      }
+    },
+    "Pixels per CSS px": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "每个 CSS px 对应的像素数"
+          }
+        }
+      }
+    },
+    "Pixels per point": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "每点的像素数"
+          }
+        }
+      }
+    },
+    "Place the endpoints": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "放置端点"
+          }
+        }
+      }
+    },
+    "Point scale is still estimated. Select a scale above to confirm it.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "点与像素的比例仍为估算值。请在上方选择倍率以确认。"
+          }
+        }
+      }
+    },
+    "Points and pixels": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "点与像素"
+          }
+        }
+      }
+    },
+    "Position in the original image. Shift-Command-K copies the pixel color.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "原图坐标。按 ⇧⌘K 可复制该像素的颜色。"
+          }
+        }
+      }
+    },
+    "Precision": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "精度"
+          }
+        }
+      }
+    },
+    "Press Command-S, even in full screen. Choose the images and lines to keep. Each selected image is saved in full, even if you omit a line. Reopen the local set with Command-O. Switch sets in the View menu. Nothing saves automatically.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在小窗、画布或全屏中按 ⌘S，选择要保留的图像和线段。即使不选某条线，它下面的图像内容也会完整保存。按 ⌘O 可重新打开本机测量集。在「显示」菜单中切换测量集。Pica 不会自动保存测量集。"
+          }
+        }
+      }
+    },
+    "Preview a gap. Click or press Return to keep it": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "预览间距，点按或按回车键保留"
+          }
+        }
+      }
+    },
+    "Preview the other axis": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "预览另一个方向的间距"
+          }
+        }
+      }
+    },
+    "Previous Image": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "上一张图像"
+          }
+        }
+      }
+    },
+    "Previous line": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "上一条"
+          }
+        }
+      }
+    },
+    "Quick Capture is off": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "快速截屏未开启"
+          }
+        }
+      }
+    },
+    "Quit Pica": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "退出 Pica"
+          }
+        }
+      }
+    },
+    "Redo": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重做"
+          }
+        }
+      }
+    },
+    "Redo Image Scale": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重做图像比例更改"
+          }
+        }
+      }
+    },
+    "Ref": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "基准"
+          }
+        }
+      }
+    },
+    "Reference": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "基准"
+          }
+        }
+      }
+    },
+    "Reference %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "基准 %@"
+          }
+        }
+      }
+    },
+    "Reference for all other lines": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "其他线段都与此线比较"
+          }
+        }
+      }
+    },
+    "Rename Line": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重命名线段"
+          }
+        }
+      }
+    },
+    "Rename…": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重命名…"
+          }
+        }
+      }
+    },
+    "Reset": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "还原"
+          }
+        }
+      }
+    },
+    "Reset Spacing Study": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重置间距练习"
+          }
+        }
+      }
+    },
+    "Result   %@ px per %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "校准结果   %1$@ px / %2$@"
+          }
+        }
+      }
+    },
+    "Return to Previous App": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "返回上一个 App"
+          }
+        }
+      }
+    },
+    "Return to previous app": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "返回上一个 App"
+          }
+        }
+      }
+    },
+    "Return to the compact meter (⌘1)": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "返回测量小窗（⌘1）"
+          }
+        }
+      }
+    },
+    "Return to the meter (Return)": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "返回测量小窗（回车键）"
+          }
+        }
+      }
+    },
+    "Return to the previous app (Esc)": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "返回上一个 App（Esc）"
+          }
+        }
+      }
+    },
+    "Review all measurements (Return)": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "查看全部测量记录（回车键）"
+          }
+        }
+      }
+    },
+    "Root ems": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "根元素字号"
+          }
+        }
+      }
+    },
+    "Root font": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "根元素字号"
+          }
+        }
+      }
+    },
+    "Root font (CSS px)": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "根元素字号（CSS px）"
+          }
+        }
+      }
+    },
+    "Rounded to the selected precision": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已按所选精度舍入"
+          }
+        }
+      }
+    },
+    "Rounding affects the readout. Tiny differences stay visible. Comparisons and CSV use the original values.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "舍入只影响读数的显示。微小差值仍会显示，比较和导出 CSV 时使用原始数值。"
+          }
+        }
+      }
+    },
+    "Save Measurement Set…": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保存测量集…"
+          }
+        }
+      }
+    },
+    "Save a local copy of this entire image and its scale.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "将完整图像及其比例保存到本机。"
+          }
+        }
+      }
+    },
+    "Save a local measurement set": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "将测量集保存到本机"
+          }
+        }
+      }
+    },
+    "Save this image with its visible measurement lines.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保存这张图像和当前可见的测量线。"
+          }
+        }
+      }
+    },
+    "Saved %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已保存 %@"
+          }
+        }
+      }
+    },
+    "Saved estimate · verify scale": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已保存的估算值 · 请核对比例"
+          }
+        }
+      }
+    },
+    "Saved in Pica": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已在 Pica 中保存"
+          }
+        }
+      }
+    },
+    "Saving set…": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在保存测量集…"
+          }
+        }
+      }
+    },
+    "Scale": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "比例"
+          }
+        }
+      }
+    },
+    "Scale %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "比例 %@"
+          }
+        }
+      }
+    },
+    "Section": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "章节"
+          }
+        }
+      }
+    },
+    "Select a line to fine-tune either end.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "选中一条线即可微调两端。"
+          }
+        }
+      }
+    },
+    "Select at least one image to save.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请至少选择一张要保存的图像。"
+          }
+        }
+      }
+    },
+    "Set Target Length…": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "设定目标长度…"
+          }
+        }
+      }
+    },
+    "Set Target…": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "设定目标值…"
+          }
+        }
+      }
+    },
+    "Set manually": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "手动设置"
+          }
+        }
+      }
+    },
+    "Settings…": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "设置…"
+          }
+        }
+      }
+    },
+    "Share measurements": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "分享测量结果"
+          }
+        }
+      }
+    },
+    "Shortcut unavailable. Use the menu bar ruler.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "快捷键不可用，请使用菜单栏中的尺子。"
+          }
+        }
+      }
+    },
+    "Shortcuts": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "快捷键"
+          }
+        }
+      }
+    },
+    "Show %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "显示%@"
+          }
+        }
+      }
+    },
+    "Show Coordinate Rulers": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "显示坐标标尺"
+          }
+        }
+      }
+    },
+    "Show Inspector": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "显示检查器"
+          }
+        }
+      }
+    },
+    "Show Labels": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "显示标注"
+          }
+        }
+      }
+    },
+    "Show Loupe": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "显示放大镜"
+          }
+        }
+      }
+    },
+    "Show Me": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自动测量"
+          }
+        }
+      }
+    },
+    "Show Pica": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "显示 Pica"
+          }
+        }
+      }
+    },
+    "Show Trailing Zeros": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保留末尾的零"
+          }
+        }
+      }
+    },
+    "Show compact meter or expand to compare": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "显示测量小窗或展开比较"
+          }
+        }
+      }
+    },
+    "Show coordinate rulers": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "显示坐标标尺"
+          }
+        }
+      }
+    },
+    "Show line %@, difference %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "显示线段 %1$@，差值 %2$@"
+          }
+        }
+      }
+    },
+    "Show loupe (L)": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "显示放大镜（L）"
+          }
+        }
+      }
+    },
+    "Show measurement labels": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "显示测量标注"
+          }
+        }
+      }
+    },
+    "Show or hide measurements (⌥⌘I)": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "显示或隐藏测量记录（⌥⌘I）"
+          }
+        }
+      }
+    },
+    "Show pixel loupe": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "显示像素放大镜"
+          }
+        }
+      }
+    },
+    "Show the canvas and compare measurements (⌘2)": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "展开画布并比较测量结果（⌘2）"
+          }
+        }
+      }
+    },
+    "Show the pixel loupe (L)": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "显示像素放大镜（L）"
+          }
+        }
+      }
+    },
+    "Show trailing zeros": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保留末尾的零"
+          }
+        }
+      }
+    },
+    "Snap": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "吸附"
+          }
+        }
+      }
+    },
+    "Snap (S). Hold Option to measure freely.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "吸附（S）。按住 Option 可自由测量。"
+          }
+        }
+      }
+    },
+    "Snap distance": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "吸附距离"
+          }
+        }
+      }
+    },
+    "Snap to Edges and Midpoints": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "吸附到边缘和中点"
+          }
+        }
+      }
+    },
+    "Snap to edges and midpoints": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "吸附到边缘和中点"
+          }
+        }
+      }
+    },
+    "Snap to edges and midpoints (S). Hold Option to measure freely.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "吸附到边缘和中点（S）。按住 Option 可自由测量。"
+          }
+        }
+      }
+    },
+    "Snap to edges and midpoints (S). Hold Option to pause or G to measure a gap.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "吸附到边缘和中点（S）。按住 Option 暂停吸附，按住 G 测量间距。"
+          }
+        }
+      }
+    },
+    "Space drag": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "空格键拖动"
+          }
+        }
+      }
+    },
+    "Spacing Study": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "间距练习"
+          }
+        }
+      }
+    },
+    "Spacing study": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "间距练习"
+          }
+        }
+      }
+    },
+    "Start": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "起点"
+          }
+        }
+      }
+    },
+    "Start a new line on an existing handle": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "从已有的端点开始画另一条线"
+          }
+        }
+      }
+    },
+    "Start at Midpoint": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "从中点开始"
+          }
+        }
+      }
+    },
+    "Start at the selected midpoint": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "从所选线段的中点开始"
+          }
+        }
+      }
+    },
+    "Start in the meter": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "从小窗开始"
+          }
+        }
+      }
+    },
+    "Start point": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "起点"
+          }
+        }
+      }
+    },
+    "Straighten nearly horizontal or vertical lines": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自动拉直接近水平或垂直的线段"
+          }
+        }
+      }
+    },
+    "Switch the active endpoint": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "切换当前端点"
+          }
+        }
+      }
+    },
+    "Switch views": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "切换视图"
+          }
+        }
+      }
+    },
+    "Target Length": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "目标长度"
+          }
+        }
+      }
+    },
+    "Target type": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "目标类型"
+          }
+        }
+      }
+    },
+    "Temporarily disable snapping": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "暂停吸附"
+          }
+        }
+      }
+    },
+    "The detector looks for local color changes, including ink and shadows. Approach a letter from the empty side. Past a thin stroke you may pick up its far edge. Inspect faint or softened edges in the loupe. The color is the sRGB cell below and right of the crosshair, clamped at the border.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pica 会检测局部颜色变化，包括文字笔画和阴影。从空白一侧靠近文字。越过细笔画后，可能会吸附到笔画的另一侧。用放大镜检查较淡或模糊的边缘。颜色取自十字线右下方的 sRGB 像素，超出边界时取最靠近的像素。"
+          }
+        }
+      }
+    },
+    "The display changed size during capture. Capture it again so Pica can verify its scale.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "截屏期间显示器尺寸发生了变化。请重新截屏以核对比例。"
+          }
+        }
+      }
+    },
+    "The image exceeds 40 megapixels. Crop it before importing to keep the original pixels intact.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "图像超过 4000 万像素。请先裁剪再导入，以免改变原始像素。"
+          }
+        }
+      }
+    },
+    "The lower inset is 1 px wider. At %@, that’s %@.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下方缩进多了 1 px，在 %1$@ 下相当于 %2$@。"
+          }
+        }
+      }
+    },
+    "The open images are using the 384 MB workspace budget. Close an old image from the source menu, then try again.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已打开的图像占满了 384 MB 工作区。请从图像菜单关闭一张图像，然后重试。"
+          }
+        }
+      }
+    },
+    "The origin is at the top left. Angles are clockwise from the right. Length is the square root of Δx² + Δy². A midpoint can lie between pixels.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "原点在左上角。角度从水平向右开始，顺时针计算。长度等于 Δx² 与 Δy² 之和的平方根。中点可以落在像素之间。"
+          }
+        }
+      }
+    },
+    "The selected display is no longer available.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "所选显示器已不可用。"
+          }
+        }
+      }
+    },
+    "The selected images have no lines.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "所选图像上暂无线段。"
+          }
+        }
+      }
+    },
+    "There is not enough memory for this image. Close another image and try again.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "内存不足，无法打开这张图像。请关闭另一张图像后重试。"
+          }
+        }
+      }
+    },
+    "This image could not be read. Try a PNG, JPEG, TIFF or HEIC file.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法读取图像。请尝试 PNG、JPEG、TIFF 或 HEIC 文件。"
+          }
+        }
+      }
+    },
+    "This measurement set is incomplete or damaged.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "测量集不完整或已损坏。"
+          }
+        }
+      }
+    },
+    "This measurement set requires a newer version of Pica.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请使用更新版本的 Pica 打开这个测量集。"
+          }
+        }
+      }
+    },
+    "This releases the images in this set. Any changes since your last save will be lost.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "将从内存中移除这组图像。上次保存后的更改会丢失。"
+          }
+        }
+      }
+    },
+    "This removes the image and its lines from Pica. Your original file stays untouched.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "将从 Pica 中移除这张图像和相关线段。原始文件会保留。"
+          }
+        }
+      }
+    },
+    "This result uses an estimated image scale for line %@.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这项结果使用了线段 %@ 所在图像的估算比例。"
+          }
+        }
+      }
+    },
+    "This set is too large to open. Try saving fewer images in one set.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "测量集太大，无法打开。请尝试分批保存图像。"
+          }
+        }
+      }
+    },
+    "This unit needs calibration.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "使用此单位前需要校准。"
+          }
+        }
+      }
+    },
+    "Toggle snapping, the loupe or labels": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "切换吸附、放大镜或标注"
+          }
+        }
+      }
+    },
+    "Try Again": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "再试一次"
+          }
+        }
+      }
+    },
+    "Try the spacing study": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "试试间距练习"
+          }
+        }
+      }
+    },
+    "Try the system picker, or open a screenshot with Command-O.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请尝试使用系统选择器，或按 ⌘O 打开截图。"
+          }
+        }
+      }
+    },
+    "Turn Off Snap": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "关闭吸附"
+          }
+        }
+      }
+    },
+    "Turn On Snap": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "开启吸附"
+          }
+        }
+      }
+    },
+    "Uncalibrated": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未校准"
+          }
+        }
+      }
+    },
+    "Undo": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "撤销"
+          }
+        }
+      }
+    },
+    "Undo Image Scale": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "撤销图像比例更改"
+          }
+        }
+      }
+    },
+    "Undo or redo": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "撤销或重做"
+          }
+        }
+      }
+    },
+    "Unit": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "单位"
+          }
+        }
+      }
+    },
+    "Unit and precision": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "单位与精度"
+          }
+        }
+      }
+    },
+    "Units, precision and calibration (U)": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "单位、精度与校准（U）"
+          }
+        }
+      }
+    },
+    "Units, precision and image scale": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "单位、精度与图像比例"
+          }
+        }
+      }
+    },
+    "Unpin Reference": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "取消固定基准"
+          }
+        }
+      }
+    },
+    "Unpin reference": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "取消固定基准"
+          }
+        }
+      }
+    },
+    "Unpin reference (R)": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "取消固定基准（R）"
+          }
+        }
+      }
+    },
+    "Untitled": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未命名"
+          }
+        }
+      }
+    },
+    "Upper inset": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "上方缩进"
+          }
+        }
+      }
+    },
+    "Use %@ as Reference": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "以 %@ 为基准"
+          }
+        }
+      }
+    },
+    "Use %@ as reference": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "以 %@ 为基准"
+          }
+        }
+      }
+    },
+    "Use Command-2 for the full canvas and comparisons. Choose Meter or press Command-1 to return to the same line.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "按 ⌘2 展开画布，比较多条测量记录。点按「小窗」或按 ⌘1，回到刚才选中的线。"
+          }
+        }
+      }
+    },
+    "Use Line %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "使用线段 %@"
+          }
+        }
+      }
+    },
+    "Use Selected as Reference": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "以所选线段为基准"
+          }
+        }
+      }
+    },
+    "Use a known length if the image was scaled.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "如果图像经过缩放，请用已知长度校准。"
+          }
+        }
+      }
+    },
+    "Use a positive value from 0.000001 to 1,000,000.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请输入 0.000001 到 1,000,000 之间的正数。"
+          }
+        }
+      }
+    },
+    "Use as Reference": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "设为基准"
+          }
+        }
+      }
+    },
+    "Use as reference": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "设为基准"
+          }
+        }
+      }
+    },
+    "Use as reference (R)": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "设为基准（R）"
+          }
+        }
+      }
+    },
+    "Use edge detection to measure both insets": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自动识别边缘并测量两处缩进"
+          }
+        }
+      }
+    },
+    "Use the macOS picker to choose what to share this time.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "使用 macOS 选择器指定本次要共享的内容。"
+          }
+        }
+      }
+    },
+    "Verify %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "核对 %@"
+          }
+        }
+      }
+    },
+    "Verify %@…": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "核对 %@…"
+          }
+        }
+      }
+    },
+    "Verify Scale…": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "核对比例…"
+          }
+        }
+      }
+    },
+    "Verify image scale for line %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "核对线段 %@ 所在图像的比例"
+          }
+        }
+      }
+    },
+    "Verify scale for %@…": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "核对 %@ 的比例…"
+          }
+        }
+      }
+    },
+    "Verify…": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "核对…"
+          }
+        }
+      }
+    },
+    "Vertical": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "垂直"
+          }
+        }
+      }
+    },
+    "Vertical gap": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "垂直间距"
+          }
+        }
+      }
+    },
+    "Visible edges": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "看得见的边缘"
+          }
+        }
+      }
+    },
+    "Waiting for capture…": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在等待截屏…"
+          }
+        }
+      }
+    },
+    "Web": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "网页"
+          }
+        }
+      }
+    },
+    "Web units": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "网页单位"
+          }
+        }
+      }
+    },
+    "Why a page can measure 17.2 CSS px": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "为什么网页上的宽度可能是 17.2 CSS px"
+          }
+        }
+      }
+    },
+    "Width": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "宽度"
+          }
+        }
+      }
+    },
+    "Window": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "窗口"
+          }
+        }
+      }
+    },
+    "Zoom In": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "放大"
+          }
+        }
+      }
+    },
+    "Zoom Out": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "缩小"
+          }
+        }
+      }
+    },
+    "Zoom in": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "放大"
+          }
+        }
+      }
+    },
+    "Zoom in (⌘+)": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "放大（⌘+）"
+          }
+        }
+      }
+    },
+    "Zoom out": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "缩小"
+          }
+        }
+      }
+    },
+    "Zoom out (⌘−)": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "缩小（⌘−）"
+          }
+        }
+      }
+    },
+    "Zoom to Line": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "放大至所选线段"
+          }
+        }
+      }
+    },
+    "down": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下"
+          }
+        }
+      }
+    },
+    "end": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "终点"
+          }
+        }
+      }
+    },
+    "image px/in": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "图像像素/英寸"
+          }
+        }
+      }
+    },
+    "left": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "左"
+          }
+        }
+      }
+    },
+    "macOS did not provide a reliable scale for this image. Try another capture or import a screenshot.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS 未能提供可靠的图像比例。请重新截屏或导入截图。"
+          }
+        }
+      }
+    },
+    "macOS points": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS 点"
+          }
+        }
+      }
+    },
+    "right": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "右"
+          }
+        }
+      }
+    },
+    "start": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "起点"
+          }
+        }
+      }
+    },
+    "up": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "上"
+          }
+        }
+      }
+    },
+    "vs %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "相对 %@"
+          }
+        }
+      }
+    },
+    "Δ Prev.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "较上一条"
+          }
+        }
+      }
+    },
+    "Δ Target": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "较目标值"
+          }
+        }
+      }
+    },
+    "Δ vs %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "相对 %@"
+          }
+        }
+      }
+    },
+    "⇧ / ⌥ arrows": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "⇧ / ⌥ 方向键"
+          }
+        }
+      }
+    },
+    "⌘ drag": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "⌘ 拖动"
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

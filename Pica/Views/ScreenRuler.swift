@@ -29,6 +29,7 @@ struct ScreenRuler: View {
         }
         .coordinateSpace(name: "ruler")
         .ignoresSafeArea()
+        .environment(\.locale, model.text.locale)
     }
 
     private var controls: some View {
@@ -45,7 +46,7 @@ struct ScreenRuler: View {
                     Text(selected.tag + "   " + model.lengthText(selected))
                         .font(.system(size: 14, weight: .semibold)).monospacedDigit()
                     if let comparison {
-                        Text("vs " + comparison.reference + "   " + model.differenceText(comparison.difference, for: selected))
+                        Text(model.text("vs %@", comparison.reference) + "   " + model.differenceText(comparison.difference, for: selected))
                             .font(.callout).monospacedDigit().foregroundStyle(.secondary)
                     } else if model.board.current.estimatesScale(for: model.unit) {
                         Text("Estimated scale").font(.caption).foregroundStyle(.secondary)
@@ -61,7 +62,7 @@ struct ScreenRuler: View {
                 Button { model.board.toggleReference(selected.id) } label: {
                     symbol(model.board.journal.fixedID == selected.id ? "pin.fill" : "pin")
                 }
-                .accessibilityLabel(model.board.journal.fixedID == selected.id ? "Unpin Reference" : "Pin Reference")
+                .accessibilityLabel(model.text(model.board.journal.fixedID == selected.id ? "Unpin Reference" : "Pin Reference"))
                 .help("Use as reference (R)")
                 Button { model.copy(.value) } label: { symbol("doc.on.doc") }
                     .accessibilityLabel("Copy Length")
@@ -159,8 +160,8 @@ private struct ScreenLineActions: View {
             Button { if let line { model.board.toggleReference(line.id) } } label: {
                 Image(systemName: pinned ? "pin.fill" : "pin")
             }
-            .accessibilityLabel(pinned ? "Unpin reference" : "Pin reference")
-            .help(pinned ? "Unpin reference (R)" : "Use as reference (R)")
+            .accessibilityLabel(model.text(pinned ? "Unpin reference" : "Pin reference"))
+            .help(model.text(pinned ? "Unpin reference (R)" : "Use as reference (R)"))
             Button { model.copy(.value) } label: { Image(systemName: "doc.on.doc") }
                 .accessibilityLabel("Copy length").help("Copy length (⌘C)")
         }
@@ -187,10 +188,10 @@ private struct ScreenMeterValues: View {
             }
             VStack(alignment: .leading, spacing: 5) {
                 HStack {
-                    Text(sample.activity).font(.headline)
+                    Text(model.text.activity(sample, in: model.board)).font(.headline)
                     Spacer(minLength: 2)
                     if let hit {
-                        Text(raster.hex(at: hit.point))
+                        Text(model.text.color(raster.hex(at: hit.point)))
                             .font(.system(.caption, design: .monospaced)).foregroundStyle(.secondary)
                     }
                 }
@@ -206,11 +207,11 @@ private struct ScreenMeterValues: View {
                 .frame(height: 31)
                 if let reading {
                     if let delta = sample.comparison {
-                        Text(reading.tag + "   " + model.differenceText(delta.difference, for: reading) + " vs " + delta.reference)
+                        Text(reading.tag + "   " + model.text("%@ vs %@", model.differenceText(delta.difference, for: reading), delta.reference))
                     } else if reading.id == model.board.journal.fixedID {
-                        Label("Reference " + reading.tag, systemImage: "pin.fill")
+                        Label(model.text("Reference %@", reading.tag), systemImage: "pin.fill")
                     } else {
-                        Text(reading.title == sample.activity ? "Line " + reading.tag : reading.title)
+                        Text(reading.title == sample.activity ? model.text("Line %@", reading.tag) : model.title(reading))
                     }
                 } else { Text("Drag or hold G for gaps") }
                 if let point = sample.point {
@@ -243,7 +244,7 @@ private struct ToolSwitch: ToggleStyle {
                 }
                 .contentShape(.circle)
         }
-        .accessibilityValue(configuration.isOn ? "On" : "Off")
+        .accessibilityValue(configuration.isOn ? Text("On") : Text("Off"))
         .accessibilityAddTraits(configuration.isOn ? .isSelected : [])
     }
 }

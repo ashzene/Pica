@@ -96,7 +96,7 @@ struct CalibrationEditor: View {
         VStack(alignment: .leading, spacing: 0) {
             VStack(alignment: .leading, spacing: 4) {
                 Text("Image Scale").font(.title2.bold())
-                Text(model.calibrationPicture.name + "  ·  " + model.calibrationPicture.sizeLabel)
+                Text(model.text.pictureName(model.calibrationPicture) + "  ·  " + model.calibrationPicture.sizeLabel)
                     .font(.callout).foregroundStyle(.secondary).lineLimit(1)
             }.padding(.horizontal, 20).padding(.top, 20)
             Form {
@@ -113,7 +113,7 @@ struct CalibrationEditor: View {
                         Text("Point scale is still estimated. Select a scale above to confirm it.")
                             .font(.callout).foregroundStyle(.secondary)
                     } else {
-                        Text(model.calibrationPicture.scaleHint + ". A 2× image has two pixels per point.")
+                        Text(model.text("%@. A 2× image has two pixels per point.", model.text(model.calibrationPicture.scaleHint)))
                             .font(.callout).foregroundStyle(.secondary)
                     }
                 }
@@ -127,9 +127,9 @@ struct CalibrationEditor: View {
                         field("Page scale", $entry.zoom)
                     }
                     LabeledContent("Root font (CSS px)") { field("Root font", $entry.font) }
-                    Text("1 CSS px = " + Readout.number(scale?.pixelsPerCSSPixel, digits: 6)
-                         + " image px. One image pixel spans "
-                         + Readout.length(scale?.convert(1, to: .css), unit: .css, digits: 6) + ".")
+                    Text(model.text("1 CSS px = %@ image px. One image pixel spans %@.",
+                                    Readout.number(scale?.pixelsPerCSSPixel, digits: 6),
+                                    Readout.length(scale?.convert(1, to: .css), unit: .css, digits: 6)))
                         .font(.callout).foregroundStyle(.secondary)
                 }
                 Section("Physical length") {
@@ -141,7 +141,7 @@ struct CalibrationEditor: View {
             if let item = model.calibrationReading {
                 Divider()
                 VStack(alignment: .leading, spacing: 6) {
-                    Text("Calibrate using line " + item.tag).font(.headline)
+                    Text(model.text("Calibrate using line %@", item.tag)).font(.headline)
                     HStack {
                         Text(Readout.number(item.line.length, digits: 6) + " px =").monospacedDigit().lineLimit(1)
                         TextField("Known length (optional)", text: $entry.known)
@@ -160,12 +160,12 @@ struct CalibrationEditor: View {
                 } else if missingLength {
                     Text("Enter a known length or image PPI.").foregroundStyle(.secondary)
                 } else if !entry.known.isEmpty, let scale, let factor = scale.pixelsPerUnit(entry.knownUnit) {
-                    Text("Result   " + Readout.number(factor, digits: 6) + " px per " + entry.knownUnit.rawValue)
+                    Text(model.text("Result   %@ px per %@", Readout.number(factor, digits: 6), entry.knownUnit.rawValue))
                         .monospacedDigit().foregroundStyle(.secondary)
                 }
                 Spacer()
                 Button("Cancel") { dismiss() }.keyboardShortcut(.cancelAction)
-                Button(confirmingEstimate ? "Confirm Scale" : "Done") {
+                Button(model.text(confirmingEstimate ? "Confirm Scale" : "Done")) {
                     guard let scale else { return }
                     model.applyCalibration(scale, confirmingPoints: confirmsPoints)
                     dismiss()
@@ -177,7 +177,7 @@ struct CalibrationEditor: View {
     }
 
     private func field(_ name: String, _ value: Binding<String>, width: CGFloat = 95) -> some View {
-        TextField(name, text: value, prompt: Text(name))
+        TextField(model.text(name), text: value, prompt: Text(model.text(name)))
             .labelsHidden().textFieldStyle(.roundedBorder)
             .frame(width: width).multilineTextAlignment(.trailing)
     }
@@ -189,7 +189,7 @@ struct RenameEditor: View {
     @State private var name: String
     init(model: RulerModel) {
         self.model = model
-        _name = State(initialValue: model.board.selected?.name ?? "")
+        _name = State(initialValue: model.board.selected.map(model.nameForEditing) ?? "")
     }
     var body: some View {
         VStack(alignment: .leading, spacing: 13) {
@@ -199,7 +199,10 @@ struct RenameEditor: View {
                 Spacer()
                 Button("Cancel") { dismiss() }.keyboardShortcut(.cancelAction)
                 Button("Done") {
-                    if let selected = model.board.selected { model.board.change { $0.rename(selected.id, name: name) } }
+                    if let selected = model.board.selected {
+                        let stored = model.storedName(name, for: selected)
+                        model.board.change { $0.rename(selected.id, name: stored) }
+                    }
                     dismiss()
                 }.keyboardShortcut(.defaultAction)
             }
@@ -241,13 +244,13 @@ struct TargetEditor: View {
                 Text("One length").tag(false)
                 Text("By axis").tag(true)
             }.pickerStyle(.segmented).labelsHidden()
-            Text(byAxis ? "Compare horizontal and vertical gaps separately. Diagonals keep their length without a target."
-                 : "Compare every line with a fixed length, even when you change the display unit.")
+            Text(model.text(byAxis ? "Compare horizontal and vertical gaps separately. Diagonals keep their length without a target."
+                 : "Compare every line with a fixed length, even when you change the display unit."))
                 .foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             HStack(alignment: .bottom, spacing: 10) {
                 VStack(alignment: .leading, spacing: 5) {
                     if byAxis { Label("Horizontal", systemImage: "arrow.left.and.right").font(.callout) }
-                    TextField(byAxis ? "Width" : "Length", text: $entry).focused($editing)
+                    TextField(model.text(byAxis ? "Width" : "Length"), text: $entry).focused($editing)
                 }
                 if byAxis {
                     VStack(alignment: .leading, spacing: 5) {
@@ -260,7 +263,7 @@ struct TargetEditor: View {
                 }.labelsHidden().frame(width: 92)
             }.controlSize(.large)
             if let selected = model.board.selected, let value = model.board.length(selected, in: unit) {
-                Button("Use Line " + selected.tag + "  ·  " + model.display(value, in: unit)) {
+                Button(model.text("Use Line %@", selected.tag) + "  ·  " + model.display(value, in: unit)) {
                     if byAxis && selected.line.dx == 0 { vertical = Input.exact(value) }
                     else { entry = Input.exact(value) }
                 }
@@ -274,8 +277,8 @@ struct TargetEditor: View {
             } else if let target, let line = model.board.selected, let amount = target.amount(for: line.line),
                       let value = model.board.current.calibration.convert(line.line.length, to: unit) {
                 let delta = Readout.delta(value, amount)
-                Text(delta == 0 ? line.tag + " matches the target." :
-                     line.tag + " is " + model.display(delta, in: unit, signed: true) + " from the target.")
+                Text(delta == 0 ? model.text("%@ matches the target.", line.tag) :
+                     model.text("%@ is %@ from the target.", line.tag, model.display(delta, in: unit, signed: true)))
                     .font(.callout).monospacedDigit()
             } else if !entry.isEmpty && (!byAxis || !vertical.isEmpty) && target == nil {
                 Text("Use a positive value from 0.000001 to 1,000,000.").font(.callout).foregroundStyle(.red)

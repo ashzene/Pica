@@ -62,7 +62,7 @@ import XCTest
         XCTAssertEqual(response.pictures.map(\.raster.width), [20,20])
         XCTAssertEqual(response.failures.count, 2)
         XCTAssertTrue(response.failures[1].contains("384 MB"))
-        let model = RulerModel()
+        let model = RulerModel(preferredLanguages: ["en"])
         model.enqueue(input)
         try await finish(model)
         XCTAssertEqual(model.personal?.pictures.count, 3)

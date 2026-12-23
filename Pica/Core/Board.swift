@@ -5,11 +5,13 @@ struct Picture: Identifiable, Sendable {
     enum Kind: Sendable { case practice, file, capture }
     let id = UUID()
     var name: String
-    let raster: Raster
+    fileprivate(set) var raster: Raster
     let kind: Kind
     var calibration: Calibration
     var scaleHint: String
     var verified = false
+    var hasGeneratedName = false
+    var usesSystemName: Bool { kind == .capture || hasGeneratedName }
     var needsScaleCheck: Bool { kind == .file && !verified }
 
     struct Scale: Equatable {
@@ -45,6 +47,7 @@ struct Picture: Identifiable, Sendable {
 final class Board: Identifiable {
     let id = UUID()
     var title = "Untitled"
+    private(set) var hasFileName = false
     var savedUnit = RulerUnit.point
     nonisolated static let imageBudget = 384 * 1024 * 1024
     var pictureIndex: Int { pictures.firstIndex { $0.id == currentID } ?? 0 }
@@ -75,6 +78,7 @@ final class Board: Identifiable {
 
     init(_ set: MeasurementSet, title: String) {
         self.title = title
+        hasFileName = true
         pictures = set.pictures
         currentID = set.currentID
         journal = set.journal
@@ -83,6 +87,13 @@ final class Board: Identifiable {
     }
 
     func picture(_ id: UUID) -> Picture? { pictures.first { $0.id == id } }
+    /// Only the app's own generated practice artwork is translated. Keep
+    /// the image identity, selection, undo stack, targets and original grid.
+    func translateStudy(_ raster: Raster) {
+        guard pictures.count == 1, pictures[0].kind == .practice,
+              pictures[0].raster.size == raster.size else { return }
+        pictures[0].raster = raster
+    }
     func scale(_ id: UUID) -> Calibration? { picture(id)?.calibration }
 
     func updateScale(_ calibration: Calibration, for source: UUID? = nil, confirmingPoints: Bool = true) {
@@ -200,9 +211,9 @@ final class Board: Identifiable {
         journal = next
     }
 
-    func add(_ line: Segment, name: String = "") {
+    func add(_ line: Segment, name: String = "", studyLabel: Bool = false) {
         let id = currentID
-        change { $0.add(line, source: id, name: name) }
+        change { $0.add(line, source: id, name: name, studyLabel: studyLabel) }
         activeEnd = .end
     }
 

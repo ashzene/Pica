@@ -18,18 +18,22 @@ enum ImageRequest: Sendable {
 
     func read(remaining: Int) throws -> Picture {
         let image: ImportedImage
+        let fromClipboard: Bool
         switch self {
         case .file(let url):
+            fromClipboard = false
             guard url.isFileURL else { throw PictureError.invalid }
             let scoped = url.startAccessingSecurityScopedResource()
             defer { if scoped { url.stopAccessingSecurityScopedResource() } }
             let data = try Data(contentsOf: url, options: [.mappedIfSafe])
             image = try ImportedImage.decode(data, name: name, remaining: remaining)
         case .clipboard(let data):
+            fromClipboard = true
             image = try ImportedImage.decode(data, name: name, remaining: remaining)
         }
         return Picture(name: name, raster: image.raster, kind: .file,
-                       calibration: Calibration(pixelsPerPoint: image.scale), scaleHint: image.scaleHint)
+                       calibration: Calibration(pixelsPerPoint: image.scale), scaleHint: image.scaleHint,
+                       hasGeneratedName: fromClipboard)
     }
 }
 
@@ -39,7 +43,7 @@ struct ImageBatch: Sendable {
     var sets: [(MeasurementSet, String)] = []
     var failures: [String] = []
 
-    init(_ requests: [ImageRequest], remaining: Int) {
+    init(_ requests: [ImageRequest], remaining: Int, text: AppText = .english) {
         var limit = remaining
         for request in requests {
             do {
@@ -53,7 +57,9 @@ struct ImageBatch: Sendable {
                 pictures.append(picture)
                 limit -= picture.raster.byteCount
             } catch {
-                failures.append(request.name + " — " + error.localizedDescription)
+                let name: String
+                if case .clipboard = request { name = text("Clipboard") } else { name = request.name }
+                failures.append(name + " — " + text.errorMessage(error))
             }
         }
     }
@@ -67,7 +73,7 @@ extension RulerModel {
         panel.allowedContentTypes = [.image, .picaSet]
         panel.allowsMultipleSelection = true
         panel.canChooseDirectories = false
-        panel.message = "Choose original images or Pica measurement sets."
+        panel.message = text("Choose original images or Pica measurement sets.")
         if panel.runModal() == .OK { load(files: panel.urls) }
     }
 
@@ -83,7 +89,7 @@ extension RulerModel {
         } else if let data = pasteboard.data(forType: .png) ?? pasteboard.data(forType: .tiff) {
             enqueue([.clipboard(data)])
         } else {
-            notice = Notice(title: "No image found", message: "Copy a screenshot or image files, then paste here.")
+            notice = Notice(title: text("No image found"), message: text("Copy a screenshot or image files, then paste here."))
         }
     }
 
@@ -102,8 +108,8 @@ extension RulerModel {
             while !incoming.isEmpty {
                 let batch = incoming
                 incoming.removeAll()
-                let response = await Task.detached(priority: .userInitiated) { [remaining] in
-                    ImageBatch(batch, remaining: remaining)
+                let response = await Task.detached(priority: .userInitiated) { [remaining, text] in
+                    ImageBatch(batch, remaining: remaining, text: text)
                 }.value
                 pictures += response.pictures
                 documents += response.sets
@@ -119,20 +125,21 @@ extension RulerModel {
             if !documents.isEmpty {
                 showMain()
                 let count = board.journal.readings.count
-                let summary = count == 1 ? "1 measurement" : "\(count) measurements"
-                announce("Opened " + board.title + "  ·  " + summary)
+                let summary = text(count == 1 ? "%@ measurement" : "%@ measurements", String(count))
+                announce(text("Opened %@  ·  %@", board.title, summary))
             } else if let first = added.first {
                 showMain()
                 if failures.isEmpty {
-                    announce(added.count > 1 ? "Opened \(added.count) images  ·  Switch with ⌘[ and ⌘]"
-                             : "Image scale " + first.densityLabel + " · Change in Scale")
+                    announce(added.count > 1 ? text("Opened %@ images  ·  Switch with ⌘[ and ⌘]", String(added.count))
+                             : text("Image scale %@ · Change in Scale", first.densityLabel))
                 }
             }
             if !failures.isEmpty {
                 let summary = failures.prefix(3).joined(separator: "\n\n")
-                let more = failures.count > 3 ? "\n\nAnd \(failures.count - 3) more." : ""
+                let more = failures.count > 3 ? "\n\n" + text("And %@ more.", String(failures.count - 3)) : ""
                 let count = added.count + documents.count
-                let title = count == 0 ? "Couldn’t open files" : "Opened \(count) of \(count + failures.count) files"
+                let title = count == 0 ? text("Couldn’t open files") :
+                    text("Opened %@ of %@ files", String(count), String(count + failures.count))
                 notice = Notice(title: title, message: summary + more)
             }
         }

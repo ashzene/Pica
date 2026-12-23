@@ -32,20 +32,20 @@ struct Inspector: View {
         VStack(alignment: .leading, spacing: 10) {
             HStack {
                 if let item {
-                    Text(item.name.isEmpty ? item.title : item.tag + "   " + item.name)
-                        .font(.headline).lineLimit(1).help(item.title)
+                    Text((item.name.isEmpty ? "" : item.tag + "   ") + model.title(item))
+                        .font(.headline).lineLimit(1).help(model.title(item))
                     if item.id == board.journal.fixedID {
                         Image(systemName: "pin.fill").accessibilityLabel("Fixed reference").help("Fixed reference")
                     }
                 } else { Text("Length").font(.headline) }
                 Spacer(minLength: 4)
                 if let item, let estimated = board.scaleToVerify(for: item, in: model.unit) {
-                    Button(estimated.source == item.source ? "Verify Scale…" : "Verify " + estimated.tag + "…") {
+                    Button(estimated.source == item.source ? model.text("Verify Scale…") : model.text("Verify %@…", estimated.tag)) {
                         model.verifyScale(for: estimated)
                     }
                     .buttonStyle(.link).font(.callout).fixedSize()
-                    .help("This result uses an estimated image scale for line " + estimated.tag + ".")
-                    .accessibilityLabel("Verify image scale for line " + estimated.tag)
+                    .help(model.text("This result uses an estimated image scale for line %@.", estimated.tag))
+                    .accessibilityLabel(model.text("Verify image scale for line %@", estimated.tag))
                 }
                 Button { model.copy(.value) } label: { Image(systemName: "doc.on.doc") }
                     .buttonStyle(.borderless)
@@ -63,7 +63,7 @@ struct Inspector: View {
                 .menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize().accessibilityLabel("Line actions")
             }
             if scale.pixelsPerUnit(model.unit) == nil {
-                Button("Calibrate " + model.unit.rawValue + "…") { model.sheet = .calibration }
+                Button(model.text("Calibrate %@…", model.unit.rawValue)) { model.sheet = .calibration }
                     .controlSize(.large)
                     .frame(minHeight: 42)
             } else {
@@ -76,12 +76,12 @@ struct Inspector: View {
             } else if let item, board.journal.reference(for: item.id) != nil || board.journal.target != nil {
                 Button("Calibrate to compare…") { model.calibrateToCompare(item) }.buttonStyle(.link)
             } else {
-                Text(summaryHint).foregroundStyle(.secondary).lineLimit(2)
+                Text(model.text(summaryHint)).foregroundStyle(.secondary).lineLimit(2)
             }
             HStack(alignment: .top, spacing: 10) {
                 metric("Δx", item.flatMap { scale.convert($0.line.dx, to: model.unit) })
                 metric("Δy", item.flatMap { scale.convert($0.line.dy, to: model.unit) })
-                metric("Angle", item?.line.angle, suffix: "°")
+                metric(model.text("Angle"), item?.line.angle, suffix: "°")
             }
             .padding(.top, 3)
         }
@@ -94,7 +94,7 @@ struct Inspector: View {
         let measure = HStack(alignment: .firstTextBaseline, spacing: 6) {
             if rounded || estimated {
                 Text("≈").font(.title2).foregroundStyle(.secondary)
-                    .help(estimated ? "Based on an estimated image scale" : "Rounded to the selected precision")
+                    .help(model.text(estimated ? "Based on an estimated image scale" : "Rounded to the selected precision"))
             }
             Text(model.number(value))
                 .font(.system(size: 36, weight: .medium)).monospacedDigit()
@@ -115,8 +115,8 @@ struct Inspector: View {
             if let item, model.unit != .pixel {
                 let source = Text(model.coordinate(item.line.length) + " px")
                     .monospacedDigit().font(.callout).foregroundStyle(.secondary).fixedSize()
-                    .help("Original length. One image pixel spans " +
-                          Readout.length(scale.convert(1, to: model.unit), unit: model.unit, digits: 6) + ".")
+                    .help(model.text("Original length. One image pixel spans %@.",
+                                     Readout.length(scale.convert(1, to: model.unit), unit: model.unit, digits: 6)))
                 HStack(alignment: .firstTextBaseline) { measure.fixedSize(); Spacer(minLength: 8); source }
                 VStack(alignment: .leading, spacing: 2) { measure; source }
             } else { measure }
@@ -127,13 +127,22 @@ struct Inspector: View {
 
     private func difference(_ comparison: Comparison, for line: Reading) -> some View {
         let delta = Text(model.differenceText(comparison.difference, for: line)).fontWeight(.semibold)
-        let reference = Text("vs " + comparison.reference).foregroundStyle(.secondary)
+        let reference = Text(model.text("vs %@", comparison.reference)).foregroundStyle(.secondary)
+        let parts = Group {
+            if model.resolvedLanguage == .simplifiedChinese {
+                reference
+                delta
+            } else {
+                delta
+                reference
+            }
+        }
         return ViewThatFits(in: .horizontal) {
             if let percent = comparison.percentage {
                 let proportion = Text("(" + model.number(percent, signed: true) + "%)").foregroundStyle(.secondary)
-                HStack(spacing: 5) { delta; reference; proportion }.fixedSize()
+                HStack(spacing: 5) { parts; proportion }.fixedSize()
                 VStack(alignment: .leading, spacing: 3) {
-                    HStack(spacing: 5) { delta; reference }
+                    HStack(spacing: 5) { parts }
                     proportion.font(.callout)
                 }.fixedSize()
                 VStack(alignment: .leading, spacing: 2) {
@@ -142,7 +151,7 @@ struct Inspector: View {
                     proportion.font(.callout)
                 }
             } else {
-                HStack(spacing: 5) { delta; reference }
+                HStack(spacing: 5) { parts }
             }
         }
         .monospacedDigit()
@@ -198,15 +207,15 @@ struct Inspector: View {
                 })) {
                     Text("Previous line").tag(0)
                     if let target = board.journal.target {
-                        Text(target.title.count <= 18 ? target.title : (target.vertical == nil ? "Target Length" : "Axis Targets")).tag(-2)
+                        Text(target.title.count <= 18 ? target.title : model.text(target.vertical == nil ? "Target Length" : "Axis Targets")).tag(-2)
                     }
-                    Text(board.journal.target != nil ? "Edit Target…" : "Set Target…").tag(-1)
+                    Text(model.text(board.journal.target != nil ? "Edit Target…" : "Set Target…")).tag(-1)
                     if !board.journal.readings.isEmpty { Divider() }
                     ForEach(board.journal.readings) { line in
-                        Text(line.name.isEmpty ? line.title : line.tag + " · " + line.name).tag(line.id)
+                        Text((line.name.isEmpty ? "" : line.tag + " · ") + model.title(line)).tag(line.id)
                     }
                 }.labelsHidden().frame(maxWidth: .infinity, alignment: .trailing)
-                    .help(board.journal.target?.title ?? board.journal.fixed?.title ?? "Previous line")
+                    .help(board.journal.target?.title ?? board.journal.fixed.map(model.title) ?? model.text("Previous line"))
             }
         }
     }
@@ -239,7 +248,7 @@ struct Inspector: View {
                 HStack(spacing: 4) {
                     Text("Line").frame(maxWidth: .infinity, alignment: .leading)
                     Text("Length").frame(width: numberWidth, alignment: .trailing)
-                    Text(board.journal.target != nil ? "Δ Target" : (board.journal.fixed.map { "Δ vs " + $0.tag } ?? "Δ Prev.")).frame(width: numberWidth, alignment: .trailing)
+                    Text(board.journal.target != nil ? model.text("Δ Target") : (board.journal.fixed.map { model.text("Δ vs %@", $0.tag) } ?? model.text("Δ Prev."))).frame(width: numberWidth, alignment: .trailing)
                     Color.clear.frame(width: 18, height: 1)
                 }.font(.caption).foregroundStyle(.secondary).padding(.horizontal, 16).padding(.bottom, 4)
                 ScrollViewReader { proxy in
@@ -280,21 +289,21 @@ struct Inspector: View {
             if board.journal.target != nil || board.journal.fixedID != nil {
                 if let result = board.differenceSummary(in: model.unit) {
                     if result.allMatch {
-                        Label("All \(result.total) match", systemImage: "checkmark")
+                        Label(model.text("All %@ match", String(result.total)), systemImage: "checkmark")
                         Spacer(minLength: 4)
                         Text(model.caption(0, estimated: false))
                     } else if let source = result.unverified, result.difference == 0, result.compared == result.total {
-                        Button("Verify scale for " + source.tag + "…") { model.verifyScale(for: source) }
+                        Button(model.text("Verify scale for %@…", source.tag)) { model.verifyScale(for: source) }
                             .buttonStyle(.link)
                             .help("Check the image scale before confirming a match")
                         Spacer(minLength: 4)
                         Text(model.caption(0, estimated: true))
                     } else {
                         let partial = result.compared < result.total
-                        Text(partial ? "Largest Δ · \(result.compared)/\(result.total)" :
-                                (result.unverified == nil ? "Largest difference" : "Largest Δ · estimate"))
-                            .help(partial ? "Only comparable lines count. Check scales and axis targets." :
-                                  "Largest absolute difference, shown with its sign")
+                        Text(partial ? model.text("Largest Δ · %@/%@", String(result.compared), String(result.total)) :
+                                model.text(result.unverified == nil ? "Largest difference" : "Largest Δ · estimate"))
+                            .help(model.text(partial ? "Only comparable lines count. Check scales and axis targets." :
+                                  "Largest absolute difference, shown with its sign"))
                         Spacer(minLength: 4)
                         let value = model.differenceText(result.difference, for: result.line)
                         Button(result.line.tag + "  " + value) {
@@ -302,8 +311,8 @@ struct Inspector: View {
                             model.canvas?.revealSelection()
                         }
                         .buttonStyle(.link)
-                        .help("Show " + result.line.title)
-                        .accessibilityLabel("Show line " + result.line.tag + ", difference " + value)
+                        .help(model.text("Show %@", model.title(result.line)))
+                        .accessibilityLabel(model.text("Show line %@, difference %@", result.line.tag, value))
                     }
                 } else {
                     Text("No comparable measurements")
@@ -336,9 +345,9 @@ struct Inspector: View {
         let source = board.picture(line.source)
         let length = model.lengthText(line, includeUnit: false)
         let difference = comparison.map { model.differenceText($0.difference, for: line, includeUnit: false) }
-            ?? (fixed ? "Base" : "—")
+            ?? (fixed ? model.text("Base") : "—")
         let compact = max(length.count, difference.count) <= (model.precision > 3 ? 11 : 9)
-        let caption = board.pictures.count > 1 ? source?.name : nil
+        let caption = board.pictures.count > 1 ? source.map(model.text.pictureName) : nil
         let detail = model.detail(line)
         return HStack(spacing: 4) {
             VStack(alignment: .leading, spacing: 2) {
@@ -346,7 +355,7 @@ struct Inspector: View {
                     HStack(spacing: 7) {
                         Text(line.tag).font(.callout.weight(.semibold)).fixedSize()
                         if !line.name.isEmpty {
-                            Text(line.name).font(.callout).lineLimit(1)
+                            Text(model.title(line)).font(.callout).lineLimit(1)
                         }
                     }.frame(maxWidth: .infinity, alignment: .leading)
                     if compact {
@@ -357,7 +366,7 @@ struct Inspector: View {
                 }
                 .lineLimit(1).minimumScaleFactor(0.85)
                 if !compact {
-                    Text("Length  " + length)
+                    Text(model.text("Length") + "  " + length)
                     Text("Δ  " + difference)
                 }
                 if let caption {
@@ -374,8 +383,8 @@ struct Inspector: View {
                     .foregroundStyle(fixed ? .primary : .secondary)
             }
             .buttonStyle(.plain)
-            .help(fixed ? "Compare each line with the previous one" : "Use " + line.tag + " as reference")
-            .accessibilityLabel(fixed ? "Unpin reference" : "Use " + line.tag + " as reference")
+            .help(fixed ? model.text("Compare each line with the previous one") : model.text("Use %@ as reference", line.tag))
+            .accessibilityLabel(fixed ? model.text("Unpin reference") : model.text("Use %@ as reference", line.tag))
         }
         .contentShape(Rectangle())
         .onHover { inside in
@@ -384,7 +393,7 @@ struct Inspector: View {
         }
         .contextMenu {
             Button("Copy Details") { board.select(line.id); model.copy(.detail) }
-            Button(fixed ? "Unpin Reference" : "Use as Reference") { board.toggleReference(line.id) }
+            Button(model.text(fixed ? "Unpin Reference" : "Use as Reference")) { board.toggleReference(line.id) }
             Button("Rename…") { board.select(line.id); model.sheet = .rename }
             Button("Edit Endpoints…") { board.select(line.id); model.sheet = .endpoints }
             Divider()
@@ -414,7 +423,7 @@ struct Inspector: View {
                 HStack(spacing: 4) {
                     Image(systemName: chosen ? "circle.inset.filled" : "circle")
                         .foregroundStyle(chosen ? Color.accentColor : .secondary)
-                    Text(end.rawValue)
+                    Text(model.text(end.rawValue))
                     Spacer(minLength: 0)
                 }
                 .font(.callout)
@@ -425,10 +434,10 @@ struct Inspector: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .help("Inspect " + end.rawValue.lowercased() + " at " + String(model.lensPower) + "×. Use arrows to adjust.")
+        .help(model.text("Inspect %@ at %@×. Use arrows to adjust.", model.text(end.rawValue.lowercased()), String(model.lensPower)))
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(end.rawValue + " point")
-        .accessibilityValue(coordinates + " pixels")
+        .accessibilityLabel(model.text(end == .start ? "Start point" : "End point"))
+        .accessibilityValue(model.text("%@ pixels", coordinates))
         .accessibilityAddTraits(chosen ? .isSelected : [])
     }
 
@@ -438,7 +447,7 @@ struct Inspector: View {
                 Text("Endpoints").font(.headline)
                 Text("px").foregroundStyle(.secondary)
                 Spacer()
-                Button(item == nil ? "Add…" : "Edit…") { model.sheet = .endpoints }
+                Button(model.text(item == nil ? "Add…" : "Edit…")) { model.sheet = .endpoints }
                     .controlSize(.small).help("Edit endpoint coordinates (⌘E)")
             }
             if let item {
@@ -457,7 +466,7 @@ struct Inspector: View {
                             HStack {
                                 Image(systemName: board.activeEnd == end ? "circle.inset.filled" : "circle")
                                     .foregroundStyle(board.activeEnd == end ? Color.accentColor : .secondary)
-                                Text(end.rawValue)
+                                Text(model.text(end.rawValue))
                                 Spacer()
                                 Text("x " + model.coordinate(point.x)).frame(minWidth: 58, alignment: .trailing)
                                 Text("y " + model.coordinate(point.y)).frame(minWidth: 58, alignment: .trailing)
@@ -473,7 +482,7 @@ struct Inspector: View {
                     Button("Start at Midpoint") { model.canvas?.beginAtMidpoint() }
                         .controlSize(.small).help("Begin the next line at the exact midpoint (M)")
                     Spacer()
-                    Menu("Arrows · " + model.arrowStep.label) {
+                    Menu(model.text("Arrows · %@", model.arrowStep.label)) {
                         Picker("Arrow Key Step", selection: $model.arrowStep) {
                             ForEach(ArrowStep.allCases) { choice in Text(choice.label).tag(choice) }
                         }.pickerStyle(.inline)

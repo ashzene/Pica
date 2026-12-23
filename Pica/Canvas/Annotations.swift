@@ -177,7 +177,7 @@ extension RulerCanvas {
         let selection = board.selected
         if let selection, selection.id != editing?.id {
             let isFixed = board.journal.fixedID == selection.id
-            pen.line(selection.line, tag: selection.tag + (isFixed ? " · Ref" : ""),
+            pen.line(selection.line, tag: selection.tag + (isFixed ? " · " + model.text("Ref") : ""),
                      caption: model.showLabels && !compact ? model.caption(board.length(selection, in: model.unit)) : nil,
                      color: isFixed ? Ink.orange : Ink.blue, active: draft == nil ? board.activeEnd : nil)
         }
@@ -185,7 +185,7 @@ extension RulerCanvas {
             let isBase = board.journal.fixedID == line.id
             let hovered = board.highlightedID == line.id
             let color = isBase ? Ink.orange : (hovered ? Ink.blue : Ink.graphite)
-            pen.line(line.line, tag: line.tag + (isBase ? " · Ref" : ""),
+            pen.line(line.line, tag: line.tag + (isBase ? " · " + model.text("Ref") : ""),
                      caption: model.showLabels && !compact ? model.caption(board.length(line, in: model.unit)) : nil,
                      color: color, handles: false)
         }
@@ -193,7 +193,7 @@ extension RulerCanvas {
             let pair = model.studyPair
             if pair.0 != nil && pair.1 == nil {
                 pen.line(SpacingStudy.measure(1, on: picture.raster), tag: "",
-                         caption: model.showLabels ? "Drag here" : nil,
+                         caption: model.showLabels ? model.text("Drag here") : nil,
                          color: Ink.orange, hint: true)
             }
         }
@@ -220,7 +220,7 @@ extension RulerCanvas {
                 caption += "   Δ " + model.differenceText(delta.difference, for: line, includeUnit: false)
             }
             if let gap {
-                let direction = gap.horizontal ? "Horizontal gap" : "Vertical gap"
+                let direction = model.text(gap.horizontal ? "Horizontal gap" : "Vertical gap")
                 pen.line(draft, tag: "", caption: compact ? nil : direction + "   " + caption, color: Ink.orange, hint: true)
             } else {
                 pen.line(draft, tag: Readout.tag(id), caption: compact ? nil : caption, color: Ink.blue, active: editing?.end ?? .end)
@@ -237,7 +237,7 @@ extension RulerCanvas {
                 if compact { return }
                 if model.loupe && !(fullScreen && model.meter.compact) { drawLoupe(v, hit: target, avoiding: pen.occupied, in: safe) }
                 else if target.midpoint != nil || (gapHeld && gap == nil) {
-                    let text = target.midpoint == nil ? "No edge pair" : "Midpoint"
+                    let text = model.text(target.midpoint == nil ? "No edge pair" : "Midpoint")
                     let label = Ink.text(text, font: .systemFont(ofSize: 11, weight: .medium), color: .white)
                     let frame = LoupePlacement.frame(near: at, size: CGSize(width: ceil(label.size().width) + 16, height: 21),
                                                      avoiding: pen.occupied, inside: safe)

@@ -17,7 +17,41 @@ struct Notice: Identifiable {
 @MainActor
 final class RulerModel {
     let meter = MeterState()
-    var practice = SpacingStudy.make()
+    var practice: Board
+    @ObservationIgnored private let languageDefaults: UserDefaults?
+    private var systemLanguage: InterfaceLanguage
+    var language: InterfaceLanguage {
+        didSet {
+            guard language != oldValue else { return }
+            languageDefaults?.set(language.rawValue, forKey: InterfaceLanguage.preferenceKey)
+            updateLanguage(from: oldValue == .system ? systemLanguage : oldValue)
+        }
+    }
+    var resolvedLanguage: InterfaceLanguage { language == .system ? systemLanguage : language }
+    var text: AppText { resolvedLanguage == .simplifiedChinese ? .chinese : .english }
+
+    init(languageDefaults: UserDefaults? = nil, preferredLanguages: [String] = Locale.preferredLanguages) {
+        let defaults = languageDefaults ?? (Self.isTesting ? nil : UserDefaults.standard)
+        let value = defaults?.string(forKey: InterfaceLanguage.preferenceKey) ?? ""
+        let choice = InterfaceLanguage(rawValue: value) ?? .system
+        self.languageDefaults = defaults
+        self.systemLanguage = InterfaceLanguage.system.resolve(preferredLanguages)
+        self.language = choice
+        self.practice = SpacingStudy.make(text: choice.resolve(preferredLanguages) == .simplifiedChinese ? .chinese : .english)
+    }
+
+    func systemLanguageChanged(_ preferred: [String]) {
+        let previous = resolvedLanguage
+        systemLanguage = InterfaceLanguage.system.resolve(preferred)
+        updateLanguage(from: previous)
+    }
+
+    private func updateLanguage(from previous: InterfaceLanguage) {
+        guard previous != resolvedLanguage else { return }
+        toastTask?.cancel()
+        toast = nil
+        practice.translateStudy(SpacingStudy.raster(text: text))
+    }
     private(set) var sets: [Board] = []
     var personal: Board? { sets.last }
     var usedBytes: Int { sets.reduce(0) { $0 + $1.bytes } }
@@ -222,7 +256,7 @@ final class RulerModel {
 
     func resetStudy() {
         if !isPractice { personal?.savedUnit = unit }
-        practice = SpacingStudy.make()
+        practice = SpacingStudy.make(text: text)
         isPractice = true
         showingTips = true
         unit = .point
@@ -232,8 +266,8 @@ final class RulerModel {
     func showStudyDifference() {
         let (a, b) = studyPair
         let raster = practice.current.raster
-        if a == nil { practice.add(SpacingStudy.measure(0, on: raster), name: SpacingStudy.names[0]) }
-        if b == nil { practice.add(SpacingStudy.measure(1, on: raster), name: SpacingStudy.names[1]) }
+        if a == nil { practice.add(SpacingStudy.measure(0, on: raster), name: SpacingStudy.names[0], studyLabel: true) }
+        if b == nil { practice.add(SpacingStudy.measure(1, on: raster), name: SpacingStudy.names[1], studyLabel: true) }
         let pair = studyPair
         if let reference = pair.0, let other = pair.1 {
             if practice.journal.target == nil, practice.journal.reference(for: other.id)?.id != reference.id {
@@ -276,8 +310,8 @@ final class RulerModel {
         // Keep pixels available for revisiting old lines, but put a bound on peak memory.
         if usedBytes + picture.raster.byteCount > Board.imageBudget {
             showMain()
-            notice = Notice(title: "Close an image first",
-                            message: "The open images are using the 384 MB workspace budget. Close an old image from the source menu, then try again.")
+            notice = Notice(title: text("Close an image first"),
+                            message: text("The open images are using the 384 MB workspace budget. Close an old image from the source menu, then try again."))
             return false
         }
         var unique = picture

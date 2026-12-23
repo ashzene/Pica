@@ -2,7 +2,11 @@
 
 A Mac ruler for checking the spaces between things you can see. Freeze an image, measure between two edges, then compare their distance with another line or with a layout target. A built-in album list lets you try it offline.
 
-**Review copy.** The student defined the problem and key interactions. OpenAI Codex wrote this version of the Swift implementation and the tests. Read [Authorship and AI use](AI-Usage.md) before considering a Swift Student Challenge application. The extent of assistance presents a significant eligibility risk.
+**Local bilingual edition · Build 9.** Press **⌘,** and choose **语言 / Language** to switch between Simplified Chinese, English and Follow System. The same menu is available in the Pica menu and beside the compact meter’s camera. The choice is remembered on this Mac. System dialogs and standard menu headings follow macOS.
+
+**切换语言**　按 **⌘,** 打开设置，第一项选 **语言 / Language → 简体中文**。小窗点「比较缩进」量第二条线，再按 **⌘2** 展开，按 **⌘1** 回到小窗。切换语言会保留截图、线段、基准和显示精度。需要保存时按 **⌘S**，自己选择图片和线段。
+
+This local project includes two languages. The English Build 8 review project is archived separately. The student defined the problem and key interactions. OpenAI Codex wrote the Swift implementation and tests. Read [Authorship and AI use](AI-Usage.md) before considering a Swift Student Challenge application. The extent of assistance presents a significant eligibility risk.
 
 ## Run on a Mac
 
@@ -55,6 +59,7 @@ With the Pica scheme, press **⌘U** to run the tests. The window capture test u
 
 | Question | Start here |
 | --- | --- |
+| Where can I edit the translations? | [String catalog](Pica/Localizable.xcstrings), [language choice](Pica/App/Language.swift) and [switching tests](PicaTests/LanguageTests.swift) |
 | How does the meter stay in sync with the canvas? | [Meter state](Pica/App/MeterState.swift), [compact view](Pica/Views/Meter.swift) and [tests](PicaTests/MeterTests.swift) |
 | Why does the lower divider measure 16.5 pt? | [Study](Pica/Artwork/SpacingStudy.swift) and [unit conversions](Pica/Core/Measurement.swift) |
 | What makes the pointer snap? | [Edges](Pica/Core/Snap.swift), [midpoints](Pica/Core/Midpoint.swift) and [gaps](Pica/Core/Gap.swift) |

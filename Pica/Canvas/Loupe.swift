@@ -96,7 +96,7 @@ extension RulerCanvas {
         let coords = model.coordinate(hit.point.x) + ", " + model.coordinate(hit.point.y) + " px"
         let source = Ink.text(coords, font: small, color: .white)
         let muted = NSColor.white.withAlphaComponent(0.82)
-        let color = Ink.text(picture.raster.hex(at: hit.point),
+        let color = Ink.text(model.text.color(picture.raster.hex(at: hit.point)),
                              font: .monospacedSystemFont(ofSize: 10.5, weight: .medium), color: muted)
         // Keep the lens still when the cursor crosses, for example, x = 999 → 1000.
         let digits = max(2, model.precision)
@@ -129,7 +129,7 @@ extension RulerCanvas {
         let foreground = NSColor.white
         let info = gapHeld ? (gap == nil ? "No edge pair" : "Click to keep")
             : (keyboardTarget ? (anchor == nil ? board.activeEnd.rawValue : "Endpoint") : hit.hint)
-        let status = Ink.text(info, font: font, color: hit.hasSnap ? .systemOrange : foreground)
+        let status = Ink.text(model.text(info), font: font, color: hit.hasSnap ? .systemOrange : foreground)
         status.draw(at: CGPoint(x: panel.minX + 10, y: aperture.maxY + 5))
         let zoom = Ink.text("\(power)×", font: font, color: muted)
         zoom.draw(at: CGPoint(x: panel.maxX - 10 - zoom.size().width, y: aperture.maxY + 5))

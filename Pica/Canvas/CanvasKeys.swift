@@ -102,22 +102,22 @@ extension RulerCanvas {
             menu.addItem(item)
         }
         if let line = board.selected {
-            add("Copy " + model.display(board.length(line, in: model.unit)), #selector(copyValue))
-            add("Copy Details", #selector(copyDetails))
+            add(model.text("Copy %@", model.display(board.length(line, in: model.unit))), #selector(copyValue))
+            add(model.text("Copy Details"), #selector(copyDetails))
             menu.addItem(.separator())
-            add(board.journal.fixedID == line.id ? "Compare with Previous" : "Use " + line.tag + " as Reference",
+            add(board.journal.fixedID == line.id ? model.text("Compare with Previous") : model.text("Use %@ as Reference", line.tag),
                 #selector(pinLine))
-            add("Start at Midpoint", #selector(startAtCenter))
+            add(model.text("Start at Midpoint"), #selector(startAtCenter))
             if !fullScreen {
-                add("Edit Endpoints…", #selector(editCoordinates))
-                add("Zoom to Line", #selector(revealLine))
+                add(model.text("Edit Endpoints…"), #selector(editCoordinates))
+                add(model.text("Zoom to Line"), #selector(revealLine))
             }
-            add("Delete Line", #selector(deleteLine))
+            add(model.text("Delete Line"), #selector(deleteLine))
             menu.addItem(.separator())
         }
-        add(model.snap ? "Turn Off Snap" : "Turn On Snap", #selector(toggleSnap))
-        add(model.loupe ? "Hide Loupe" : "Show Loupe", #selector(toggleLoupe))
-        if fullScreen { add("Finish Measuring", #selector(finishCapture)) }
+        add(model.text(model.snap ? "Turn Off Snap" : "Turn On Snap"), #selector(toggleSnap))
+        add(model.text(model.loupe ? "Hide Loupe" : "Show Loupe"), #selector(toggleLoupe))
+        if fullScreen { add(model.text("Finish Measuring"), #selector(finishCapture)) }
         return menu
     }
 

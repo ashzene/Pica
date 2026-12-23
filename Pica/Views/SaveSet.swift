@@ -7,12 +7,14 @@ import UniformTypeIdentifiers
 @Observable @MainActor
 final class SaveSelection {
     let board: Board
+    let text: AppText
     var included: Set<UUID>
     var lines: Set<Int>
     var choosingLines: Bool
 
-    init(_ board: Board) {
+    init(_ board: Board, text: AppText = .english) {
         self.board = board
+        self.text = text
         included = [board.currentID]
         lines = Set(board.journal.readings.map(\.id))
         choosingLines = board.pictures.count == 1
@@ -41,12 +43,13 @@ final class SaveSelection {
 
     var message: String {
         let saved = selectedLines
-        let images = included.count == 1 ? "1 image" : "\(included.count) images"
-        let summary = images + " and " + (saved.count == 1 ? "1 line." : "\(saved.count) lines.")
+        let images = text(included.count == 1 ? "%@ image" : "%@ images", String(included.count))
+        let lines = text(saved.count == 1 ? "%@ line" : "%@ lines", String(saved.count))
+        let summary = text("%@ and %@.", images, lines)
         if let base = board.journal.fixed, !saved.contains(base.id) {
-            return summary + " Reference \(base.tag) is excluded. The copy compares with the previous line."
+            return text("%@ Reference %@ is excluded. The copy compares with the previous line.", summary, base.tag)
         }
-        return summary + " Each selected image is saved in full."
+        return text("%@ Each selected image is saved in full.", summary)
     }
 }
 
@@ -63,14 +66,14 @@ struct SaveSetOptions: View {
                         Text("Lines").tag(true)
                     }.pickerStyle(.segmented).labelsHidden().frame(width: 148)
                 } else {
-                    Text(choice.choosingLines ? "Include Lines" : "Include Images").font(.headline)
+                    Text(choice.text(choice.choosingLines ? "Include Lines" : "Include Images")).font(.headline)
                 }
                 Spacer()
                 Button("Current") { choice.chooseCurrent() }
                     .disabled(!choice.canChooseCurrent)
-                    .help(choice.choosingLines ? "Only the active line on the selected images" : "Only the current image")
+                    .help(choice.text(choice.choosingLines ? "Only the active line on the selected images" : "Only the current image"))
                 Button("All") { choice.chooseAll() }
-                    .help(choice.choosingLines ? "All lines on the selected images" : "All images in this set")
+                    .help(choice.text(choice.choosingLines ? "All lines on the selected images" : "All images in this set"))
             }.controlSize(.small)
             ScrollView {
                 LazyVStack(spacing: 0) {
@@ -103,7 +106,7 @@ struct SaveSetOptions: View {
                 if enabled { choice.included.insert(picture.id) }
                 else if choice.included.count > 1 { choice.included.remove(picture.id) }
             })) {
-                Text(picture.name).lineLimit(1).truncationMode(.middle).help(picture.name)
+                Text(choice.text.pictureName(picture)).lineLimit(1).truncationMode(.middle).help(choice.text.pictureName(picture))
             }
             .toggleStyle(.checkbox)
             .disabled(choice.included.count == 1 && choice.included.contains(picture.id))
@@ -113,8 +116,8 @@ struct SaveSetOptions: View {
     }
 
     private func lineRow(_ line: Reading) -> some View {
-        let source = board.picture(line.source)?.name ?? ""
-        let name = line.name.isEmpty ? source : line.name
+        let source = board.picture(line.source).map(choice.text.pictureName) ?? ""
+        let name = line.name.isEmpty ? source : choice.text.title(line, in: board)
         return HStack {
             Toggle(isOn: Binding(get: { choice.lines.contains(line.id) }, set: { enabled in
                 if enabled { choice.lines.insert(line.id) }
@@ -128,7 +131,7 @@ struct SaveSetOptions: View {
                     }
                 }
             }
-            .toggleStyle(.checkbox).help(line.title + " · " + source)
+            .toggleStyle(.checkbox).help(choice.text.title(line, in: board) + " · " + source)
             Spacer()
             Text(Readout.length(line.line.length, unit: .pixel, digits: 6))
                 .foregroundStyle(.secondary).monospacedDigit().fixedSize()
@@ -142,16 +145,16 @@ extension RulerModel {
     func prepareSaveSelection() -> SaveSelection? {
         guard canRequestSave else { return nil }
         if canvas?.anchor != nil {
-            announce("Finish the line or press Esc before saving.", symbol: "info.circle")
+            announce(text("Finish the line or press Esc before saving."), symbol: "info.circle")
             return nil
         }
         if canvas?.gapHeld == true {
-            announce("Click to keep a gap. Release G before saving.", symbol: "info.circle")
+            announce(text("Click to keep a gap. Release G before saving."), symbol: "info.circle")
             return nil
         }
         if inOverlay { capture.finish() }
         guard ready else { return nil }
-        return SaveSelection(board)
+        return SaveSelection(board, text: text)
     }
 
     func saveMeasurementSet() {
@@ -159,13 +162,13 @@ extension RulerModel {
         showMain()
         let panel = NSSavePanel()
         panel.allowedContentTypes = [.picaSet]
-        panel.nameFieldStringValue = (board.title == "Untitled" ? "Measurements" : board.title) +
+        panel.nameFieldStringValue = (board.hasFileName ? board.title : text("Measurements")) +
             "." + MeasurementSet.fileExtension
-        panel.message = board.pictures.count > 1
+        panel.message = text(board.pictures.count > 1
             ? "Choose full images and lines for a local copy."
-            : "Save a local copy of this entire image and its scale."
+            : "Save a local copy of this entire image and its scale.")
         if board.pictures.count > 1 || !board.journal.readings.isEmpty {
-            let accessory = NSHostingView(rootView: SaveSetOptions(choice: options))
+            let accessory = NSHostingView(rootView: SaveSetOptions(choice: options).environment(\.locale, text.locale))
             accessory.frame.size = accessory.fittingSize
             panel.accessoryView = accessory
         }
@@ -185,13 +188,13 @@ extension RulerModel {
                         defer { if scoped { url.stopAccessingSecurityScopedResource() } }
                         try snapshot.encode().write(to: url, options: .atomic)
                     }.value
-                    announce("Saved " + url.lastPathComponent)
+                    announce(text("Saved %@", url.lastPathComponent))
                     return true
                 } catch {
-                    notice = Notice(title: "Couldn’t save this set", message: error.localizedDescription)
+                    notice = Notice(title: text("Couldn’t save this set"), message: text.errorMessage(error))
                     return false
                 }
             }
-        } catch { notice = Notice(title: "Couldn’t save this set", message: error.localizedDescription) }
+        } catch { notice = Notice(title: text("Couldn’t save this set"), message: text.errorMessage(error)) }
     }
 }

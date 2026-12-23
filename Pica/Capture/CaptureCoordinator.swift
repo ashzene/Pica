@@ -139,8 +139,8 @@ final class CaptureCoordinator: NSObject, SCContentSharingPickerObserver {
         if CGRequestScreenCaptureAccess() || CGPreflightScreenCaptureAccess() {
             begin()
         } else {
-            model.notice = Notice(title: "Quick Capture is off",
-                                  message: "Allow Pica in System Settings → Privacy & Security → Screen & System Audio Recording. Reopen Pica if macOS asks. You can also use Choose Window or Display.")
+            model.notice = Notice(title: model.text("Quick Capture is off"),
+                                  message: model.text("Allow Pica in System Settings → Privacy & Security → Screen & System Audio Recording. Reopen Pica if macOS asks. You can also use Choose Window or Display."))
         }
     }
 
@@ -208,8 +208,8 @@ final class CaptureCoordinator: NSObject, SCContentSharingPickerObserver {
         endPicker()
         model.isCapturing = false
         model.showMain()
-        model.notice = Notice(title: "Couldn’t capture this image",
-                              message: error.localizedDescription + "\n\nTry the system picker, or open a screenshot with Command-O.")
+        model.notice = Notice(title: model.text("Couldn’t capture this image"),
+                              message: model.text.errorMessage(error) + "\n\n" + model.text("Try the system picker, or open a screenshot with Command-O."))
     }
 
     private func rememberContext() {

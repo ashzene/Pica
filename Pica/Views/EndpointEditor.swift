@@ -19,7 +19,7 @@ struct EndpointEditor: View {
         original = selection
         let line = selection?.line ?? Segment(start: .zero, end: .zero)
         _inputs = State(initialValue: [line.start.x, line.start.y, line.end.x, line.end.y].map(Input.exact))
-        _name = State(initialValue: selection?.name ?? "")
+        _name = State(initialValue: selection.map(model.nameForEditing) ?? "")
     }
 
     var picture: Picture { model.board.current }
@@ -39,7 +39,7 @@ struct EndpointEditor: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 15) {
             HStack {
-                Text(original == nil ? "New Measurement" : "Fine-tune Endpoints").font(.title2.bold())
+                Text(model.text(original == nil ? "New Measurement" : "Fine-tune Endpoints")).font(.title2.bold())
                 Spacer()
                 Text(picture.sizeLabel + "  ·  " + picture.densityLabel).foregroundStyle(.secondary).monospacedDigit()
             }
@@ -73,7 +73,7 @@ struct EndpointEditor: View {
                 }
                 Spacer()
                 Button("Cancel") { dismiss() }.keyboardShortcut(.cancelAction)
-                Button(original == nil ? "Add" : "Done") { save() }
+                Button(model.text(original == nil ? "Add" : "Done")) { save() }
                     .keyboardShortcut(.defaultAction).disabled(proposed == nil)
             }
         }
@@ -83,16 +83,16 @@ struct EndpointEditor: View {
 
     private func column(_ row: Int) -> some View {
         let sample = point(row)
-        let title = row == 0 ? "Start" : "End"
+        let title = model.text(row == 0 ? "Start" : "End")
         return VStack(alignment: .leading, spacing: 9) {
             HStack {
                 Text(title).font(.headline)
                 Spacer()
                 if let sample {
-                    Text(picture.raster.hex(at: sample)).font(.system(.caption, design: .monospaced)).foregroundStyle(.secondary)
+                    Text(model.text.color(picture.raster.hex(at: sample))).font(.system(.caption, design: .monospaced)).foregroundStyle(.secondary)
                 }
             }
-            EndpointLens(raster: picture.raster, point: sample, step: step, label: title) { updated in
+            EndpointLens(raster: picture.raster, point: sample, step: step, label: model.text("%@ pixel grid", title)) { updated in
                 set(updated, row: row)
             }
             .frame(height: 150)
@@ -127,7 +127,7 @@ struct EndpointEditor: View {
         } label: {
             Image(systemName: "arrow." + direction).frame(maxWidth: .infinity)
         }
-        .accessibilityLabel("Move " + (row == 0 ? "start" : "end") + " " + direction)
+        .accessibilityLabel(model.text("Move %@ %@", model.text(row == 0 ? "start" : "end"), model.text(direction)))
     }
 
     private func formula(_ line: Segment) -> some View {
@@ -138,7 +138,7 @@ struct EndpointEditor: View {
             VStack(alignment: .leading, spacing: 4) {
                 Text(formula).font(.system(.callout, design: .monospaced))
                 if let factor = picture.calibration.pixelsPerUnit(model.unit), model.unit != .pixel {
-                    Text("Divide by " + Readout.number(factor, digits: 6) + " px per " + model.unit.rawValue)
+                    Text(model.text("Divide by %@ px per %@", Readout.number(factor, digits: 6), model.unit.rawValue))
                         .font(.callout).foregroundStyle(.secondary)
                 } else if length == nil {
                     Text("This unit needs calibration.").foregroundStyle(.secondary)
@@ -159,9 +159,10 @@ struct EndpointEditor: View {
     private func save() {
         guard let proposed else { return }
         if let original {
+            let stored = model.storedName(name, for: original)
             model.board.change {
                 $0.revise(original.id, line: proposed)
-                $0.rename(original.id, name: name)
+                $0.rename(original.id, name: stored)
             }
         } else { model.board.add(proposed, name: String(name.trimmingCharacters(in: .whitespacesAndNewlines).prefix(64))) }
         model.canvas?.cancelDraft()
@@ -183,7 +184,7 @@ private struct EndpointLens: NSViewRepresentable {
         view.input = self
         view.setAccessibilityElement(true)
         view.setAccessibilityRole(.group)
-        view.setAccessibilityLabel(label + " pixel grid")
+        view.setAccessibilityLabel(label)
         if let point { view.setAccessibilityValue("X " + Input.exact(point.x) + ", Y " + Input.exact(point.y)) }
         view.needsDisplay = true
     }

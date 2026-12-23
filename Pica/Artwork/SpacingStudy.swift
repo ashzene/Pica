@@ -10,20 +10,24 @@ enum SpacingStudy {
     static let rules: [CGFloat] = [170, 240]
     static let names = ["Upper inset", "Lower inset"]
 
-    static func make() -> Board {
-        let raster = try! Raster(width: Int(size.width * density), height: Int(size.height * density)) { context in
+    static func raster(text: AppText) -> Raster {
+        try! Raster(width: Int(size.width * density), height: Int(size.height * density)) { context in
             context.translateBy(x: 0, y: size.height * density)
             context.scaleBy(x: density, y: -density)
             NSGraphicsContext.saveGraphicsState()
             NSGraphicsContext.current = NSGraphicsContext(cgContext: context, flipped: true)
             defer { NSGraphicsContext.restoreGraphicsState() }
             StudyArt.background(in: context, size: size)
-            drawList(in: context)
+            drawList(in: context, strings: text)
         }
+    }
+
+    static func make(text: AppText = .english) -> Board {
+        let raster = raster(text: text)
         let picture = Picture(name: "Spacing study", raster: raster, kind: .practice,
                               calibration: Calibration(pixelsPerPoint: density), scaleHint: "Built-in sample")
         let board = Board(picture)
-        board.add(measure(0, on: raster), name: names[0])
+        board.add(measure(0, on: raster), name: names[0], studyLabel: true)
         return board
     }
 
@@ -45,7 +49,7 @@ enum SpacingStudy {
             && abs(line.midpoint.y - (rules[index] * density + 1)) <= 3 && line.dy == 0
     }
 
-    private static func drawList(in context: CGContext) {
+    private static func drawList(in context: CGContext, strings: AppText) {
         let card = NSBezierPath(roundedRect: panel, xRadius: 16, yRadius: 16)
         context.saveGState()
         context.setShadow(offset: CGSize(width: 0, height: -7), blur: 22,
@@ -61,13 +65,13 @@ enum SpacingStudy {
         }
         let ink = NSColor(srgbRed: 0.10, green: 0.105, blue: 0.12, alpha: 1)
         let secondary = NSColor(srgbRed: 0.40, green: 0.405, blue: 0.43, alpha: 1)
-        text("Albums", at: CGPoint(x: x, y: panel.minY + 14), size: 22, weight: .bold, color: ink)
+        text(strings("Albums"), at: CGPoint(x: x, y: panel.minY + 14), size: 22, weight: .bold, color: ink)
         let albums = [("Pacific Coast", 24), ("High Sierra", 18), ("Mojave", 32)]
         for (i, album) in albums.enumerated() {
             let y = rules[0] - 35 + CGFloat(i) * (rules[1] - rules[0])
             StudyArt.cover(i, in: context, frame: CGRect(x: x, y: y - 24, width: 48, height: 48))
-            text(album.0, at: CGPoint(x: x + 61, y: y - 18), size: 15, weight: .semibold, color: ink)
-            text("\(album.1) photos", at: CGPoint(x: x + 61, y: y + 3), size: 12, weight: .regular, color: secondary)
+            text(strings(album.0), at: CGPoint(x: x + 61, y: y - 18), size: 15, weight: .semibold, color: ink)
+            text(strings("%@ photos", String(album.1)), at: CGPoint(x: x + 61, y: y + 3), size: 12, weight: .regular, color: secondary)
         }
         for (i, y) in rules.enumerated() {
             let start = x + CGFloat(i) / density

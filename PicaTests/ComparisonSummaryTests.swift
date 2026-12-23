@@ -65,7 +65,7 @@ final class ComparisonSummaryTests: XCTestCase {
     }
 
     func testUnverifiedReferenceAfterCSSCalibrationAndSelectiveReopen() async throws {
-        let model = RulerModel()
+        let model = RulerModel(preferredLanguages: ["en"])
         let raster = model.board.current.raster
         let regular = Calibration(pixelsPerPoint: 2)
         let first = Pica.Picture(name: "Screenshot", raster: raster, kind: .file, calibration: regular,

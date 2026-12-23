@@ -12,20 +12,20 @@ extension RulerModel {
         case .table:
             guard !board.journal.readings.isEmpty else { return }
             content = table(separator: "\t")
-            message = "Copied all measurements"
+            message = text("Copied all measurements")
         case .color:
             guard let location = canvas?.target?.point ?? board.selected?.line[board.activeEnd] else { return }
             content = board.current.raster.hex(at: location)
-            message = "Copied " + content
+            message = text("Copied %@", text.color(content))
         case .value, .detail:
             guard let selected = board.selected else { return }
             guard let length = board.length(selected, in: unit) else { show(.calibration); return }
             if kind == .value {
                 content = display(length)
-                message = "Copied " + content
+                message = text("Copied %@", text.color(content))
             } else {
                 content = detail(selected)
-                message = "Copied measurement details"
+                message = text("Copied measurement details")
             }
         }
         let clipboard = NSPasteboard.general
@@ -38,19 +38,19 @@ extension RulerModel {
         let line = reading.line
         let cal = source.calibration
         func point(_ p: CGPoint) -> String { "(" + Input.exact(p.x) + ", " + Input.exact(p.y) + ")" }
-        var result = reading.tag + " · " + reading.title + " — " + lengthText(reading)
-        result += "\n" + source.name + " · " + source.sizeLabel + " · " + source.densityLabel
-        if source.needsScaleCheck { result += " (unverified)" }
-        if unit.isWeb { result += "\nWeb · " + cal.webScaleLabel + " · " + Readout.number(cal.rootFont) + " CSS px/rem" }
-        if unit.isPhysical { result += "\n" + Readout.number(cal.pixelsPerInch, digits: 6) + " image px/in" }
+        var result = reading.tag + " · " + title(reading) + " — " + lengthText(reading)
+        result += "\n" + text.pictureName(source) + " · " + source.sizeLabel + " · " + source.densityLabel
+        if source.needsScaleCheck { result += " " + text("(unverified)") }
+        if unit.isWeb { result += "\n" + text("Web") + " · " + cal.webScaleLabel + " · " + Readout.number(cal.rootFont) + " CSS px/rem" }
+        if unit.isPhysical { result += "\n" + Readout.number(cal.pixelsPerInch, digits: 6) + " " + text("image px/in") }
         result += "\n" + point(line.start) + " → " + point(line.end) + " px"
         result += "\nΔx " + display(cal.convert(line.dx, to: unit))
         result += " · Δy " + display(cal.convert(line.dy, to: unit)) + " · " + number(line.angle) + "°"
         if let delta = board.comparison(reading, in: unit) {
-            result += "\nvs " + delta.reference + "   " + differenceText(delta.difference, for: reading)
+            result += "\n" + text("vs %@", delta.reference) + "   " + differenceText(delta.difference, for: reading)
             if let percentage = delta.percentage { result += " (" + number(percentage, signed: true) + "%)" }
             if let source = board.scaleToVerify(for: reading, in: unit) {
-                result += " · Estimated scale for " + source.tag
+                result += " · " + text("Estimated scale for %@", source.tag)
             }
         }
         return result
@@ -99,14 +99,14 @@ extension RulerModel {
     func save(csv: Bool) {
         let panel = NSSavePanel()
         panel.allowedContentTypes = [csv ? .commaSeparatedText : .png]
-        panel.nameFieldStringValue = csv ? "Pica Measurements.csv" : "Pica Markup.png"
-        panel.message = csv ? "Export all measurements as a table." : "Save this image with its visible measurement lines."
+        panel.nameFieldStringValue = text(csv ? "Pica Measurements.csv" : "Pica Markup.png")
+        panel.message = text(csv ? "Export all measurements as a table." : "Save this image with its visible measurement lines.")
         guard panel.runModal() == .OK, let url = panel.url else { return }
         do {
             if csv { try table(separator: ",").write(to: url, atomically: true, encoding: .utf8) }
             else { try markedImage().write(to: url, options: .atomic) }
-            announce("Saved " + url.lastPathComponent)
-        } catch { notice = Notice(title: "Couldn’t save file", message: error.localizedDescription) }
+            announce(text("Saved %@", url.lastPathComponent))
+        } catch { notice = Notice(title: text("Couldn’t save file"), message: text.errorMessage(error)) }
     }
 
     func markedImage() throws -> Data {
@@ -126,7 +126,7 @@ extension RulerModel {
                                   bounds: bounds, raster: image)
             for item in board.visible {
                 let base = item.id == board.journal.fixedID
-                pen.line(item.line, tag: item.tag + (base ? " · Ref" : ""), caption: caption(board.length(item, in: unit)),
+                pen.line(item.line, tag: item.tag + (base ? " · " + text("Ref") : ""), caption: caption(board.length(item, in: unit)),
                          color: base ? Ink.orange : Ink.blue, handles: false)
             }
         }

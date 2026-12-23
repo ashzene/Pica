@@ -70,12 +70,16 @@ struct MeasurementSet: Sendable {
 
     private struct SavedImage: Codable {
         let name: String
+        /// Absent in earlier files. Treat unmarked names as the user's text,
+        /// even when the file happens to be called "Clipboard" or "Window".
+        let generatedName: Bool?
         let calibration: Calibration
         let checked: Bool
         let png: Data
 
         init(_ picture: Picture) throws {
             name = picture.name
+            generatedName = picture.usesSystemName ? true : nil
             calibration = picture.calibration
             checked = !picture.needsScaleCheck
             let bytes = NSMutableData()
@@ -94,7 +98,8 @@ struct MeasurementSet: Sendable {
             else { throw MeasurementFileError.invalid }
             let image = try ImportedImage.decode(png, name: name, remaining: remaining)
             return Picture(name: name, raster: image.raster, kind: .file, calibration: calibration,
-                           scaleHint: checked ? "Saved in Pica" : "Saved estimate · verify scale", verified: checked)
+                           scaleHint: checked ? "Saved in Pica" : "Saved estimate · verify scale",
+                           verified: checked, hasGeneratedName: generatedName ?? false)
         }
     }
 

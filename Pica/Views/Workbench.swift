@@ -60,8 +60,8 @@ struct Workbench: View {
                 model.meter.present(in: window, restore: false)
             }
         }
-        .navigationTitle(model.isPractice ? "Spacing Study" : board.current.name)
-        .navigationSubtitle(model.sets.count > 1 && !model.isPractice && !model.meter.compact ? board.title : "")
+        .navigationTitle(model.text.pictureName(board.current))
+        .navigationSubtitle(model.sets.count > 1 && !model.isPractice && !model.meter.compact ? model.setName(board) : "")
         .onOpenURL { url in model.load(files: [url]) }
         .onAppear {
             model.revealMain = { openWindow(id: "workspace") }
@@ -107,7 +107,7 @@ struct Workbench: View {
             HStack(spacing: 8) {
                 if model.isReading || model.isSaving || model.isCapturing {
                     ProgressView().controlSize(.small)
-                    Text(model.isReading ? "Opening files…" : (model.isSaving ? "Saving set…" : "Waiting for capture…"))
+                    Text(model.text(model.isReading ? "Opening files…" : (model.isSaving ? "Saving set…" : "Waiting for capture…")))
                     if model.waitingForTimer {
                         Button("Cancel") { model.capture.cancelPending() }.controlSize(.small)
                     }
@@ -128,7 +128,7 @@ struct Workbench: View {
         Menu {
             Button("Measure Screen") { model.capture.begin() }
             Button("Choose Window or Display…") { model.capture.choose() }
-            CaptureDelay(selection: $model.delay)
+            CaptureDelay(model: model)
             Divider()
             Button("Open…") { model.openImage() }
             Button("Paste") { model.paste() }
@@ -137,13 +137,15 @@ struct Workbench: View {
                 Divider()
                 Toggle("Snap to Edges and Midpoints", isOn: $model.snap)
                 Toggle("Keep Meter on Top", isOn: Binding(get: { model.meter.onTop }, set: { model.meter.onTop = $0 }))
+                LanguagePicker(model: model)
             }
         } label: {
-            let title = model.delay > 0 ? "Measure in \(model.delay)s" : "Measure Screen"
+            let title = model.delay > 0 ? model.text("Measure in %@s", String(model.delay)) : model.text("Measure Screen")
             Label(title, systemImage: model.delay > 0 ? "timer" : "camera.viewfinder")
         } primaryAction: { model.capture.begin() }
-        .help("Measure Screen" + (model.delay > 0 ? " in \(model.delay) seconds" : "") +
-              (model.shortcutRegistered ? " (⌃⌥M)" : " (⇧⌘M)") + ". Open the menu for more sources.")
+        .help(model.text("%@ (%@). Open the menu for more sources.",
+                         model.delay > 0 ? model.text("Measure in %@s", String(model.delay)) : model.text("Measure Screen"),
+                         model.shortcutRegistered ? "⌃⌥M" : "⇧⌘M"))
         .disabled(!model.ready)
     }
 
@@ -202,17 +204,17 @@ struct Workbench: View {
         let pair = model.studyPair
         let progress = pair.0 != nil && pair.1 != nil
         let studyScale = board.current.calibration
-        let hint = "The lower inset is 1 px wider. At " + board.current.densityLabel + ", that’s "
-            + Readout.length(studyScale.convert(1, to: .point), unit: .point) + "."
+        let hint = model.text("The lower inset is 1 px wider. At %@, that’s %@.", board.current.densityLabel,
+                              Readout.length(studyScale.convert(1, to: .point), unit: .point))
         return HStack(spacing: 13) {
             Image(systemName: progress ? "checkmark.circle.fill" : "ruler")
                 .font(.system(size: 21, weight: .medium)).foregroundStyle(progress ? .green : Color.accentColor)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 4) {
-                Text(progress ? "One pixel apart" : (pair.0 == nil ? "Measure the two insets" : "Measure the lower inset"))
+                Text(model.text(progress ? "One pixel apart" : (pair.0 == nil ? "Measure the two insets" : "Measure the lower inset")))
                     .font(.headline)
                 Text(progress ? hint
-                     : (pair.0 == nil ? "Drag from the album list’s left edge to each divider."
+                     : model.text(pair.0 == nil ? "Drag from the album list’s left edge to each divider."
                         : "Drag between the orange marks, or hold G there and click."))
                     .font(.callout).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -241,8 +243,8 @@ struct Workbench: View {
                         Menu("Measurement Sets") {
                             ForEach(model.sets.reversed()) { set in
                                 Button { model.activate(set) } label: {
-                                    if set === board { Label(set.title, systemImage: "checkmark") }
-                                    else { Text(set.title) }
+                                    if set === board { Label(model.setName(set), systemImage: "checkmark") }
+                                    else { Text(model.setName(set)) }
                                 }
                             }
                         }
@@ -253,8 +255,8 @@ struct Workbench: View {
                             if model.isPractice { model.activate(personal) }
                             personal.show(picture.id)
                         } label: {
-                            if picture.id == board.currentID { Label(picture.name, systemImage: "checkmark") }
-                            else { Text(picture.name) }
+                            if picture.id == board.currentID { Label(model.text.pictureName(picture), systemImage: "checkmark") }
+                            else { Text(model.text.pictureName(picture)) }
                         }
                     }
                     Divider()
@@ -270,21 +272,21 @@ struct Workbench: View {
                 }
             } label: {
                 let count = board.pictures.count
-                let title = count > 1 ? "Image \(board.pictureIndex + 1) of \(count)" : board.current.sizeLabel
+                let title = count > 1 ? model.text("Image %@ of %@", String(board.pictureIndex + 1), String(count)) : board.current.sizeLabel
                 Label(title, systemImage: model.isPractice ? "photo" : "photo.stack")
                     .monospacedDigit().lineLimit(1)
             }
-            .menuStyle(.borderlessButton).fixedSize().help(board.current.sizeLabel + " · Switch images (⌘[ and ⌘])")
+            .menuStyle(.borderlessButton).fixedSize().help(model.text("%@ · Switch images (⌘[ and ⌘])", board.current.sizeLabel))
             .disabled(!model.ready)
             Button { model.sheet = .calibration } label: {
                 HStack(spacing: 4) {
-                    Text((board.current.needsScaleCheck ? "Verify " : "Scale ") + board.current.densityLabel)
+                    Text(model.text(board.current.needsScaleCheck ? "Verify %@" : "Scale %@", board.current.densityLabel))
                     if model.unit.isWeb {
                         Text("· " + board.current.calibration.webScaleLabel)
                     }
                     Image(systemName: "slider.horizontal.3")
                 }
-            }.buttonStyle(.borderless).help(board.current.scaleHint + ". Set image scale, web zoom or physical calibration.")
+            }.buttonStyle(.borderless).help(model.text("%@. Set image scale, web zoom or physical calibration.", model.text(board.current.scaleHint)))
             Spacer(minLength: 0)
             Button { model.canvas?.zoom(factor: 0.8) } label: { Image(systemName: "minus") }
                 .buttonStyle(.plain).help("Zoom out (⌘−)").accessibilityLabel("Zoom out")
@@ -295,7 +297,7 @@ struct Workbench: View {
                 ForEach([50, 100, 200, 400, 800, 1600], id: \.self) { percent in
                     Button(String(percent) + "%") { model.canvas?.zoom(to: CGFloat(percent) / 100 / board.current.calibration.pixelsPerPoint) }
                 }
-            } label: { Text(model.zoomLabel).monospacedDigit().frame(minWidth: 42) }
+            } label: { Text(model.scaleToFit ? model.text("Fit") : model.zoomLabel).monospacedDigit().frame(minWidth: 42) }
                 .menuStyle(.borderlessButton).fixedSize().help("Canvas zoom. Measurements stay at the original scale.")
             Button { model.canvas?.zoom(factor: 1.25) } label: { Image(systemName: "plus") }
                 .buttonStyle(.plain).help("Zoom in (⌘+)").accessibilityLabel("Zoom in")
@@ -322,10 +324,10 @@ struct UnitPicker: View {
     let model: RulerModel
 
     var body: some View {
-        Picker("Unit", selection: Binding(get: { model.unit }, set: { model.selectUnit($0) })) {
+        Picker(model.text("Unit"), selection: Binding(get: { model.unit }, set: { model.selectUnit($0) })) {
             ForEach(RulerUnit.allCases) { unit in
                 if !model.inOverlay || !unit.isPhysical || model.board.current.calibration.pixelsPerInch != nil {
-                    Text(unit.label + " (" + unit.rawValue + ")").tag(unit)
+                    Text(model.text(unit.label) + " (" + unit.rawValue + ")").tag(unit)
                 }
             }
         }.pickerStyle(.inline)
@@ -333,13 +335,13 @@ struct UnitPicker: View {
 }
 
 struct CaptureDelay: View {
-    @Binding var selection: Int
+    @Bindable var model: RulerModel
 
     var body: some View {
-        Picker("Capture Delay", selection: $selection) {
-            Text("No Delay").tag(0)
-            Text("3 Seconds").tag(3)
-            Text("5 Seconds").tag(5)
+        Picker(model.text("Capture Delay"), selection: $model.delay) {
+            Text(model.text("No Delay")).tag(0)
+            Text(model.text("3 Seconds")).tag(3)
+            Text(model.text("5 Seconds")).tag(5)
         }
     }
 }

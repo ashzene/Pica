@@ -77,8 +77,12 @@ final class RulerCanvas: NSView {
         registerForDraggedTypes([.fileURL, .png, .tiff])
         setAccessibilityElement(true)
         setAccessibilityRole(.group)
-        setAccessibilityLabel(compact ? "Magnified measurement" : "Measurement canvas")
-        setAccessibilityHelp("Drag between edges or hold G for a gap. Use the arrow keys to adjust an endpoint by the selected step.")
+        updateAccessibilityText()
+    }
+
+    private func updateAccessibilityText() {
+        setAccessibilityLabel(model.text(compact ? "Magnified measurement" : "Measurement canvas"))
+        setAccessibilityHelp(model.text("Drag between edges or hold G for a gap. Use the arrow keys to adjust an endpoint by the selected step."))
     }
 
     required init?(coder: NSCoder) { nil }
@@ -169,9 +173,10 @@ final class RulerCanvas: NSView {
         } else if let pointer, !keyboardTarget, editing == nil || didDrag {
             updateTarget(at: pointer, flags: NSEvent.modifierFlags)
         }
+        updateAccessibilityText()
         if let selected = board.selected {
-            setAccessibilityValue(selected.title + ", " + model.caption(board.length(selected, in: model.unit)))
-        } else { setAccessibilityValue("No line selected") }
+            setAccessibilityValue(model.title(selected) + ", " + model.caption(board.length(selected, in: model.unit)))
+        } else { setAccessibilityValue(model.text("No line selected")) }
         needsDisplay = true
     }
 
@@ -551,7 +556,7 @@ final class RulerCanvas: NSView {
             if model.studyPair.1 == nil && SpacingStudy.matches(test, inset: 1) { name = SpacingStudy.names[1] }
             if model.studyPair.0 == nil && SpacingStudy.matches(test, inset: 0) { name = SpacingStudy.names[0] }
         }
-        board.add(draft, name: name)
+        board.add(draft, name: name, studyLabel: !name.isEmpty)
     }
 
     /// G is momentary. Previewing a gap changes neither the selection nor undo history.

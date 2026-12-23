@@ -258,7 +258,7 @@ final class MeterTests: XCTestCase {
     }
 
     func testEstimateOnAnotherSourceAffectsOnlyTheComparisonIncludingLiveDraft() async throws {
-        let model = RulerModel()
+        let model = RulerModel(preferredLanguages: ["en"])
         let raster = model.practice.current.raster
         let calibration = Calibration(pixelsPerPoint: 2)
         XCTAssertTrue(model.accept(Picture(name: "A", raster: raster, kind: .file,

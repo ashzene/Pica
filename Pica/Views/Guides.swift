@@ -51,6 +51,7 @@ struct Preferences: View {
     @Bindable var model: RulerModel
     var body: some View {
         Form {
+            Section { LanguagePicker(model: model) }
             Section("Measurement") {
                 Toggle("Snap to edges and midpoints", isOn: $model.snap)
                 LabeledContent("Snap distance") {
@@ -101,7 +102,7 @@ struct QuickGuide: View {
         VStack(alignment: .leading, spacing: 16) {
             Text("Pica Help").font(.title2.bold())
             Picker("Section", selection: $page) {
-                Text("Measuring").tag(0)
+                Text("Measurement").tag(0)
                 Text("Accuracy").tag(1)
                 Text("Shortcuts").tag(2)
             }.labelsHidden().pickerStyle(.segmented)
@@ -111,6 +112,7 @@ struct QuickGuide: View {
                         note("Start in the meter", "Drag a handle in the magnified image or choose Start or End and use the arrow keys. Use the slider to zoom. Choose Keep Meter on Top in View to change how the meter floats.")
                         note("Try the spacing study", "Compare Insets measures the second gap. Open Expand to see both lines. Try dragging from the album list’s left edge to the start of the lower divider.")
                         note("Switch views", "Use Command-2 for the full canvas and comparisons. Choose Meter or press Command-1 to return to the same line.")
+                        note("Change language", "Choose Language in the Pica menu or press Command-Comma to open Settings. Your measurements stay in place when you switch.")
                         note("Measure your own work", "Click the camera to freeze the screen. Its menu lets you choose a window, a display or a delay. Drag to measure on the frozen image. Press T to move the floating controls. Opening, dropping or pasting screenshots takes you to the full canvas.")
                         note("Place the endpoints", "Drag from a flat window edge to a letter’s visible ink, or click the two points. Hold Shift to lock an axis or Option to ignore snapping.")
                         note("Find the middle", "Move halfway between parallel dividers or two lines you drew. An orange diamond marks the midpoint between their centers. Press M to start at the midpoint of a single selected line.")
@@ -130,8 +132,8 @@ struct QuickGuide: View {
                     } else {
                         ForEach(Self.keys, id: \.0) { key, action in
                             HStack {
-                                Text(key).font(.system(.callout, design: .monospaced)).frame(width: 113, alignment: .leading)
-                                Text(action)
+                                Text(model.text(key)).font(.system(.callout, design: .monospaced)).frame(width: 113, alignment: .leading)
+                                Text(model.text(action))
                                 Spacer(minLength: 0)
                             }
                         }
@@ -148,13 +150,14 @@ struct QuickGuide: View {
 
     func note(_ title: String, _ text: String) -> some View {
         VStack(alignment: .leading, spacing: 3) {
-            Text(title).font(.headline)
-            Text(text).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            Text(model.text(title)).font(.headline)
+            Text(model.text(text)).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
         }
     }
 
     static let keys = [
         ("⌘1 / ⌘2", "Show compact meter or expand to compare"),
+        ("⌘,", "Open settings and change language"),
         ("⌃⌥M", "Measure the display under the pointer"),
         ("⇧⌘F", "Expand this image for measuring"),
         ("⌘O / ⌘V", "Open or paste images or sets"),

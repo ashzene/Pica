@@ -39,13 +39,13 @@ struct Meter: View {
             }), in: 0...Double(MeterState.powers.count - 1), step: 1)
                 .controlSize(.small)
                 .accessibilityLabel("Magnification")
-                .accessibilityValue(model.meter.power == 0 ? "Fit" : "\(Int(model.meter.power)) times")
+                .accessibilityValue(model.meter.power == 0 ? model.text("Fit") : model.text("%@ times", String(Int(model.meter.power))))
                 .disabled(board.selected == nil)
             Button { model.workCanvas?.zoom(factor: 1.25) } label: { Image(systemName: "plus.magnifyingglass") }
                 .accessibilityLabel("Zoom in").help("Zoom in (⌘+)")
                 .disabled(model.meter.power == MeterState.powers.last || board.selected == nil)
             Button { model.workCanvas?.zoomToSelection() } label: {
-                Text(board.selected == nil || model.meter.power == 0 ? "Fit" : "\(Int(model.meter.power))×")
+                Text(board.selected == nil || model.meter.power == 0 ? model.text("Fit") : "\(Int(model.meter.power))×")
                     .monospacedDigit().font(.callout).frame(minWidth: 24)
             }
             .help("Center on the selected line (Z)").accessibilityLabel("Center on the selected line")
@@ -72,7 +72,7 @@ private struct MeterValues: View {
                 if let line = sample.line, let source = board.scaleToVerify(for: line, in: model.unit), !sample.isPreview {
                     Button("Verify…") { model.verifyScale(for: source) }
                         .buttonStyle(.link).font(.callout).fixedSize()
-                        .help("Check the image scale for line " + source.tag)
+                        .help(model.text("Verify image scale for line %@", source.tag))
                 }
                 Button { model.copy(.value) } label: { Image(systemName: "doc.on.doc") }
                     .buttonStyle(.borderless).accessibilityLabel("Copy length").help("Copy length (⌘C)")
@@ -92,7 +92,7 @@ private struct MeterValues: View {
                     model.workCanvas?.focusMeter()
                     model.workCanvas?.inspectEndpoint()
                 })) {
-                    ForEach(Segment.End.allCases, id: \.self) { Text($0.rawValue).tag($0) }
+                    ForEach(Segment.End.allCases, id: \.self) { Text(model.text($0.rawValue)).tag($0) }
                 }
                 .pickerStyle(.segmented).labelsHidden()
                 .disabled(sample.isPreview || board.selected == nil)
@@ -108,8 +108,8 @@ private struct MeterValues: View {
                         Image(systemName: pinned ? "pin.fill" : "pin").frame(width: 19, height: 22)
                     }
                     .buttonStyle(.borderless)
-                    .help(pinned ? "Unpin reference (R)" : "Use as reference (R)")
-                    .accessibilityLabel(pinned ? "Unpin reference" : "Use as reference")
+                    .help(model.text(pinned ? "Unpin reference (R)" : "Use as reference (R)"))
+                    .accessibilityLabel(model.text(pinned ? "Unpin reference" : "Use as reference"))
                     .disabled(sample.isPreview)
                 }
             }
@@ -121,7 +121,7 @@ private struct MeterValues: View {
     @ViewBuilder
     private func linePicker(_ sample: MeterReading) -> some View {
         if sample.isPreview {
-            Text(sample.activity).font(.headline)
+            Text(model.text.activity(sample, in: board)).font(.headline)
         } else {
             Menu {
                 ForEach(board.journal.readings) { line in
@@ -131,7 +131,7 @@ private struct MeterValues: View {
                         board.select(line.id)
                         model.workCanvas?.window?.makeFirstResponder(model.workCanvas)
                     } label: {
-                        let name = line.name.isEmpty ? line.title : line.tag + "   " + line.name
+                        let name = (line.name.isEmpty ? "" : line.tag + "   ") + model.title(line)
                         let label = name + "    " + model.lengthText(line)
                         if line.id == board.journal.selectedID { Label(label, systemImage: "checkmark") }
                         else { Text(label) }
@@ -146,11 +146,11 @@ private struct MeterValues: View {
                 Divider()
                 Button("Expand to Compare") { model.showMeter(false) }
             } label: {
-                let title = sample.line.map { $0.name.isEmpty ? $0.title : $0.tag + "   " + $0.name } ?? "Measurements"
+                let title = sample.line.map { ($0.name.isEmpty ? "" : $0.tag + "   ") + model.title($0) } ?? model.text("Measurements")
                 Text(title).font(.headline).lineLimit(1).truncationMode(.tail)
             }
             .menuStyle(.borderlessButton).fixedSize(horizontal: false, vertical: true)
-            .accessibilityLabel("Measurement").accessibilityValue(sample.line?.title ?? "None")
+            .accessibilityLabel("Measurement").accessibilityValue(sample.line.map(model.title) ?? model.text("None"))
             .help("Choose a line or change its reference")
         }
     }
@@ -184,7 +184,7 @@ private struct MeterValues: View {
     @ViewBuilder
     private func comparison(_ sample: MeterReading) -> some View {
         if let result = sample.comparison, let line = sample.line {
-            let label = model.differenceText(result.difference, for: line) + " vs " + result.reference
+            let label = model.text("%@ vs %@", model.differenceText(result.difference, for: line), result.reference)
             ViewThatFits(in: .horizontal) {
                 if let percent = result.percentage {
                     HStack(spacing: 5) {
@@ -228,9 +228,9 @@ private struct MeterValues: View {
                 Text("px").foregroundStyle(.secondary)
                 Spacer(minLength: 0)
                 if let hit = sample.hit, hit.hasSnap {
-                    Text(hit.midpoint != nil ? "Midpoint" : "Edge").font(.callout)
+                    Text(model.text(hit.midpoint != nil ? "Midpoint" : "Edge")).font(.callout)
                         .foregroundStyle(.secondary)
-                        .help(hit.hint)
+                        .help(model.text(hit.hint))
                 }
             }
             .monospacedDigit().lineLimit(1).minimumScaleFactor(0.76)

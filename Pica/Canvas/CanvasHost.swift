@@ -15,7 +15,7 @@ struct CanvasHost: NSViewRepresentable {
         let board = model.board
         // These values are observed by SwiftUI. Pointer motion and lens tracking stay local to AppKit.
         _ = (board.current, board.journal, board.activeEnd, board.highlightedID,
-             model.barAtTop, model.showingTips, model.unit, model.snap, model.loupe, model.rulers,
+             model.resolvedLanguage, model.barAtTop, model.showingTips, model.unit, model.snap, model.loupe, model.rulers,
              model.showLabels, model.precision, model.trailingZeros, model.lensPower, model.straighten, model.snapRadius)
         if compact { _ = model.meter.power }
         view.canvas.controlFrame = controlFrame

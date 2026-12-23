@@ -77,11 +77,11 @@ extension RulerModel {
     func showMeter(_ compact: Bool) {
         guard compact != meter.compact, !inOverlay else { return }
         if mainWindow?.styleMask.contains(.fullScreen) == true {
-            announce("Exit full screen to switch views.", symbol: "arrow.down.right.and.arrow.up.left")
+            announce(text("Exit full screen to switch views."), symbol: "arrow.down.right.and.arrow.up.left")
             return
         }
         if workCanvas?.anchor != nil {
-            announce("Finish the line or press Esc first.", symbol: "ruler")
+            announce(text("Finish the line or press Esc first."), symbol: "ruler")
             return
         }
         meter.remember(window: mainWindow, canvas: workCanvas)
@@ -94,7 +94,7 @@ extension RulerModel {
     @discardableResult
     func finishScreenMeasurement() -> Bool {
         guard inOverlay, canvas?.anchor == nil else {
-            if inOverlay { announce("Finish the line or press Esc first.", symbol: "ruler") }
+            if inOverlay { announce(text("Finish the line or press Esc first."), symbol: "ruler") }
             return false
         }
         capture.finish()

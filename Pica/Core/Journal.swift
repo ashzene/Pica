@@ -5,6 +5,7 @@ struct Reading: Identifiable, Equatable, Sendable {
     let source: UUID
     var line: Segment
     var name: String = ""
+    var studyLabel = false
     var tag: String { Readout.tag(id) }
     var title: String { name.isEmpty ? "Line " + tag : name }
 }
@@ -133,9 +134,9 @@ struct Journal: Equatable, Sendable {
     }
 
     @discardableResult
-    mutating func add(_ line: Segment, source: UUID, name: String = "") -> Reading? {
+    mutating func add(_ line: Segment, source: UUID, name: String = "", studyLabel: Bool = false) -> Reading? {
         guard line.length.isFinite, line.length > 0 else { return nil }
-        let added = Reading(id: nextID, source: source, line: line, name: name)
+        let added = Reading(id: nextID, source: source, line: line, name: name, studyLabel: studyLabel)
         nextID += 1
         readings.append(added)
         selectedID = added.id
@@ -151,7 +152,10 @@ struct Journal: Equatable, Sendable {
 
     mutating func rename(_ id: Int, name: String) {
         guard let index = readings.firstIndex(where: { $0.id == id }) else { return }
-        readings[index].name = String(name.trimmingCharacters(in: .whitespacesAndNewlines).prefix(64))
+        let clean = String(name.trimmingCharacters(in: .whitespacesAndNewlines).prefix(64))
+        guard readings[index].name != clean else { return }
+        readings[index].name = clean
+        readings[index].studyLabel = false
     }
 
     mutating func remove(_ ids: Set<Int>) {
