@@ -2537,6 +2537,17 @@
         }
       }
     },
+    "Frozen Frame": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已定格"
+          }
+        }
+      }
+    },
     "Gap": {
       "extractionState": "manual",
       "localizations": {
@@ -2658,6 +2669,17 @@
         }
       }
     },
+    "Hold This Frame": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "定格当前画面"
+          }
+        }
+      }
+    },
     "Hold Z": {
       "extractionState": "manual",
       "localizations": {
@@ -2676,6 +2698,39 @@
           "stringUnit": {
             "state": "translated",
             "value": "按住 Z 临时放大，松开恢复原倍率。"
+          }
+        }
+      }
+    },
+    "Hold a moving image": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "定格动画或网页"
+          }
+        }
+      }
+    },
+    "Hold or resume the image in Live Measure": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "实时测量时定格或恢复画面"
+          }
+        }
+      }
+    },
+    "Hold the current frame for multiple lines (F). Esc ends sharing.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "定格当前画面，方便连续测量（F）。按 Esc 结束共享。"
           }
         }
       }
@@ -4286,6 +4341,17 @@
         }
       }
     },
+    "Pica · Sample": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pica · 示例"
+          }
+        }
+      }
+    },
     "Pin Reference": {
       "extractionState": "manual",
       "localizations": {
@@ -4645,6 +4711,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "校准结果   %1$@ px / %2$@"
+          }
+        }
+      }
+    },
+    "Resume Live Image": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "恢复实时画面"
+          }
+        }
+      }
+    },
+    "Resume the live image (F). Esc ends sharing.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "恢复实时画面（F），按 Esc 结束共享。"
           }
         }
       }
@@ -5624,6 +5712,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "图像超过 4000 万像素。请先裁剪再导入，以免改变原始像素。"
+          }
+        }
+      }
+    },
+    "The image holds during a drag. Press F to keep one frame of the current window or display for more lines. Press F again to resume. Sharing continues until you press Esc.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "拖动时画面自动定格。想在同一帧量几条线，按 F 定格当前窗口或显示器，再按 F 恢复。定格时仍在共享，按 Esc 结束。"
           }
         }
       }

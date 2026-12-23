@@ -447,6 +447,82 @@ final class LiveTests: XCTestCase {
         XCTAssertNil(session.lens)
     }
 
+    func testALiveDragShowsTheSamePixelsAsItsLoupeUntilRelease() async throws {
+        let model = RulerModel()
+        let live = LiveMeasurement(model: model)
+        live.isStarting = false
+        model.live = live
+        let screen = try LiveScreen(id: 3, frame: CGRect(x: 0, y: 0, width: 120, height: 90), scale: 2)
+        let second = try LiveScreen(id: 4, frame: CGRect(x: 120, y: 0, width: 120, height: 90), scale: 2)
+        let image = try Raster(width: 240, height: 180) { _ in }
+        XCTAssertNil(live.stillImage(on: screen))
+        try live.press(at: CGPoint(x: 30, y: 42), on: screen, raster: image)
+        live.drag(to: CGPoint(x: 60, y: 42))
+        XCTAssertTrue(live.stillImage(on: screen) === image)
+        XCTAssertTrue(live.stillImage(on: screen) === live.lens?.raster)
+        XCTAssertNil(live.stillImage(on: second))
+        XCTAssertFalse(live.canHoldImage)
+        live.release(at: CGPoint(x: 60, y: 42))
+        XCTAssertNil(live.stillImage(on: screen))
+        XCTAssertTrue(model.personal?.current.raster === image)
+        XCTAssertTrue(live.canHoldImage)
+    }
+
+    func testHoldingAChangingSourceFreezesOnlyItsDisplayAndKeepsOneImage() async throws {
+        for isWindow in [true, false] {
+            let model = RulerModel()
+            let live = LiveMeasurement(model: model)
+            live.isStarting = false
+            model.live = live
+            live.windowOnly = isWindow
+            let screen = try LiveScreen(id: 6, frame: CGRect(x: 0, y: 0, width: 120, height: 90),
+                                        scale: 2, isWindow: isWindow)
+            let black = try Raster(width: 240, height: 180) { context in
+                context.setFillColor(gray: 0, alpha: 1)
+                context.fill(CGRect(x: 0, y: 0, width: 240, height: 180))
+            }
+            let white = try Raster(width: 240, height: 180) { context in
+                context.setFillColor(gray: 1, alpha: 1)
+                context.fill(CGRect(x: 0, y: 0, width: 240, height: 180))
+            }
+            live.hold(black, on: screen)
+            XCTAssertTrue(live.isHoldingImage)
+            XCTAssertTrue(live.stillImage(on: screen) === black)
+            XCTAssertTrue(model.sets.isEmpty)
+            var storage: CVPixelBuffer?
+            XCTAssertEqual(CVPixelBufferCreate(nil, 240, 180, kCVPixelFormatType_32BGRA, nil, &storage), kCVReturnSuccess)
+            let buffer = try XCTUnwrap(storage)
+            CVPixelBufferLockBaseAddress(buffer, [])
+            memset(CVPixelBufferGetBaseAddress(buffer), 255, CVPixelBufferGetBytesPerRow(buffer) * 180)
+            CVPixelBufferUnlockBaseAddress(buffer, [])
+            let changed = try LiveFrame(buffer, on: screen)
+            try live.hover(at: CGPoint(x: 30, y: 20), frame: changed)
+            XCTAssertEqual(live.lens?.color, "#000000")
+            for n in 0..<4 {
+                let y = CGFloat(20 + n * 13)
+                try live.press(at: CGPoint(x: 30, y: y), on: screen, raster: white, flags: .shift)
+                live.resumeImage()
+                XCTAssertTrue(live.isHoldingImage)
+                live.release(at: CGPoint(x: 55, y: y))
+                XCTAssertTrue(model.personal?.current.raster === black)
+            }
+            XCTAssertEqual(model.personal?.pictures.count, 1)
+            XCTAssertEqual(live.ink(on: screen).count, 4)
+            live.resumeImage()
+            XCTAssertFalse(live.isHoldingImage)
+            try live.hover(at: CGPoint(x: 30, y: 20), frame: changed)
+            XCTAssertEqual(live.lens?.color, "#FFFFFF")
+            try live.press(at: CGPoint(x: 30, y: 80), on: screen, raster: white, flags: .shift)
+            live.release(at: CGPoint(x: 56, y: 80))
+            XCTAssertEqual(live.readout?.comparison?.difference, 1)
+            XCTAssertEqual(model.personal?.pictures.count, 2)
+            live.hold(white, on: screen)
+            live.end()
+            XCTAssertNil(live.stillImage(on: screen))
+            XCTAssertNil(live.lens)
+        }
+    }
+
     func testInvalidOrInterruptedDragNeverCreatesAClampedOrLateMeasurement() async throws {
         let model = RulerModel()
         let session = LiveMeasurement(model: model)

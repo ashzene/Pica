@@ -226,7 +226,8 @@ final class LiveCoordinator: NSObject {
                 if let frame, panel.source.isWindow { try panel.updateWindowImage(frame) }
                 guard frame != nil || session.studyScreen != nil, !session.dragging,
                       NSMouseInRect(position, panel.source.frame, false) else { continue }
-                guard lastPoint != position || lastFrame !== frame || lastFlags != flags else { continue }
+                let changed = lastFrame !== frame && session.stillImage(on: panel.source) == nil
+                guard lastPoint != position || changed || lastFlags != flags else { continue }
                 lastPoint = position
                 lastFrame = frame
                 lastFlags = flags
@@ -254,6 +255,25 @@ final class LiveCoordinator: NSObject {
     }
 
     func draw() { for panel in panels { panel.contentView?.needsDisplay = true } }
+
+    /// Keep monitoring stream errors while an image is held. If the user
+    /// stops sharing or the window changes size, the session still ends.
+    func toggleHold() {
+        guard let session = model.live, session.canHoldImage else { return }
+        if session.isHoldingImage {
+            session.resumeImage()
+        } else {
+            let position = NSEvent.mouseLocation
+            let active = panels.first { $0.source == session.activeScreen }
+            guard let panel = active ?? panels.first(where: { $0.source.contains(position) }) ?? panels.first else { return }
+            do {
+                guard let image = try panel.windowRaster ?? panel.feed?.latest()?.snapshot() else { return }
+                session.hold(image, on: panel.source)
+            } catch { failed(error); return }
+        }
+        refresh()
+        tick()
+    }
 
     func moveMeter() {
         guard let window = model.mainWindow,
@@ -386,6 +406,7 @@ final class LiveCoordinator: NSObject {
             return true
         }
         switch key {
+        case "f" where session.canHoldImage: toggleHold(); return true
         case "g": session.gapHeld = true
         case "s": model.snap.toggle()
         case "u": model.cycleUnit()

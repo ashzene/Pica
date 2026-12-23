@@ -10,10 +10,12 @@ struct Workbench: View {
 
     private var windowTitle: String {
         if let live = model.live {
+            if live.isHoldingImage { return model.text("Frozen Frame") }
             if live.windowOnly { return model.text("Live Window") }
             return model.text(live.studyScreen == nil ? "Live" : "Live Practice")
         }
-        return model.meter.compact ? "Pica" : model.text.pictureName(board.current)
+        if model.meter.compact { return model.isPractice ? model.text("Pica · Sample") : "Pica" }
+        return model.text.pictureName(board.current)
     }
 
     private var workspace: some View {
@@ -46,6 +48,18 @@ struct Workbench: View {
                     .overlay(alignment: .bottom) { notification }
                     .toolbar {
                         if let live = model.live {
+                            if live.studyScreen == nil {
+                                ToolbarItem {
+                                    Button { model.liveControl.toggleHold() } label: {
+                                        Label(model.text(live.isHoldingImage ? "Resume Live Image" : "Hold This Frame"),
+                                              systemImage: live.isHoldingImage ? "play.fill" : "pause")
+                                            .labelStyle(.iconOnly)
+                                    }
+                                    .help(model.text(live.isHoldingImage ? "Resume the live image (F). Esc ends sharing." :
+                                            "Hold the current frame for multiple lines (F). Esc ends sharing."))
+                                    .disabled(!live.canHoldImage)
+                                }
+                            }
                             ToolbarItem { liveMenu(live) }
                             ToolbarItem {
                                 Button("Done") { model.liveControl.finish() }

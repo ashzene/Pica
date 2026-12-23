@@ -73,6 +73,30 @@ final class LiveMeasurement {
     }
 
     private var gesture: Gesture?
+
+    /// Hold just one grid, independently of the stream. A held image
+    /// joins the workspace only when a nonempty line is committed.
+    private var held: (screen: LiveScreen, image: Raster)?
+    var isHoldingImage: Bool { held != nil }
+    var canHoldImage: Bool { studyScreen == nil && !isStarting && !previewing }
+
+    func stillImage(on screen: LiveScreen) -> Raster? {
+        if let gesture, gesture.screen == screen { return gesture.picture.raster }
+        return held?.screen == screen ? held?.image : nil
+    }
+
+    func hold(_ image: Raster, on screen: LiveScreen) {
+        guard canHoldImage, image.size == screen.pixels else { return }
+        held = (screen, image)
+        adjustment = nil
+    }
+
+    func resumeImage() {
+        guard canHoldImage else { return }
+        held = nil
+        adjustment = nil
+    }
+
     /// Keep only the position of each live line, never another copy of its image.
     /// Undo restores the journal's nextID, including after a new group hid the old one.
     private struct Mark {
@@ -183,8 +207,13 @@ final class LiveMeasurement {
 
     func hover(at position: CGPoint, frame: LiveFrame, flags: NSEvent.ModifierFlags = []) throws {
         guard studyScreen == nil, canHover(at: position, on: frame.screen) else { return }
-        pointerLens = try frame.sample { plane in
-            hoverHit(at: position, on: frame.screen, raster: plane, flags: flags)
+        if let image = stillImage(on: frame.screen) {
+            let hit = hoverHit(at: position, on: frame.screen, raster: image, flags: flags)
+            pointerLens = LiveLens(raster: image, source: hit, local: hit, screen: frame.screen)
+        } else {
+            pointerLens = try frame.sample { plane in
+                hoverHit(at: position, on: frame.screen, raster: plane, flags: flags)
+            }
         }
     }
 
@@ -246,6 +275,7 @@ final class LiveMeasurement {
             })
         }
         pointerLens = nil
+        held = nil
         gesture = nil
         gapHeld = false
         inspecting = false
@@ -324,9 +354,11 @@ final class LiveMeasurement {
                            straighten: model.straighten, radius: model.snapRadius, lines: ink(on: screen).map(\.line))
     }
 
-    func press(at position: CGPoint, on screen: LiveScreen, raster: Raster, flags: NSEvent.ModifierFlags = [],
+    func press(at position: CGPoint, on screen: LiveScreen, raster incoming: Raster, flags: NSEvent.ModifierFlags = [],
                label: Int? = nil) throws {
-        guard raster.size == screen.pixels, screen.contains(position) else { throw PictureError.differentScale }
+        guard !dragging else { return }
+        guard incoming.size == screen.pixels, screen.contains(position) else { throw PictureError.differentScale }
+        let raster = stillImage(on: screen) ?? incoming
         adjustment = nil
         outside = false
         let raw = screen.source(position)

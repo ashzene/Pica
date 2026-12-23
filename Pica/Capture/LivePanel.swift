@@ -1,7 +1,7 @@
 import AppKit
 
-/// Clear panels receive ordinary, app-local left-button events. They never
-/// paint a desktop bitmap. The live apps underneath remain visible.
+/// App-local events land on the overlay. The desktop stays visible through
+/// it until a drag or an explicit hold fixes the pixels being measured.
 @MainActor
 final class LivePanel: NSPanel {
     static let levelForInk = NSWindow.Level(rawValue: NSWindow.Level.floating.rawValue + 1)
@@ -75,7 +75,7 @@ private final class LiveSurface: NSView {
     private(set) var windowRaster: Raster?
 
     func updateWindowImage(_ frame: LiveFrame) throws {
-        guard shown !== frame, !session.dragging else { return }
+        guard shown !== frame, !session.dragging, session.stillImage(on: source) == nil else { return }
         windowRaster = try frame.snapshot()
         shown = frame
         needsDisplay = true
@@ -157,7 +157,9 @@ private final class LiveSurface: NSView {
         guard let window, !session.dragging else { return }
         do {
             let raster: Raster
-            if source.isWindow {
+            if let held = session.stillImage(on: source) {
+                raster = held
+            } else if source.isWindow {
                 guard let windowRaster else { return }
                 raster = windowRaster
             } else if let feed {
@@ -193,14 +195,15 @@ private final class LiveSurface: NSView {
 
     override func draw(_ dirtyRect: NSRect) {
         NSGraphicsContext.current?.cgContext.clear(dirtyRect)
-        if source.isWindow, let windowRaster, let context = NSGraphicsContext.current?.cgContext {
+        if feed != nil, let image = session.stillImage(on: source) ?? windowRaster,
+           let context = NSGraphicsContext.current?.cgContext {
             context.saveGState()
             NSColor.windowBackgroundColor.setFill()
             bounds.fill()
             context.translateBy(x: 0, y: bounds.height)
             context.scaleBy(x: 1, y: -1)
             context.interpolationQuality = .none
-            context.draw(windowRaster.image, in: bounds)
+            context.draw(image.image, in: bounds)
             context.restoreGState()
         }
         if feed == nil {
