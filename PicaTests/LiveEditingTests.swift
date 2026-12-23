@@ -4,6 +4,60 @@ import XCTest
 
 @MainActor
 final class LiveEditingTests: XCTestCase {
+    func testGlobalShortcutsHonorVoiceOverAndNeverBeginASecondSession() async throws {
+        typealias Command = ScreenShortcut.Command
+        XCTAssertEqual(Command.enabled(live: true, freeze: true, voiceOver: true), [])
+        XCTAssertEqual(Command.enabled(live: false, freeze: false, voiceOver: false), [])
+        XCTAssertEqual(Command.enabled(live: true, freeze: false, voiceOver: false), [.live])
+        XCTAssertEqual(Command.enabled(live: false, freeze: true, voiceOver: false), [.freeze])
+        XCTAssertNotEqual(Command.freeze.keyCode, Command.live.keyCode)
+
+        let model = RulerModel()
+        model.sheet = .newMeasurement
+        model.performShortcut(.live)
+        XCTAssertNil(model.live)
+        XCTAssertEqual(model.sheet, .newMeasurement)
+        model.sheet = nil
+        let set = try Measurements(model)
+        try set.drag(row: 0, width: 26)
+        model.performShortcut(.live)
+        XCTAssertNil(model.live)
+        XCTAssertEqual(model.board.selected?.line.length, 52)
+        XCTAssertFalse(model.isCapturing)
+        XCTAssertTrue(model.ready)
+    }
+
+    func testLiveShortcutMigratesThePreviousChoiceAndCanBeSetIndependently() async throws {
+        let suite = "Pica.shortcuts." + UUID().uuidString
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        for (settings, expected) in [
+            (["hotKey": false], false),
+            (["hotKey": true], true),
+            (["hotKey": false, "liveHotKey": true], true),
+            (["hotKey": true, "liveHotKey": false], false)
+        ] {
+            defaults.set(settings, forKey: "RulerPreferences")
+            let model = RulerModel(languageDefaults: defaults)
+            model.start()
+            model.lensPower = 24
+            let saved = try XCTUnwrap(defaults.dictionary(forKey: "RulerPreferences"))
+            XCTAssertEqual(saved["liveHotKey"] as? Bool, expected)
+            XCTAssertEqual(saved["hotKey"] as? Bool, settings["hotKey"])
+            XCTAssertFalse(model.shortcutRegistered)
+            XCTAssertFalse(model.liveShortcutRegistered)
+            XCTAssertEqual(model.globalLiveShortcut, expected)
+            model.globalLiveShortcut.toggle()
+            let reopened = RulerModel(languageDefaults: defaults)
+            reopened.start()
+            XCTAssertEqual(reopened.globalLiveShortcut, !expected)
+            XCTAssertEqual(reopened.globalShortcut, settings["hotKey"])
+        }
+        let shortcuts = Dictionary(uniqueKeysWithValues: QuickGuide.keys)
+        let description = try XCTUnwrap(shortcuts["⌃⌥L"])
+        XCTAssertNotEqual(AppText.chinese(description), AppText.english(description))
+    }
+
     func testNudgingOverAPinnedStrokeMovesThatStrokeWithoutMovingTheComparison() async throws {
         let model = RulerModel()
         let set = try Measurements(model)

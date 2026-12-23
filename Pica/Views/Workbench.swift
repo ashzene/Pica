@@ -137,11 +137,15 @@ struct Workbench: View {
         }
     }
 
+    private var liveHint: String {
+        model.text("Follow the pointer and drag to measure (%@)", model.liveShortcutRegistered ? "⌃⌥L" : "⇧⌘L")
+    }
+
     private var liveButton: some View {
         Button { model.liveControl.begin() } label: {
             Label(model.text(model.meter.compact ? "Live" : "Live Measure"), systemImage: "ruler").labelStyle(.titleAndIcon)
         }
-        .help("Follow the pointer and drag to measure (⇧⌘L)")
+        .help(liveHint)
         .disabled(!model.ready)
     }
 
@@ -193,7 +197,7 @@ struct Workbench: View {
             if model.meter.compact { model.liveControl.begin() }
             else { model.capture.begin() }
         }
-        .help(model.meter.compact ? model.text("Follow the pointer and drag to measure (⇧⌘L)") :
+        .help(model.meter.compact ? liveHint :
             model.text("%@ (%@). Open the menu for more sources.",
                          model.delay > 0 ? model.text("Measure in %@s", String(model.delay)) : model.text("Freeze Screen"),
                          model.shortcutRegistered ? "⌃⌥M" : "⇧⌘M"))

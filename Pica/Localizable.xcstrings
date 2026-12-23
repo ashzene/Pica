@@ -2328,13 +2328,13 @@
         }
       }
     },
-    "Follow the pointer and drag to measure (⇧⌘L)": {
+    "Follow the pointer and drag to measure (%@)": {
       "extractionState": "manual",
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "跟随指针，直接拖动测量（⇧⌘L）"
+            "value": "跟随指针，拖动测量（%@）"
           }
         }
       }
@@ -2478,6 +2478,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "间距"
+          }
+        }
+      }
+    },
+    "Global Shortcuts": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "全局快捷键"
+          }
+        }
+      }
+    },
+    "Global shortcuts pause while VoiceOver is running. Use the menu bar ruler.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "旁白开启时会暂停全局快捷键。可以点菜单栏的尺子。"
           }
         }
       }
@@ -2808,17 +2830,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "只保存需要的内容"
-          }
-        }
-      }
-    },
-    "Keyboard Shortcut": {
-      "extractionState": "manual",
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "键盘快捷键"
           }
         }
       }
@@ -4770,17 +4781,6 @@
         }
       }
     },
-    "Shortcut unavailable. Use the menu bar ruler.": {
-      "extractionState": "manual",
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "快捷键不可用，请使用菜单栏中的尺子。"
-          }
-        }
-      }
-    },
     "Shortcuts": {
       "extractionState": "manual",
       "localizations": {
@@ -5173,6 +5173,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "开启或退出实时测量"
+          }
+        }
+      }
+    },
+    "Start or end Live Measure from any app": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在任意 App 里开始或结束实时测量"
+          }
+        }
+      }
+    },
+    "Start or end Live Measure with ⌃⌥L": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "用 ⌃⌥L 开始或结束实时测量"
           }
         }
       }
@@ -6218,6 +6240,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "⇧ / ⌥ 方向键"
+          }
+        }
+      }
+    },
+    "⌃⌥L is unavailable. Use ⇧⌘L in Pica.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "⌃⌥L 暂不可用。可在 Pica 内按 ⇧⌘L。"
+          }
+        }
+      }
+    },
+    "⌃⌥M is unavailable. Use ⇧⌘M in Pica.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "⌃⌥M 暂不可用。可在 Pica 内按 ⇧⌘M。"
           }
         }
       }

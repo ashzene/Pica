@@ -52,13 +52,14 @@ struct MenuBarControls: View {
 
     var body: some View {
         if model.live != nil {
-            Button(model.text("End Live Measure")) { model.liveControl.finish() }
+            Button(model.text("End Live Measure") + (model.liveShortcutRegistered ? "     ⌃⌥L" : "")) { model.liveControl.finish() }
             Button(model.text("Move Meter")) { model.liveControl.moveMeter() }
             SettingsLink { Text(model.text("Settings…")) }
         } else if model.inOverlay {
             Button(model.text("Done")) { model.finishScreenMeasurement() }
         } else {
-            Button(model.text("Live Measure")) { model.liveControl.begin() }.disabled(!model.ready)
+            Button(model.text("Live Measure") + (model.liveShortcutRegistered ? "     ⌃⌥L" : "")) { model.liveControl.begin() }
+                .disabled(!model.ready)
             Button(model.text("Freeze Screen") + (model.shortcutRegistered ? "     ⌃⌥M" : "")) { model.capture.begin() }
                 .disabled(!model.ready)
             Button(model.text("Choose Window or Display…")) { model.capture.choose() }.disabled(!model.ready)

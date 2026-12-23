@@ -76,7 +76,10 @@ final class RulerModel {
     var live: LiveMeasurement?
     @ObservationIgnored lazy var liveControl = LiveCoordinator(model: self)
     var barAtTop = false
-    var shortcutRegistered = false
+    private(set) var shortcutRegistered = false
+    private(set) var liveShortcutRegistered = false
+    private(set) var shortcutsPaused = false
+    private(set) var checkedShortcuts = false
     var zoomLabel = "Fit"
     var scaleToFit = true
     var unit: RulerUnit = .point
@@ -91,7 +94,9 @@ final class RulerModel {
     var arrowStep = ArrowStep.pixel { didSet { savePreferences() } }
     var snapRadius: CGFloat = 6 { didSet { savePreferences() } }
     var delay: Int = 0
-    var globalShortcut = true { didSet { savePreferences() } }
+    var globalShortcut = true { didSet { shortcutPreferencesChanged() } }
+    var globalLiveShortcut = true { didSet { shortcutPreferencesChanged() } }
+    @ObservationIgnored private var voiceOverObservation: NSKeyValueObservation?
     @ObservationIgnored var incoming: [ImageRequest] = []
     @ObservationIgnored weak var mainWindow: NSWindow?
     @ObservationIgnored weak var workCanvas: RulerCanvas?
@@ -125,6 +130,11 @@ final class RulerModel {
         guard !started, let preferences else { return }
         loadPreferences(preferences)
         started = true
+        if !Self.isTesting {
+            voiceOverObservation = NSWorkspace.shared.observe(\.isVoiceOverEnabled, options: [.new]) { [weak self] _, _ in
+                Task { @MainActor in self?.updateShortcut() }
+            }
+        }
         updateShortcut()
     }
 
@@ -132,18 +142,34 @@ final class RulerModel {
         ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil
     }
 
-    func updateShortcut() {
+    private func shortcutPreferencesChanged() {
+        guard started else { return }
+        savePreferences()
+        updateShortcut()
+    }
+
+    private func updateShortcut() {
+        guard !Self.isTesting else { return }
         shortcut?.invalidate()
-        shortcut = nil
-        shortcutRegistered = false
-        if globalShortcut && !Self.isTesting {
-            shortcut = ScreenShortcut { [weak self] in
-                guard let self else { return }
-                if self.live != nil { self.liveControl.finish() }
-                else if self.inOverlay { self.finishScreenMeasurement() }
-                else if self.ready { self.capture.begin() }
-            }
-            shortcutRegistered = shortcut != nil
+        shortcutsPaused = NSWorkspace.shared.isVoiceOverEnabled
+        let commands = ScreenShortcut.Command.enabled(live: globalLiveShortcut, freeze: globalShortcut,
+                                                      voiceOver: shortcutsPaused)
+        shortcut = ScreenShortcut(commands) { [weak self] command in self?.performShortcut(command) }
+        liveShortcutRegistered = shortcut?.contains(.live) == true
+        shortcutRegistered = shortcut?.contains(.freeze) == true
+        checkedShortcuts = true
+    }
+
+    func performShortcut(_ command: ScreenShortcut.Command) {
+        if live != nil { liveControl.finish(); return }
+        if inOverlay {
+            if command == .freeze { finishScreenMeasurement() }
+            return
+        }
+        guard ready else { return }
+        switch command {
+        case .live: liveControl.begin()
+        case .freeze: capture.begin()
         }
     }
 
@@ -157,6 +183,7 @@ final class RulerModel {
             }
             if let radius = settings["radius"] as? Double, (2...12).contains(radius) { snapRadius = radius }
             globalShortcut = settings["hotKey"] as? Bool ?? true
+            globalLiveShortcut = settings["liveHotKey"] as? Bool ?? globalShortcut
             meter.onTop = settings["meterOnTop"] as? Bool ?? true
             straighten = settings["straighten"] as? Bool ?? true
             rulers = settings["rulers"] as? Bool ?? true
@@ -171,7 +198,7 @@ final class RulerModel {
         preferences.set([
             "power": lensPower, "precision": precision, "radius": Double(snapRadius),
             "trailingZeros": trailingZeros, "arrowStep": arrowStep.rawValue,
-            "hotKey": globalShortcut, "meterOnTop": meter.onTop,
+            "hotKey": globalShortcut, "liveHotKey": globalLiveShortcut, "meterOnTop": meter.onTop,
             "straighten": straighten, "rulers": rulers,
             "labels": showLabels, "snap": snap, "lens": loupe
         ], forKey: "RulerPreferences")

@@ -93,6 +93,20 @@ struct Preferences: View {
                 Text("In Live Measure, use ⌘+ and ⌘− to zoom. Hold Z to zoom in temporarily.")
                     .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             }
+            Section("Global Shortcuts") {
+                Toggle("Start or end Live Measure with ⌃⌥L", isOn: $model.globalLiveShortcut)
+                Toggle("Freeze the screen from any app with ⌃⌥M", isOn: $model.globalShortcut)
+                if (model.globalLiveShortcut || model.globalShortcut) && model.shortcutsPaused {
+                    shortcutNote("Global shortcuts pause while VoiceOver is running. Use the menu bar ruler.")
+                } else if model.checkedShortcuts {
+                    if model.globalLiveShortcut && !model.liveShortcutRegistered {
+                        shortcutNote("⌃⌥L is unavailable. Use ⇧⌘L in Pica.")
+                    }
+                    if model.globalShortcut && !model.shortcutRegistered {
+                        shortcutNote("⌃⌥M is unavailable. Use ⇧⌘M in Pica.")
+                    }
+                }
+            }
             Section("Measurement") {
                 Toggle("Snap to edges and midpoints", isOn: $model.snap)
                 LabeledContent("Snap distance") {
@@ -114,18 +128,14 @@ struct Preferences: View {
                 Text("Rounding affects the readout. Tiny differences stay visible. Comparisons and CSV use the original values.")
                     .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             }
-            Section("Keyboard Shortcut") {
-                Toggle("Freeze the screen from any app with ⌃⌥M", isOn: $model.globalShortcut)
-                    .onChange(of: model.globalShortcut) { model.updateShortcut() }
-                if model.globalShortcut && !model.shortcutRegistered {
-                    Text("Shortcut unavailable. Use the menu bar ruler.")
-                        .font(.callout).foregroundStyle(.secondary)
-                }
-            }
         }
         .formStyle(.grouped)
         .frame(width: 470, height: 600)
         .background(MeterWindowLink(model: model, settings: true))
+    }
+
+    private func shortcutNote(_ text: LocalizedStringKey) -> some View {
+        Text(text).font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
     }
 }
 
@@ -196,6 +206,7 @@ struct QuickGuide: View {
     }
 
     static let keys = [
+        ("⌃⌥L", "Start or end Live Measure from any app"),
         ("⇧⌘L", "Start or end Live Measure"),
         ("Shift-drag", "Keep existing lines and add another live line"),
         ("Hold Z", "Temporarily magnify the live preview"),

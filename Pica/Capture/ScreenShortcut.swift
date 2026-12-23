@@ -1,38 +1,65 @@
 import Carbon.HIToolbox
 
-/// A registered shortcut receives only this chord. No key logger, input monitoring
-/// or Accessibility permission is required.
+/// Register individual shortcuts without monitoring anyone's keyboard.
 @MainActor
 final class ScreenShortcut {
-    private static weak var owner: ScreenShortcut?
-    private var hotKey: EventHotKeyRef?
-    private var handler: EventHandlerRef?
-    private let action: () -> Void
+    enum Command: UInt32, CaseIterable, Sendable {
+        case freeze = 1, live
 
-    init?(action: @escaping () -> Void) {
+        var keyCode: UInt32 {
+            switch self {
+            case .freeze: UInt32(kVK_ANSI_M)
+            case .live: UInt32(kVK_ANSI_L)
+            }
+        }
+
+        static func enabled(live: Bool, freeze: Bool, voiceOver: Bool) -> [Command] {
+            // Control-Option is VoiceOver's own modifier.
+            guard !voiceOver else { return [] }
+            return allCases.filter { $0 == .live ? live : freeze }
+        }
+    }
+
+    private static weak var owner: ScreenShortcut?
+    private var keys: [Command: EventHotKeyRef] = [:]
+    private var handler: EventHandlerRef?
+    private let action: (Command) -> Void
+
+    init?(_ requested: [Command], action: @escaping (Command) -> Void) {
+        guard !requested.isEmpty, Self.owner == nil else { return nil }
         self.action = action
         var type = EventTypeSpec(eventClass: OSType(kEventClassKeyboard), eventKind: UInt32(kEventHotKeyPressed))
-        let signature: OSType = 0x50494341
-        let ident = EventHotKeyID(signature: signature, id: 1)
         let installed = InstallEventHandler(GetApplicationEventTarget(), { _, event, _ in
             var key = EventHotKeyID()
             guard let event,
                   GetEventParameter(event, EventParamName(kEventParamDirectObject), EventParamType(typeEventHotKeyID),
                                     nil, MemoryLayout<EventHotKeyID>.size, nil, &key) == noErr,
-                  key.signature == 0x50494341, key.id == 1 else { return OSStatus(eventNotHandledErr) }
-            Task { @MainActor in ScreenShortcut.owner?.action() }
+                  key.signature == 0x50494341, let command = Command(rawValue: key.id) else {
+                return OSStatus(eventNotHandledErr)
+            }
+            Task { @MainActor in
+                if let owner = ScreenShortcut.owner, owner.contains(command) { owner.action(command) }
+            }
             return noErr
         }, 1, &type, nil, &handler)
         guard installed == noErr else { return nil }
-        let result = RegisterEventHotKey(UInt32(kVK_ANSI_M), UInt32(controlKey | optionKey),
-                                         ident, GetApplicationEventTarget(), 0, &hotKey)
-        guard result == noErr else { invalidate(); return nil }
-        ScreenShortcut.owner = self
+        for command in requested where keys[command] == nil {
+            var ref: EventHotKeyRef?
+            let ident = EventHotKeyID(signature: 0x50494341, id: command.rawValue)
+            let result = RegisterEventHotKey(command.keyCode, UInt32(controlKey | optionKey),
+                                             ident, GetApplicationEventTarget(), 0, &ref)
+            if result == noErr { keys[command] = ref }
+        }
+        guard !keys.isEmpty else { invalidate(); return nil }
+        Self.owner = self
     }
 
+    func contains(_ command: Command) -> Bool { keys[command] != nil }
+
     func invalidate() {
-        if let hotKey { UnregisterEventHotKey(hotKey); self.hotKey = nil }
+        for key in keys.values { UnregisterEventHotKey(key) }
+        keys.removeAll()
         if let handler { RemoveEventHandler(handler); self.handler = nil }
-        if ScreenShortcut.owner === self { ScreenShortcut.owner = nil }
+        if Self.owner === self { Self.owner = nil }
     }
 }
