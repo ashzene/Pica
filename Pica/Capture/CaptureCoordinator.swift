@@ -148,7 +148,7 @@ final class CaptureCoordinator: NSObject, SCContentSharingPickerObserver {
             begin()
         } else {
             model.notice = Notice(title: model.text("Quick Capture is off"),
-                                  message: model.text("Allow Pica in System Settings → Privacy & Security → Screen & System Audio Recording. Reopen Pica if macOS asks. You can also use Choose Window or Display."))
+                                  message: model.text.missingScreenAccess(live: false))
         }
     }
 

@@ -474,17 +474,6 @@
         }
       }
     },
-    "Allow Pica in System Settings → Privacy & Security → Screen & System Audio Recording. Reopen Pica if macOS asks. You can also use Choose Window or Display.": {
-      "extractionState": "manual",
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "在「系统设置」的「隐私与安全性」中打开「屏幕与系统录音」，允许 Pica 截屏。如果 macOS 提示重新打开 Pica，请按提示操作。也可以使用「选择窗口或显示器」。"
-          }
-        }
-      }
-    },
     "Allow Screen Recording to follow the pointer across all displays while Live Measure is on.": {
       "extractionState": "manual",
       "localizations": {
@@ -492,6 +481,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "允许录屏后，实时测量可以在所有显示器上跟随指针。"
+          }
+        }
+      }
+    },
+    "Allow this copy of Pica in System Settings → Privacy & Security → Screen & System Audio Recording. You can also choose “%@” for this session.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在「系统设置」的「隐私与安全性」中打开「录屏与系统录音」，允许当前版本的 Pica。也可以选「%@」，仅共享这一次。"
+          }
+        }
+      }
+    },
+    "Already allowed?": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已经允许了？"
           }
         }
       }
@@ -2808,6 +2819,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "水平间距"
+          }
+        }
+      }
+    },
+    "If macOS asks you to reopen Pica, save any measurements you want to keep with ⌘S first.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "如果 macOS 提示重新打开 Pica，请先按 ⌘S 保存想保留的测量。"
+          }
+        }
+      }
+    },
+    "If you have several copies of Pica, check that Screen & System Audio Recording allows the one you’re running.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "如果装过多个版本，请在「录屏与系统录音」中确认已允许当前版本的 Pica。"
           }
         }
       }
@@ -5327,6 +5360,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "显示 Pica"
+          }
+        }
+      }
+    },
+    "Show This Copy in Finder": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在访达中显示此版本"
           }
         }
       }

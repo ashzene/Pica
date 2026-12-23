@@ -94,7 +94,7 @@ final class LiveCoordinator: NSObject {
         if CGRequestScreenCaptureAccess() || CGPreflightScreenCaptureAccess() { begin() }
         else {
             model.notice = Notice(title: model.text("Screen access is off"),
-                message: model.text("Allow Pica in System Settings → Privacy & Security → Screen & System Audio Recording. Reopen Pica if macOS asks. You can also use Choose Window or Display."))
+                message: model.text.missingScreenAccess(live: true))
         }
     }
 

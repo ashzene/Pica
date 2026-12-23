@@ -20,12 +20,7 @@ struct LiveAccess: View {
                 Button("Allow Desktop Access…") { proceed { model.liveControl.requestAccess() } }
                 Text("Allow Screen Recording to follow the pointer across all displays while Live Measure is on.")
                     .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
-                Button("Open System Settings…") {
-                    dismiss()
-                    if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture") {
-                        NSWorkspace.shared.open(url)
-                    }
-                }.buttonStyle(.link).font(.callout)
+                ScreenAccessLinks { dismiss() }
             }
             Divider()
             Text("No audio is captured. Images stay in memory unless you save or export them.")
@@ -72,11 +67,7 @@ struct ScreenAccess: View {
                 Button("Enable Quick Capture…") { proceed { model.capture.enableQuickCapture() } }
                 Text("For direct screen measurement, allow Screen Recording in Privacy & Security. Pica will only capture when you ask.")
                     .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
-                Button("Open System Settings…") {
-                    if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture") {
-                        NSWorkspace.shared.open(url)
-                    }
-                }.buttonStyle(.link).font(.callout)
+                ScreenAccessLinks()
             }
             HStack {
                 Button("Open an Image…") { proceed { model.openImage() } }
@@ -92,6 +83,54 @@ struct ScreenAccess: View {
             try? await Task.sleep(for: .milliseconds(280))
             action()
         }
+    }
+}
+
+/// The Finder link always points to the running bundle. A local update
+/// and its archived versions can share the same app name and identifier.
+private struct ScreenAccessLinks: View {
+    var beforeOpeningSettings: (() -> Void)? = nil
+    @State private var showingHelp = false
+
+    var body: some View {
+        HStack(spacing: 16) {
+            Button("Open System Settings…") {
+                if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture") {
+                    beforeOpeningSettings?()
+                    NSWorkspace.shared.open(url)
+                }
+            }
+            Button("Already allowed?") { showingHelp = true }
+                .popover(isPresented: $showingHelp) { RunningCopyHelp() }
+        }
+        .buttonStyle(.link).font(.callout)
+    }
+}
+
+struct RunningCopyHelp: View {
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 8) {
+                Image(nsImage: NSApp.applicationIconImage)
+                    .resizable().frame(width: 30, height: 30).accessibilityHidden(true)
+                let build = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String
+                Text(verbatim: build.map { "Pica · Build " + $0 } ?? "Pica").font(.headline)
+            }
+            Text("If you have several copies of Pica, check that Screen & System Audio Recording allows the one you’re running.")
+            Button("Show This Copy in Finder") {
+                dismiss()
+                NSWorkspace.shared.activateFileViewerSelecting([Bundle.main.bundleURL])
+            }
+            .buttonStyle(.bordered)
+            Divider()
+            Text("If macOS asks you to reopen Pica, save any measurements you want to keep with ⌘S first.").font(.callout).foregroundStyle(.secondary)
+        }
+        .font(.body)
+        .fixedSize(horizontal: false, vertical: true)
+        .frame(width: 266, alignment: .leading)
+        .padding(16)
     }
 }
 

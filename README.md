@@ -33,7 +33,7 @@ Choose how much to share before measuring.
 
 - **Try Live Measure on the Sample** in the Live Measure menu uses the built-in image. Shift-drag to the lower divider to make B. Use the left arrow at its end to remove that extra pixel and **⌘Z** to restore it.
 - **Measure One Window…** uses the macOS picker. Pica temporarily moves the meter out of the way and shows the chosen window on its original pixel grid. Drag within that surface. Reselect a window after resizing it. A window that cannot fit at its original scale can be measured as a still.
-- **Live Measure** or **⇧⌘L** reads the desktop after macOS screen access is granted. Use **⌃⌥L** from another app while Pica is running. Settings controls this global shortcut and the independent **⌃⌥M** screen freeze shortcut. They pause for VoiceOver and modal panels. If a shortcut is unavailable, use the menu bar ruler. Local builds can require fresh permission after an update.
+- **Live Measure** or **⇧⌘L** reads the desktop after macOS screen access is granted. Use **⌃⌥L** from another app while Pica is running. Settings controls this global shortcut and the independent **⌃⌥M** screen freeze shortcut. They pause for VoiceOver and modal panels. If a shortcut is unavailable, use the menu bar ruler. Local builds can require fresh permission after an update. In the access sheet, choose **Already allowed? → Show This Copy in Finder** to identify the running build. Save any measurements you need before reopening Pica.
 
 | In Live Measure | Action |
 | --- | --- |

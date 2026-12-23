@@ -16,6 +16,19 @@ import XCTest
         XCTAssertEqual(InterfaceLanguage.simplifiedChinese.resolve(["en"]), .simplifiedChinese)
     }
 
+    func testScreenAccessHelpNamesTheRightFallbackInBothLanguages() async {
+        for text in [AppText.english, .chinese] {
+            let live = text.missingScreenAccess(live: true)
+            let still = text.missingScreenAccess(live: false)
+            XCTAssertTrue(live.contains(text("Measure One Window…")))
+            XCTAssertFalse(live.contains(text("Choose Window or Display…")))
+            XCTAssertTrue(still.contains(text("Choose Window or Display…")))
+            XCTAssertFalse(still.contains(text("Measure One Window…")))
+        }
+        XCTAssertEqual(AppText.chinese("Already allowed?"), "已经允许了？")
+        XCTAssertEqual(AppText.chinese("Show This Copy in Finder"), "在访达中显示此版本")
+    }
+
     func testChoiceSurvivesRelaunchAndFollowsSystemAgain() async throws {
         let suite = "PicaTests." + UUID().uuidString
         let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
