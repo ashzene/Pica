@@ -79,7 +79,8 @@ import Foundation
                         : hit.verticalEdge && hit.point.x == CGFloat(edge) && anchor.x == CGFloat(border)
                     if match { edges += 1 } else { failures.append("edge-\(label)@\(scale)") }
                     let gap = GapFinder.resolve(point((edge + border) / 2), raster: r, zoom: scale)
-                    if gap?.horizontal == !vertical && gap?.line.length == CGFloat(abs(border - edge)) { gaps += 1 }
+                    if let gap, gap.horizontal == !vertical, gap.line.length == CGFloat(abs(border - edge)),
+                       GapFinder.resolve(gap.line.midpoint, raster: r, zoom: scale)?.line == gap.line { gaps += 1 }
                     else { failures.append("gap-\(label)@\(scale)") }
                 }
                 for offset: CGFloat in [-1, 1] {

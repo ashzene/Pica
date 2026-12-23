@@ -89,7 +89,8 @@ import Foundation
                         if hit.midpoint?.first == centerA && hit.midpoint?.last == centerB && hit.point.y == mid { matches += 1 }
                     }
                     let space = GapFinder.resolve(CGPoint(x: 820, y: mid), raster: r, zoom: zoom)
-                    if space?.line.start.y == CGFloat(a.upperBound) && space?.line.end.y == CGFloat(b.lowerBound) { spaces += 1 }
+                    if let space, space.line.start.y == CGFloat(a.upperBound), space.line.end.y == CGFloat(b.lowerBound),
+                       GapFinder.resolve(space.line.midpoint, raster: r, zoom: zoom)?.line == space.line { spaces += 1 }
                 }
             }
             guard keys.count == items.count else { throw Problem.missingReference }

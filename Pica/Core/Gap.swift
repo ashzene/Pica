@@ -19,10 +19,16 @@ enum GapFinder {
     /// divider would require the user to land on its precise row at a reduced zoom.
     static func resolve(_ point: CGPoint, raster: Raster, zoom: CGFloat, alternate: Bool = false) -> Gap? {
         guard point.x.isFinite, point.y.isFinite, point == point.clamped(to: raster.size) else { return nil }
+        // A view → image round trip can put an exact boundary a few
+        // floating-point steps below its integer coordinate.
+        func stable(_ value: CGFloat) -> CGFloat {
+            abs(value - value.rounded()) < 1e-9 ? value.rounded() : value
+        }
+        let x = stable(point.x), y = stable(point.y)
         let reach = min(6, 2.5 / max(zoom, 0.001))
         return raster.withPixels { plane in
-            let h = candidate(plane, axis: point.x, cross: point.y, vertical: false, reach: reach)
-            let v = candidate(plane, axis: point.y, cross: point.x, vertical: true, reach: reach)
+            let h = candidate(plane, axis: x, cross: y, vertical: false, reach: reach)
+            let v = candidate(plane, axis: y, cross: x, vertical: true, reach: reach)
             if let h, let v {
                 let preferHorizontal = h.cost <= v.cost
                 return preferHorizontal != alternate ? h.gap : v.gap
@@ -46,6 +52,7 @@ enum GapFinder {
         let low = max(0, Int(ceil(cross - reach)) - 1)
         let high = min(rows - 1, Int(floor(cross + reach)))
         guard low <= high else { return nil }
+        let preferred = min(rows - 1, Int(floor(cross)))
         var best: Candidate?
         for row in low...high {
             let offset = abs(CGFloat(row) + 0.5 - cross)
@@ -63,7 +70,10 @@ enum GapFinder {
             // A featureless row offers no evidence of an interior spacing.
             if left == 0 && right == limit { continue }
             let cost = CGFloat(right - left) + penalty
-            guard cost < (best?.cost ?? .infinity) else { continue }
+            // The pixel readout samples below/right of a boundary. Match
+            // that cell on equal scores so re-measuring a gap cannot drift
+            // up/left one pixel along an otherwise identical edge.
+            if let best, cost > best.cost || (cost == best.cost && row != preferred) { continue }
             let start = vertical ? CGPoint(x: row, y: left) : CGPoint(x: left, y: row)
             let end = vertical ? CGPoint(x: row, y: right) : CGPoint(x: right, y: row)
             best = Candidate(gap: Gap(line: Segment(start: start, end: end)), cost: cost)
