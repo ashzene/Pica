@@ -1,0 +1,107 @@
+import AppKit
+import XCTest
+@testable import Pica
+
+@MainActor
+final class CanvasTests: XCTestCase {
+    /// Draw in an isolated bitmap. This never inspects the desktop or moves the user's pointer.
+    private func draw(width: Int, height: Int, _ body: (CGContext) -> Void) throws -> Raster {
+        try Raster(width: width, height: height) { context in
+            context.translateBy(x: 0, y: CGFloat(height))
+            context.scaleBy(x: 1, y: -1)
+            NSGraphicsContext.saveGraphicsState()
+            NSGraphicsContext.current = NSGraphicsContext(cgContext: context, flipped: true)
+            defer { NSGraphicsContext.restoreGraphicsState() }
+            body(context)
+        }
+    }
+
+    func testPixelLensUsesTheSameTopLeftGridAsTheSampler() async throws {
+        let source = try draw(width: 20, height: 20) { context in
+            for y in 0..<20 {
+                for x in 0..<20 {
+                    context.setFillColor(CGColor(srgbRed: CGFloat(x)/20, green: CGFloat(y)/20, blue: 0.2, alpha: 1))
+                    context.fill(CGRect(x: x, y: y, width: 1, height: 1))
+                }
+            }
+        }
+        for point in [CGPoint(x: 10, y: 9), CGPoint(x: 11.5, y: 12.5)] {
+            let image = try draw(width: 120, height: 120) { context in
+                RulerCanvas.drawPixels(of: source, centeredAt: point, inside: CGRect(x: 0, y: 0, width: 120, height: 120),
+                                       cell: 12, backing: 2, context: context, hit: SnapResult(point: point))
+            }
+            for y: CGFloat in [-39, -27, 27, 39] {
+                for x: CGFloat in [-39, -27, 27, 39] {
+                    let sample = CGPoint(x: point.x + x / 12, y: point.y + y / 12)
+                    XCTAssertEqual(image.hex(at: CGPoint(x: 60+x, y: 60+y)), source.hex(at: sample))
+                }
+            }
+        }
+    }
+
+    func testStaticMarksAndLiveDraftAreIndependent() async throws {
+        let model = RulerModel()
+        model.showStudyDifference()
+        let canvas = RulerCanvas(model: model, backdrop: CanvasBackdrop(), fullScreen: false)
+        canvas.frame = CGRect(x: 0, y: 0, width: 790, height: 520)
+        canvas.markings.frame = canvas.frame
+        canvas.refresh()
+        let old = try XCTUnwrap(model.board.selected)
+        let v = try XCTUnwrap(canvas.viewport)
+        let edge = v.view(old.line.midpoint)
+        func marks() throws -> Raster {
+            try draw(width: 790, height: 520) { _ in canvas.markings.draw(canvas.bounds) }
+        }
+        let before = try marks()
+        XCTAssertEqual(canvas.markings.labels.count, 2)
+        XCTAssertNotEqual(before.hex(at: edge), "Clear")
+        canvas.editing = (old.id, .end)
+        canvas.anchor = old.line.start
+        canvas.updateTarget(at: v.view(CGPoint(x: 711, y: 475)), flags: [.option])
+        let changing = try marks()
+        XCTAssertEqual(canvas.markings.labels.count, 1)
+        XCTAssertEqual(changing.hex(at: edge), "Clear")
+        XCTAssertEqual(model.board.selected?.line, old.line)
+        let moving = try draw(width: 790, height: 520) { _ in canvas.drawScene(in: v) }
+        let draft = try XCTUnwrap(canvas.draft)
+        XCTAssertNotEqual(moving.hex(at: v.view(draft.midpoint)), "Clear")
+        canvas.commitDraft()
+        canvas.refresh()
+        XCTAssertEqual(model.board.selected?.line.end, CGPoint(x: 711, y: 475))
+        let after = try marks()
+        XCTAssertEqual(canvas.markings.labels.count, 2)
+        XCTAssertEqual(after.hex(at: edge), "Clear")
+        model.board.undo()
+        canvas.refresh()
+        XCTAssertNotEqual(try marks().hex(at: edge), "Clear")
+        XCTAssertEqual(model.board.selected, old)
+        canvas.zoomToSelection()
+        XCTAssertNotEqual(canvas.viewport, v)
+        XCTAssertEqual(model.board.selected, old)
+        model.showLabels = false
+        _ = try marks()
+        XCTAssertTrue(canvas.markings.labels.isEmpty)
+    }
+
+    func testOneSourcePixelAcrossViewScalesAndExactMidpoint() async throws {
+        let model = RulerModel()
+        model.showStudyDifference()
+        let canvas = RulerCanvas(model: model, backdrop: CanvasBackdrop(), fullScreen: false)
+        canvas.frame = CGRect(x: 0, y: 0, width: 800, height: 600)
+        canvas.refresh()
+        canvas.beginAtMidpoint()
+        XCTAssertEqual(canvas.anchor?.x, 672.5)
+        canvas.cancelDraft()
+        for scale: CGFloat in [0.25, 0.5, 1, 4, 32] {
+            canvas.zoom(to: scale)
+            let view = try XCTUnwrap(canvas.viewport)
+            let start = CGPoint(x: 620, y: 380)
+            canvas.anchor = start
+            canvas.updateTarget(at: view.view(CGPoint(x: 621, y: 380)), flags: [.option])
+            canvas.commitDraft()
+            let reading = try XCTUnwrap(model.board.selected)
+            XCTAssertEqual(reading.line.length, 1)
+            XCTAssertEqual(model.board.length(reading, in: .point), 0.5)
+        }
+    }
+}

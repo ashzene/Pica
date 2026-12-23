@@ -156,29 +156,23 @@ struct Annotations {
 }
 
 extension RulerCanvas {
-    func drawScene(in v: Viewport) {
-        let safe = hasRulers ? CGRect(x: 21, y: 21, width: bounds.width - 21, height: bounds.height - 21) : bounds
+    private var visibleArea: CGRect {
+        hasRulers ? CGRect(x: 21, y: 21, width: max(0, bounds.width - 21), height: max(0, bounds.height - 21)) : bounds
+    }
+
+    func drawMarks(in v: Viewport) -> [CGRect] {
+        let safe = visibleArea
         if v.scale >= 9 { drawCellGrid(v, in: safe) }
-        var pen = Annotations(viewport: v, bounds: safe, raster: board.visible.count <= 40 ? picture.raster : nil)
+        let visible = board.visible
+        var pen = Annotations(viewport: v, bounds: safe, raster: visible.count <= 100 ? picture.raster : nil)
         let selection = board.selected
-        if let draft, draft.length > 0 {
-            let id = editing?.id ?? board.journal.nextID
-            let value = picture.calibration.convert(draft.length, to: model.unit)
-            var caption = model.display(value)
-            let reference = editing.map { board.journal.reference(for: $0.id) } ?? board.journal.referenceForNext
-            let targetValue = board.journal.target?.value(for: draft, in: model.unit, scale: picture.calibration)
-            if let value, let base = targetValue ?? reference.flatMap({ board.length($0, in: model.unit) }) {
-                caption += "   Δ " + Readout.number(Readout.delta(value, base), digits: model.precision, signed: true)
-            }
-            pen.line(draft, tag: Readout.tag(id), caption: caption, color: Ink.blue, active: editing?.end ?? .end)
-        }
         if let selection, selection.id != editing?.id {
             let isFixed = board.journal.fixedID == selection.id
             pen.line(selection.line, tag: selection.tag,
                      caption: model.showLabels ? model.display(board.length(selection, in: model.unit)) : nil,
                      color: isFixed ? Ink.orange : Ink.blue, active: draft == nil ? board.activeEnd : nil)
         }
-        for line in board.visible.reversed() where line.id != selection?.id && line.id != editing?.id {
+        for line in visible.reversed() where line.id != selection?.id && line.id != editing?.id {
             let isBase = board.journal.fixedID == line.id
             let hovered = board.highlightedID == line.id
             let color = isBase ? Ink.orange : (hovered ? Ink.blue : Ink.graphite)
@@ -194,6 +188,31 @@ extension RulerCanvas {
             }
         }
         if hasRulers { drawRulers(v) }
+        return pen.occupied
+    }
+
+    func drawScene(in v: Viewport) {
+        let safe = visibleArea
+        var pen = Annotations(viewport: v, bounds: safe, raster: picture.raster, occupied: markings.labels)
+        if hasRulers, let target {
+            let p = v.view(target.point)
+            Ink.path(CGPoint(x: p.x, y: 0), CGPoint(x: p.x, y: 21), Ink.blue, width: 1)
+            Ink.path(CGPoint(x: 0, y: p.y), CGPoint(x: 21, y: p.y), Ink.blue, width: 1)
+        }
+        NSGraphicsContext.saveGraphicsState()
+        defer { NSGraphicsContext.restoreGraphicsState() }
+        NSBezierPath(rect: safe).addClip()
+        if let draft, draft.length > 0 {
+            let id = editing?.id ?? board.journal.nextID
+            let value = picture.calibration.convert(draft.length, to: model.unit)
+            var caption = model.display(value)
+            let reference = editing.map { board.journal.reference(for: $0.id) } ?? board.journal.referenceForNext
+            let targetValue = board.journal.target?.value(for: draft, in: model.unit, scale: picture.calibration)
+            if let value, let base = targetValue ?? reference.flatMap({ board.length($0, in: model.unit) }) {
+                caption += "   Δ " + Readout.number(Readout.delta(value, base), digits: model.precision, signed: true)
+            }
+            pen.line(draft, tag: Readout.tag(id), caption: caption, color: Ink.blue, active: editing?.end ?? .end)
+        }
         if let target, !spaceDown {
             let at = v.view(target.point)
             if safe.insetBy(dx: -2, dy: -2).contains(at) {
@@ -280,11 +299,6 @@ extension RulerCanvas {
                     } else { label.draw(at: CGPoint(x: pos + 3, y: 1)) }
                 }
             }
-        }
-        if let target {
-            let p = v.view(target.point)
-            Ink.path(CGPoint(x: p.x, y: 0), CGPoint(x: p.x, y: breadth), Ink.blue, width: 1)
-            Ink.path(CGPoint(x: 0, y: p.y), CGPoint(x: breadth, y: p.y), Ink.blue, width: 1)
         }
         Ink.path(CGPoint(x: breadth, y: 0), CGPoint(x: breadth, y: bounds.height), .separatorColor, width: 1)
         Ink.path(CGPoint(x: 0, y: breadth), CGPoint(x: bounds.width, y: breadth), .separatorColor, width: 1)

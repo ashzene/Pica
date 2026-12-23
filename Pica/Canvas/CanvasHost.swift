@@ -19,7 +19,8 @@ struct CanvasHost: NSViewRepresentable {
     }
 }
 
-/// The large image is a separate layer. Moving the lens need only redraw the annotations.
+/// Three independent layers keep the frozen image and completed lines off the
+/// pointer's redraw path. The frontmost view owns all interaction.
 @MainActor
 final class CanvasContainer: NSView {
     let backdrop = CanvasBackdrop()
@@ -29,7 +30,7 @@ final class CanvasContainer: NSView {
         canvas = RulerCanvas(model: model, backdrop: backdrop, fullScreen: fullScreen)
         super.init(frame: .zero)
         wantsLayer = true
-        for child in [backdrop as NSView, canvas] {
+        for child in [backdrop as NSView, canvas.markings, canvas] {
             child.wantsLayer = true
             child.autoresizingMask = [.width, .height]
             addSubview(child)
@@ -42,8 +43,22 @@ final class CanvasContainer: NSView {
     override func layout() {
         super.layout()
         backdrop.frame = bounds
+        canvas.markings.frame = bounds
         canvas.frame = bounds
         canvas.updateLayout()
+    }
+}
+
+@MainActor
+final class CanvasMarkings: NSView {
+    weak var owner: RulerCanvas?
+    private(set) var labels: [CGRect] = []
+    override var isFlipped: Bool { true }
+    override func hitTest(_ point: NSPoint) -> NSView? { nil }
+
+    override func draw(_ dirtyRect: NSRect) {
+        guard let owner, let viewport = owner.viewport else { return }
+        labels = owner.drawMarks(in: viewport)
     }
 }
 

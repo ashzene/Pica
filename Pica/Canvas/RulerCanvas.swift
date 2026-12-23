@@ -4,13 +4,27 @@ import AppKit
 final class RulerCanvas: NSView {
     let model: RulerModel
     let backdrop: CanvasBackdrop
+    let markings = CanvasMarkings()
     let fullScreen: Bool
     var board: Board { model.board }
     var picture: Picture { board.current }
-    var viewport: Viewport? { didSet { backdrop.viewport = viewport; needsDisplay = true } }
+    var viewport: Viewport? {
+        didSet {
+            guard viewport != oldValue else { return }
+            backdrop.viewport = viewport
+            markings.needsDisplay = true
+            needsDisplay = true
+        }
+    }
     var target: SnapResult?
-    var draft: Segment?
-    var editing: (id: Int, end: Segment.End)?
+    var draft: Segment? {
+        didSet {
+            if (draft == nil) != (oldValue == nil) { markings.needsDisplay = true }
+        }
+    }
+    var editing: (id: Int, end: Segment.End)? {
+        didSet { if oldValue?.id != editing?.id { markings.needsDisplay = true } }
+    }
     var anchor: CGPoint?
     var keyboardTarget = false
     var pointer: CGPoint?
@@ -35,6 +49,7 @@ final class RulerCanvas: NSView {
         self.backdrop = backdrop
         self.fullScreen = fullScreen
         super.init(frame: .zero)
+        markings.owner = self
         registerForDraggedTypes([.fileURL, .png, .tiff])
         setAccessibilityElement(true)
         setAccessibilityRole(.group)
@@ -94,6 +109,7 @@ final class RulerCanvas: NSView {
             viewport = nil
         }
         backdrop.raster = picture.raster
+        markings.needsDisplay = true
         updateLayout()
         if let editing, board.journal.reading(editing.id) == nil { cancelDraft() }
         if keyboardTarget && anchor == nil {
