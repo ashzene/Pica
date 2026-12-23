@@ -54,12 +54,10 @@ final class LiveMeasurement {
         sources[screen.id] = study.currentID
         sessionImages = [study.currentID]
         // Seed the existing inset and preserve any edits the learner has made.
-        for line in study.visible {
-            marks[line.id] = Mark(screen: screen, group: 0)
-        }
-        if study.journal.nextID > 1 {
-            marks[study.journal.nextID - 1] = Mark(screen: screen, group: 0)
-        }
+        let mark = Mark(screen: screen, group: 0)
+        var seed = Dictionary(uniqueKeysWithValues: study.visible.map { ($0.id, mark) })
+        if study.journal.nextID > 1 { seed[study.journal.nextID - 1] = mark }
+        marks[study.journal.sequenceID] = seed
     }
 
     private struct Gesture {
@@ -81,15 +79,16 @@ final class LiveMeasurement {
         let screen: LiveScreen
         let group: Int
     }
-    private var marks: [Int: Mark] = [:]
+    private var marks: [UUID: [Int: Mark]] = [:]
 
     private var group: Int? {
         guard let journal = workingBoard?.journal else { return nil }
-        return marks[journal.nextID - 1]?.group
+        return marks[journal.sequenceID]?[journal.nextID - 1]?.group
     }
 
     private func visibleScreen(for id: Int) -> LiveScreen? {
-        guard let mark = marks[id], mark.group == group else { return nil }
+        guard let series = workingBoard?.journal.sequenceID,
+              let mark = marks[series]?[id], mark.group == group else { return nil }
         return mark.screen
     }
 
@@ -408,6 +407,9 @@ final class LiveMeasurement {
         } else {
             model.board.add(line)
         }
-        if let id = model.board.selected?.id { marks[id] = Mark(screen: completed.screen, group: keepGroup ?? id) }
+        if let id = model.board.selected?.id {
+            let mark = Mark(screen: completed.screen, group: keepGroup ?? id)
+            marks[model.board.journal.sequenceID, default: [:]][id] = mark
+        }
     }
 }

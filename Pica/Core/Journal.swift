@@ -68,6 +68,9 @@ struct Comparison: Equatable, Sendable {
 /// before comparing. A missing calibration must never silently count as zero.
 struct Journal: Equatable, Sendable {
     private(set) var readings: [Reading] = []
+    // Line tags start over at A after the last deletion. Undo also restores
+    // this in-memory identity so reused tags can never share a live overlay.
+    private(set) var sequenceID = UUID()
     private(set) var nextID = 1
     private(set) var selectedID: Int?
     private(set) var fixedID: Int?
@@ -170,7 +173,10 @@ struct Journal: Equatable, Sendable {
         readings.removeAll { ids.contains($0.id) }
         if let fixedID, ids.contains(fixedID) { self.fixedID = nil }
         if let selectedID, ids.contains(selectedID) { self.selectedID = readings.last?.id }
-        if readings.isEmpty { nextID = 1 }
+        if readings.isEmpty, nextID != 1 {
+            sequenceID = UUID()
+            nextID = 1
+        }
     }
 
     mutating func removeSource(_ id: UUID) {

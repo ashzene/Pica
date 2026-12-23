@@ -213,6 +213,49 @@ final class LiveEditingTests: XCTestCase {
         XCTAssertEqual(model.board.selected?.line.length, 61.25)
     }
 
+    func testUndoAfterReusingLineALeavesEachLineOnItsOriginalDisplay() async throws {
+        let model = RulerModel()
+        let set = try Measurements(model)
+        try set.drag(row: 0, width: 26)
+        XCTAssertTrue(set.session.removeVisibleLine(1))
+        XCTAssertTrue(set.tags.isEmpty)
+
+        let left = try LiveScreen(id: 8, frame: CGRect(x: -160, y: 0, width: 160, height: 100), scale: 1)
+        let source = try Raster(width: 160, height: 100) { _ in }
+        try set.session.press(at: CGPoint(x: -90, y: 50), on: left, raster: source)
+        set.session.release(at: CGPoint(x: -70, y: 50))
+        XCTAssertEqual(set.session.ink(on: left).first?.tag, "A")
+        XCTAssertTrue(set.tags.isEmpty)
+        model.board.undo()
+        model.board.undo()
+        XCTAssertEqual(set.tags, ["A"])
+        XCTAssertTrue(set.session.ink(on: left).isEmpty)
+        XCTAssertEqual(set.session.readout?.length, 26)
+        model.board.redo()
+        model.board.redo()
+        XCTAssertTrue(set.tags.isEmpty)
+        XCTAssertEqual(set.session.ink(on: left).first?.line.length, 20)
+    }
+
+    func testUndoAfterDeletingAllAndDrawingNewABPreservesOriginalGroupBoundary() async throws {
+        let model = RulerModel()
+        let set = try Measurements(model)
+        try set.drag(row: 0, width: 26)
+        try set.drag(row: 1, width: 26.5, adding: true)
+        XCTAssertEqual(set.tags, ["A", "B"])
+        XCTAssertTrue(set.session.removeVisibleLine(2))
+        XCTAssertTrue(set.session.removeVisibleLine(1))
+        try set.drag(row: 2, width: 20)
+        try set.drag(row: 3, width: 10)
+        XCTAssertEqual(set.tags, ["B"])
+        for _ in 0..<4 { model.board.undo() }
+        XCTAssertEqual(set.tags, ["A", "B"])
+        XCTAssertEqual(set.session.readout?.comparison?.difference, 0.5)
+        for _ in 0..<4 { model.board.redo() }
+        XCTAssertEqual(set.tags, ["B"])
+        XCTAssertEqual(set.session.readout?.length, 10)
+    }
+
     func testUndoAnUnshiftedDragRecoversTheVisibleGroupAndReference() async throws {
         let model = RulerModel()
         let set = try Measurements(model)
