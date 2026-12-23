@@ -55,6 +55,7 @@ enum Ink {
 struct Annotations {
     var viewport: Viewport
     var bounds: CGRect
+    var raster: Raster? = nil
     var occupied: [CGRect] = []
 
     mutating func line(_ segment: Segment, tag: String, caption: String?, color: NSColor,
@@ -87,7 +88,7 @@ struct Annotations {
         let string = tag.isEmpty ? caption : tag + "  " + caption
         let label = Ink.text(string, font: .monospacedDigitSystemFont(ofSize: 11.5, weight: .semibold), color: .white)
         let labelSize = CGSize(width: ceil(label.size().width) + 15, height: 22)
-        let rect = place(labelSize, around: mid, normal: normal)
+        let rect = place(labelSize, around: mid, normal: normal, line: Segment(start: a, end: b))
         occupied.append(rect.insetBy(dx: -3, dy: -2))
         let nearest = CGPoint(x: max(rect.minX, min(rect.maxX, mid.x)), y: max(rect.minY, min(rect.maxY, mid.y)))
         if nearest.distance(to: mid) > 5 && nearest.distance(to: mid) < 60 {
@@ -96,26 +97,61 @@ struct Annotations {
         Ink.chip(label, rect: rect, fill: color)
     }
 
-    private func place(_ size: CGSize, around middle: CGPoint, normal: CGPoint) -> CGRect {
+    func place(_ size: CGSize, around middle: CGPoint, normal: CGPoint, line: Segment) -> CGRect {
         let safe = bounds.insetBy(dx: 5, dy: 5)
         let horizontal = abs(normal.y) >= abs(normal.x)
         let offsets: [CGPoint] = horizontal
             ? [CGPoint(x: 0, y: -1), CGPoint(x: 0, y: 1), CGPoint(x: 1, y: 0), CGPoint(x: -1, y: 0)]
             : [CGPoint(x: 1, y: 0), CGPoint(x: -1, y: 0), CGPoint(x: 0, y: -1), CGPoint(x: 0, y: 1)]
-        var fallback = CGRect(origin: middle, size: size)
-        for extra: CGFloat in [0, 25, 50] {
-            for (i, offset) in offsets.enumerated() where i < 2 || extra > 0 {
-                let x = middle.x + offset.x * (size.width / 2 + 11 + extra) - size.width / 2
-                let y = middle.y + offset.y * (size.height / 2 + 11 + extra) - size.height / 2
+        var best = CGRect(origin: middle, size: size)
+        var lowest = CGFloat.infinity
+        for gap: CGFloat in [7, 17, 32, 54] {
+            for (i, offset) in offsets.enumerated() {
+                let x = middle.x + offset.x * (size.width / 2 + gap) - size.width / 2
+                let y = middle.y + offset.y * (size.height / 2 + gap) - size.height / 2
                 let origin = CGPoint(x: min(safe.maxX - size.width, max(safe.minX, x.rounded())),
                                      y: min(safe.maxY - size.height, max(safe.minY, y.rounded())))
                 let candidate = CGRect(origin: origin, size: size)
-                if i == 0 && extra == 0 { fallback = candidate }
-                if !candidate.insetBy(dx: -3, dy: -3).contains(middle)
-                    && !occupied.contains(where: { $0.intersects(candidate) }) { return candidate }
+                var cost = gap * 0.55 + CGFloat(i) * 1.2 + (i >= 2 ? 12 : 0)
+                if occupied.contains(where: { $0.intersects(candidate) }) { cost += 1800 }
+                if line.distance(to: CGPoint(x: candidate.midX, y: candidate.midY)) < 5
+                    || candidate.insetBy(dx: -3, dy: -3).contains(middle)
+                    || candidate.insetBy(dx: -4, dy: -4).contains(line.start)
+                    || candidate.insetBy(dx: -4, dy: -4).contains(line.end) { cost += 1000 }
+                guard cost < lowest else { continue }
+                // Prefer quiet areas over letters, button outlines or other detailed pixels.
+                cost += clutter(inside: candidate)
+                if cost < lowest { best = candidate; lowest = cost }
+                if lowest < 4 { return best }
             }
         }
-        return fallback
+        return best
+    }
+
+    private func clutter(inside rect: CGRect) -> CGFloat {
+        guard let raster else { return 0 }
+        let origin = viewport.source(rect.origin)
+        let dx = rect.width / 16 / viewport.scale
+        let dy = rect.height / 7 / viewport.scale
+        return raster.withPixels { plane in
+            var total = 0
+            var previous = [Int](repeating: -1, count: 17)
+            for row in 0...7 {
+                let y = Int(floor(origin.y + CGFloat(row) * dy))
+                guard (0..<plane.height).contains(y) else { continue }
+                var left = -1
+                for column in 0...16 {
+                    let x = Int(floor(origin.x + CGFloat(column) * dx))
+                    guard (0..<plane.width).contains(x) else { continue }
+                    let index = (y * plane.width + x) * 4
+                    if left >= 0 { total += min(110, plane.contrast(left, index)) }
+                    if previous[column] >= 0 { total += min(110, plane.contrast(previous[column], index)) }
+                    previous[column] = index
+                    left = index
+                }
+            }
+            return CGFloat(total) / 60
+        }
     }
 }
 
@@ -123,7 +159,7 @@ extension RulerCanvas {
     func drawScene(in v: Viewport) {
         let safe = hasRulers ? CGRect(x: 21, y: 21, width: bounds.width - 21, height: bounds.height - 21) : bounds
         if v.scale >= 9 { drawCellGrid(v, in: safe) }
-        var pen = Annotations(viewport: v, bounds: safe)
+        var pen = Annotations(viewport: v, bounds: safe, raster: board.visible.count <= 40 ? picture.raster : nil)
         let selection = board.selected
         if let draft, draft.length > 0 {
             let id = editing?.id ?? board.journal.nextID
@@ -149,7 +185,7 @@ extension RulerCanvas {
                      caption: model.showLabels ? model.display(board.length(line, in: model.unit)) : nil,
                      color: color, handles: false)
         }
-        if model.isPractice && model.showingTips && draft == nil && board.journal.readings.count <= 2 {
+        if model.isPractice && model.showingTips && draft == nil && board.journal.readings.count == 1 {
             let pair = model.studyPair
             if pair.0 != nil && pair.1 == nil {
                 pen.line(SpacingStudy.measure(1, on: picture.raster), tag: "", caption: "Drag here",

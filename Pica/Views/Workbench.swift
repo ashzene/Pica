@@ -30,6 +30,7 @@ struct Workbench: View {
         .toolbar { toolbar }
         .navigationTitle("Pica")
         .navigationSubtitle(board.current.name)
+        .onOpenURL { url in model.load(file: url) }
         .onAppear {
             model.revealMain = { openWindow(id: "workspace") }
             model.start()
@@ -150,6 +151,9 @@ struct Workbench: View {
     private var studyBar: some View {
         let pair = model.studyPair
         let progress = pair.0 != nil && pair.1 != nil
+        let studyScale = board.current.calibration
+        let hint = "The Pin sample adds 1 px. At " + board.current.densityLabel + ", that’s "
+            + Readout.length(studyScale.convert(1, to: .point), unit: .point) + "."
         return HStack(spacing: 13) {
             Image(systemName: progress ? "checkmark.circle.fill" : "ruler")
                 .font(.system(size: 21, weight: .medium)).foregroundStyle(progress ? .green : Color.accentColor)
@@ -157,7 +161,7 @@ struct Workbench: View {
             VStack(alignment: .leading, spacing: 4) {
                 Text(progress ? "One pixel apart" : (pair.0 == nil ? "Compare two insets" : "Can you spot the difference?"))
                     .font(.headline)
-                Text(progress ? "The Pin sample adds 1 px. At 2×, that’s half a point."
+                Text(progress ? hint
                      : (pair.0 == nil ? "Measure from each panel’s left edge to the start of its divider."
                         : "Drag from Pin’s left edge to the start of its divider."))
                     .font(.callout).foregroundStyle(.secondary)

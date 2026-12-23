@@ -339,7 +339,15 @@ final class RulerCanvas: NSView {
             if let editing {
                 board.change { $0.revise(editing.id, line: draft) }
                 board.activeEnd = editing.end
-            } else { board.add(draft) }
+            } else {
+                var name = ""
+                if model.isPractice {
+                    let test = Reading(id: 0, source: picture.id, line: draft)
+                    if model.studyPair.1 == nil && SpacingStudy.matches(test, inset: 1, on: picture.raster) { name = "Pin inset" }
+                    if model.studyPair.0 == nil && SpacingStudy.matches(test, inset: 0, on: picture.raster) { name = "Toss inset" }
+                }
+                board.add(draft, name: name)
+            }
         }
         cancelDraft()
         hideCursorInfo()

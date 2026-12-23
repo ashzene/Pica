@@ -49,13 +49,13 @@ struct ScreenRuler: View {
                     }.menuStyle(.borderlessButton).fixedSize()
                     Button { model.snap.toggle() } label: {
                         Image(systemName: "scope").foregroundStyle(model.snap ? Color.accentColor : .secondary)
-                    }.help("Snap to edges (S). Hold Option to measure freely.")
+                    }.accessibilityLabel("Snap to edges").help("Snap to edges (S). Hold Option to measure freely.")
                     Button { model.loupe.toggle() } label: {
                         Image(systemName: "magnifyingglass").foregroundStyle(model.loupe ? Color.accentColor : .secondary)
-                    }.help("Show loupe (L)")
+                    }.accessibilityLabel("Loupe").help("Show loupe (L)")
                     Button { model.barAtTop.toggle() } label: {
                         Image(systemName: model.barAtTop ? "arrow.down.to.line" : "arrow.up.to.line")
-                    }.help("Move toolbar (T)")
+                    }.accessibilityLabel("Move toolbar").help("Move toolbar (T)")
                     Button("Done") { model.capture.finish() }
                         .buttonStyle(.borderedProminent).controlSize(.regular)
                         .help("Review all measurements (Return)")

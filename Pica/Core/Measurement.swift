@@ -137,8 +137,8 @@ enum Readout {
         let magnitude = abs(raw)
         let minimum = pow(10.0, -Double(digits))
         let sign = raw < 0 ? "−" : (signed && raw > 0 ? "+" : "")
-        if magnitude > 0 && magnitude < minimum / 2 {
-            return sign + "<" + number(CGFloat(minimum), digits: digits)
+        if magnitude > 0 && magnitude <= minimum / 2 {
+            return sign + String(format: "%.3g", Double(magnitude))
         }
         var string = String(format: "%.*f", digits, Double(magnitude))
         if string.contains(".") {

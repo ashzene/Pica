@@ -43,7 +43,6 @@ final class RulerModel {
     var snapRadius: CGFloat = 6
     var delay: Int = 0
     var globalShortcut = true
-    var keyHint: String = ""
     @ObservationIgnored weak var mainWindow: NSWindow?
     @ObservationIgnored weak var workCanvas: RulerCanvas?
     @ObservationIgnored weak var fullCanvas: RulerCanvas?
@@ -129,7 +128,6 @@ final class RulerModel {
         showingTips = true
         unit = .point
         inspector = true
-        keyHint = ""
     }
 
     func showStudyDifference() {
@@ -191,7 +189,6 @@ final class RulerModel {
         }
         if let personal { personal.append(unique) } else { personal = Board(unique) }
         isPractice = false
-        keyHint = ""
         return true
     }
 
@@ -205,7 +202,6 @@ final class RulerModel {
         isPractice = true
         personal = nil
         unit = .point
-        keyHint = ""
     }
 
     func openImage() {

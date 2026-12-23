@@ -106,7 +106,7 @@ extension RulerModel {
             NSGraphicsContext.current = NSGraphicsContext(cgContext: ctx, flipped: true)
             defer { NSGraphicsContext.restoreGraphicsState() }
             var pen = Annotations(viewport: Viewport(size: image.size, bounds: bounds, scale: 1 / factor, origin: .zero),
-                                  bounds: bounds)
+                                  bounds: bounds, raster: image)
             for item in board.visible {
                 let base = item.id == board.journal.fixedID
                 pen.line(item.line, tag: item.tag, caption: display(board.length(item, in: unit)),

@@ -1,0 +1,170 @@
+import AppKit
+import XCTest
+@preconcurrency import ScreenCaptureKit
+@testable import Pica
+
+@MainActor
+final class IntegrationTests: XCTestCase {
+    func testOfflineStudyUsesRasterEdges() async throws {
+        let model = RulerModel()
+        let a = try XCTUnwrap(model.board.selected)
+        XCTAssertEqual(a.line.length, 40)
+        model.showStudyDifference()
+        let b = try XCTUnwrap(model.board.selected)
+        XCTAssertEqual(b.line.length, 41)
+        XCTAssertEqual(model.board.comparison(b, in: .point)?.difference, 0.5)
+        XCTAssertEqual(model.board.comparison(b, in: .pixel)?.difference, 1)
+        XCTAssertEqual(model.studyPair.0, a)
+        XCTAssertEqual(model.studyPair.1, b)
+        model.showStudyDifference()
+        XCTAssertEqual(model.board.journal.readings.count, 2)
+        let csv = model.table(separator: ",")
+        XCTAssertTrue(csv.contains("B,\"Pin inset\",\"Spacing study\""))
+        XCTAssertTrue(csv.contains(",A,0.5,2.5"))
+        let marked = try model.markedImage()
+        let result = try ImportedImage.decode(marked, name: "Marked.png")
+        XCTAssertEqual(result.raster.size, model.board.current.raster.size)
+        XCTAssertEqual(result.scale, 2)
+        let unchanged = CGPoint(x: 400, y: 410)
+        XCTAssertEqual(result.raster.hex(at: unchanged), model.board.current.raster.hex(at: unchanged))
+        XCTAssertNotEqual(result.raster.hex(at: b.line.midpoint), model.board.current.raster.hex(at: b.line.midpoint))
+    }
+
+    func testImageIsolationAndReferenceAcrossImages() async throws {
+        let model = RulerModel()
+        let bitmap = try Raster(width: 100, height: 100) { _ in }
+        let a = Picture(name: "Example", raster: bitmap, kind: .file,
+                        calibration: Calibration(pixelsPerPoint: 2), scaleHint: "Test")
+        let b = Picture(name: "Example", raster: bitmap, kind: .capture,
+                        calibration: Calibration(pixelsPerPoint: 1), scaleHint: "Test")
+        XCTAssertTrue(model.accept(a))
+        XCTAssertTrue(model.board.journal.readings.isEmpty)
+        model.board.add(Segment(start: .zero, end: CGPoint(x: 40, y: 0)))
+        let first = try XCTUnwrap(model.board.selected)
+        model.board.setReference(first.id)
+        XCTAssertTrue(model.accept(b))
+        XCTAssertTrue(model.board.visible.isEmpty)
+        XCTAssertEqual(model.board.current.name, "Example 2")
+        model.board.add(Segment(start: .zero, end: CGPoint(x: 20, y: 0)), name: "=1+1")
+        XCTAssertTrue(model.table(separator: ",").contains("\"'=1+1\""))
+        let second = try XCTUnwrap(model.board.selected)
+        XCTAssertEqual(model.board.comparison(second, in: .point)?.difference, 0)
+        model.board.select(first.id)
+        XCTAssertEqual(model.board.currentID, a.id)
+        model.board.updateScale(Calibration(pixelsPerPoint: 1))
+        XCTAssertEqual(model.board.comparison(second, in: .point)?.difference, -20)
+        XCTAssertEqual(model.board.scale(b.id)?.pixelsPerPoint, 1)
+        model.closePicture()
+        XCTAssertEqual(model.board.currentID, b.id)
+        XCTAssertNil(model.board.journal.fixedID)
+        XCTAssertFalse(model.board.canUndo)
+        model.forgetPersonal()
+        XCTAssertNil(model.personal)
+        XCTAssertTrue(model.isPractice)
+        XCTAssertEqual(model.practice.journal.readings.count, 1)
+    }
+
+    func testEndpointBoundsAndExactMidpoints() async throws {
+        let model = RulerModel()
+        model.showStudyDifference()
+        let board = model.board
+        let item = try XCTUnwrap(board.selected)
+        let midpoint = item.line.midpoint
+        XCTAssertEqual(midpoint.x, 672.5)
+        board.activeEnd = .start
+        board.nudge(dx: -0.5, dy: 0)
+        XCTAssertEqual(board.selected?.line.length, 41.5)
+        board.nudge(dx: -1000, dy: -1000)
+        XCTAssertEqual(board.selected?.line.start, .zero)
+        board.undo()
+        board.undo()
+        XCTAssertEqual(board.selected?.line.start, item.line.start)
+        board.activeEnd = .end
+        board.nudge(dx: 4000, dy: 4000)
+        XCTAssertEqual(board.selected?.line.end, CGPoint(x: 1240, y: 760))
+        XCTAssertEqual(Input.number("67,75"), 67.75)
+        XCTAssertNil(Input.number("NaN"))
+        XCTAssertNil(Input.number("1e500"))
+        XCTAssertNil(Input.positive("-1", within: 0...100))
+    }
+
+    func testLoupeStaysOnscreenAndOffTarget() async {
+        let bounds = CGRect(x: 21, y: 21, width: 452, height: 350)
+        for x in stride(from: 21, through: 473, by: 9) {
+            for y in stride(from: 21, through: 371, by: 10) {
+                let point = CGPoint(x: x, y: y)
+                let panel = LoupePlacement.frame(near: point, size: CGSize(width: 170, height: 174), avoiding: [], inside: bounds)
+                XCTAssertTrue(bounds.contains(panel))
+                XCTAssertFalse(panel.contains(point))
+            }
+        }
+    }
+
+    func testLabelAvoidsDescriptionInStudy() async throws {
+        let image = SpacingStudy.make().current.raster
+        let v = Viewport.fitted(image.size, inside: CGRect(x: 39, y: 39, width: 728, height: 507), displayScale: 2)
+        let pen = Annotations(viewport: v, bounds: CGRect(x: 21, y: 21, width: 764, height: 535), raster: image)
+        for index in 0...1 {
+            let sample = SpacingStudy.measure(index, on: image)
+            let viewLine = Segment(start: v.view(sample.start), end: v.view(sample.end))
+            let label = pen.place(CGSize(width: 72, height: 22), around: viewLine.midpoint,
+                                  normal: CGPoint(x: 0, y: 1), line: viewLine)
+            let top = v.view(CGPoint(x: sample.end.x, y: 343))
+            let text = CGRect(origin: top, size: CGSize(width: 182, height: 18))
+            XCTAssertFalse(label.intersects(text), "Callout covered the description: \(label) vs \(text)")
+        }
+    }
+
+    func testCaptureDimensionsAndScale() async throws {
+        for (w, h, density) in [(1728, 1117, 2), (1680, 1050, 1), (2056, 1329, 2)] {
+            let (px, py) = try ScreenImage.dimensions(points: CGSize(width: w, height: h), scale: CGFloat(density))
+            XCTAssertEqual(px, w * density)
+            XCTAssertEqual(py, h * density)
+        }
+        XCTAssertThrowsError(try ScreenImage.dimensions(points: .zero, scale: 1))
+        XCTAssertThrowsError(try ScreenImage.dimensions(points: CGSize(width: 120, height: 100), scale: .nan))
+    }
+
+    /// Captures only our own known-size fixture. Never requests blanket screen permissions.
+    func testScreenCaptureKitOnOwnWindow() async throws {
+        guard let screen = NSScreen.main else { throw XCTSkip("No window server.") }
+        let rect = CGRect(x: screen.visibleFrame.midX.rounded(), y: screen.visibleFrame.midY.rounded(),
+                          width: 220, height: 120)
+        let window = NSWindow(contentRect: rect, styleMask: .borderless, backing: .buffered, defer: false)
+        window.isReleasedWhenClosed = false
+        window.hasShadow = false
+        window.contentView = Fixture(frame: CGRect(origin: .zero, size: rect.size))
+        window.orderFrontRegardless()
+        window.display()
+        defer { window.orderOut(nil); window.close() }
+        try await Task.sleep(for: .milliseconds(250))
+        let shareable = try await SCShareableContent.currentProcess
+        guard let own = shareable.windows.first(where: { $0.windowID == CGWindowID(window.windowNumber) }) else {
+            throw XCTSkip("This macOS session does not expose the test window to ScreenCaptureKit.")
+        }
+        let filter = SCContentFilter(desktopIndependentWindow: own)
+        let scale = window.backingScaleFactor
+        let picture = try await ScreenImage.take(filter, expectedSize: rect.size, expectedScale: scale)
+        XCTAssertEqual(picture.raster.width, Int(220 * scale))
+        XCTAssertEqual(picture.raster.height, Int(120 * scale))
+        let a = EdgeFinder.resolve(CGPoint(x: 20 * scale - 1, y: 30 * scale), raster: picture.raster, zoom: 1 / scale)
+        let b = EdgeFinder.resolve(CGPoint(x: 73 * scale + 1, y: 30 * scale), raster: picture.raster, zoom: 1 / scale)
+        let c = EdgeFinder.resolve(CGPoint(x: 40 * scale, y: 18 * scale + 1), raster: picture.raster, zoom: 1 / scale)
+        XCTAssertTrue(a.verticalEdge && b.verticalEdge && c.horizontalEdge)
+        XCTAssertEqual(a.point.x, 20 * scale)
+        XCTAssertEqual(c.point.y, 18 * scale)
+        XCTAssertEqual(picture.calibration.convert(b.point.x - a.point.x, to: .point), 53)
+        print("Pica test window: \(picture.sizeLabel), \(picture.densityLabel), endpoints \(a.point) → \(b.point).")
+    }
+}
+
+@MainActor
+private final class Fixture: NSView {
+    override var isFlipped: Bool { true }
+    override func draw(_ dirtyRect: NSRect) {
+        NSColor.white.setFill()
+        bounds.fill()
+        NSColor.black.setFill()
+        CGRect(x: 20, y: 18, width: 53, height: 37).fill()
+    }
+}
