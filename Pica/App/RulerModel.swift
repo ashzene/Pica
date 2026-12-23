@@ -3,7 +3,7 @@ import Observation
 import UniformTypeIdentifiers
 
 enum Sheet: String, Identifiable {
-    case calibration, endpoints, help, screenAccess, rename, target
+    case calibration, endpoints, newMeasurement, help, screenAccess, rename, target
     var id: String { rawValue }
 }
 

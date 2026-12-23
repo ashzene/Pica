@@ -38,6 +38,7 @@ final class RulerCanvas: NSView {
     var completing = false
     var awaiting: Bool { anchor != nil && startedAt == nil }
     private var lastID: UUID?
+    private var lastSelectionID: Int?
     private var fitMode = true
     private var tracking: NSTrackingArea?
     private var lastDrag: CGPoint?
@@ -119,6 +120,10 @@ final class RulerCanvas: NSView {
         backdrop.raster = picture.raster
         markings.needsDisplay = true
         updateLayout()
+        if lastSelectionID != board.journal.selectedID {
+            lastSelectionID = board.journal.selectedID
+            revealSelection()
+        }
         if let editing, board.journal.reading(editing.id) == nil { cancelDraft() }
         if keyboardTarget && anchor == nil {
             target = board.selected.map { SnapResult(point: $0.line[board.activeEnd]) }
@@ -181,6 +186,23 @@ final class RulerCanvas: NSView {
         viewport = v
         publishZoom()
         if let pointer { updateTarget(at: pointer, flags: NSEvent.modifierFlags) }
+    }
+
+    /// Follow a newly selected measurement without disturbing a useful close-up.
+    /// In particular, never move the frozen display, a visible line or a nudge.
+    func revealSelection() {
+        guard !fullScreen, !fitMode, lastID == picture.id, let line = board.selected?.line,
+              var view = viewport else { return }
+        let visible = view.bounds.insetBy(dx: -0.5, dy: -0.5)
+        if visible.contains(view.view(line.start)), visible.contains(view.view(line.end)) { return }
+        let room = view.bounds.insetBy(dx: 18, dy: 18)
+        guard room.width > 0, room.height > 0 else { return }
+        if line.dx != 0 { view.scale = min(view.scale, room.width / abs(line.dx)) }
+        if line.dy != 0 { view.scale = min(view.scale, room.height / abs(line.dy)) }
+        let focus = view.view(line.midpoint)
+        view.pan(dx: room.midX - focus.x, dy: room.midY - focus.y)
+        viewport = view
+        publishZoom()
     }
 
     func zoomToSelection() {

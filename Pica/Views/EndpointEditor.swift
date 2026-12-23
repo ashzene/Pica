@@ -12,10 +12,10 @@ struct EndpointEditor: View {
     @FocusState private var focused: Int?
     private let original: Reading?
 
-    init(model: RulerModel) {
+    init(model: RulerModel, adding: Bool = false) {
         self.model = model
         _step = State(initialValue: model.arrowStep.pixels)
-        let selection = model.board.selected
+        let selection = adding ? nil : model.board.selected
         original = selection
         let line = selection?.line ?? Segment(start: .zero, end: .zero)
         _inputs = State(initialValue: [line.start.x, line.start.y, line.end.x, line.end.y].map(Input.exact))
@@ -164,6 +164,8 @@ struct EndpointEditor: View {
                 $0.rename(original.id, name: name)
             }
         } else { model.board.add(proposed, name: String(name.trimmingCharacters(in: .whitespacesAndNewlines).prefix(64))) }
+        model.canvas?.cancelDraft()
+        model.canvas?.revealSelection()
         dismiss()
     }
 }

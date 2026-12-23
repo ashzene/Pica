@@ -52,6 +52,7 @@ struct Workbench: View {
             switch sheet {
             case .calibration: CalibrationEditor(model: model)
             case .endpoints: EndpointEditor(model: model)
+            case .newMeasurement: EndpointEditor(model: model, adding: true)
             case .rename: RenameEditor(model: model)
             case .target: TargetEditor(model: model)
             case .help: QuickGuide(model: model)

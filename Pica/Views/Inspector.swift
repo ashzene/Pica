@@ -158,8 +158,7 @@ struct Inspector: View {
                 Text(String(board.journal.readings.count)).foregroundStyle(.secondary).monospacedDigit()
                 Spacer()
                 Button {
-                    board.select(nil)
-                    model.sheet = .endpoints
+                    model.sheet = .newMeasurement
                 } label: { Image(systemName: "plus") }
                 .buttonStyle(.borderless).help("Enter a new line by coordinates (⌘N)")
                 .accessibilityLabel("Add by coordinates")
@@ -204,6 +203,7 @@ struct Inspector: View {
     private var selection: Binding<Int?> {
         Binding(get: { board.journal.selectedID }, set: { id in
             guard id != board.journal.selectedID else { return }
+            model.canvas?.cancelDraft()
             board.select(id)
             model.canvas?.hideCursorInfo()
             model.canvas?.window?.makeFirstResponder(model.canvas)

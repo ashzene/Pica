@@ -50,7 +50,7 @@ struct PicaCommands: Commands {
 
     var body: some Commands {
         CommandGroup(replacing: .newItem) {
-            Button("New Measurement…") { board.select(nil); model.show(.endpoints) }
+            Button("New Measurement…") { model.show(.newMeasurement) }
                 .keyboardShortcut("n").disabled(!model.ready)
             Button("Open…") { model.openImage() }
                 .keyboardShortcut("o").disabled(!model.ready)
