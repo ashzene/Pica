@@ -102,6 +102,43 @@ final class SnapTests: XCTestCase {
         }
     }
 
+    func testFlatWindowEdgeKeepsTheIntendedColumnPastARoundedCorner() throws {
+        // A close estimate of a window corner: the first rows grow wider.
+        // A stroke sits inside the straight part of the window's top edge.
+        for vertical in [true, false] {
+            func point(_ cross: CGFloat, _ axis: CGFloat) -> CGPoint {
+                vertical ? CGPoint(x: cross, y: axis) : CGPoint(x: axis, y: cross)
+            }
+            for inset: CGFloat in [0, 40] {
+                let raster = try Raster(width: 160, height: 160) { c in
+                    c.translateBy(x: 0, y: 160)
+                    c.scaleBy(x: 1, y: -1)
+                    c.setFillColor(CGColor(gray: 0.4, alpha: 1))
+                    c.fill(CGRect(x: 0, y: 0, width: 160, height: 160))
+                    c.setFillColor(CGColor(gray: 1, alpha: 1))
+                    for row in 0..<80 {
+                        let start = CGFloat(max(0, 11 - row * 3))
+                        let size = vertical ? CGSize(width: 145, height: 1) : CGSize(width: 1, height: 145)
+                        c.fill(CGRect(origin: point(start, inset + CGFloat(row)), size: size))
+                    }
+                    c.setFillColor(CGColor(gray: 0, alpha: 1))
+                    let size = vertical ? CGSize(width: 15, height: 3) : CGSize(width: 3, height: 15)
+                    c.fill(CGRect(origin: point(23, inset+29), size: size))
+                }
+                for zoom: CGFloat in [0.2, 0.25, 1.0/3, 0.5, 1, 2] {
+                    for offset: CGFloat in [0, 0.5, 1] {
+                        let a = EdgeFinder.resolve(point(29, inset+offset), raster: raster, zoom: zoom)
+                        XCTAssertEqual(a.point, point(29, inset))
+                        let b = EdgeFinder.resolve(point(30, inset+27), raster: raster, zoom: zoom,
+                                                   anchor: a.point, lockAxis: true)
+                        XCTAssertEqual(b.point, point(29, inset+29))
+                        XCTAssertTrue(b.hasEdge)
+                    }
+                }
+            }
+        }
+    }
+
     func testSmallestImageAndOuterEdges() throws {
         for (w, h) in [(1, 1), (2, 1), (1, 50), (50, 1), (51, 62)] {
             let image = try Raster(width: w, height: h) { _ in }

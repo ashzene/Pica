@@ -68,6 +68,21 @@ enum EdgeFinder {
                 result.horizontalEdge = true
             }
         }
+        if result.verticalEdge && result.horizontalEdge {
+            // At fit-to-window zoom a long search normal to a border is useful.
+            // The same distance *along* the border can move the anchor to a
+            // different column of text. Only acquire both axes near a corner.
+            let dx = abs(result.point.x - raw.x)
+            let dy = abs(result.point.y - raw.y)
+            let cornerReach = min(search, max(2.5, min(6, 3 / max(zoom, 0.001))))
+            if dy <= cornerReach && dx > cornerReach {
+                result.point.x = raw.x.rounded()
+                result.verticalEdge = false
+            } else if dx <= cornerReach && dy > cornerReach {
+                result.point.y = raw.y.rounded()
+                result.horizontalEdge = false
+            }
+        }
         MidpointFinder.apply(&result, at: probe, raster: raster, zoom: zoom, radius: radius, lines: lines)
         return result
     }
