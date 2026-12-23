@@ -76,6 +76,9 @@ final class CaptureCoordinator: NSObject, SCContentSharingPickerObserver {
     private(set) var panel: RulerPanel?
     private var previous: NSRunningApplication?
     private var previousSource: UUID?
+    private var previousLine: Int?
+    private var previousEnd = Segment.End.end
+    private var previousUnit = RulerUnit.point
     private var wasPractice = true
     private var takenID: UUID?
     private var observedScreenID: CGDirectDisplayID?
@@ -102,16 +105,25 @@ final class CaptureCoordinator: NSObject, SCContentSharingPickerObserver {
         rememberContext()
         model.isCapturing = true
         let delay = model.delay
+        model.waitingForTimer = delay > 0
         captureTask = Task { @MainActor [weak self] in
             guard let self else { return }
+            defer {
+                self.model.waitingForTimer = false
+                self.captureTask = nil
+            }
             do {
                 // Let menu tracking finish. Resolve the display *after* the optional timer.
                 try await Task.sleep(for: .milliseconds(125 + delay * 1000))
+                self.model.waitingForTimer = false
                 guard let screen = NSScreen.underPointer, let id = screen.screenID else { throw CaptureError.displayUnavailable }
-                let picture = try await ScreenImage.display(id: id, size: screen.frame.size, scale: screen.backingScaleFactor)
+                // NSScreen is a live object. Keep values, not a second reference to it.
+                let frame = screen.frame
+                let scale = screen.backingScaleFactor
+                let picture = try await ScreenImage.display(id: id, size: frame.size, scale: scale)
                 try Task.checkCancellation()
                 guard let now = NSScreen.screens.first(where: { $0.screenID == id }),
-                      now.frame.size == screen.frame.size, now.backingScaleFactor == screen.backingScaleFactor else {
+                      now.frame == frame, now.backingScaleFactor == scale else {
                     throw PictureError.differentScale
                 }
                 self.present(picture, screen: now)
@@ -204,6 +216,9 @@ final class CaptureCoordinator: NSObject, SCContentSharingPickerObserver {
         let app = NSWorkspace.shared.frontmostApplication
         previous = app?.processIdentifier == ProcessInfo.processInfo.processIdentifier ? nil : app
         previousSource = model.personal?.currentID
+        previousLine = model.personal?.selected?.id
+        previousEnd = model.personal?.activeEnd ?? .end
+        previousUnit = model.unit
         wasPractice = model.isPractice
         takenID = nil
     }
@@ -258,8 +273,12 @@ final class CaptureCoordinator: NSObject, SCContentSharingPickerObserver {
         guard panel != nil else { return }
         if let takenID, model.personal?.currentID == takenID, model.board.visible.isEmpty {
             model.closePicture()
-            if let previousSource { model.personal?.show(previousSource) }
+            if let previousSource {
+                model.personal?.show(previousSource)
+                model.personal?.select(previousLine, end: previousEnd)
+            }
             model.isPractice = wasPractice || model.personal == nil
+            model.unit = previousUnit
         }
         tearDown()
         if let previous { previous.activate(options: []) }

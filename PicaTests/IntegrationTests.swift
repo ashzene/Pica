@@ -227,3 +227,34 @@ extension IntegrationTests {
         XCTAssertNil(TargetLength(20, unit: .point, vertical: .nan))
     }
 }
+
+extension IntegrationTests {
+    func testClosingANeverMeasuredImagePreservesHistory() async throws {
+        let model = RulerModel()
+        let raster = try Raster(width: 200, height: 180) { _ in }
+        func input(_ name: String) -> Pica.Picture {
+            Picture(name: name, raster: raster, kind: .file,
+                    calibration: Calibration(pixelsPerPoint: 2), scaleHint: "Check")
+        }
+        let first = input("First")
+        XCTAssertTrue(model.accept(first))
+        XCTAssertTrue(model.board.current.needsScaleCheck)
+        model.board.updateScale(first.calibration)
+        XCTAssertFalse(model.board.current.needsScaleCheck)
+        model.board.add(Segment(start: .zero, end: CGPoint(x: 80, y: 0)))
+        model.board.nudge(dx: 1, dy: 0)
+        XCTAssertTrue(model.accept(input("Unused")))
+        model.closePicture()
+        XCTAssertTrue(model.board.canUndo)
+        model.board.undo()
+        XCTAssertEqual(model.board.selected?.line.length, 80)
+        model.board.redo()
+        XCTAssertEqual(model.board.selected?.line.length, 81)
+        XCTAssertEqual(model.board.currentID, first.id)
+        XCTAssertTrue(model.accept(input("With a line")))
+        model.board.add(Segment(start: .zero, end: CGPoint(x: 0, y: 33)))
+        model.board.undo()
+        model.closePicture()
+        XCTAssertFalse(model.board.canRedo, "A closed image cannot be brought back from an undo snapshot.")
+    }
+}

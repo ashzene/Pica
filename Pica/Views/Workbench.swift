@@ -72,7 +72,7 @@ struct Workbench: View {
                 if model.isReading || model.isCapturing {
                     ProgressView().controlSize(.small)
                     Text(model.isReading ? "Opening image…" : "Waiting for capture…")
-                    if model.isCapturing && model.delay > 0 {
+                    if model.waitingForTimer {
                         Button("Cancel") { model.capture.cancelPending() }.controlSize(.small)
                     }
                 } else if let toast = model.toast {
@@ -130,10 +130,8 @@ struct Workbench: View {
         ToolbarItemGroup(placement: .automatic) {
             Toggle(isOn: $model.snap) { Label("Snap", systemImage: "scope") }
                 .help("Snap to visible edges (S). Hold Option to pause.")
-                .onChange(of: model.snap) { model.savePreferences() }
             Toggle(isOn: $model.loupe) { Label("Loupe", systemImage: "plus.magnifyingglass") }
                 .help("Show the pixel loupe (L)")
-                .onChange(of: model.loupe) { model.savePreferences() }
             Button { model.capture.expandCurrent() } label: {
                 Label("Expand", systemImage: "arrow.up.left.and.arrow.down.right")
             }.help("Measure this image full screen (⇧⌘F)").disabled(!model.ready)

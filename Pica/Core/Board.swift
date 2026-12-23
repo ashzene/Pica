@@ -57,8 +57,9 @@ final class Board {
     /// Closing a picture explicitly releases its buffer and any undo states that refer to it.
     func closeCurrent() {
         guard pictures.count > 1 else { return }
+        // Dismissing an untouched screen grab must not erase earlier undo steps.
+        if !visible.isEmpty || history.mentions(currentID) { history = History() }
         journal.remove(Set(visible.map(\.id)))
-        history = History()
         pictures.removeAll { $0.id == currentID }
         show(pictures[pictures.count - 1].id)
     }

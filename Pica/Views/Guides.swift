@@ -92,7 +92,6 @@ struct Preferences: View {
             }.padding(.horizontal, 20).padding(.vertical, 16)
         }
         .frame(width: 456, height: 588)
-        .onDisappear { model.savePreferences() }
     }
 }
 

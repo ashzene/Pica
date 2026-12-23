@@ -73,7 +73,6 @@ extension RulerCanvas {
             default: return false
             }
             if let pointer, !keyboardTarget { updateTarget(at: pointer, flags: flags) }
-            model.savePreferences()
         }
         needsDisplay = true
         return true
@@ -121,7 +120,7 @@ extension RulerCanvas {
     @objc private func deleteLine() { if let line = board.selected { board.remove(line.id) } }
     @objc private func editCoordinates() { model.sheet = .endpoints }
     @objc private func revealLine() { zoomToSelection() }
-    @objc private func toggleSnap() { model.snap.toggle(); model.savePreferences() }
-    @objc private func toggleLoupe() { model.loupe.toggle(); model.savePreferences() }
+    @objc private func toggleSnap() { model.snap.toggle() }
+    @objc private func toggleLoupe() { model.loupe.toggle() }
     @objc private func finishCapture() { model.capture.finish() }
 }

@@ -27,22 +27,23 @@ final class RulerModel {
     var toast: String?
     var isReading = false
     var isCapturing = false
+    var waitingForTimer = false
     var inOverlay = false
     var barAtTop = false
     var shortcutRegistered = false
     var zoomLabel = "Fit"
     var scaleToFit = true
     var unit: RulerUnit = .point
-    var snap = true
-    var loupe = true
-    var straighten = true
-    var rulers = true
-    var showLabels = true
-    var lensPower: Int = 12
-    var precision: Int = 3
-    var snapRadius: CGFloat = 6
+    var snap = true { didSet { savePreferences() } }
+    var loupe = true { didSet { savePreferences() } }
+    var straighten = true { didSet { savePreferences() } }
+    var rulers = true { didSet { savePreferences() } }
+    var showLabels = true { didSet { savePreferences() } }
+    var lensPower: Int = 12 { didSet { savePreferences() } }
+    var precision: Int = 3 { didSet { savePreferences() } }
+    var snapRadius: CGFloat = 6 { didSet { savePreferences() } }
     var delay: Int = 0
-    var globalShortcut = true
+    var globalShortcut = true { didSet { savePreferences() } }
     @ObservationIgnored weak var mainWindow: NSWindow?
     @ObservationIgnored weak var workCanvas: RulerCanvas?
     @ObservationIgnored weak var fullCanvas: RulerCanvas?
@@ -63,9 +64,9 @@ final class RulerModel {
 
     func start() {
         guard !started else { return }
-        started = true
         guard !Self.isTesting else { return }
         loadPreferences()
+        started = true
         updateShortcut()
     }
 
@@ -102,8 +103,8 @@ final class RulerModel {
         }
     }
 
-    func savePreferences() {
-        guard !Self.isTesting else { return }
+    private func savePreferences() {
+        guard started, !Self.isTesting else { return }
         UserDefaults.standard.set([
             "power": lensPower, "precision": precision, "radius": Double(snapRadius),
             "hotKey": globalShortcut, "straighten": straighten, "rulers": rulers,
@@ -195,6 +196,7 @@ final class RulerModel {
             personal = newBoard
         }
         isPractice = false
+        if unit.isPhysical && unique.calibration.pixelsPerInch == nil { unit = .point }
         return true
     }
 

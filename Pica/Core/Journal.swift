@@ -148,6 +148,13 @@ struct History {
     var canUndo: Bool { !past.isEmpty }
     var canRedo: Bool { !future.isEmpty }
 
+    func mentions(_ source: UUID) -> Bool {
+        func containsImage(_ journal: Journal) -> Bool {
+            journal.readings.contains { $0.source == source }
+        }
+        return past.contains(where: containsImage) || future.contains(where: containsImage)
+    }
+
     mutating func record(_ journal: Journal) {
         past.append(journal)
         if past.count > 100 { past.removeFirst() }
