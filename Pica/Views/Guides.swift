@@ -114,6 +114,7 @@ struct QuickGuide: View {
                         note("Try the spacing study", "Two sample panels share a design rule. Compare the distance from the left edge to each divider. The Pin sample has an intentional one-pixel difference.")
                         note("Measure your own work", "Open, drop or paste a screenshot. Measure Screen can freeze a display or a window. Choose a delay to capture a menu. Only the selected image is measured.")
                         note("Place the endpoints", "Drag or click twice. The loupe magnifies the original pixels. Orange guides mark nearby edges. Hold Shift to lock an axis or Option to ignore nearby edges.")
+                        note("Find a gap", "Hold G between edges. The shorter gap appears first. Hold Shift for the other axis, click to keep the line, then release G.")
                         note("Compare a whole set", "Every new line compares with the previous line, even on a different image. Pin any row to compare all lines with it. Choose Set Target for a fixed length or a different gap on each axis.")
                         note("Keep what you need", "Copy a length, save a marked image or export the table. Images stay in memory until closed or until you quit. The study has its own measurements.")
                     } else if page == 1 {
@@ -154,6 +155,8 @@ struct QuickGuide: View {
         ("⌘O / ⌘V", "Open or paste a screenshot"),
         ("⌘N", "Add a line using exact coordinates"),
         ("⇧⌘T", "Compare all lines with a target length"),
+        ("Hold G", "Preview a gap. Click or press Return to keep it"),
+        ("G + Shift", "Preview the other axis"),
         ("Shift", "Lock to the nearer axis"),
         ("Option", "Temporarily disable snapping"),
         ("⌘ drag", "Start a new line on an existing handle"),

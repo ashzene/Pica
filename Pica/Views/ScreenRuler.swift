@@ -39,7 +39,7 @@ struct ScreenRuler: View {
                         Button { model.copy(.value) } label: { Image(systemName: "doc.on.doc") }
                             .help("Copy length (⌘C)")
                     } else {
-                        Text("Drag to measure").fontWeight(.medium)
+                        Text("Drag or hold G for gaps").fontWeight(.medium)
                     }
                     Divider()
                     Menu(model.unit.rawValue) {

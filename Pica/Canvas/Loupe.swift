@@ -64,7 +64,8 @@ extension RulerCanvas {
         let font = NSFont.systemFont(ofSize: 11.5, weight: .semibold)
         let foreground = NSColor.white
         let muted = NSColor.white.withAlphaComponent(0.79)
-        let info = keyboardTarget ? (anchor == nil ? board.activeEnd.rawValue : "Endpoint") : hit.hint
+        let info = gapHeld ? (gap == nil ? "No edge pair" : "Click to keep")
+            : (keyboardTarget ? (anchor == nil ? board.activeEnd.rawValue : "Endpoint") : hit.hint)
         let status = Ink.text(info, font: font, color: hit.hasEdge ? .systemOrange : foreground)
         status.draw(at: CGPoint(x: panel.minX + 10, y: aperture.maxY + 5))
         let zoom = Ink.text("\(power)×", font: font, color: muted)

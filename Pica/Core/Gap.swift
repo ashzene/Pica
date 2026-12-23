@@ -1,0 +1,73 @@
+import Foundation
+
+/// A gap is a run of pixels bounded by two local contrast peaks, or by one peak
+/// and the image boundary. Only pixels from the same row or column form a pair.
+struct Gap: Equatable, Sendable {
+    let line: Segment
+    var horizontal: Bool { line.dy == 0 }
+
+    func nearestEnd(to location: CGPoint) -> SnapResult {
+        let nearStart = line.start.distance(to: location) < line.end.distance(to: location)
+        return SnapResult(point: nearStart ? line.start : line.end,
+                          verticalEdge: horizontal, horizontalEdge: !horizontal,
+                          alignment: horizontal ? .horizontal : .vertical)
+    }
+}
+
+enum GapFinder {
+    /// Look just above and below the pointer too. Otherwise the end of a one-pixel
+    /// divider would require the user to land on its precise row at a reduced zoom.
+    static func resolve(_ point: CGPoint, raster: Raster, zoom: CGFloat, alternate: Bool = false) -> Gap? {
+        guard point.x.isFinite, point.y.isFinite, point == point.clamped(to: raster.size) else { return nil }
+        let reach = min(6, 2.5 / max(zoom, 0.001))
+        return raster.withPixels { plane in
+            let h = candidate(plane, axis: point.x, cross: point.y, vertical: false, reach: reach)
+            let v = candidate(plane, axis: point.y, cross: point.x, vertical: true, reach: reach)
+            if let h, let v {
+                let preferHorizontal = h.cost <= v.cost
+                return preferHorizontal != alternate ? h.gap : v.gap
+            }
+            return alternate ? nil : (h ?? v)?.gap
+        }
+    }
+
+    private struct Candidate {
+        let gap: Gap
+        let cost: CGFloat
+    }
+
+    private static func candidate(_ plane: PixelPlane, axis: CGFloat, cross: CGFloat, vertical: Bool,
+                                  reach: CGFloat) -> Candidate? {
+        let limit = vertical ? plane.height : plane.width
+        let rows = vertical ? plane.width : plane.height
+        let step = vertical ? plane.width * 4 : 4
+        let rowBytes = vertical ? 4 : plane.width * 4
+        let cell = min(limit - 1, Int(floor(axis)))
+        let low = max(0, Int(ceil(cross - reach)) - 1)
+        let high = min(rows - 1, Int(floor(cross + reach)))
+        guard low <= high else { return nil }
+        var best: Candidate?
+        for row in low...high {
+            let offset = abs(CGFloat(row) + 0.5 - cross)
+            let penalty = offset * 5
+            if let best, best.cost < 1 + penalty { continue }
+            let base = row * rowBytes
+            var left = cell
+            while left > 0 && plane.edgeStrength(at: base + left * step, position: left, limit: limit, step: step) == nil {
+                left -= 1
+            }
+            var right = cell + 1
+            while right < limit && plane.edgeStrength(at: base + right * step, position: right, limit: limit, step: step) == nil {
+                right += 1
+            }
+            // A featureless row offers no evidence of an interior spacing.
+            if left == 0 && right == limit { continue }
+            let cost = CGFloat(right - left) + penalty
+            guard cost < (best?.cost ?? .infinity) else { continue }
+            let start = vertical ? CGPoint(x: row, y: left) : CGPoint(x: left, y: row)
+            let end = vertical ? CGPoint(x: row, y: right) : CGPoint(x: right, y: row)
+            best = Candidate(gap: Gap(line: Segment(start: start, end: end)), cost: cost)
+        }
+        return best
+    }
+}

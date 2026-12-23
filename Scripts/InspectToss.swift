@@ -15,7 +15,7 @@ enum InspectToss {
         guard files.count == 12 else { throw FixtureError.wrongImageCount }
         var total = 0
         var matched = 0
-        print("Fixture,Width px,Height px,Pixels per point,View pt per source px,Side,Probe x,Probe y,Expected boundary px,Detected boundary px,Inset pt,Design pt,Measured minus design pt,Matches independent scan")
+        print("Fixture,Width px,Height px,Pixels per point,View pt per source px,Side,Probe x,Probe y,Expected boundary px,Detected boundary px,Inset pt,Design pt,Measured minus design pt,Matches independent scan,Gap px,Gap matches independent scan")
         for url in files {
             let name = url.lastPathComponent
             let input = try ImportedImage.decode(Data(contentsOf: url), name: name)
@@ -55,9 +55,13 @@ enum InspectToss {
                     let inset = abs(CGFloat(origin) - value) / input.scale
                     let target = horizontal ? LayoutGuide.verticalInset.rawValue : LayoutGuide.horizontalInset.rawValue
                     let difference = Readout.delta(inset, target)
-                    if match { matched += 1 }
+                    let midpoint = CGFloat(origin + expected) / 2
+                    let center = horizontal ? CGPoint(x: CGFloat(x), y: midpoint) : CGPoint(x: midpoint, y: CGFloat(y))
+                    let gap = GapFinder.resolve(center, raster: r, zoom: zoom)
+                    let correctGap = gap?.horizontal == !horizontal && gap?.line.length == CGFloat(abs(origin - expected))
+                    if match && correctGap { matched += 1 }
                     total += 1
-                    print("\(name),\(w),\(h),\(input.scale),\(zoom),\(side),\(x),\(y),\(expected),\(value),\(inset),\(target),\(difference),\(match)")
+                    print("\(name),\(w),\(h),\(input.scale),\(zoom),\(side),\(x),\(y),\(expected),\(value),\(inset),\(target),\(difference),\(match),\(gap?.line.length ?? -1),\(correctGap)")
                 }
             }
         }

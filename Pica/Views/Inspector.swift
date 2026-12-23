@@ -88,7 +88,7 @@ struct Inspector: View {
     }
 
     private var summaryHint: String {
-        if item == nil { return "Drag a line or click two points." }
+        if item == nil { return "Drag a line or hold G over a gap." }
         if board.journal.fixedID == item?.id { return "Reference for all other lines" }
         if board.journal.readings.count == 1 { return "Draw another line to compare." }
         return "First line in this set"
@@ -157,6 +157,7 @@ struct Inspector: View {
                 VStack(spacing: 8) {
                     Image(systemName: "ruler").font(.title2)
                     Text("No measurements yet").font(.callout)
+                    Text("Hold G over a gap and click.").font(.caption)
                 }.foregroundStyle(.secondary).frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
                 HStack(spacing: 4) {

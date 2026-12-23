@@ -17,6 +17,8 @@ final class RulerCanvas: NSView {
         }
     }
     var target: SnapResult?
+    private(set) var gapHeld = false
+    private(set) var gap: Gap?
     var draft: Segment? {
         didSet {
             if (draft == nil) != (oldValue == nil) { markings.needsDisplay = true }
@@ -100,6 +102,8 @@ final class RulerCanvas: NSView {
 
     func refresh() {
         if lastID != picture.id {
+            gapHeld = false
+            gap = nil
             cancelDraft()
             pointer = nil
             target = nil
@@ -210,6 +214,7 @@ final class RulerCanvas: NSView {
     }
 
     func hideCursorInfo() {
+        gap = nil
         pointer = nil
         target = nil
         keyboardTarget = false
@@ -257,7 +262,20 @@ final class RulerCanvas: NSView {
         pointer = location
         keyboardTarget = false
         let hitBounds = v.imageRect.insetBy(dx: -4, dy: -4)
-        guard anchor != nil || hitBounds.contains(location) else { target = nil; needsDisplay = true; return }
+        guard anchor != nil || hitBounds.contains(location) else {
+            target = nil
+            gap = nil
+            needsDisplay = true
+            return
+        }
+        if gapHeld {
+            let source = v.source(location).clamped(to: picture.raster.size)
+            gap = GapFinder.resolve(source, raster: picture.raster, zoom: v.scale,
+                                    alternate: flags.contains(.shift))
+            target = gap?.nearestEnd(to: source) ?? SnapResult(point: source.roundedToPixel())
+            needsDisplay = true
+            return
+        }
         let resolved = EdgeFinder.resolve(v.source(location), raster: picture.raster, zoom: v.scale,
                                           anchor: anchor, snap: model.snap && !flags.contains(.option),
                                           lockAxis: flags.contains(.shift), straighten: model.straighten,
@@ -279,6 +297,11 @@ final class RulerCanvas: NSView {
         window?.makeFirstResponder(self)
         let location = convert(event.locationInWindow, from: nil)
         guard let v = viewport else { return }
+        if gapHeld {
+            updateTarget(at: location, flags: event.modifierFlags)
+            if event.clickCount == 1 { keepGap() }
+            return
+        }
         if spaceDown && !fullScreen {
             isPanning = true
             lastDrag = location
@@ -363,17 +386,37 @@ final class RulerCanvas: NSView {
                 board.change { $0.revise(editing.id, line: draft) }
                 board.activeEnd = editing.end
             } else {
-                var name = ""
-                if model.isPractice {
-                    let test = Reading(id: 0, source: picture.id, line: draft)
-                    if model.studyPair.1 == nil && SpacingStudy.matches(test, inset: 1, on: picture.raster) { name = "Pin inset" }
-                    if model.studyPair.0 == nil && SpacingStudy.matches(test, inset: 0, on: picture.raster) { name = "Toss inset" }
-                }
-                board.add(draft, name: name)
+                saveLine(draft)
             }
         }
         cancelDraft()
         hideCursorInfo()
+    }
+
+    private func saveLine(_ draft: Segment) {
+        var name = ""
+        if model.isPractice {
+            let test = Reading(id: 0, source: picture.id, line: draft)
+            if model.studyPair.1 == nil && SpacingStudy.matches(test, inset: 1, on: picture.raster) { name = "Pin inset" }
+            if model.studyPair.0 == nil && SpacingStudy.matches(test, inset: 0, on: picture.raster) { name = "Toss inset" }
+        }
+        board.add(draft, name: name)
+    }
+
+    /// G is momentary. Previewing a gap changes neither the selection nor undo history.
+    func setGapHeld(_ held: Bool, at location: CGPoint? = nil, flags: NSEvent.ModifierFlags = []) {
+        guard held != gapHeld, !held || (anchor == nil && !isPanning && !spaceDown) else { return }
+        gapHeld = held
+        gap = nil
+        markings.needsDisplay = true
+        if let cursor = location ?? pointer, bounds.contains(cursor) {
+            updateTarget(at: cursor, flags: flags)
+        } else { hideCursorInfo() }
+    }
+
+    func keepGap() {
+        guard gapHeld, let gap else { return }
+        saveLine(gap.line)
     }
 
     func beginAtMidpoint() {
@@ -409,11 +452,14 @@ final class RulerCanvas: NSView {
     }
 
     override func keyUp(with event: NSEvent) {
-        if event.keyCode == 49 { spaceDown = false; setCursor() }
+        if gapHeld && (event.keyCode == 5 || event.charactersIgnoringModifiers?.lowercased() == "g") {
+            setGapHeld(false, flags: event.modifierFlags)
+        } else if event.keyCode == 49 { spaceDown = false; setCursor() }
         else { super.keyUp(with: event) }
     }
 
     override func resignFirstResponder() -> Bool {
+        setGapHeld(false)
         spaceDown = false
         if !isPanning { hideCursorInfo() }
         return super.resignFirstResponder()

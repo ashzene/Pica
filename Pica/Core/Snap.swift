@@ -90,15 +90,9 @@ enum EdgeFinder {
                 let offset = max(0, abs(CGFloat(row) + 0.5 - cross) - 0.5)
                 guard offset <= proximity else { continue }
                 let index = row * stride + position * step
-                let strength = plane.contrast(index, index - step)
-                guard strength >= 12 else { continue }
-
-                // Reject the shoulder of a blurred edge and smooth gradients. Preserve
-                // both sides of a one-pixel hairline, which have equal contrast.
-                let before = position > 1 ? plane.contrast(index - step, index - step * 2) : 0
-                let after = position + 1 < limit ? plane.contrast(index, index + step) : 0
-                guard strength >= before, strength >= after,
-                      strength > min(before, after) + 3 || strength >= 48 else { continue }
+                guard let strength = plane.edgeStrength(at: index, position: position, limit: limit, step: step) else {
+                    continue
+                }
                 support += 1
                 let weakness = max(0, CGFloat(48 - strength)) / 48
                 bestLocal = min(bestLocal, offset * 0.95 + weakness * 0.65)
@@ -112,5 +106,20 @@ enum EdgeFinder {
             }
         }
         return best
+    }
+}
+
+extension PixelPlane {
+    /// Reject the shoulder of a blurred edge and smooth gradients. Preserve
+    /// both sides of a one-pixel hairline, which have equal contrast.
+    @inline(__always)
+    func edgeStrength(at index: Int, position: Int, limit: Int, step: Int) -> Int? {
+        let strength = contrast(index, index - step)
+        guard strength >= 12 else { return nil }
+        let before = position > 1 ? contrast(index - step, index - step * 2) : 0
+        let after = position + 1 < limit ? contrast(index, index + step) : 0
+        guard strength >= before, strength >= after,
+              strength > min(before, after) + 3 || strength >= 48 else { return nil }
+        return strength
     }
 }

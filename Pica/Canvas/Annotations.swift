@@ -180,7 +180,7 @@ extension RulerCanvas {
                      caption: model.showLabels ? model.display(board.length(line, in: model.unit)) : nil,
                      color: color, handles: false)
         }
-        if model.isPractice && model.showingTips && draft == nil && board.journal.readings.count == 1 {
+        if model.isPractice && model.showingTips && !gapHeld && draft == nil && board.journal.readings.count == 1 {
             let pair = model.studyPair
             if pair.0 != nil && pair.1 == nil {
                 pen.line(SpacingStudy.measure(1, on: picture.raster), tag: "", caption: "Drag here",
@@ -202,7 +202,7 @@ extension RulerCanvas {
         NSGraphicsContext.saveGraphicsState()
         defer { NSGraphicsContext.restoreGraphicsState() }
         NSBezierPath(rect: safe).addClip()
-        if let draft, draft.length > 0 {
+        if let draft = gap?.line ?? draft, draft.length > 0 {
             let id = editing?.id ?? board.journal.nextID
             let value = picture.calibration.convert(draft.length, to: model.unit)
             var caption = model.display(value)
@@ -211,7 +211,12 @@ extension RulerCanvas {
             if let value, let base = targetValue ?? reference.flatMap({ board.length($0, in: model.unit) }) {
                 caption += "   Δ " + Readout.number(Readout.delta(value, base), digits: model.precision, signed: true)
             }
-            pen.line(draft, tag: Readout.tag(id), caption: caption, color: Ink.blue, active: editing?.end ?? .end)
+            if let gap {
+                let direction = gap.horizontal ? "Horizontal gap" : "Vertical gap"
+                pen.line(draft, tag: "", caption: direction + "   " + caption, color: Ink.orange, hint: true)
+            } else {
+                pen.line(draft, tag: Readout.tag(id), caption: caption, color: Ink.blue, active: editing?.end ?? .end)
+            }
         }
         if let target, !spaceDown {
             let at = v.view(target.point)

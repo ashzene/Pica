@@ -18,6 +18,16 @@ extension RulerCanvas {
             return true
         }
         if flags.contains(.control) { return false }
+        if key == "g", !flags.contains(.option) {
+            let position = window.map { convert($0.mouseLocationOutsideOfEventStream, from: nil) }
+            if !event.isARepeat { setGapHeld(true, at: position, flags: flags) }
+            return true
+        }
+        if gapHeld {
+            if event.keyCode == 53 { setGapHeld(false) }
+            if (event.keyCode == 36 || event.keyCode == 76) && !event.isARepeat { keepGap() }
+            return true
+        }
         switch event.keyCode {
         case 53:
             if anchor != nil { cancelDraft(); hideCursorInfo() }
