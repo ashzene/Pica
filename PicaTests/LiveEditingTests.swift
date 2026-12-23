@@ -72,6 +72,25 @@ final class LiveEditingTests: XCTestCase {
         XCTAssertNotEqual(AppText.chinese(help), AppText.english(help))
     }
 
+    func testGlobalCommandsLeaveNativeDialogsAndTheirUnderlyingSessionAlone() async throws {
+        let model = RulerModel()
+        let set = try Measurements(model)
+        try set.drag(row: 0, width: 26)
+        let dialog = NSPanel(contentRect: NSRect(x: 0, y: 0, width: 8, height: 8),
+                             styleMask: .titled, backing: .buffered, defer: false)
+        dialog.isReleasedWhenClosed = false
+        dialog.ignoresMouseEvents = true
+        dialog.alphaValue = 0
+        defer { dialog.close(); model.liveControl.finish() }
+        let modal = NSApp.beginModalSession(for: dialog)
+        defer { NSApp.endModalSession(modal) }
+        XCTAssertTrue(NSApp.modalWindow === dialog)
+        model.performShortcut(.live)
+        if model.live != nil { model.performShortcut(.freeze) }
+        XCTAssertTrue(model.live === set.session)
+        XCTAssertEqual(set.tags, ["A"])
+    }
+
     func testGlobalShortcutsHonorVoiceOverAndNeverBeginASecondSession() async throws {
         typealias Command = ScreenShortcut.Command
         XCTAssertEqual(Command.enabled(live: true, freeze: true, voiceOver: true), [])
