@@ -180,6 +180,47 @@ final class MeterTests: XCTestCase {
         XCTAssertTrue(view.isFitted)
     }
 
+    func testForwardedMouseMoveOutsideMeterCannotReplaceEndpointWithHiddenPixels() async throws {
+        let model = RulerModel()
+        model.showStudyDifference()
+        let window = NSWindow(contentRect: CGRect(x: 0, y: 0, width: 452, height: 188),
+                              styleMask: .borderless, backing: .buffered, defer: false)
+        window.isReleasedWhenClosed = false
+        defer { window.close() }
+        let view = meter(model)
+        view.setFrameOrigin(CGPoint(x: 18, y: 36))
+        window.contentView?.addSubview(view)
+        view.refresh()
+        let v = try XCTUnwrap(view.viewport)
+        let selected = try XCTUnwrap(model.board.selected)
+        let snapshot = model.board.journal
+        func move(to local: CGPoint) throws {
+            let event = try XCTUnwrap(NSEvent.mouseEvent(with: .mouseMoved, location: view.convert(local, to: nil),
+                modifierFlags: .option, timestamp: 0, windowNumber: window.windowNumber,
+                context: nil, eventNumber: 1, clickCount: 0, pressure: 0))
+            view.mouseMoved(with: event)
+        }
+        let hover = CGPoint(x: 312, y: 480)
+        try move(to: v.view(hover))
+        try await observe(model) { $0.point == hover }
+        // The magnified image extends under the readout, beyond its visible aperture.
+        let readout = CGPoint(x: 247, y: 60)
+        XCTAssertTrue(v.imageRect.contains(readout))
+        XCTAssertFalse(view.bounds.contains(readout))
+        try move(to: readout)
+        XCTAssertNil(view.pointer)
+        XCTAssertNil(view.target)
+        try await observe(model) { $0.point == selected.line.end && $0.hit == nil }
+        model.language = .english
+        model.board.activeEnd = .start
+        view.refresh()
+        try move(to: CGPoint(x: -15, y: 48))
+        XCTAssertNil(view.target)
+        XCTAssertEqual(model.meterReading.point, selected.line.start)
+        XCTAssertEqual(model.meterReading.comparison?.difference, 0.5)
+        XCTAssertEqual(model.board.journal, snapshot)
+    }
+
     func testRealCanvasDragEditsOnePixelAndUndoRestoresIt() async throws {
         let model = RulerModel()
         model.showStudyDifference()

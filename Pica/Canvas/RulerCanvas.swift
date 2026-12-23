@@ -408,8 +408,16 @@ final class RulerCanvas: NSView {
         if startedAt == nil { hideCursorInfo() }
     }
     override func mouseMoved(with event: NSEvent) {
+        // A first responder can receive moves from elsewhere in the window.
+        // A zoomed image extends beyond this view, underneath the controls.
+        // Only a real drag may follow the pointer beyond the visible canvas.
+        let location = convert(event.locationInWindow, from: nil)
+        guard bounds.contains(location) else {
+            if startedAt == nil, pointer != nil { hideCursorInfo() }
+            return
+        }
         setCursor()
-        updateTarget(at: convert(event.locationInWindow, from: nil), flags: event.modifierFlags)
+        updateTarget(at: location, flags: event.modifierFlags)
     }
 
     func updateTarget(at location: CGPoint, flags: NSEvent.ModifierFlags) {
