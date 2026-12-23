@@ -12,6 +12,8 @@ This is a working prototype and a record of its development. OpenAI Codex wrote 
 - They chose an explicit local save with Command-S and selection of the screenshots and measurements to include.
 - After reviewing the first interface, they identified its resemblance to Toss and asked for a small Digital Color Meter-style window with live readings that could expand into the existing comparison workspace.
 - They asked for a language switch and selected Build 8 as the starting point for a separate local branch.
+- They explained that the meter must follow the pointer over the desktop. They specified left-button dragging in measurement mode, keeping each line on release, Shift-dragging for a group, clicking a line for comparison and using Escape to exit.
+- They described difficulty seeing fine boundaries and requested an always-on-top option, magnification buttons, a keyboard shortcut and manual zoom in Settings.
 
 These statements describe product direction. The student has not claimed to have written the code, performed the automated checks or independently validated this version.
 
@@ -24,6 +26,7 @@ OpenAI Codex, including a separate Codex research pass on Apple design guidance,
 - Chose the detailed algorithms, thresholds, shortcuts, layouts and implementation of the interactions. Implemented the compact meter, its shared state with the expanded window, and the live magnifier on a frozen screen. Drew the layered vector app icon and created the landscape artwork and spacing example in code.
 - Wrote tests and local verification tools. Built the project, exercised interactions, ran native window and image checks, analyzed rendered Toss fixtures, corrected bugs and packaged the review copy.
 - For the local Build 9 branch, implemented the language picker, translated the interface and practice artwork, and checked the effect of switching languages on editing, calibration, file contents and measurement results. The English Build 8 archive is separate.
+- For Build 10, implemented the screen streams, transparent measurement panels, floating-window behavior, live zoom and comparison controls, permission handling and tests. Codex chose the specific zoom stops and key bindings for magnification, the grouping behavior of a plain drag and the click tolerances.
 - Drafted the app copy, help, documentation, companion exercises, design notes, project background based on the student's description and this disclosure. No application essay is included.
 
 The macOS app performs its calculations locally. It does not call an AI model or remote service at runtime.

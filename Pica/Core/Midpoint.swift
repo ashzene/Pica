@@ -21,7 +21,7 @@ struct MidpointGuide: Equatable {
 enum MidpointFinder {
     /// Prefer an actual edge if the pointer is closer to it. The middle has a smaller
     /// acquisition radius than an edge. The user can always bypass both with Option.
-    static func apply(_ hit: inout SnapResult, at raw: CGPoint, raster: Raster, zoom: CGFloat,
+    static func apply(_ hit: inout SnapResult, at raw: CGPoint, raster: some PixelSource, zoom: CGFloat,
                       radius: CGFloat, lines: [Segment]) {
         let tolerance = min(6, min(3, radius) / max(zoom, 0.001))
         var best: MidpointGuide?
@@ -88,8 +88,8 @@ enum MidpointFinder {
                                    cross: CGFloat) -> MidpointGuide? {
         let limit = vertical ? p.height : p.width
         let rows = vertical ? p.width : p.height
-        let step = vertical ? p.width * 4 : 4
-        let stride = vertical ? 4 : p.width * 4
+        let step = vertical ? p.bytesPerRow : 4
+        let stride = vertical ? 4 : p.bytesPerRow
         guard limit >= 6, rows >= 17 else { return nil }
         let row = max(0, min(rows - 1, Int(floor(cross))))
         let center = max(0, min(limit - 1, Int(floor(position))))

@@ -1,0 +1,293 @@
+import AppKit
+@preconcurrency import ScreenCaptureKit
+
+/// Owns the temporary desktop windows. Outside an explicit session there are
+/// no panels, input monitors, capture streams or refresh timers.
+@MainActor
+final class LiveCoordinator: NSObject {
+    private unowned let model: RulerModel
+    private weak var preferencesWindow: NSWindow?
+    private var panels: [LivePanel] = []
+    private var feeds: [LiveFeed] = []
+    private var startup: Task<Void, Never>?
+    private var timer: Timer?
+    private var keys: Any?
+    private var savedUnit: RulerUnit?
+    private var lastPoint: CGPoint?
+    private weak var lastFrame: LiveFrame?
+    private var lastFlags: NSEvent.ModifierFlags = []
+
+    init(model: RulerModel) {
+        self.model = model
+        super.init()
+    }
+
+    func attachSettings(_ window: NSWindow) {
+        preferencesWindow = window
+        if model.live != nil {
+            window.level = NSWindow.Level(rawValue: LivePanel.meterLevel.rawValue + 1)
+        }
+    }
+
+    func toggle() {
+        if model.live != nil { finish() }
+        else { begin() }
+    }
+
+    func begin() {
+        guard model.ready else { return }
+        guard model.workCanvas?.anchor == nil else {
+            model.announce(model.text("Finish the line or press Esc first."), symbol: "ruler")
+            return
+        }
+        guard model.mainWindow?.styleMask.contains(.fullScreen) != true else {
+            model.announce(model.text("Exit full screen to switch views."), symbol: "rectangle.compress.vertical")
+            return
+        }
+        guard CGPreflightScreenCaptureAccess() else { model.show(.liveAccess); return }
+        model.showMeter(true)
+        model.showMain()
+        start {
+            let content = try await SCShareableContent.excludingDesktopWindows(false, onScreenWindowsOnly: true)
+            try Task.checkCancellation()
+            let own = content.applications.filter { $0.processID == ProcessInfo.processInfo.processIdentifier }
+            // The ruler, its labels and the magnified pixels must never feed back
+            // into either the preview or a measurement saved by the user.
+            guard !own.isEmpty else { throw CaptureError.displayUnavailable }
+            return try NSScreen.screens.map { screen in
+                guard let id = screen.screenID, let display = content.displays.first(where: { $0.displayID == id })
+                else { throw CaptureError.displayUnavailable }
+                let grid = try LiveScreen(id: id, frame: screen.frame, scale: screen.backingScaleFactor)
+                let filter = SCContentFilter(display: display, excludingApplications: own, exceptingWindows: [])
+                filter.includeMenuBar = true
+                return try LiveFeed(filter: filter, screen: grid)
+            }
+        }
+    }
+
+    func requestAccess() {
+        if CGRequestScreenCaptureAccess() || CGPreflightScreenCaptureAccess() { begin() }
+        else {
+            model.notice = Notice(title: model.text("Screen access is off"),
+                message: model.text("Allow Pica in System Settings → Privacy & Security → Screen & System Audio Recording. Reopen Pica if macOS asks. You can also use Choose Window or Display."))
+        }
+    }
+
+    /// The content provider can also be a single, app-owned test window.
+    /// Never intercept the first click before every source has a usable frame.
+    func start(_ makeFeeds: @escaping @MainActor () async throws -> [LiveFeed]) {
+        guard model.ready else { return }
+        let session = LiveMeasurement(model: model)
+        model.meter.tracking = nil
+        model.toast = nil
+        model.live = session
+        if model.unit.isPhysical {
+            savedUnit = model.unit
+            model.unit = .point
+        }
+        listen()
+        startup = Task { @MainActor [weak self, weak model] in
+            do {
+                try Task.checkCancellation()
+                let sources = try await makeFeeds()
+                try Task.checkCancellation()
+                guard let self, let model, model.live === session else { return }
+                guard !sources.isEmpty else { throw CaptureError.displayUnavailable }
+                self.feeds = sources
+                for feed in sources {
+                    try Task.checkCancellation()
+                    try await feed.start()
+                }
+                for _ in 0..<240 {
+                    try Task.checkCancellation()
+                    if try sources.allSatisfy({ try $0.latest() != nil }), model.mainWindow != nil {
+                        self.present(session)
+                        return
+                    }
+                    try await Task.sleep(for: .milliseconds(16))
+                }
+                throw CaptureError.displayUnavailable
+            } catch {
+                // A stopped capture may finish after the meter has closed,
+                // or after a newer start has replaced its session.
+                guard !Task.isCancelled, let self, let model, model.live === session else { return }
+                self.failed(error)
+            }
+        }
+    }
+
+    private func present(_ session: LiveMeasurement) {
+        guard model.live === session, let window = model.mainWindow else { return }
+        model.meter.setFloatingLevel(in: window, measuring: true)
+        if let preferencesWindow { attachSettings(preferencesWindow) }
+        let panelScreen = NSScreen.underPointer?.screenID
+        for feed in feeds {
+            let panel = LivePanel(feed: feed, session: session, owner: self)
+            panels.append(panel)
+            panel.orderFront(nil)
+        }
+        let current = panels.first { $0.source.id == panelScreen } ?? panels.first
+        current?.makeKeyAndOrderFront(nil)
+        current?.makeFirstResponder(current?.contentView)
+        window.orderFront(nil)
+        session.isStarting = false
+        let refresh = Timer(timeInterval: 1.0 / 60, repeats: true) { [weak self] _ in
+            MainActor.assumeIsolated { self?.tick() }
+        }
+        timer = refresh
+        RunLoop.main.add(refresh, forMode: .common)
+        tick()
+    }
+
+    /// Redraw only when the pointer, a modifier or the sampled frame changes.
+    /// A stationary mouse still sees changes in the source app.
+    private func tick() {
+        guard let session = model.live else { return }
+        do {
+            let position = NSEvent.mouseLocation
+            let flags = NSEvent.modifierFlags.intersection([.option, .control, .shift])
+            for feed in feeds {
+                guard let frame = try feed.latest(), !session.dragging,
+                      NSMouseInRect(position, feed.screen.frame, false) else { continue }
+                guard lastPoint != position || lastFrame !== frame || lastFlags != flags else { continue }
+                lastPoint = position
+                lastFrame = frame
+                lastFlags = flags
+                if model.mainWindow?.frame.contains(position) == true { continue }
+                if let preferencesWindow, preferencesWindow.isVisible,
+                   preferencesWindow.frame.contains(position) { continue }
+                let prior = session.lens?.source
+                let old = session.highlighted
+                try session.hover(at: position, frame: frame, flags: flags)
+                session.highlighted = panels.first(where: { $0.source == feed.screen })?.hitLabel(at: position)
+                    ?? session.line(at: position, on: feed.screen)?.id
+                let next = session.lens?.source
+                let markerMoved = (prior?.hasSnap == true || next?.hasSnap == true) && prior != next
+                if old != session.highlighted || markerMoved || session.hoveringGap { draw() }
+            }
+        } catch { failed(error) }
+    }
+
+    func refresh() {
+        lastPoint = nil
+        draw()
+    }
+
+    func draw() { for panel in panels { panel.contentView?.needsDisplay = true } }
+
+    func moveMeter() {
+        guard let window = model.mainWindow,
+              let area = (NSScreen.underPointer ?? window.screen)?.visibleFrame else { return }
+        let x = window.frame.midX < area.midX ? area.maxX - window.frame.width - 16 : area.minX + 16
+        let y = NSEvent.mouseLocation.y < area.midY ? area.maxY - 16 : area.minY + window.frame.height + 16
+        let next = MeterState.placed(size: window.frame.size, topLeft: CGPoint(x: x, y: y), inside: area)
+        window.setFrame(next, display: true)
+        refresh()
+    }
+
+    func failed(_ error: Error) {
+        guard model.live != nil else { return }
+        finish()
+        model.showMain()
+        model.notice = Notice(title: model.text("Live measurement stopped"), message: model.text.errorMessage(error))
+    }
+
+    func finish() {
+        guard let session = model.live else { return }
+        startup?.cancel()
+        startup = nil
+        timer?.invalidate()
+        timer = nil
+        if let keys { NSEvent.removeMonitor(keys) }
+        keys = nil
+        NotificationCenter.default.removeObserver(self)
+        NSWorkspace.shared.notificationCenter.removeObserver(self)
+        for panel in panels {
+            panel.ignoresMouseEvents = true
+            panel.orderOut(nil)
+            panel.contentView = nil
+            panel.close()
+        }
+        panels.removeAll()
+        for feed in feeds { feed.stop() }
+        feeds.removeAll()
+        lastPoint = nil
+        lastFrame = nil
+        if let savedUnit, !session.hasMeasurements, model.unit == .point { model.unit = savedUnit }
+        savedUnit = nil
+        preferencesWindow?.level = .normal
+        session.end()
+        model.live = nil
+        if let window = model.mainWindow { model.meter.present(in: window, restore: false) }
+    }
+
+    private func listen() {
+        let center = NotificationCenter.default
+        for name in [NSApplication.didResignActiveNotification, NSApplication.willHideNotification,
+                     NSApplication.didChangeScreenParametersNotification, NSApplication.willTerminateNotification] {
+            center.addObserver(self, selector: #selector(stop), name: name, object: nil)
+        }
+        for name in [NSWindow.willCloseNotification, NSWindow.willMiniaturizeNotification,
+                     NSWindow.willEnterFullScreenNotification] {
+            center.addObserver(self, selector: #selector(closing(_:)), name: name, object: nil)
+        }
+        for name in [NSWorkspace.willSleepNotification, NSWorkspace.screensDidSleepNotification,
+                     NSWorkspace.sessionDidResignActiveNotification, NSWorkspace.activeSpaceDidChangeNotification] {
+            NSWorkspace.shared.notificationCenter.addObserver(self, selector: #selector(stop), name: name, object: nil)
+        }
+        keys = NSEvent.addLocalMonitorForEvents(matching: [.keyDown, .keyUp, .flagsChanged]) { [weak self] event in
+            let consumed = MainActor.assumeIsolated { self?.handle(event) == true }
+            return consumed ? nil : event
+        }
+    }
+
+    @objc private func stop() { finish() }
+
+    @objc private func closing(_ notification: Notification) {
+        if let window = notification.object as? NSWindow, window === model.mainWindow { finish() }
+    }
+
+    func handle(_ event: NSEvent) -> Bool {
+        guard let session = model.live else { return false }
+        if event.type == .flagsChanged {
+            if session.dragging {
+                session.drag(to: NSEvent.mouseLocation, flags: event.modifierFlags)
+                draw()
+            }
+            return false
+        }
+        let key = event.charactersIgnoringModifiers?.lowercased()
+        if event.type == .keyUp {
+            if key == "z", session.inspecting { session.inspecting = false; return true }
+            if key == "g" && session.gapHeld { session.gapHeld = false; refresh(); return true }
+            return false
+        }
+        if event.keyCode == 53 { finish(); return true }
+        if let preferencesWindow, event.window === preferencesWindow { return false }
+        if event.modifierFlags.contains(.command) {
+            switch key {
+            case "=", "+": model.stepMagnification(up: true)
+            case "-": model.stepMagnification(up: false)
+            case "w": finish()
+            case "c" where event.modifierFlags.isDisjoint(with: [.option, .shift]):
+                if session.readout != nil, !session.previewing { model.copy(.value) }
+            default: return false
+            }
+            return true
+        }
+        if key == "z", !event.modifierFlags.contains(.control) {
+            if !event.isARepeat { session.inspecting = true }
+            return true
+        }
+        if key == "t", !event.isARepeat { moveMeter(); return true }
+        guard !session.dragging, !event.isARepeat else { return false }
+        switch key {
+        case "g": session.gapHeld = true
+        case "s": model.snap.toggle()
+        case " ": session.clearInk()
+        default: return false
+        }
+        refresh()
+        return true
+    }
+}

@@ -45,6 +45,6 @@
         </dict>
     </array>
     <key>NSScreenCaptureUsageDescription</key>
-    <string>Pica freezes one display to measure its pixels. The image stays in memory unless you save or export it.</string>
+    <string>Pica needs screen access to magnify the area under your pointer and measure distances. Live preview stops when you exit measurement mode. Images stay in memory unless you save or export them.</string>
 </dict>
 </plist>

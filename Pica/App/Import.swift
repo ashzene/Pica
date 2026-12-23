@@ -78,6 +78,7 @@ extension RulerModel {
     }
 
     func load(files: [URL]) {
+        if live != nil, files.contains(where: \.isFileURL) { liveControl.finish() }
         enqueue(files.filter(\.isFileURL).map(ImageRequest.file))
     }
 

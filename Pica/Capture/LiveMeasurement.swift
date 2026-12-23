@@ -1,0 +1,251 @@
+import AppKit
+import Observation
+
+/// One display has one backing grid. AppKit global positions increase up,
+/// while the stream and the ruler both measure down from the top left.
+struct LiveScreen: Equatable, Sendable {
+    let id: CGDirectDisplayID
+    let frame: CGRect
+    let scale: CGFloat
+    let pixels: CGSize
+
+    init(id: CGDirectDisplayID, frame: CGRect, scale: CGFloat) throws {
+        let size = try ScreenImage.dimensions(points: frame.size, scale: scale)
+        self.id = id
+        self.frame = frame
+        self.scale = scale
+        pixels = CGSize(width: size.width, height: size.height)
+    }
+
+    func source(_ position: CGPoint) -> CGPoint {
+        CGPoint(x: (position.x - frame.minX) * scale, y: (frame.maxY - position.y) * scale)
+    }
+
+    func contains(_ point: CGPoint) -> Bool {
+        point.x >= frame.minX && point.x <= frame.maxX && point.y >= frame.minY && point.y <= frame.maxY
+    }
+}
+
+struct LiveReadout: Equatable {
+    let reading: Reading
+    let length: CGFloat?
+    let comparison: Comparison?
+}
+
+/// A drag owns one immutable source. Nothing is added to a measurement
+/// set until button-up, and a second button-up cannot repeat an edit.
+@Observable @MainActor
+final class LiveMeasurement {
+    unowned let model: RulerModel
+
+    init(model: RulerModel) { self.model = model }
+
+    private struct Gesture {
+        let screen: LiveScreen
+        let picture: Picture
+        let press: CGPoint
+        let start: SnapResult
+        let keep: Bool
+        let gap: Bool
+        var clickedID: Int?
+        let clickRadius: CGFloat
+        var tip: SnapResult
+    }
+
+    private var gesture: Gesture?
+    private var marks: [Int: LiveScreen] = [:]
+    private var sources: [CGDirectDisplayID: UUID] = [:]
+    private(set) var outside = false
+    var dragging: Bool { gesture != nil }
+    var isStarting = true
+    var inspecting = false
+    var power: Int { inspecting ? min(64, model.lensPower * 2) : model.lensPower }
+    var keepsPrevious: Bool { gesture?.keep ?? true }
+    var activeScreen: LiveScreen? { gesture?.screen ?? lens?.screen }
+    var focus: CGPoint? { gesture?.tip.point ?? lens?.source.point }
+    var draft: Reading? { previewing && gesture?.clickedID == nil ? readout?.reading : nil }
+    var gapHeld = false {
+        didSet {
+            if !gapHeld { gapPreview = nil; keptGap = false }
+        }
+    }
+    private var keptGap = false
+    private var gapPreview: Gap?
+    private let previewID = UUID()
+    var hoveringGap: Bool { gapHeld && !keptGap && !dragging }
+    var previewing: Bool { dragging || hoveringGap }
+    var highlighted: Int?
+    var hasInk: Bool { !marks.isEmpty }
+    var hasMeasurements: Bool { !sources.isEmpty }
+    var canSave: Bool { hasMeasurements && !previewing && !isStarting }
+
+    private(set) var lens: LiveLens?
+
+    func hover(at position: CGPoint, frame: LiveFrame, flags: NSEvent.ModifierFlags = []) throws {
+        guard !dragging, frame.screen.contains(position) else { return }
+        outside = false
+        let point = frame.screen.source(position)
+        lens = try frame.sample { plane in
+            if hoveringGap {
+                gapPreview = GapFinder.resolve(point, raster: plane, zoom: 1 / frame.screen.scale,
+                                               alternate: flags.contains(.option))
+                return gapPreview?.nearestEnd(to: point) ?? SnapResult(point: point.roundedToPixel())
+            }
+            return resolve(point, raster: plane, on: frame.screen, flags: flags)
+        }
+    }
+
+    func clearInk() {
+        guard !dragging else { return }
+        marks.removeAll()
+        highlighted = nil
+    }
+
+    func end() {
+        lens = nil
+        gesture = nil
+        gapHeld = false
+        inspecting = false
+        clearInk()
+        sources.removeAll()
+        outside = false
+    }
+
+    func ink(on screen: LiveScreen) -> [Reading] {
+        model.personal?.journal.readings.filter { marks[$0.id] == screen } ?? []
+    }
+
+    var readout: LiveReadout? {
+        guard !outside else { return nil }
+        if let gesture {
+            if let id = gesture.clickedID, let existing = model.personal?.journal.reading(id) {
+                return value(for: existing)
+            }
+            let line = Segment(start: gesture.start.point, end: gesture.tip.point)
+            let reading = Reading(id: model.personal?.journal.nextID ?? 1, source: gesture.picture.id, line: line)
+            return value(for: reading)
+        }
+        if hoveringGap {
+            guard let gapPreview else { return nil }
+            return value(for: Reading(id: model.personal?.journal.nextID ?? 1, source: previewID, line: gapPreview.line))
+        }
+        guard let journal = model.personal?.journal else { return nil }
+        if let id = highlighted, marks[id] != nil, id != journal.fixedID, let line = journal.reading(id) {
+            return value(for: line)
+        }
+        if let selected = journal.selection, marks[selected.id] != nil, selected.id != journal.fixedID {
+            return value(for: selected)
+        }
+        // A click on the newest line pins it. Keep a useful difference in
+        // the meter by showing the most recent other member of the group.
+        if let other = journal.readings.last(where: { marks[$0.id] != nil && $0.id != journal.fixedID }) {
+            return value(for: other)
+        }
+        if let fixed = journal.fixed, marks[fixed.id] != nil { return value(for: fixed) }
+        return nil
+    }
+
+    func sourcePicture(for reading: Reading) -> Picture? {
+        if let gesture, reading.source == gesture.picture.id { return gesture.picture }
+        return model.personal?.picture(reading.source)
+    }
+
+    func value(for reading: Reading) -> LiveReadout {
+        var journal = model.personal?.journal ?? Journal()
+        if model.personal == nil, let target = model.practice.journal.target { journal.useTarget(target) }
+        func scale(_ id: UUID) -> Calibration? {
+            if id == previewID, let lens { return Calibration(pixelsPerPoint: lens.screen.scale) }
+            if let gesture, id == gesture.picture.id { return gesture.picture.calibration }
+            return model.personal?.scale(id)
+        }
+        return LiveReadout(reading: reading, length: scale(reading.source)?.convert(reading.line.length, to: model.unit),
+                           comparison: journal.comparison(for: reading, unit: model.unit, scale: scale))
+    }
+
+    func line(at position: CGPoint, on screen: LiveScreen) -> Reading? {
+        let point = screen.source(position)
+        let nearest = ink(on: screen).reversed().min { $0.line.distance(to: point) < $1.line.distance(to: point) }
+        guard let nearest, nearest.line.distance(to: point) <= 5 * screen.scale else { return nil }
+        return nearest
+    }
+
+    func resolve(_ point: CGPoint, raster: some PixelSource, on screen: LiveScreen, from start: CGPoint? = nil,
+                 flags: NSEvent.ModifierFlags = []) -> SnapResult {
+        EdgeFinder.resolve(point, raster: raster, zoom: 1 / screen.scale, anchor: start,
+                           snap: model.snap && !flags.contains(.option), lockAxis: flags.contains(.control),
+                           straighten: model.straighten, radius: model.snapRadius, lines: ink(on: screen).map(\.line))
+    }
+
+    func press(at position: CGPoint, on screen: LiveScreen, raster: Raster, flags: NSEvent.ModifierFlags = [],
+               label: Int? = nil) throws {
+        guard raster.size == screen.pixels, screen.contains(position) else { throw PictureError.differentScale }
+        outside = false
+        let raw = screen.source(position)
+        let point: SnapResult
+        let end: SnapResult
+        if gapHeld {
+            guard let gap = GapFinder.resolve(raw, raster: raster, zoom: 1 / screen.scale,
+                                              alternate: flags.contains(.option)) else { return }
+            point = gap.nearestEnd(to: gap.line.start)
+            end = gap.nearestEnd(to: gap.line.end)
+        } else {
+            point = resolve(raw, raster: raster, on: screen, flags: flags)
+            end = point
+        }
+        let picture: Picture
+        if let id = sources[screen.id], let previous = model.personal?.picture(id),
+           previous.calibration.pixelsPerPoint == screen.scale, previous.raster.matches(raster) {
+            picture = previous
+        } else {
+            picture = Picture(name: "Display", raster: raster, kind: .capture,
+                              calibration: Calibration(pixelsPerPoint: screen.scale), scaleHint: "From ScreenCaptureKit")
+        }
+        lens = LiveLens(raster: picture.raster, source: end, local: end, screen: screen)
+        highlighted = nil
+        // Allow a little motion when clicking a label or the stroke itself.
+        // Never impose a minimum line length in empty space or with Shift/Option.
+        let nearest = line(at: position, on: screen)
+        let onStroke = nearest.map { $0.line.distance(to: raw) <= screen.scale * 0.5 } ?? false
+        let plain = flags.isDisjoint(with: [.shift, .option, .control])
+        let radius: CGFloat = !plain ? 0 : (label != nil ? 3 : (onStroke ? 2 : 0))
+        gesture = Gesture(screen: screen, picture: picture, press: position, start: point,
+                          keep: flags.contains(.shift), gap: gapHeld,
+                          clickedID: gapHeld ? nil : (label ?? nearest?.id), clickRadius: radius, tip: end)
+    }
+
+    func drag(to position: CGPoint, flags: NSEvent.ModifierFlags = []) {
+        guard let current = gesture else { return }
+        outside = !current.screen.contains(position)
+        guard !outside, !current.gap else { return }
+        if current.clickedID != nil {
+            guard current.press.distance(to: position) > current.clickRadius else { return }
+            gesture?.clickedID = nil
+        }
+        let tip = resolve(current.screen.source(position), raster: current.picture.raster,
+                          on: current.screen, from: current.start.point, flags: flags)
+        gesture?.tip = tip
+        lens = LiveLens(raster: current.picture.raster, source: tip, local: tip, screen: current.screen)
+    }
+
+    func release(at position: CGPoint, flags: NSEvent.ModifierFlags = []) {
+        drag(to: position, flags: flags)
+        guard let completed = gesture else { return }
+        gesture = nil
+        guard !outside else { return }
+        if let id = completed.clickedID {
+            model.personal?.toggleReference(id)
+            return
+        }
+        guard completed.gap || completed.press != position, completed.start.point != completed.tip.point else { return }
+        if let board = model.personal, board.picture(completed.picture.id) != nil {
+            board.show(completed.picture.id)
+        } else {
+            guard model.accept(completed.picture) else { return }
+            sources[completed.screen.id] = completed.picture.id
+        }
+        if !completed.keep { marks.removeAll() }
+        if completed.gap { keptGap = true }
+        model.board.add(Segment(start: completed.start.point, end: completed.tip.point))
+        if let id = model.board.selected?.id { marks[id] = completed.screen }
+    }
+}

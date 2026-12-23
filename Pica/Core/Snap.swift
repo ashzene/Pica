@@ -25,7 +25,7 @@ struct SnapResult: Equatable {
 /// instead of tracing the entire image. A thin rule's endpoint is allowed to win
 /// even when only one row has a color change.
 enum EdgeFinder {
-    static func resolve(_ location: CGPoint, raster: Raster, zoom: CGFloat,
+    static func resolve(_ location: CGPoint, raster: some PixelSource, zoom: CGFloat,
                         anchor: CGPoint? = nil, snap: Bool = true, lockAxis: Bool = false,
                         straighten: Bool = true, radius: CGFloat = 6, lines: [Segment] = []) -> SnapResult {
         let raw = location.clamped(to: raster.size)
@@ -98,8 +98,8 @@ enum EdgeFinder {
                              transpose: Bool, radius: CGFloat, proximity: CGFloat) -> CGFloat? {
         let limit = transpose ? plane.height : plane.width
         let crossLimit = transpose ? plane.width : plane.height
-        let step = transpose ? plane.width * 4 : 4
-        let stride = transpose ? 4 : plane.width * 4
+        let step = transpose ? plane.bytesPerRow : 4
+        let stride = transpose ? 4 : plane.bytesPerRow
         let first = max(1, Int(ceil(axis - radius)))
         let last = min(limit - 1, Int(floor(axis + radius)))
         let low = max(0, Int(floor(cross - proximity)) - 1)
@@ -165,8 +165,10 @@ extension PixelPlane {
         let depth = 8
         guard width >= 2 * depth + 1, height >= 2 * depth + 1,
               position > depth, position + depth < limit else { return false }
-        let across = step == 4 ? width * 4 : 4
-        let row = step == 4 ? index / across : (index / 4) % width
+        // A stream row can end in padding. Compute both the perpendicular
+        // stride and the sample's row or column from the actual pitch.
+        let across = step == 4 ? bytesPerRow : 4
+        let row = step == 4 ? index / bytesPerRow : (index % bytesPerRow) / 4
         let count = step == 4 ? height : width
         guard row >= depth, row + depth < count else { return false }
         let previous = index - step

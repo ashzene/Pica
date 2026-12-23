@@ -94,7 +94,11 @@ final class RulerCanvas: NSView {
         NotificationCenter.default.addObserver(self, selector: #selector(releaseKeys),
             name: NSWindow.didResignKeyNotification, object: window)
         window.acceptsMouseMovedEvents = true
-        if !fullScreen { model.mainWindow = window; model.workCanvas = self }
+        if !fullScreen {
+            model.mainWindow = window
+            model.workCanvas = self
+            model.meter.setFloatingLevel(in: window, measuring: model.live != nil)
+        }
         window.makeFirstResponder(self)
         updateLayout()
     }

@@ -8,7 +8,8 @@ final class SaveLifecycle: NSObject, NSApplicationDelegate {
     private(set) var quitAfterSaving: Task<Void, Never>?
 
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
-        handleQuit { sender.terminate(nil) }
+        if model?.live != nil { model?.liveControl.finish() }
+        return handleQuit { sender.terminate(nil) }
     }
 
     func handleQuit(whenSaved quit: @escaping @MainActor () -> Void) -> NSApplication.TerminateReply {

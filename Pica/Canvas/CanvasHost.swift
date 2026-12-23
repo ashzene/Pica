@@ -117,3 +117,35 @@ final class CanvasBackdrop: NSView {
         nsImage.draw(in: rect, from: .zero, operation: .sourceOver, fraction: 1, respectFlipped: true, hints: nil)
     }
 }
+
+/// Live mode replaces the canvas, which normally connects a newly opened
+/// window to the model. The Settings scene can be opened at any time.
+struct MeterWindowLink: NSViewRepresentable {
+    let model: RulerModel
+    var settings = false
+
+    final class Link: NSView {
+        weak var model: RulerModel?
+        var settings = false
+
+        override func viewDidMoveToWindow() {
+            super.viewDidMoveToWindow()
+            guard let model, let window else { return }
+            if settings {
+                model.liveControl.attachSettings(window)
+            } else {
+                model.mainWindow = window
+                model.meter.setFloatingLevel(in: window, measuring: model.live != nil)
+            }
+        }
+    }
+
+    func makeNSView(context: Context) -> Link {
+        let view = Link()
+        view.model = model
+        view.settings = settings
+        return view
+    }
+
+    func updateNSView(_ view: Link, context: Context) {}
+}

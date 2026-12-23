@@ -1,15 +1,16 @@
 import SwiftUI
 
-/// A compact, editable detail of the selected line. The preview is the same
-/// pixel canvas as the expanded workspace, at a fixed backing-pixel ratio.
-struct Meter: View {
-    @Bindable var model: RulerModel
-    private var board: Board { model.board }
+/// Swapping between a live feed and a stored image keeps the preview,
+/// readout and magnification buttons in the same positions.
+private struct MeterLayout<Preview: View, Zoom: View, Values: View>: View {
+    let preview: Preview
+    let zoom: Zoom
+    let values: Values
 
     var body: some View {
         HStack(alignment: .top, spacing: 19) {
             VStack(spacing: 9) {
-                CanvasHost(model: model, compact: true)
+                preview
                     .frame(width: 166, height: 132)
                     .clipShape(.rect(cornerRadius: 10))
                     .overlay {
@@ -17,13 +18,83 @@ struct Meter: View {
                             .strokeBorder(.separator, lineWidth: 0.5).allowsHitTesting(false)
                     }
                 zoom
-            }
-            .frame(width: 166)
-            MeterValues(model: model)
+            }.frame(width: 166)
+            values
         }
         .padding(.horizontal, 18)
         .frame(width: MeterState.width, height: MeterState.height)
         .background(Color(nsColor: .windowBackgroundColor))
+    }
+}
+
+/// Mirrors the size of the editable meter. Keep the controls in place when
+/// the first measurement replaces the prompt, and when the pointer moves.
+struct LiveMeter: View {
+    @Bindable var model: RulerModel
+    let live: LiveMeasurement
+
+    var body: some View {
+        MeterLayout(preview: LiveAperture(model: model, live: live),
+                    zoom: zoom, values: LiveValues(model: model, live: live))
+            .background(MeterWindowLink(model: model))
+            .onChange(of: model.snap) { model.liveControl.refresh() }
+            .onChange(of: model.snapRadius) { model.liveControl.refresh() }
+            .onChange(of: model.showLabels) { model.liveControl.draw() }
+            .onChange(of: model.unit) { model.liveControl.draw() }
+            .onChange(of: model.precision) { model.liveControl.draw() }
+            .onChange(of: model.trailingZeros) { model.liveControl.draw() }
+            .onChange(of: model.resolvedLanguage) { model.liveControl.draw() }
+            .onChange(of: model.personal?.journal) { model.liveControl.refresh() }
+    }
+
+    private var zoom: some View {
+        let stops = MeterState.loupePowers
+        return HStack(spacing: 5) {
+            Button { model.stepMagnification(up: false) } label: {
+                Image(systemName: "minus.magnifyingglass").frame(width: 21, height: 22).contentShape(Rectangle())
+            }
+            .disabled(model.lensPower == stops.first)
+            .accessibilityLabel("Zoom out").help("Zoom out (⌘−)")
+            Slider(value: Binding(get: {
+                Double(stops.firstIndex(of: model.lensPower) ?? 0)
+            }, set: { value in
+                model.lensPower = stops[Int(value.rounded())]
+            }), in: 0...Double(stops.count - 1), step: 1)
+                .controlSize(.small)
+                .accessibilityLabel("Magnification")
+                .accessibilityValue(model.text("%@ times", String(model.lensPower)))
+            Button { model.stepMagnification(up: true) } label: {
+                Image(systemName: "plus.magnifyingglass").frame(width: 21, height: 22).contentShape(Rectangle())
+            }
+            .disabled(model.lensPower == stops.last)
+            .accessibilityLabel("Zoom in").help("Zoom in (⌘+)")
+            Menu { LoupePowerPicker(model: model) } label: {
+                Text(String(live.power) + "×").font(.callout).monospacedDigit()
+            }
+            .menuStyle(.borderlessButton).fixedSize().help("Hold Z for a closer look. Release to restore the zoom.")
+            .accessibilityLabel("Loupe Zoom").accessibilityValue(String(live.power) + "×")
+        }.buttonStyle(.plain).frame(height: 22)
+    }
+}
+
+struct LoupePowerPicker: View {
+    @Bindable var model: RulerModel
+    var body: some View {
+        Picker(model.text("Magnification"), selection: $model.lensPower) {
+            ForEach(MeterState.loupePowers, id: \.self) { n in Text(String(n) + "×").tag(n) }
+        }.pickerStyle(.inline)
+    }
+}
+
+/// A compact, editable detail of the selected line. The preview is the same
+/// pixel canvas as the expanded workspace, at a fixed backing-pixel ratio.
+struct Meter: View {
+    @Bindable var model: RulerModel
+    private var board: Board { model.board }
+
+    var body: some View {
+        MeterLayout(preview: CanvasHost(model: model, compact: true),
+                    zoom: zoom, values: MeterValues(model: model))
     }
 
     private var zoom: some View {

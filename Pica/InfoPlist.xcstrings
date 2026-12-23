@@ -24,13 +24,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pica freezes one display to measure its pixels. The image stays in memory unless you save or export it."
+            "value": "Pica needs screen access to magnify the area under your pointer and measure distances. Live preview stops when you exit measurement mode. Images stay in memory unless you save or export them."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pica 会定格一个屏幕画面用于测量。除非你主动保存或导出，图像只保留在内存中。"
+            "value": "Pica 需要读取屏幕来放大指针下的区域并测量距离。退出实时测量即停止预览。除非你主动保存或导出，图像只留在内存中。"
           }
         }
       }

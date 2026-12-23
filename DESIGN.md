@@ -1,6 +1,6 @@
 ---
 name: Pica for macOS
-description: A compact Mac ruler that expands in place to compare measurements on a frozen image.
+description: A compact Mac ruler that expands in place to compare measurements on live displays and stored images.
 colors:
   selection: "rgb(1% 39.5% 89%)"
   reference: "rgb(75% 29% 1.5%)"
@@ -176,6 +176,7 @@ Keep the sign, value and unit together. Let secondary pixels or percentages wrap
 Dimensions in the token preview use one CSS pixel per Mac layout point. Source pixels, display backing pixels and calibrated points are separate quantities. A 4× meter draws each source pixel four backing pixels wide, regardless of display density.
 
 - **Meter.** The fixed content size excludes the native toolbar. Use the left column for the editable aperture and its zoom controls. Across a 19 pt gap, align the line menu, length, comparison, original X/Y coordinates and endpoint controls. The meter floats by default and can return to normal window level.
+- **Live Measure.** Use the same 166 × 132 pt aperture as the still meter. Update the sampled pixels as the pointer moves. Put the controls above the transparent drawing surface. Keep marks on release, append with Shift and show signed differences. The orange reference also carries a text label. Both that label and the stroke accept a click. Keep the meter clear of screen labels and let T move it.
 - **Expanded workspace.** Expand with ⌘2 and return with ⌘1. The first expanded frame targets 1080 × 666 pt and stays within the visible display. The canvas column has a 510 × 465 pt minimum. Allow 21 pt for optional rulers at the top and left, then inset the fitted image. Place the dismissible study hint above the footer.
 - **Inspector.** Open the native trailing inspector on expansion. Its column ranges from 282 to 400 pt, ideally 302 pt. Keep the reading above a scrolling list and the endpoints below it. Show both endpoint crops when the inspector is at least 280 × 585 pt, the loupe is enabled and the set has at most three lines. Otherwise show coordinate rows.
 - **Frozen screen.** With the compact meter and loupe enabled, put the reading and pixel grid at the trailing corner. Otherwise center a single control bar. Move either overlay between the top and bottom with T.
@@ -198,7 +199,7 @@ Draw a short perpendicular tick at each end of a line. For spans longer than 10 
 
 ### Meter and toolbar
 
-Keep capture and expansion in the unified toolbar. The meter aperture accepts direct edits and leaves captions to the adjacent readout. The zoom slider steps through Fit, 2×, 4×, 6×, 8×, 12×, 20× and 32×. With no selection, show the fitted image and an em dash. Disable actions that require a committed line during a draft.
+Make Live Measure the primary action in the compact toolbar, with Freeze Screen and the capture picker in its menu. Keep expansion in the same position during live measurement. The still-image aperture accepts direct edits. The live zoom stops are 4×, 6×, 8×, 12×, 16×, 20×, 24×, 32×, 48× and 64×. Hold Z to magnify temporarily. The still view also offers Fit and 2×. With no selected line, show the fitted image and an em dash. Disable actions that require a committed line during a draft.
 
 ### Inspector and comparison list
 

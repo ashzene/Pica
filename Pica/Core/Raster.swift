@@ -74,8 +74,14 @@ final class Raster: @unchecked Sendable {
 
     func withPixels<T>(_ body: (PixelPlane) throws -> T) rethrows -> T {
         try withExtendedLifetime(storage) {
-            try body(PixelPlane(width: width, height: height, bytes: CFDataGetBytePtr(storage)!))
+            try body(PixelPlane(width: width, height: height, bytesPerRow: width * 4, bytes: CFDataGetBytePtr(storage)!))
         }
+    }
+
+    /// Only identical source pixels can share a saved capture. A new frame
+    /// of the same size may contain a web animation or a one-pixel edit.
+    func matches(_ other: Raster) -> Bool {
+        self === other || (size == other.size && CFEqual(storage, other.storage))
     }
 
     /// sRGB at the cell immediately below and to the right of a boundary.
@@ -95,9 +101,22 @@ final class Raster: @unchecked Sendable {
     }
 }
 
-struct PixelPlane {
+/// Contrast uses the largest channel difference. It is invariant under a
+/// permutation of RGBA, so the same search works on locked BGRA stream rows.
+protocol PixelSource {
+    var size: CGSize { get }
+    func withPixels<T>(_ body: (PixelPlane) throws -> T) rethrows -> T
+}
+
+extension Raster: PixelSource {}
+
+struct PixelPlane: PixelSource {
     let width: Int
     let height: Int
+    let bytesPerRow: Int
+    var size: CGSize { CGSize(width: width, height: height) }
+
+    func withPixels<T>(_ body: (PixelPlane) throws -> T) rethrows -> T { try body(self) }
     let bytes: UnsafePointer<UInt8>
 
     @inline(__always)

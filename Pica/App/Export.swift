@@ -14,11 +14,16 @@ extension RulerModel {
             content = table(separator: "\t")
             message = text("Copied all measurements")
         case .color:
-            guard let location = canvas?.target?.point ?? board.selected?.line[board.activeEnd] else { return }
-            content = board.current.raster.hex(at: location)
+            if let live {
+                guard let lens = live.lens else { return }
+                content = lens.color
+            } else {
+                guard let location = canvas?.target?.point ?? board.selected?.line[board.activeEnd] else { return }
+                content = board.current.raster.hex(at: location)
+            }
             message = text("Copied %@", text.color(content))
         case .value, .detail:
-            guard let selected = board.selected else { return }
+            guard live?.previewing != true, let selected = live?.readout?.reading ?? board.selected else { return }
             guard let length = board.length(selected, in: unit) else { show(.calibration); return }
             if kind == .value {
                 content = display(length)

@@ -1,0 +1,158 @@
+import AppKit
+@preconcurrency import ScreenCaptureKit
+import XCTest
+@testable import Pica
+
+@MainActor
+final class LiveStreamTests: XCTestCase {
+    func testNativeDragShiftDragReferenceAndEscapeThroughAppKit() async throws {
+        guard let display = NSScreen.main else { throw XCTSkip("No window server") }
+        let frame = CGRect(x: display.frame.minX + 44, y: floor(display.frame.midY), width: 210, height: 120)
+        let window = NSWindow(contentRect: frame, styleMask: .borderless, backing: .buffered, defer: false)
+        window.animationBehavior = .none
+        window.hasShadow = false
+        window.isReleasedWhenClosed = false
+        window.backgroundColor = .white
+        window.orderBack(nil)
+        window.setFrame(frame, display: true)
+        window.display()
+        defer { window.orderOut(nil); window.close() }
+        try await Task.sleep(for: .milliseconds(100))
+        let content = try await SCShareableContent.currentProcess
+        let own = try XCTUnwrap(content.windows.first { $0.windowID == CGWindowID(window.windowNumber) })
+        let screen = try LiveScreen(id: 7, frame: frame, scale: window.backingScaleFactor)
+        let feed = try LiveFeed(filter: SCContentFilter(desktopIndependentWindow: own), screen: screen)
+        let model = RulerModel()
+        model.snap = false
+        let meter = NSWindow(contentRect: frame.offsetBy(dx: 0, dy: -136), styleMask: .titled, backing: .buffered, defer: false)
+        meter.isReleasedWhenClosed = false
+        model.mainWindow = meter
+        meter.orderBack(nil)
+        defer { model.liveControl.finish(); meter.orderOut(nil); meter.close() }
+        model.liveControl.start { [feed] }
+        for _ in 0..<140 {
+            if NSApp.windows.contains(where: { $0 is LivePanel && $0.isVisible }) || model.notice != nil { break }
+            try await Task.sleep(for: .milliseconds(25))
+        }
+        let overlay = try XCTUnwrap(NSApp.windows.first { $0 is LivePanel && $0.isVisible }, model.notice?.message ?? "")
+        XCTAssertEqual(overlay.frame, frame)
+        XCTAssertFalse(overlay.isOpaque)
+        XCTAssertFalse(overlay.ignoresMouseEvents)
+        overlay.displayIfNeeded()
+        try await Task.sleep(for: .milliseconds(60))
+        let empty = CGPoint(x: frame.minX + 92, y: frame.minY + 71)
+        XCTAssertEqual(NSWindow.windowNumber(at: empty, belowWindowWithWindowNumber: 0), overlay.windowNumber,
+                       "Even a fully clear patch of desktop must belong to the ruler while it is active")
+        XCTAssertGreaterThan(meter.level.rawValue, overlay.level.rawValue)
+        XCTAssertFalse(model.ready)
+        XCTAssertNil(model.prepareSaveSelection(), "Do not offer the practice image while waiting for a live line")
+        func zoom(_ key: String, code: UInt16) throws {
+            let event = try XCTUnwrap(NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: .command,
+                timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: overlay.windowNumber,
+                context: nil, characters: key, charactersIgnoringModifiers: key, isARepeat: false, keyCode: code))
+            NSApp.sendEvent(event)
+        }
+        func holdZoom(_ held: Bool) throws {
+            let event = try XCTUnwrap(NSEvent.keyEvent(with: held ? .keyDown : .keyUp, location: .zero,
+                modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: overlay.windowNumber,
+                context: nil, characters: "z", charactersIgnoringModifiers: "z", isARepeat: false, keyCode: 6))
+            NSApp.sendEvent(event)
+        }
+        func mouse(_ type: NSEvent.EventType, _ x: CGFloat, _ y: CGFloat, flags: NSEvent.ModifierFlags = []) throws {
+            let event = try XCTUnwrap(NSEvent.mouseEvent(with: type, location: CGPoint(x: x, y: y), modifierFlags: flags,
+                timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: overlay.windowNumber,
+                context: nil, eventNumber: 1, clickCount: 1, pressure: 1))
+            overlay.sendEvent(event)
+        }
+        for row in 0...2 {
+            let y = CGFloat(95 - row * 32)
+            let x = CGFloat(70 + row)
+            try mouse(.leftMouseDown, 20, y, flags: row == 0 ? [] : .shift)
+            try mouse(.leftMouseDragged, x, y)
+            XCTAssertEqual(model.live?.readout?.length, x - 20)
+            if row == 1 {
+                try zoom("=", code: 24)
+                XCTAssertEqual(model.lensPower, 16)
+                try zoom("-", code: 27)
+                XCTAssertEqual(model.lensPower, 12)
+                try holdZoom(true)
+                XCTAssertEqual(model.live?.power, 24)
+                XCTAssertEqual(model.lensPower, 12)
+                XCTAssertEqual(model.live?.readout?.length, 51)
+                try holdZoom(false)
+                XCTAssertEqual(model.live?.power, 12)
+                XCTAssertNil(model.prepareSaveSelection())
+                XCTAssertNotNil(model.live)
+            }
+            try mouse(.leftMouseUp, x, y)
+        }
+        XCTAssertEqual(model.live?.ink(on: screen).count, 3)
+        try mouse(.leftMouseDown, 25, 95)
+        try mouse(.leftMouseUp, 25, 95)
+        XCTAssertEqual(model.live?.readout?.comparison?.difference, 2)
+        try mouse(.leftMouseDown, 50, 32, flags: .shift)
+        try mouse(.leftMouseDragged, 100, 25)
+        let escape = try XCTUnwrap(NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: [],
+            timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: overlay.windowNumber,
+            context: nil, characters: "\u{1b}", charactersIgnoringModifiers: "\u{1b}", isARepeat: false, keyCode: 53))
+        overlay.sendEvent(escape)
+        XCTAssertNil(model.live)
+        XCTAssertTrue(model.ready)
+        XCTAssertFalse(overlay.isVisible)
+        XCTAssertNil(try feed.latest())
+        XCTAssertEqual(meter.level, .floating)
+        XCTAssertEqual(model.personal?.journal.readings.count, 3)
+        XCTAssertEqual(model.personal?.journal.fixedID, 1)
+        XCTAssertTrue(overlay.ignoresMouseEvents)
+        try await Task.sleep(for: .milliseconds(60))
+        XCTAssertNotEqual(NSWindow.windowNumber(at: empty, belowWindowWithWindowNumber: 0), overlay.windowNumber)
+    }
+
+    /// Use only the test host's own window. The test must never enumerate other
+    /// apps or ask for access to the desktop.
+    func testStationaryPointerFollowsWindowChangesAndStoppingReleasesTheSample() async throws {
+        guard let display = NSScreen.main else { throw XCTSkip("No window server") }
+        let frame = CGRect(x: floor(display.frame.midX), y: floor(display.frame.midY), width: 160, height: 100)
+        let target = NSWindow(contentRect: frame, styleMask: .borderless, backing: .buffered, defer: false)
+        target.animationBehavior = .none
+        target.hasShadow = false
+        target.isReleasedWhenClosed = false
+        target.backgroundColor = NSColor(srgbRed: 1, green: 0, blue: 0, alpha: 1)
+        target.orderBack(nil)
+        target.setFrame(frame, display: true)
+        target.display()
+        defer { target.orderOut(nil); target.close() }
+        try await Task.sleep(for: .milliseconds(100))
+        let content = try await SCShareableContent.currentProcess
+        let own = try XCTUnwrap(content.windows.first { $0.windowID == CGWindowID(target.windowNumber) })
+        let filter = SCContentFilter(desktopIndependentWindow: own)
+        let screen = try LiveScreen(id: 0, frame: frame, scale: target.backingScaleFactor)
+        let feed = try LiveFeed(filter: filter, screen: screen)
+        try await feed.start()
+        defer { feed.stop() }
+        let model = RulerModel()
+        let session = LiveMeasurement(model: model)
+        let pointer = CGPoint(x: frame.midX, y: frame.midY)
+        func waitForColor(red: Bool) async throws {
+            for _ in 0..<100 {
+                if let current = try feed.latest() {
+                    try session.hover(at: pointer, frame: current)
+                    if let lens = session.lens {
+                        let hex = try XCTUnwrap(UInt32(lens.color.dropFirst(), radix: 16))
+                        let r = (hex >> 16) & 255, b = hex & 255
+                        if red ? (r > 240 && b < 15) : (b > 240 && r < 15) { return }
+                    }
+                }
+                try await Task.sleep(for: .milliseconds(25))
+            }
+            XCTFail("The loupe did not update. Last color \(session.lens?.color ?? "none")")
+        }
+        try await waitForColor(red: true)
+        target.backgroundColor = NSColor(srgbRed: 0, green: 0, blue: 1, alpha: 1)
+        target.display()
+        try await waitForColor(red: false)
+        XCTAssertTrue(model.sets.isEmpty)
+        feed.stop()
+        XCTAssertNil(try feed.latest())
+    }
+}

@@ -430,6 +430,28 @@
         }
       }
     },
+    "Allow Screen Access…": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "允许读取屏幕…"
+          }
+        }
+      }
+    },
+    "Allow screen recording to see a magnified view under your pointer. Drag to measure, then Shift-drag to add more lines.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "允许屏幕录制后，小窗就会实时放大指针下的区域。按住鼠标左键拖动即可测量，按住 Shift 再拖动可添加更多线段。"
+          }
+        }
+      }
+    },
     "And %@ more.": {
       "extractionState": "manual",
       "localizations": {
@@ -514,6 +536,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "估算值 · 请核对比例"
+          }
+        }
+      }
+    },
+    "Assumes 100% page zoom. Use ⌘I after measuring to calibrate.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "按网页缩放 100% 计算。退出实时测量后可按 ⌘I 校准。"
           }
         }
       }
@@ -694,6 +727,17 @@
         }
       }
     },
+    "Calibration required": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "需要先校准"
+          }
+        }
+      }
+    },
     "Cancel": {
       "extractionState": "manual",
       "localizations": {
@@ -701,17 +745,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "取消"
-          }
-        }
-      }
-    },
-    "Cancel a line or return to the previous app": {
-      "extractionState": "manual",
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "取消画线或返回上一个 App"
           }
         }
       }
@@ -837,6 +870,17 @@
         }
       }
     },
+    "Choose Live Measure. Hold the left mouse button, drag and release. Shift-drag to keep adding lines. Each line compares with the one before it. Click a line or its label to set the reference. Click again to return to the previous-line comparison.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "点「实时测量」，按住鼠标左键拖动，松手留下一条线。按住 Shift 继续拖动就能追加多条。默认和上一条比，点任意线或标注可设为基准，再点一次恢复。"
+          }
+        }
+      }
+    },
     "Choose Measure → Precision for decimal places and the arrow key step. ≈ marks rounding or an estimated scale. Endpoint coordinates keep fractional steps visible. Comparisons use original values. Extra digits don’t add detail to the image.": {
       "extractionState": "manual",
       "localizations": {
@@ -936,6 +980,28 @@
         }
       }
     },
+    "Clear Onscreen Lines": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "收起屏幕上的线段"
+          }
+        }
+      }
+    },
+    "Clear live lines but keep the measurements": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "清除屏幕标注，保留测量记录"
+          }
+        }
+      }
+    },
     "Click a boundary, then press arrow keys to nudge this endpoint.": {
       "extractionState": "manual",
       "localizations": {
@@ -958,13 +1024,13 @@
         }
       }
     },
-    "Click the camera to freeze the screen. Its menu lets you choose a window, a display or a delay. Drag to measure on the frozen image. Press T to move the floating controls. Opening, dropping or pasting screenshots takes you to the full canvas.": {
+    "Click a line or its label to use it as the reference.": {
       "extractionState": "manual",
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "点按相机定格屏幕，也可以在相机菜单中选择窗口、显示器或截屏延时。在定格画面上拖动即可测量。按 T 移动浮动控制栏。打开、拖入或粘贴截图后会自动展开画布。"
+            "value": "点线段或标注即可设为基准，再点一次切回上一条。"
           }
         }
       }
@@ -1086,6 +1152,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "要关闭这个测量集吗？"
+          }
+        }
+      }
+    },
+    "Color under the crosshair. Copy with ⇧⌘K.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "十字线处的颜色，按 ⇧⌘K 复制。"
           }
         }
       }
@@ -1442,6 +1519,17 @@
         }
       }
     },
+    "Cross-display line canceled": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法跨屏测量"
+          }
+        }
+      }
+    },
     "Current": {
       "extractionState": "manual",
       "localizations": {
@@ -1585,17 +1673,6 @@
         }
       }
     },
-    "Drag from a flat window edge to a letter’s visible ink, or click the two points. Hold Shift to lock an axis or Option to ignore snapping.": {
-      "extractionState": "manual",
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "从窗口的直边拖到文字笔画的边缘，也可以依次点按两个端点。按住 Shift 锁定方向，按住 Option 暂停吸附。"
-          }
-        }
-      }
-    },
     "Drag from the album list’s left edge to each divider.": {
       "extractionState": "manual",
       "localizations": {
@@ -1625,6 +1702,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "拖动测量，按住 G 量间距"
+          }
+        }
+      }
+    },
+    "Drag to measure": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "按住左键拖动测量"
           }
         }
       }
@@ -1750,6 +1838,28 @@
         }
       }
     },
+    "End Live Measure": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "结束实时测量"
+          }
+        }
+      }
+    },
+    "End live measurement (Esc)": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "退出实时测量（Esc）"
+          }
+        }
+      }
+    },
     "End point": {
       "extractionState": "manual",
       "localizations": {
@@ -1827,6 +1937,17 @@
         }
       }
     },
+    "Esc to exit": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "按 Esc 退出"
+          }
+        }
+      }
+    },
     "Estimated scale": {
       "extractionState": "manual",
       "localizations": {
@@ -1856,6 +1977,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "每条新线默认与上一条比较，即使两条线来自不同图像。点按任意一行的图钉，即可将它设为所有线段的比较基准。选「设定目标值」可指定一个长度，或分别指定水平和垂直间距。有三条及以上线段时，点按最大差值即可找到对应的线。"
+          }
+        }
+      }
+    },
+    "Exit Live Measure or cancel a line on a still image": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "退出实时测量，或取消静态画布上正在画的线"
           }
         }
       }
@@ -2047,6 +2179,17 @@
         }
       }
     },
+    "Finish a live measurement": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "结束实时测量"
+          }
+        }
+      }
+    },
     "Finish the line or press Esc before saving.": {
       "extractionState": "manual",
       "localizations": {
@@ -2091,13 +2234,13 @@
         }
       }
     },
-    "Fit the image or zoom to the line": {
+    "Fit a still image or zoom to its line": {
       "extractionState": "manual",
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "适合窗口或放大至所选线段"
+            "value": "适合窗口或放大到静态图上的线段"
           }
         }
       }
@@ -2137,6 +2280,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "跟随系统"
+          }
+        }
+      }
+    },
+    "Follow the pointer and drag to measure (⇧⌘L)": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "跟随指针，直接拖动测量（⇧⌘L）"
           }
         }
       }
@@ -2192,6 +2346,50 @@
           "stringUnit": {
             "state": "translated",
             "value": "自由"
+          }
+        }
+      }
+    },
+    "Freeze Screen": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "定格屏幕"
+          }
+        }
+      }
+    },
+    "Freeze Screen takes a single image. It stays in memory unless you save or export it.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「定格屏幕」只截取一张图。除非你主动保存或导出，图像只保留在内存里。"
+          }
+        }
+      }
+    },
+    "Freeze the display under the pointer": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "定格指针所在的屏幕"
+          }
+        }
+      }
+    },
+    "Freeze the screen from any app with ⌃⌥M": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在任意 App 中按 ⌃⌥M 定格屏幕"
           }
         }
       }
@@ -2306,13 +2504,46 @@
         }
       }
     },
-    "Hold G between edges. The shorter gap appears first. Hold Shift for the other axis, click to keep the line, then release G.": {
+    "Hold G in a gap and click to keep it. For the other axis, add Option in Live Measure or Shift on a still image.": {
       "extractionState": "manual",
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "在两条边缘之间按住 G，Pica 会先显示较短的间距。再按住 Shift 可改用另一个方向。点按保留线段，然后松开 G。"
+            "value": "在空隙里按住 G，点一下即可保留。要换方向，实时测量时加按 Option，静态画布上加按 Shift。"
+          }
+        }
+      }
+    },
+    "Hold Option to ignore snapping or press Control during a drag to lock an axis. Space clears the labels and lines from the screen. Esc stops the preview and restores normal clicks. Completed lines stay in memory.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "按住 Option 暂停吸附，拖动中加按 Control 锁定方向。空格键清除屏幕标注。Esc 停止实时预览，鼠标恢复正常，量好的线会留在内存里。"
+          }
+        }
+      }
+    },
+    "Hold Z": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "按住 Z"
+          }
+        }
+      }
+    },
+    "Hold Z for a closer look. Release to restore the zoom.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "按住 Z 临时放大，松开恢复原倍率。"
           }
         }
       }
@@ -2416,6 +2647,17 @@
         }
       }
     },
+    "In Live Measure, use ⌘+ and ⌘− to zoom. Hold Z to zoom in temporarily.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "实时测量时，用 ⌘+ 和 ⌘− 调整倍率，按住 Z 临时放大。"
+          }
+        }
+      }
+    },
     "Inches": {
       "extractionState": "manual",
       "localizations": {
@@ -2500,6 +2742,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "小窗置顶"
+          }
+        }
+      }
+    },
+    "Keep existing lines and add another live line": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保留屏幕上的线，再量一条"
           }
         }
       }
@@ -2658,13 +2911,57 @@
         }
       }
     },
-    "Lock to the nearer axis": {
+    "Live": {
       "extractionState": "manual",
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "锁定至更接近的水平或垂直方向"
+            "value": "实时测量"
+          }
+        }
+      }
+    },
+    "Live Measure": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "实时测量"
+          }
+        }
+      }
+    },
+    "Live measurement stopped": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "实时测量已停止"
+          }
+        }
+      }
+    },
+    "Lock an axis during a live drag": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "实时拖动时锁定横向或纵向"
+          }
+        }
+      }
+    },
+    "Lock an axis on a still image": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在静态画布上锁定横向或纵向"
           }
         }
       }
@@ -2676,6 +2973,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "最长与最短之差"
+          }
+        }
+      }
+    },
+    "Look closer": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "看清边界"
           }
         }
       }
@@ -2812,17 +3120,6 @@
         }
       }
     },
-    "Measure from any app with ⌃⌥M": {
-      "extractionState": "manual",
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "在任意 App 中按 ⌃⌥M 测量"
-          }
-        }
-      }
-    },
     "Measure in %@s": {
       "extractionState": "manual",
       "localizations": {
@@ -2830,17 +3127,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@ 秒后测量"
-          }
-        }
-      }
-    },
-    "Measure the display under the pointer": {
-      "extractionState": "manual",
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "测量指针所在的显示器"
           }
         }
       }
@@ -2885,6 +3171,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "全屏测量当前图像（⇧⌘F）"
+          }
+        }
+      }
+    },
+    "Measure under the pointer": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "跟随指针测量"
           }
         }
       }
@@ -2944,6 +3241,17 @@
         }
       }
     },
+    "Measurement options": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "测量选项"
+          }
+        }
+      }
+    },
     "Measurements": {
       "extractionState": "manual",
       "localizations": {
@@ -2966,6 +3274,17 @@
         }
       }
     },
+    "Measuring %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在测量 %@"
+          }
+        }
+      }
+    },
     "Measuring…": {
       "extractionState": "manual",
       "localizations": {
@@ -2984,6 +3303,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "小窗"
+          }
+        }
+      }
+    },
+    "Meter and Loupe": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "小窗与放大镜"
           }
         }
       }
@@ -3032,6 +3362,17 @@
         }
       }
     },
+    "More": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "更多"
+          }
+        }
+      }
+    },
     "Move %@ %@": {
       "extractionState": "manual",
       "localizations": {
@@ -3039,6 +3380,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "向%2$@移动%1$@"
+          }
+        }
+      }
+    },
+    "Move Meter": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "移动小窗"
           }
         }
       }
@@ -3098,13 +3450,24 @@
         }
       }
     },
-    "Move the full-screen controls": {
+    "Move the meter or full-screen controls": {
       "extractionState": "manual",
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "移动全屏控制栏"
+            "value": "移动实时小窗或全屏控件"
+          }
+        }
+      }
+    },
+    "Move the pointer outside Pica": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "将指针移到窗口外"
           }
         }
       }
@@ -3285,6 +3648,17 @@
         }
       }
     },
+    "On a still image, drag between a window edge and the visible edge of a letter, or click the two endpoints. Shift locks an axis. Option ignores snapping.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在静态画布上，从窗口边缘拖到文字可见的边缘，也可以分别点两个端点。按住 Shift 锁定方向，按住 Option 暂停吸附。"
+          }
+        }
+      }
+    },
     "One length": {
       "extractionState": "manual",
       "localizations": {
@@ -3402,6 +3776,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "打开设置并切换语言"
+          }
+        }
+      }
+    },
+    "Open the menu next to Live Measure to freeze the screen, choose a window or set a delay. Open, drop or paste an image to measure it on the canvas.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打开「实时测量」旁的菜单，可以定格屏幕、选窗口或设置倒计时。打开、拖入或粘贴图片可在画布上测量。"
           }
         }
       }
@@ -3604,17 +3989,6 @@
         }
       }
     },
-    "Pica freezes one image. Nothing is recorded continuously, uploaded or saved automatically.": {
-      "extractionState": "manual",
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pica 只定格一张画面，不会持续录制、上传或自动保存。"
-          }
-        }
-      }
-    },
     "Pica measures the distance between boundaries. A span from x = 10 to x = 50 is 40 image pixels. At 2× it measures 20 macOS points. A backing pixel may differ from a physical screen pixel.": {
       "extractionState": "manual",
       "localizations": {
@@ -3622,6 +3996,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Pica 计算的是边界之间的距离。从 x = 10 到 x = 50，长度是 40 个图像像素。在 2× 的图像上，这等于 20 pt。用于绘制画面的像素和显示面板的物理像素可能不同。"
+          }
+        }
+      }
+    },
+    "Pica reads your displays only while Live Measure is on. Esc stops the preview. No audio is captured. Images stay in memory unless you save or export them.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "实时测量时，Pica 会读取各个屏幕的画面。按 Esc 即停止预览。全程不采集声音。除非你主动保存或导出，图像只留在内存中。"
           }
         }
       }
@@ -3725,6 +4110,17 @@
         }
       }
     },
+    "Press Command-Plus or Command-Minus to change the loupe zoom, or choose a value in Settings. Hold Z for a closer look, even during a drag. T moves the meter out of the way.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "用 ⌘+ 和 ⌘− 调整放大镜，也可以在设置里选倍率。拖动中按住 Z 临时放大，松开复原。小窗挡住内容时按 T 移开。"
+          }
+        }
+      }
+    },
     "Press Command-S, even in full screen. Choose the images and lines to keep. Each selected image is saved in full, even if you omit a line. Reopen the local set with Command-O. Switch sets in the View menu. Nothing saves automatically.": {
       "extractionState": "manual",
       "localizations": {
@@ -3736,24 +4132,46 @@
         }
       }
     },
-    "Preview a gap. Click or press Return to keep it": {
+    "Preview a gap and click to keep it": {
       "extractionState": "manual",
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "预览间距，点按或按回车键保留"
+            "value": "预览空隙，点一下保留"
           }
         }
       }
     },
-    "Preview the other axis": {
+    "Preview the other axis in Live Measure": {
       "extractionState": "manual",
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "预览另一个方向的间距"
+            "value": "实时测量时预览另一个方向"
+          }
+        }
+      }
+    },
+    "Preview the other axis on a still image": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在静态画布上预览另一个方向"
+          }
+        }
+      }
+    },
+    "Previous": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "上一条"
           }
         }
       }
@@ -3831,6 +4249,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "基准"
+          }
+        }
+      }
+    },
+    "Ref %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "基准 %@"
           }
         }
       }
@@ -4154,6 +4583,17 @@
         }
       }
     },
+    "Screen access is off": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "尚未允许读取屏幕"
+          }
+        }
+      }
+    },
     "Section": {
       "extractionState": "manual",
       "localizations": {
@@ -4238,6 +4678,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "分享测量结果"
+          }
+        }
+      }
+    },
+    "Shift-drag": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "按住 Shift 拖动"
+          }
+        }
+      }
+    },
+    "Shift-drag to add a line": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "按住 Shift 拖动可加线"
           }
         }
       }
@@ -4396,6 +4858,17 @@
         }
       }
     },
+    "Show loupe on still images": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在静态画布上显示放大镜"
+          }
+        }
+      }
+    },
     "Show measurement labels": {
       "extractionState": "manual",
       "localizations": {
@@ -4414,17 +4887,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "显示或隐藏测量记录（⌥⌘I）"
-          }
-        }
-      }
-    },
-    "Show pixel loupe": {
-      "extractionState": "manual",
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "显示像素放大镜"
           }
         }
       }
@@ -4539,6 +5001,17 @@
         }
       }
     },
+    "Space": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "空格键"
+          }
+        }
+      }
+    },
     "Space drag": {
       "extractionState": "manual",
       "localizations": {
@@ -4627,6 +5100,17 @@
         }
       }
     },
+    "Start or end Live Measure": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "开启或退出实时测量"
+          }
+        }
+      }
+    },
     "Start point": {
       "extractionState": "manual",
       "localizations": {
@@ -4634,6 +5118,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "起点"
+          }
+        }
+      }
+    },
+    "Starting live preview…": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在开启实时预览…"
+          }
+        }
+      }
+    },
+    "Stay on one display": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请在同一屏幕内测量"
           }
         }
       }
@@ -4700,6 +5206,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "暂停吸附"
+          }
+        }
+      }
+    },
+    "Temporarily magnify the live preview": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "临时放大实时预览"
           }
         }
       }
@@ -4891,13 +5408,13 @@
         }
       }
     },
-    "Toggle snapping, the loupe or labels": {
+    "Toggle snap, loupe or labels on still images": {
       "extractionState": "manual",
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "切换吸附、放大镜或标注"
+            "value": "在静态画布上切换吸附、放大镜或标注"
           }
         }
       }
@@ -5437,6 +5954,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "放大（⌘+）"
+          }
+        }
+      }
+    },
+    "Zoom in or out": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "放大或缩小"
           }
         }
       }

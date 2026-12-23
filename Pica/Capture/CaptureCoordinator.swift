@@ -145,7 +145,7 @@ final class CaptureCoordinator: NSObject, SCContentSharingPickerObserver {
     }
 
     func choose() {
-        guard !activePicker, !model.inOverlay else { return }
+        guard !activePicker, !model.inOverlay, model.live == nil else { return }
         rememberContext()
         activePicker = true
         model.isCapturing = true

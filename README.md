@@ -1,8 +1,10 @@
 # Pica
 
-A Mac ruler for checking the spaces between things you can see. Freeze an image, measure between two edges, then compare their distance with another line or with a layout target. A built-in album list lets you try it offline.
+A Mac ruler for checking the spaces between things you can see. Follow the pointer, drag between two edges and compare the result with other lines or a target. A built-in album list lets you try it offline.
 
-**Local bilingual edition · Build 9.** Press **⌘,** and choose **语言 / Language** to switch between Simplified Chinese, English and Follow System. The same menu is available in the Pica menu and beside the compact meter’s camera. The choice is remembered on this Mac. System dialogs and standard menu headings follow macOS.
+**Local bilingual edition · Build 10.** Press **⌘,** and choose **语言 / Language** to switch between Simplified Chinese, English and Follow System. The same menu is available in the Pica menu and in the compact meter’s Live Measure menu. The choice is remembered on this Mac. System dialogs and standard menu headings follow macOS.
+
+**直接在屏幕上量**　点「实时测量」或按 **⇧⌘L**。按住左键拖动，松手留线。**Shift 拖动**继续加线，默认比较上一条。点一条线或它的数字就能换基准，再点一次恢复。按住 **Z** 临时放大，**⌘+ / ⌘−** 逐档调整。按 **T** 移开小窗，按 **Esc** 退出。按 **⌘,** 可设置放大镜倍率和小窗置顶。首次读取其他 App 画面需要你在 macOS 授权。
 
 **切换语言**　按 **⌘,** 打开设置，第一项选 **语言 / Language → 简体中文**。小窗点「比较缩进」量第二条线，再按 **⌘2** 展开，按 **⌘1** 回到小窗。切换语言会保留截图、线段、基准和显示精度。需要保存时按 **⌘S**，自己选择图片和线段。
 
@@ -23,12 +25,22 @@ Pica opens as a small floating meter. Adjust magnification below the image, sele
 
 **Help → Reset Spacing Study** restores the practice image and line A. Imported images live in separate measurement sets.
 
-## Measure your own work
+## Live Measure
+
+Choose **Live Measure** in the window or menu bar, or press **⇧⌘L** in Pica. Allow screen access if you want to measure other apps. Until the first frame arrives, the ruler leaves your mouse clicks alone. Keep the pointer outside the meter to see what is under it.
+
+1. **Drag with the left button.** The measurement uses the display’s backing pixels at button-down for both endpoints. Release to commit a nonzero line. A drag ending on another display is canceled. Separate lines can come from different displays.
+2. **Hold Shift when starting each additional drag.** Compare with the preceding line by default. Hover to inspect a difference. Click a line or its number to compare the group with that line. Click the reference again to return to the previous-line comparison. A plain drag starts a fresh group on the screen. Earlier measurements remain in the set.
+3. **Look closer.** Use the magnifier buttons, slider, zoom menu or **⌘+ / ⌘−**. Pick 4× through 64× in **Settings**. Hold **Z** to double the current magnification temporarily, up to 64×. The zoom ratio changes only the preview. **T** moves the meter. It stays above the live marks and returns to your preferred floating level afterwards.
+4. **Place an endpoint.** Hold Option for free movement, press Control during a drag to lock an axis, or press S between drags to toggle snapping. Hold G in a gap and click to keep it. Add Option to preview the other axis. Add Shift to keep the group.
+5. **Finish.** Space clears the screen marks. Esc or Done stops the streams and returns ordinary clicks, keeping completed measurements in memory. Switching apps, changing Spaces, sleep and display reconfiguration also end the session. **⌘2** opens the comparison workspace. Use **⌘I** there to calibrate physical units or page zoom. Live web readings assume 100% page zoom.
+
+## Measure a still image
 
 | Task | Action |
 | --- | --- |
 | Measure a screenshot | Open with ⌘O, drag files onto the window or paste with ⌘V. Imported images and reopened sets appear in the expanded workspace. Switch images with ⌘[ and ⌘]. |
-| Measure another app | Choose **Choose Window or Display** from the capture menu, or allow quick capture and press ⌃⌥M with the pointer on the desired display. ⇧⌘M works inside Pica. A 3 or 5 second delay can help with menus. |
+| Freeze another app | Open the drop-down next to Live Measure and choose **Freeze Screen** or **Choose Window or Display**, or allow quick capture and press ⌃⌥M with the pointer on the desired display. ⇧⌘M works inside Pica. A 3 or 5 second delay can help with menus. |
 | See the full image | ⇧⌘F shows the current image full screen. From the meter, a corner magnifier follows your pointer on the frozen image. T moves the floating controls. Return finishes a line or goes back to your window. Esc cancels a gesture or leaves the overlay. |
 | Place a line | Drag or click both ends. Shift locks an axis. Option bypasses snapping. Hold Command to start on an existing handle. Hold G for a gap, adding Shift for the other axis. Click or press Return to keep a preview. |
 | Adjust the result | Drag a handle or use ⌘E. ⌘N enters a new line by coordinates. M starts at the selected line’s midpoint. S, L and H toggle snapping, the loupe and labels. Space-drag pans a zoomed image. |
@@ -47,7 +59,7 @@ Pica opens as a small floating meter. Adjust magnification below the image, sele
 
 ## Files and privacy
 
-Pica measures a single frozen frame or an imported image. It does not run a continuous recording or upload images. Measurement sets stay in memory until closed or the app quits. The app remembers control preferences. It does not automatically save a measurement set.
+Live Measure reads the connected displays in memory while it is active. The streams exclude Pica’s windows, the pointer, audio and microphone. A hover reads a small crop for the loupe. A completed measurement retains its **entire display image** in memory for later inspection. Identical consecutive images on the same display can share storage. Freeze Screen takes one still frame. Pica does not upload images or save them automatically. It remembers control preferences. Use Forget All to release personal images and measurements from the workspace, or quit Pica.
 
 Command-S opens a save panel with the current picture selected. In full screen, this brings the image back to the window for review. Finish a line or cancel it with Esc before saving. Choose **Images** and **Lines** to include just what you need. With a single image the panel lists its lines directly. Each included image is saved **in full**, including any sensitive content underneath omitted marks. Choose a local destination if you do not want a synced copy. A `.picaset` contains normalized sRGB PNG images, names, scales, line geometry, unit and comparison settings. Original file paths and undo history are omitted. Excluding a pinned line makes the copy compare with the previous line. Reopening a copy leaves the original set untouched. If you quit during a confirmed save, Pica waits for that file to finish writing. If the save fails, Pica stays open so you can try again.
 
@@ -59,6 +71,7 @@ With the Pica scheme, press **⌘U** to run the tests. The window capture test u
 
 | Question | Start here |
 | --- | --- |
+| How does the live ruler work? | [Display sessions](Pica/Capture/LiveCoordinator.swift), [pointer and comparison logic](Pica/Capture/LiveMeasurement.swift), [precision tests](PicaTests/LiveTests.swift) and [native window tests](PicaTests/LiveStreamTests.swift) |
 | Where can I edit the translations? | [String catalog](Pica/Localizable.xcstrings), [language choice](Pica/App/Language.swift) and [switching tests](PicaTests/LanguageTests.swift) |
 | How does the meter stay in sync with the canvas? | [Meter state](Pica/App/MeterState.swift), [compact view](Pica/Views/Meter.swift) and [tests](PicaTests/MeterTests.swift) |
 | Why does the lower divider measure 16.5 pt? | [Study](Pica/Artwork/SpacingStudy.swift) and [unit conversions](Pica/Core/Measurement.swift) |

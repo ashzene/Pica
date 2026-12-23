@@ -1,0 +1,158 @@
+import SwiftUI
+
+struct LiveAperture: View {
+    let model: RulerModel
+    let live: LiveMeasurement
+    var body: some View {
+        if let lens = live.lens, !live.outside {
+            PixelLoupe(raster: lens.raster, hit: lens.local, power: live.power)
+                .accessibilityLabel("Magnified pixels")
+                .accessibilityValue(model.text.color(lens.color))
+                .help(model.text("Color under the crosshair. Copy with ⇧⌘K."))
+        } else {
+            ZStack {
+                Color(nsColor: .controlBackgroundColor)
+                if live.isStarting { ProgressView().controlSize(.small) }
+                else { Image(systemName: "viewfinder").font(.largeTitle).foregroundStyle(.secondary) }
+            }
+        }
+    }
+}
+
+struct LiveValues: View {
+    @Bindable var model: RulerModel
+    let live: LiveMeasurement
+
+    var body: some View {
+        let sample = live.readout
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(spacing: 8) {
+                Text(status(sample)).font(.headline).lineLimit(1).minimumScaleFactor(0.8)
+                Spacer(minLength: 0)
+                Button { model.copy(.value) } label: { Image(systemName: "doc.on.doc") }
+                    .buttonStyle(.borderless).accessibilityLabel("Copy length").help("Copy length (⌘C)")
+                    .disabled(sample == nil || live.previewing)
+            }.frame(height: 21)
+            value(sample).frame(height: 48)
+            comparison(sample).frame(height: 22)
+            Spacer(minLength: 6)
+            LivePosition(model: model, live: live).frame(height: 22).padding(.bottom, 6)
+            HStack(spacing: 10) {
+                Toggle("Snap", systemImage: "scope", isOn: $model.snap)
+                    .toggleStyle(.button).controlSize(.small)
+                    .help("Snap (S). Hold Option to measure freely.")
+                if live.hasMeasurements { referenceMenu }
+                else { Text("Esc to exit").font(.callout).foregroundStyle(.secondary) }
+                Spacer(minLength: 0)
+                Button { model.liveControl.moveMeter() } label: { Image(systemName: "arrow.left.and.right") }
+                    .buttonStyle(.borderless).accessibilityLabel("Move Meter").help("Move meter (T)")
+            }.frame(height: 22)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .frame(height: 163)
+    }
+
+    private func status(_ sample: LiveReadout?) -> String {
+        if live.outside { return model.text("Stay on one display") }
+        if live.isStarting { return model.text("Starting live preview…") }
+        if live.hoveringGap { return model.text(sample == nil ? "No edge pair" : "Click to keep") }
+        if let line = sample?.reading {
+            if live.dragging { return model.text("Measuring %@", line.tag) }
+            return model.text("Line %@", line.tag)
+        }
+        return model.text("Drag to measure")
+    }
+
+    private func value(_ sample: LiveReadout?) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 5) {
+            Text(model.caption(sample?.length, estimated: false, includeUnit: false))
+                .font(.system(size: 35, weight: .medium)).monospacedDigit().lineLimit(1).minimumScaleFactor(0.4)
+                .help(Readout.length(sample?.length, unit: model.unit, digits: 6))
+            Menu {
+                UnitPicker(model: model)
+                if model.unit.isWeb {
+                    Text("Assumes 100% page zoom. Use ⌘I after measuring to calibrate.")
+                }
+                Divider()
+                Menu("Precision") { PrecisionMenu(model: model) }
+            } label: { Text(model.unit.rawValue).font(.title3.weight(.medium)) }
+                .menuStyle(.borderlessButton).fixedSize()
+                .help(model.unit.isWeb ? model.text("Assumes 100% page zoom. Use ⌘I after measuring to calibrate.") : model.text("Unit and precision"))
+                .accessibilityLabel("Unit and precision").accessibilityValue(model.unit.rawValue)
+            Spacer(minLength: 0)
+            if let sample, model.unit != .pixel, model.coordinate(sample.reading.line.length).count <= 7,
+               model.number(sample.length).count <= 7 {
+                Text(model.coordinate(sample.reading.line.length) + " px")
+                    .font(.callout).foregroundStyle(.secondary).monospacedDigit().fixedSize()
+            } else if sample == nil, !live.outside, let lens = live.lens {
+                Text(model.text.color(lens.color)).font(.system(.callout, design: .monospaced)).foregroundStyle(.secondary)
+            }
+        }
+    }
+
+    @ViewBuilder private func comparison(_ sample: LiveReadout?) -> some View {
+        if live.outside {
+            Text("Cross-display line canceled").foregroundStyle(.secondary)
+        } else if let sample, let result = sample.comparison {
+            let difference = model.differenceText(result.difference, for: sample.reading)
+            let label = model.text("%@ vs %@", difference, result.reference)
+            Text(label).lineLimit(1).minimumScaleFactor(0.72).monospacedDigit().help(label)
+        } else if let sample, model.personal?.journal.fixedID == sample.reading.id {
+            Label("Reference", systemImage: "pin.fill").foregroundStyle(.secondary)
+        } else if let goal = model.personal?.journal.target, let sample, goal.amount(for: sample.reading.line) == nil {
+            Text("Axis targets skip diagonals.").foregroundStyle(.secondary)
+        } else if live.hasMeasurements && model.personal?.journal.referenceForNext != nil && live.dragging {
+            Text("Calibration required").foregroundStyle(.secondary)
+        } else {
+            Text("Shift-drag to add a line").foregroundStyle(.secondary).lineLimit(1)
+        }
+    }
+
+    private var referenceMenu: some View {
+        let journal = model.personal?.journal
+        let label = journal?.fixed.map { model.text("Ref %@", $0.tag) }
+            ?? journal?.target?.title ?? model.text("Previous")
+        return Menu {
+            Button("Compare with Previous") { model.personal?.setReference(nil) }
+            Divider()
+            ForEach(journal?.readings ?? []) { item in
+                Button {
+                    model.personal?.setReference(item.id)
+                } label: {
+                    let title = item.tag + "    " + model.lengthText(item)
+                    if journal?.fixedID == item.id { Label(title, systemImage: "checkmark") }
+                    else { Text(title) }
+                }
+            }
+        } label: {
+            Label(label, systemImage: journal?.fixedID == nil ? "arrow.left.arrow.right" : "pin.fill")
+                .labelStyle(.titleAndIcon).lineLimit(1)
+        }.menuStyle(.borderlessButton).controlSize(.small)
+            .accessibilityLabel("Reference").accessibilityValue(label)
+            .help("Click a line or its label to use it as the reference.")
+    }
+}
+
+private struct LivePosition: View {
+    let model: RulerModel
+    let live: LiveMeasurement
+    var body: some View {
+        if let lens = live.lens, !live.outside {
+            let hit = lens.source
+            HStack(spacing: 7) {
+                Text("X").foregroundStyle(.secondary)
+                Text(model.coordinate(hit.point.x))
+                Text("Y").foregroundStyle(.secondary)
+                Text(model.coordinate(hit.point.y))
+                Text("px").foregroundStyle(.secondary)
+                Spacer(minLength: 0)
+                Text(hit.hasSnap ? model.text(hit.midpoint == nil ? "Edge" : "Midpoint")
+                     : Readout.number(lens.screen.scale) + "×").font(.callout).foregroundStyle(.secondary)
+            }
+            .monospacedDigit().lineLimit(1).minimumScaleFactor(0.72)
+            .accessibilityElement(children: .combine)
+        } else {
+            Text("Move the pointer outside Pica").foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.8)
+        }
+    }
+}

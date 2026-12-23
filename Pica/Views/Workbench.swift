@@ -31,18 +31,28 @@ struct Workbench: View {
     var body: some View {
         Group {
             if model.meter.compact {
-                Meter(model: model)
+                Group {
+                    if let live = model.live { LiveMeter(model: model, live: live) }
+                    else { Meter(model: model) }
+                }
                     .overlay(alignment: .bottom) { notification }
                     .toolbar {
-                        ToolbarItem { captureMenu }
-                        if #available(macOS 26, *) { ToolbarSpacer(.fixed) }
+                        if let live = model.live {
+                            ToolbarItem { liveMenu(live) }
+                            ToolbarItem {
+                                Button("Done") { model.liveControl.finish() }
+                                    .help("End live measurement (Esc)")
+                            }
+                        } else {
+                            ToolbarItem { captureMenu }
+                        }
                         ToolbarItem {
                             Button { model.showMeter(false) } label: {
                                 Label("Expand", systemImage: "arrow.up.left.and.arrow.down.right")
-                                    .labelStyle(.titleAndIcon)
+                                    .labelStyle(.iconOnly)
                             }
                             .help("Show the canvas and compare measurements (⌘2)")
-                            .disabled(!model.ready)
+                            .disabled(!model.ready && (model.live == nil || model.live?.dragging == true))
                         }
                     }
             } else {
@@ -52,15 +62,17 @@ struct Workbench: View {
         .onChange(of: model.meter.compact, initial: true) { old, compact in
             if let window = model.mainWindow {
                 model.meter.present(in: window, restore: old != compact)
+                if model.live != nil { model.meter.setFloatingLevel(in: window, measuring: true) }
             }
         }
         .onChange(of: model.meter.onTop) { _, _ in
             model.savePreferences()
-            if let window = model.mainWindow {
+            if model.live == nil, let window = model.mainWindow {
                 model.meter.present(in: window, restore: false)
             }
         }
-        .navigationTitle(model.text.pictureName(board.current))
+        .navigationTitle(model.live != nil ? model.text("Live") :
+                            (model.meter.compact ? "Pica" : model.text.pictureName(board.current)))
         .navigationSubtitle(model.sets.count > 1 && !model.isPractice && !model.meter.compact ? model.setName(board) : "")
         .onOpenURL { url in model.load(files: [url]) }
         .onAppear {
@@ -68,10 +80,10 @@ struct Workbench: View {
             model.start()
         }
         .onChange(of: model.sheet) { _, next in
-            if next == nil { model.mainWindow?.makeFirstResponder(model.workCanvas) }
+            if next == nil { model.restoreCanvasFocus() }
         }
         .onChange(of: model.inOverlay) { _, active in
-            if !active { model.mainWindow?.makeFirstResponder(model.workCanvas) }
+            if !active { model.restoreCanvasFocus() }
         }
         .sheet(item: $model.sheet) { sheet in
             switch sheet {
@@ -82,6 +94,7 @@ struct Workbench: View {
             case .target: TargetEditor(model: model)
             case .help: QuickGuide(model: model)
             case .screenAccess: ScreenAccess(model: model)
+            case .liveAccess: LiveAccess(model: model)
             }
         }
         .alert(item: $model.notice) { item in
@@ -124,9 +137,38 @@ struct Workbench: View {
         }
     }
 
+    private var liveButton: some View {
+        Button { model.liveControl.begin() } label: {
+            Label(model.text(model.meter.compact ? "Live" : "Live Measure"), systemImage: "ruler").labelStyle(.titleAndIcon)
+        }
+        .help("Follow the pointer and drag to measure (⇧⌘L)")
+        .disabled(!model.ready)
+    }
+
+    private func liveMenu(_ live: LiveMeasurement) -> some View {
+        Menu {
+            Button("Move Meter") { model.liveControl.moveMeter() }
+            Button("Clear Onscreen Lines") { live.clearInk(); model.liveControl.refresh() }
+                .disabled(!live.hasInk || live.dragging)
+            Divider()
+            Toggle("Snap to Edges and Midpoints", isOn: $model.snap)
+            Toggle("Show Labels", isOn: $model.showLabels)
+            Menu("Loupe Zoom") { LoupePowerPicker(model: model) }
+            Menu("Precision") { PrecisionMenu(model: model) }
+            Divider()
+            LanguagePicker(model: model)
+            SettingsLink { Text(model.text("Settings…")) }
+            Button("Save Measurement Set…") { model.saveMeasurementSet() }.disabled(!model.canRequestSave)
+        } label: { Label("More", systemImage: "ellipsis.circle") }
+        .help("Measurement options")
+    }
+
     private var captureMenu: some View {
         Menu {
-            Button("Measure Screen") { model.capture.begin() }
+            if model.meter.compact {
+                Button { model.liveControl.begin() } label: { Label("Live Measure", systemImage: "ruler") }
+            }
+            Button { model.capture.begin() } label: { Label("Freeze Screen", systemImage: "camera.viewfinder") }
             Button("Choose Window or Display…") { model.capture.choose() }
             CaptureDelay(model: model)
             Divider()
@@ -138,13 +180,22 @@ struct Workbench: View {
                 Toggle("Snap to Edges and Midpoints", isOn: $model.snap)
                 Toggle("Keep Meter on Top", isOn: Binding(get: { model.meter.onTop }, set: { model.meter.onTop = $0 }))
                 LanguagePicker(model: model)
+                SettingsLink { Text(model.text("Settings…")) }
             }
         } label: {
-            let title = model.delay > 0 ? model.text("Measure in %@s", String(model.delay)) : model.text("Measure Screen")
-            Label(title, systemImage: model.delay > 0 ? "timer" : "camera.viewfinder")
-        } primaryAction: { model.capture.begin() }
-        .help(model.text("%@ (%@). Open the menu for more sources.",
-                         model.delay > 0 ? model.text("Measure in %@s", String(model.delay)) : model.text("Measure Screen"),
+            if model.meter.compact {
+                Text(model.text("Live Measure"))
+            } else {
+                let title = model.delay > 0 ? model.text("Measure in %@s", String(model.delay)) : model.text("Freeze Screen")
+                Label(title, systemImage: model.delay > 0 ? "timer" : "camera.viewfinder")
+            }
+        } primaryAction: {
+            if model.meter.compact { model.liveControl.begin() }
+            else { model.capture.begin() }
+        }
+        .help(model.meter.compact ? model.text("Follow the pointer and drag to measure (⇧⌘L)") :
+            model.text("%@ (%@). Open the menu for more sources.",
+                         model.delay > 0 ? model.text("Measure in %@s", String(model.delay)) : model.text("Freeze Screen"),
                          model.shortcutRegistered ? "⌃⌥M" : "⇧⌘M"))
         .disabled(!model.ready)
     }
@@ -156,6 +207,7 @@ struct Workbench: View {
                 .help("Open images or measurement sets (⌘O). You can also drop or paste screenshots.")
                 .disabled(!model.ready)
         }
+        ToolbarItem(id: "liveMeasure") { liveButton }.keepVisible()
         ToolbarItem(id: "screen") { captureMenu }.keepVisible()
         ToolbarItem(id: "unit", placement: .principal) {
             Menu {
@@ -326,7 +378,7 @@ struct UnitPicker: View {
     var body: some View {
         Picker(model.text("Unit"), selection: Binding(get: { model.unit }, set: { model.selectUnit($0) })) {
             ForEach(RulerUnit.allCases) { unit in
-                if !model.inOverlay || !unit.isPhysical || model.board.current.calibration.pixelsPerInch != nil {
+                if !unit.isPhysical || (model.live == nil && (!model.inOverlay || model.board.current.calibration.pixelsPerInch != nil)) {
                     Text(model.text(unit.label) + " (" + unit.rawValue + ")").tag(unit)
                 }
             }

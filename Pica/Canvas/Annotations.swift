@@ -57,6 +57,9 @@ struct Annotations {
     var bounds: CGRect
     var raster: Raster? = nil
     var occupied: [CGRect] = []
+    var labelFontSize: CGFloat = 11.5
+    var alignCallouts = false
+    var lastCallout: (line: Segment, rect: CGRect)?
 
     mutating func line(_ segment: Segment, tag: String, caption: String?, color: NSColor,
                        active: Segment.End? = nil, hint: Bool = false, handles: Bool = true) {
@@ -86,15 +89,36 @@ struct Annotations {
         }
         guard let caption else { return }
         let string = tag.isEmpty ? caption : tag + "  " + caption
-        let label = Ink.text(string, font: .monospacedDigitSystemFont(ofSize: 11.5, weight: .semibold), color: .white)
-        let labelSize = CGSize(width: ceil(label.size().width) + 15, height: 22)
-        let rect = place(labelSize, around: mid, normal: normal, line: Segment(start: a, end: b))
+        let label = Ink.text(string, font: .monospacedDigitSystemFont(ofSize: labelFontSize, weight: .semibold), color: .white)
+        let labelSize = CGSize(width: ceil(label.size().width) + 15, height: max(22, ceil(labelFontSize + 10)))
+        let line = Segment(start: a, end: b)
+        let rect = aligned(labelSize, for: line) ?? place(labelSize, around: mid, normal: normal, line: line)
+        if alignCallouts { lastCallout = (line, rect) }
         occupied.append(rect.insetBy(dx: -3, dy: -2))
         let nearest = CGPoint(x: max(rect.minX, min(rect.maxX, mid.x)), y: max(rect.minY, min(rect.maxY, mid.y)))
         if nearest.distance(to: mid) > 5 && nearest.distance(to: mid) < 60 {
             Ink.path(mid, nearest, color.withAlphaComponent(0.85), width: 1, dash: hint ? [2, 2] : [])
         }
         Ink.chip(label, rect: rect, fill: color)
+    }
+
+    /// Keep a column of short inset measurements easy to scan. Only carry
+    /// forward a side placement when the new label and both endpoints fit.
+    private func aligned(_ size: CGSize, for line: Segment) -> CGRect? {
+        guard let prior = lastCallout else { return nil }
+        let p = line.midpoint, q = prior.line.midpoint, box = prior.rect
+        let rect: CGRect
+        if line.dy == 0, prior.line.dy == 0, abs(p.x - q.x) < 10, abs(box.midY - q.y) <= 1 {
+            let x = box.maxX < q.x ? box.maxX - size.width : box.minX
+            rect = CGRect(x: x, y: (p.y - size.height / 2).rounded(), width: size.width, height: size.height)
+        } else if line.dx == 0, prior.line.dx == 0, abs(p.y - q.y) < 10, abs(box.midX - q.x) <= 1 {
+            let y = box.maxY < q.y ? box.maxY - size.height : box.minY
+            rect = CGRect(x: (p.x - size.width / 2).rounded(), y: y, width: size.width, height: size.height)
+        } else { return nil }
+        let avoid = rect.insetBy(dx: -5, dy: -5)
+        guard bounds.contains(avoid), !avoid.contains(line.start), !avoid.contains(line.end), !avoid.contains(p),
+              !occupied.contains(where: { $0.intersects(rect) }) else { return nil }
+        return rect
     }
 
     func place(_ size: CGSize, around middle: CGPoint, normal: CGPoint, line: Segment) -> CGRect {

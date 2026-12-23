@@ -3,7 +3,7 @@ import Observation
 import UniformTypeIdentifiers
 
 enum Sheet: String, Identifiable {
-    case calibration, endpoints, newMeasurement, help, screenAccess, rename, target
+    case calibration, endpoints, newMeasurement, help, screenAccess, liveAccess, rename, target
     var id: String { rawValue }
 }
 
@@ -18,12 +18,12 @@ struct Notice: Identifiable {
 final class RulerModel {
     let meter = MeterState()
     var practice: Board
-    @ObservationIgnored private let languageDefaults: UserDefaults?
+    @ObservationIgnored private let preferences: UserDefaults?
     private var systemLanguage: InterfaceLanguage
     var language: InterfaceLanguage {
         didSet {
             guard language != oldValue else { return }
-            languageDefaults?.set(language.rawValue, forKey: InterfaceLanguage.preferenceKey)
+            preferences?.set(language.rawValue, forKey: InterfaceLanguage.preferenceKey)
             updateLanguage(from: oldValue == .system ? systemLanguage : oldValue)
         }
     }
@@ -34,7 +34,7 @@ final class RulerModel {
         let defaults = languageDefaults ?? (Self.isTesting ? nil : UserDefaults.standard)
         let value = defaults?.string(forKey: InterfaceLanguage.preferenceKey) ?? ""
         let choice = InterfaceLanguage(rawValue: value) ?? .system
-        self.languageDefaults = defaults
+        self.preferences = defaults
         self.systemLanguage = InterfaceLanguage.system.resolve(preferredLanguages)
         self.language = choice
         self.practice = SpacingStudy.make(text: choice.resolve(preferredLanguages) == .simplifiedChinese ? .chinese : .english)
@@ -73,6 +73,8 @@ final class RulerModel {
     var isCapturing = false
     var waitingForTimer = false
     var inOverlay = false
+    var live: LiveMeasurement?
+    @ObservationIgnored lazy var liveControl = LiveCoordinator(model: self)
     var barAtTop = false
     var shortcutRegistered = false
     var zoomLabel = "Fit"
@@ -99,20 +101,29 @@ final class RulerModel {
     @ObservationIgnored private var started = false
     @ObservationIgnored private var shortcut: ScreenShortcut?
     @ObservationIgnored var revealMain: (() -> Void)?
-    var canvas: RulerCanvas? { inOverlay ? fullCanvas : workCanvas }
+    var canvas: RulerCanvas? {
+        guard live == nil else { return nil }
+        return inOverlay ? fullCanvas : workCanvas
+    }
+
+    func restoreCanvasFocus() {
+        guard let canvas, let window = canvas.window, window === mainWindow else { return }
+        window.makeFirstResponder(canvas)
+    }
 
     var studyPair: (Reading?, Reading?) {
         return (practice.visible.first { SpacingStudy.matches($0, inset: 0) },
                 practice.visible.first { SpacingStudy.matches($0, inset: 1) })
     }
 
-    var canRequestSave: Bool { !isReading && !isSaving && !isCapturing && sheet == nil && notice == nil }
-    var ready: Bool { canRequestSave && !inOverlay }
+    var canRequestSave: Bool {
+        !isReading && !isSaving && !isCapturing && sheet == nil && notice == nil && (live?.canSave ?? true)
+    }
+    var ready: Bool { canRequestSave && !inOverlay && live == nil }
 
     func start() {
-        guard !started else { return }
-        guard !Self.isTesting else { return }
-        loadPreferences()
+        guard !started, let preferences else { return }
+        loadPreferences(preferences)
         started = true
         updateShortcut()
     }
@@ -128,17 +139,17 @@ final class RulerModel {
         if globalShortcut && !Self.isTesting {
             shortcut = ScreenShortcut { [weak self] in
                 guard let self else { return }
-                if self.inOverlay { self.finishScreenMeasurement() }
+                if self.live != nil { self.liveControl.finish() }
+                else if self.inOverlay { self.finishScreenMeasurement() }
                 else if self.ready { self.capture.begin() }
             }
             shortcutRegistered = shortcut != nil
         }
     }
 
-    private func loadPreferences() {
-        let p = UserDefaults.standard
+    private func loadPreferences(_ p: UserDefaults) {
         if let settings = p.dictionary(forKey: "RulerPreferences") {
-            if let power = settings["power"] as? Int, [6, 12, 20, 32].contains(power) { lensPower = power }
+            if let power = settings["power"] as? Int, MeterState.loupePowers.contains(power) { lensPower = power }
             if let digits = settings["precision"] as? Int, (0...6).contains(digits) { precision = digits }
             trailingZeros = settings["trailingZeros"] as? Bool ?? false
             if let step = settings["arrowStep"] as? Double {
@@ -156,8 +167,8 @@ final class RulerModel {
     }
 
     func savePreferences() {
-        guard started, !Self.isTesting else { return }
-        UserDefaults.standard.set([
+        guard started, let preferences else { return }
+        preferences.set([
             "power": lensPower, "precision": precision, "radius": Double(snapRadius),
             "trailingZeros": trailingZeros, "arrowStep": arrowStep.rawValue,
             "hotKey": globalShortcut, "meterOnTop": meter.onTop,
@@ -204,6 +215,7 @@ final class RulerModel {
     }
 
     func selectUnit(_ newUnit: RulerUnit) {
+        guard live == nil || !newUnit.isPhysical else { return }
         if newUnit.isPhysical && board.current.calibration.pixelsPerInch == nil {
             guard !inOverlay else { return }
             calibrationPurpose = .switchUnit(newUnit)
@@ -290,6 +302,7 @@ final class RulerModel {
     }
 
     func show(_ newSheet: Sheet) {
+        if live != nil { liveControl.finish() }
         if inOverlay { capture.finish() }
         showMain()
         sheet = newSheet

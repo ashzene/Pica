@@ -1,6 +1,37 @@
 import SwiftUI
 import CoreGraphics
 
+struct LiveAccess: View {
+    let model: RulerModel
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 15) {
+            Label("Live Measure", systemImage: "ruler").font(.title2.bold())
+            Text("Allow screen recording to see a magnified view under your pointer. Drag to measure, then Shift-drag to add more lines.")
+            Text("Pica reads your displays only while Live Measure is on. Esc stops the preview. No audio is captured. Images stay in memory unless you save or export them.")
+                .foregroundStyle(.secondary)
+            Button("Open System Settings…") {
+                dismiss()
+                if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture") {
+                    NSWorkspace.shared.open(url)
+                }
+            }.buttonStyle(.link)
+            HStack {
+                Button("Cancel") { dismiss() }.keyboardShortcut(.cancelAction)
+                Spacer()
+                Button("Allow Screen Access…") {
+                    dismiss()
+                    Task { @MainActor in
+                        try? await Task.sleep(for: .milliseconds(280))
+                        model.liveControl.requestAccess()
+                    }
+                }.keyboardShortcut(.defaultAction)
+            }
+        }.fixedSize(horizontal: false, vertical: true).padding(23).frame(width: 435)
+    }
+}
+
 struct ScreenAccess: View {
     let model: RulerModel
     @Environment(\.dismiss) private var dismiss
@@ -11,7 +42,7 @@ struct ScreenAccess: View {
                 Image(systemName: "viewfinder").font(.system(size: 29)).foregroundStyle(.tint)
                 Text("Measure a Screen").font(.title2.bold())
             }
-            Text("Pica freezes one image. Nothing is recorded continuously, uploaded or saved automatically.")
+            Text("Freeze Screen takes a single image. It stays in memory unless you save or export it.")
                 .foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             VStack(alignment: .leading, spacing: 6) {
                 Button("Choose Window or Display…") { proceed { model.capture.choose() } }
@@ -52,6 +83,16 @@ struct Preferences: View {
     var body: some View {
         Form {
             Section { LanguagePicker(model: model) }
+            Section("Meter and Loupe") {
+                Picker("Loupe Zoom", selection: $model.lensPower) {
+                    ForEach(MeterState.loupePowers, id: \.self) { n in Text(String(n) + "×").tag(n) }
+                }
+                Toggle("Keep Meter on Top", isOn: Binding(get: { model.meter.onTop },
+                    set: { model.meter.onTop = $0; model.savePreferences() }))
+                Toggle("Show loupe on still images", isOn: $model.loupe)
+                Text("In Live Measure, use ⌘+ and ⌘− to zoom. Hold Z to zoom in temporarily.")
+                    .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            }
             Section("Measurement") {
                 Toggle("Snap to edges and midpoints", isOn: $model.snap)
                 LabeledContent("Snap distance") {
@@ -73,14 +114,8 @@ struct Preferences: View {
                 Text("Rounding affects the readout. Tiny differences stay visible. Comparisons and CSV use the original values.")
                     .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             }
-            Section("Magnification") {
-                Toggle("Show pixel loupe", isOn: $model.loupe)
-                Picker("Minimum zoom", selection: $model.lensPower) {
-                    ForEach([6, 12, 20, 32], id: \.self) { n in Text(String(n) + "×").tag(n) }
-                }.pickerStyle(.segmented)
-            }
             Section("Keyboard Shortcut") {
-                Toggle("Measure from any app with ⌃⌥M", isOn: $model.globalShortcut)
+                Toggle("Freeze the screen from any app with ⌃⌥M", isOn: $model.globalShortcut)
                     .onChange(of: model.globalShortcut) { model.updateShortcut() }
                 if model.globalShortcut && !model.shortcutRegistered {
                     Text("Shortcut unavailable. Use the menu bar ruler.")
@@ -90,6 +125,7 @@ struct Preferences: View {
         }
         .formStyle(.grouped)
         .frame(width: 470, height: 600)
+        .background(MeterWindowLink(model: model, settings: true))
     }
 }
 
@@ -109,14 +145,17 @@ struct QuickGuide: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
                     if page == 0 {
+                        note("Measure under the pointer", "Choose Live Measure. Hold the left mouse button, drag and release. Shift-drag to keep adding lines. Each line compares with the one before it. Click a line or its label to set the reference. Click again to return to the previous-line comparison.")
+                        note("Look closer", "Press Command-Plus or Command-Minus to change the loupe zoom, or choose a value in Settings. Hold Z for a closer look, even during a drag. T moves the meter out of the way.")
+                        note("Finish a live measurement", "Hold Option to ignore snapping or press Control during a drag to lock an axis. Space clears the labels and lines from the screen. Esc stops the preview and restores normal clicks. Completed lines stay in memory.")
                         note("Start in the meter", "Drag a handle in the magnified image or choose Start or End and use the arrow keys. Use the slider to zoom. Choose Keep Meter on Top in View to change how the meter floats.")
                         note("Try the spacing study", "Compare Insets measures the second gap. Open Expand to see both lines. Try dragging from the album list’s left edge to the start of the lower divider.")
                         note("Switch views", "Use Command-2 for the full canvas and comparisons. Choose Meter or press Command-1 to return to the same line.")
                         note("Change language", "Choose Language in the Pica menu or press Command-Comma to open Settings. Your measurements stay in place when you switch.")
-                        note("Measure your own work", "Click the camera to freeze the screen. Its menu lets you choose a window, a display or a delay. Drag to measure on the frozen image. Press T to move the floating controls. Opening, dropping or pasting screenshots takes you to the full canvas.")
-                        note("Place the endpoints", "Drag from a flat window edge to a letter’s visible ink, or click the two points. Hold Shift to lock an axis or Option to ignore snapping.")
+                        note("Measure your own work", "Open the menu next to Live Measure to freeze the screen, choose a window or set a delay. Open, drop or paste an image to measure it on the canvas.")
+                        note("Place the endpoints", "On a still image, drag between a window edge and the visible edge of a letter, or click the two endpoints. Shift locks an axis. Option ignores snapping.")
                         note("Find the middle", "Move halfway between parallel dividers or two lines you drew. An orange diamond marks the midpoint between their centers. Press M to start at the midpoint of a single selected line.")
-                        note("Find a gap", "Hold G between edges. The shorter gap appears first. Hold Shift for the other axis, click to keep the line, then release G.")
+                        note("Find a gap", "Hold G in a gap and click to keep it. For the other axis, add Option in Live Measure or Shift on a still image.")
                         note("Compare a whole set", "Every new line compares with the previous line, even on a different image. Pin any row to compare all lines with it. Choose Set Target for a fixed length or a different gap on each axis. With three or more lines, click the largest difference to find it.")
                         note("Keep what you need", "Press Command-S, even in full screen. Choose the images and lines to keep. Each selected image is saved in full, even if you omit a line. Reopen the local set with Command-O. Switch sets in the View menu. Nothing saves automatically.")
                         note("Share measurements", "Export a marked image for the current picture or a CSV for all lines in this set. A marked image includes the original content. The spacing study stays separate.")
@@ -156,33 +195,40 @@ struct QuickGuide: View {
     }
 
     static let keys = [
+        ("⇧⌘L", "Start or end Live Measure"),
+        ("Shift-drag", "Keep existing lines and add another live line"),
+        ("Hold Z", "Temporarily magnify the live preview"),
+        ("⌘+ / ⌘−", "Zoom in or out"),
+        ("Control", "Lock an axis during a live drag"),
+        ("G + Option", "Preview the other axis in Live Measure"),
+        ("Space", "Clear live lines but keep the measurements"),
         ("⌘1 / ⌘2", "Show compact meter or expand to compare"),
         ("⌘,", "Open settings and change language"),
-        ("⌃⌥M", "Measure the display under the pointer"),
+        ("⌃⌥M", "Freeze the display under the pointer"),
         ("⇧⌘F", "Expand this image for measuring"),
         ("⌘O / ⌘V", "Open or paste images or sets"),
         ("⌘S", "Save a local measurement set"),
         ("⌘N", "Add a line using exact coordinates"),
         ("⇧⌘T", "Compare all lines with a target length"),
         ("⌘[ / ⌘]", "Move between open images"),
-        ("Hold G", "Preview a gap. Click or press Return to keep it"),
-        ("G + Shift", "Preview the other axis"),
-        ("Shift", "Lock to the nearer axis"),
+        ("Hold G", "Preview a gap and click to keep it"),
+        ("G + Shift", "Preview the other axis on a still image"),
+        ("Shift", "Lock an axis on a still image"),
         ("Option", "Temporarily disable snapping"),
         ("⌘ drag", "Start a new line on an existing handle"),
         ("Tab", "Switch the active endpoint"),
         ("Arrows", "Nudge by the selected step (default 1 px)"),
         ("⇧ / ⌥ arrows", "Move by ten pixels or half a pixel"),
-        ("S / L / H", "Toggle snapping, the loupe or labels"),
+        ("S / L / H", "Toggle snap, loupe or labels on still images"),
         ("U / R", "Cycle units or pin the reference"),
         ("M", "Start at the selected midpoint"),
-        ("F / Z", "Fit the image or zoom to the line"),
+        ("F / Z", "Fit a still image or zoom to its line"),
         ("Space drag", "Pan a zoomed image"),
-        ("T", "Move the full-screen controls"),
+        ("T", "Move the meter or full-screen controls"),
         ("⌘C / ⇧⌘C", "Copy length or details"),
         ("⌥⌘C", "Copy the full table"),
         ("⌘Z / ⇧⌘Z", "Undo or redo"),
         ("Return", "Finish a line or review a screen capture"),
-        ("Esc", "Cancel a line or return to the previous app")
+        ("Esc", "Exit Live Measure or cancel a line on a still image")
     ]
 }

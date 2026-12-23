@@ -17,7 +17,7 @@ struct Gap: Equatable, Sendable {
 enum GapFinder {
     /// Look just above and below the pointer too. Otherwise the end of a one-pixel
     /// divider would require the user to land on its precise row at a reduced zoom.
-    static func resolve(_ point: CGPoint, raster: Raster, zoom: CGFloat, alternate: Bool = false) -> Gap? {
+    static func resolve(_ point: CGPoint, raster: some PixelSource, zoom: CGFloat, alternate: Bool = false) -> Gap? {
         guard point.x.isFinite, point.y.isFinite, point == point.clamped(to: raster.size) else { return nil }
         // A view → image round trip can put an exact boundary a few
         // floating-point steps below its integer coordinate.
@@ -40,7 +40,7 @@ enum GapFinder {
     /// For a slightly off-axis drag, verify that the anchored edge and the
     /// proposed end bound the same run. Look on the proposed axis only.
     static func bridges(_ anchor: CGPoint, _ tip: CGPoint, vertical: Bool,
-                        raster: Raster, zoom: CGFloat, tolerance: CGFloat) -> Bool {
+                        raster: some PixelSource, zoom: CGFloat, tolerance: CGFloat) -> Bool {
         let start = vertical ? anchor.y : anchor.x
         let end = vertical ? tip.y : tip.x
         let cross = vertical ? anchor.x : anchor.y
@@ -66,8 +66,8 @@ enum GapFinder {
                                   reach: CGFloat) -> Candidate? {
         let limit = vertical ? plane.height : plane.width
         let rows = vertical ? plane.width : plane.height
-        let step = vertical ? plane.width * 4 : 4
-        let rowBytes = vertical ? 4 : plane.width * 4
+        let step = vertical ? plane.bytesPerRow : 4
+        let rowBytes = vertical ? 4 : plane.bytesPerRow
         let cell = min(limit - 1, Int(floor(axis)))
         let low = max(0, Int(ceil(cross - reach)) - 1)
         let high = min(rows - 1, Int(floor(cross + reach)))

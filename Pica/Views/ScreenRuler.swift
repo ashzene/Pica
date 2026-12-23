@@ -120,7 +120,7 @@ private struct ScreenMeter: View {
                 Divider().frame(height: 16)
                 Menu(String(model.lensPower) + "×") {
                     Picker("Magnification", selection: $model.lensPower) {
-                        ForEach([6, 12, 20, 32], id: \.self) { Text(String($0) + "×").tag($0) }
+                        ForEach(MeterState.loupePowers, id: \.self) { Text(String($0) + "×").tag($0) }
                     }.pickerStyle(.inline)
                     Divider()
                     Toggle("Show Loupe", isOn: $model.loupe)
@@ -263,5 +263,54 @@ private struct FloatingControls: ViewModifier {
                 .overlay(shape.stroke(.separator, lineWidth: 0.5))
                 .shadow(color: .black.opacity(0.2), radius: 12, y: 2)
         }
+    }
+}
+
+/// Draw measurement marks only. Hit testing uses the exact label rectangles
+/// placed in this pass, including labels moved to leave room for the meter.
+@MainActor
+struct LiveRuler {
+    let session: LiveMeasurement
+    let screen: LiveScreen
+
+    func draw(in bounds: CGRect, avoiding meter: CGRect?) -> [(rect: CGRect, id: Int)] {
+        var labels = [(rect: CGRect, id: Int)]()
+        let model = session.model
+        let viewport = Viewport(size: screen.pixels, bounds: bounds, scale: 1 / screen.scale, origin: .zero)
+        var pen = Annotations(viewport: viewport, bounds: bounds, labelFontSize: 13, alignCallouts: true)
+        if let meter { pen.occupied.append(meter.insetBy(dx: -6, dy: -6)) }
+        let draft = screen == session.activeScreen ? session.draft : nil
+        let adding = (draft?.line.length ?? 0) > 0
+        var readings = session.keepsPrevious || !adding ? session.ink(on: screen) : []
+        if let draft, adding { readings.append(draft) }
+        let selected = session.readout?.reading.id
+        for item in readings {
+            let isDraft = item.id == draft?.id
+            let active = isDraft || item.id == session.highlighted
+            let fixed = model.personal?.journal.fixedID == item.id
+            let color = fixed ? Ink.orange : (active || item.id == selected ? Ink.blue : Ink.graphite)
+            pen.raster = readings.count <= 100 ? session.sourcePicture(for: item)?.raster : nil
+            let value = session.value(for: item)
+            var detail = model.caption(value.length, estimated: false)
+            if fixed { detail += "  ·  " + model.text("Ref") }
+            else if let comparison = value.comparison {
+                let delta = model.differenceText(comparison.difference, for: item, includeUnit: false)
+                detail += "  (" + delta + ")"
+            }
+            let count = pen.occupied.count
+            pen.line(item.line, tag: item.tag, caption: model.showLabels || active ? detail : nil, color: color,
+                     active: active ? .end : nil, handles: active)
+            if pen.occupied.count > count, let rect = pen.occupied.last, !isDraft { labels.append((rect, item.id)) }
+        }
+        if let lens = session.lens, lens.screen == screen, !session.outside, lens.source.hasSnap {
+            let hit = lens.source
+            let at = viewport.view(hit.point)
+            if let guide = hit.midpoint {
+                let span = guide.ends(through: hit.point)
+                Ink.path(viewport.view(span.start), viewport.view(span.end), Ink.orange, width: 1, dash: [3, 2])
+            }
+            Ink.disk(at, radius: 3, fill: Ink.orange, stroke: .white, width: 1)
+        }
+        return labels
     }
 }

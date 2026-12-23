@@ -9,7 +9,8 @@ final class MeterState {
     static let height: CGFloat = 188
     static let expanded = CGSize(width: 1080, height: 666)
     /// Fit is the first stop. Every other stop is in display pixels per source pixel.
-    static let powers: [CGFloat] = [0, 2, 4, 6, 8, 12, 20, 32]
+    static let powers: [CGFloat] = [0, 2, 4, 6, 8, 12, 16, 20, 24, 32, 48, 64]
+    static let loupePowers = powers.dropFirst(2).map(Int.init)
 
     var compact = true
     var onTop = true
@@ -18,6 +19,8 @@ final class MeterState {
     @ObservationIgnored private var meterPosition: CGPoint?
     @ObservationIgnored private var expandedFrame: CGRect?
     @ObservationIgnored private var frameRequest: Task<Void, Never>?
+    @ObservationIgnored private weak var floatingWindow: NSWindow?
+    @ObservationIgnored private var normalBehavior: NSWindow.CollectionBehavior = []
     @ObservationIgnored var canvasPosition: (source: UUID, viewport: Viewport)?
 
     struct Tracking: Equatable {
@@ -50,9 +53,29 @@ final class MeterState {
         }
     }
 
+    func setFloatingLevel(in window: NSWindow, measuring: Bool = false) {
+        if compact && (onTop || measuring) {
+            if floatingWindow !== window {
+                normalBehavior = window.collectionBehavior
+                floatingWindow = window
+            }
+            var mode = normalBehavior
+            mode.subtract([.moveToActiveSpace, .primary, .auxiliary, .fullScreenPrimary, .fullScreenNone])
+            mode.formUnion([.canJoinAllSpaces, .canJoinAllApplications, .fullScreenAuxiliary])
+            if window.collectionBehavior != mode { window.collectionBehavior = mode }
+            window.level = measuring ? LivePanel.meterLevel : .floating
+        } else {
+            if floatingWindow === window {
+                window.collectionBehavior = normalBehavior
+                floatingWindow = nil
+            }
+            window.level = .normal
+        }
+    }
+
     func present(in window: NSWindow, restore: Bool) {
         frameRequest?.cancel()
-        window.level = compact && onTop ? .floating : .normal
+        setFloatingLevel(in: window)
         guard restore else { return }
         frameRequest = Task { @MainActor [weak self, weak window] in
             // Let SwiftUI install the new toolbar and the correct content size constraints.
@@ -74,8 +97,18 @@ final class MeterState {
 }
 
 extension RulerModel {
+    func stepMagnification(up: Bool) {
+        let stops = MeterState.loupePowers
+        let next = up ? stops.first { $0 > lensPower } : stops.last { $0 < lensPower }
+        if let next { lensPower = next }
+    }
+
     func showMeter(_ compact: Bool) {
         guard compact != meter.compact, !inOverlay else { return }
+        if let live {
+            guard !live.dragging else { return }
+            liveControl.finish()
+        }
         if mainWindow?.styleMask.contains(.fullScreen) == true {
             announce(text("Exit full screen to switch views."), symbol: "arrow.down.right.and.arrow.up.left")
             return

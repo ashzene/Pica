@@ -152,6 +152,7 @@ extension RulerModel {
             announce(text("Click to keep a gap. Release G before saving."), symbol: "info.circle")
             return nil
         }
+        if live != nil { liveControl.finish() }
         if inOverlay { capture.finish() }
         guard ready else { return nil }
         return SaveSelection(board, text: text)
