@@ -169,22 +169,49 @@ struct Journal: Equatable, Sendable {
     }
 }
 
-/// Snapshots contain only numbers and names, never image buffers.
+/// Undo stores only values. A scale correction can affect measurements on
+/// other images, but undoing it must not change the current line or image.
 struct History {
-    private var past: [Journal] = []
-    private var future: [Journal] = []
+    enum Edit {
+        case lines(Journal)
+        case scale(UUID, restore: Picture.Scale, replace: Picture.Scale)
+
+        func inverse(current: Journal) -> Edit {
+            switch self {
+            case .lines: .lines(current)
+            case .scale(let id, let original, let applied): .scale(id, restore: applied, replace: original)
+            }
+        }
+
+        var isScale: Bool {
+            if case .scale = self { return true }
+            return false
+        }
+    }
+
+    private var past: [Edit] = []
+    private var future: [Edit] = []
+    var undoScale: Bool { past.last?.isScale == true }
+    var redoScale: Bool { future.last?.isScale == true }
     var canUndo: Bool { !past.isEmpty }
     var canRedo: Bool { !future.isEmpty }
 
     /// A snapshot that differs only in selection or next tag is not an undo step.
     /// Each stack pops from the end, so compare from newest to oldest.
     mutating func discard(_ id: UUID, current: Journal) {
-        func kept(_ entries: [Journal]) -> [Journal] {
-            var result: [Journal] = []
-            for var entry in entries.reversed() {
-                entry.removeSource(id)
-                if !entry.hasSameMeasurements(as: result.last ?? current) {
-                    result.append(entry)
+        func kept(_ entries: [Edit]) -> [Edit] {
+            var result: [Edit] = []
+            var latest = current
+            for edit in entries.reversed() {
+                switch edit {
+                case .scale(let source, _, _):
+                    if source != id { result.append(edit) }
+                case .lines(var entry):
+                    entry.removeSource(id)
+                    if !entry.hasSameMeasurements(as: latest) {
+                        result.append(.lines(entry))
+                        latest = entry
+                    }
                 }
             }
             return result.reversed()
@@ -193,21 +220,21 @@ struct History {
         future = kept(future)
     }
 
-    mutating func record(_ journal: Journal) {
-        past.append(journal)
+    mutating func record(_ edit: Edit) {
+        past.append(edit)
         if past.count > 100 { past.removeFirst() }
         future.removeAll()
     }
 
-    mutating func undo(_ current: Journal) -> Journal {
-        guard let prior = past.popLast() else { return current }
-        future.append(current)
+    mutating func undo(_ current: Journal) -> Edit? {
+        guard let prior = past.popLast() else { return nil }
+        future.append(prior.inverse(current: current))
         return prior
     }
 
-    mutating func redo(_ current: Journal) -> Journal {
-        guard let next = future.popLast() else { return current }
-        past.append(current)
+    mutating func redo(_ current: Journal) -> Edit? {
+        guard let next = future.popLast() else { return nil }
+        past.append(next.inverse(current: current))
         return next
     }
 }

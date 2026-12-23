@@ -12,6 +12,21 @@ struct Picture: Identifiable, Sendable {
     var verified = false
     var needsScaleCheck: Bool { kind == .file && !verified }
 
+    struct Scale: Equatable {
+        var calibration: Calibration
+        var hint: String
+        var verified: Bool
+    }
+
+    var scaleState: Scale {
+        get { Scale(calibration: calibration, hint: scaleHint, verified: verified) }
+        set {
+            calibration = newValue.calibration
+            scaleHint = newValue.hint
+            verified = newValue.verified
+        }
+    }
+
     /// Pixel distances and independently calibrated ratios do not inherit an
     /// estimate of the original screen's pixels per point.
     func estimatesScale(for unit: RulerUnit) -> Bool {
@@ -72,14 +87,19 @@ final class Board: Identifiable {
 
     func updateScale(_ calibration: Calibration, for source: UUID? = nil, confirmingPoints: Bool = true) {
         guard let index = pictures.firstIndex(where: { $0.id == (source ?? currentID) }) else { return }
-        if calibration.pixelsPerPoint != pictures[index].calibration.pixelsPerPoint {
-            pictures[index].scaleHint = "Set manually"
-            pictures[index].verified = true
+        let before = pictures[index].scaleState
+        var after = before
+        after.calibration = calibration
+        if calibration.pixelsPerPoint != before.calibration.pixelsPerPoint {
+            after.hint = "Set manually"
+            after.verified = true
         } else if confirmingPoints && pictures[index].needsScaleCheck {
-            pictures[index].scaleHint = "Confirmed in Pica"
-            pictures[index].verified = true
+            after.hint = "Confirmed in Pica"
+            after.verified = true
         }
-        pictures[index].calibration = calibration
+        guard before != after else { return }
+        history.record(.scale(pictures[index].id, restore: before, replace: after))
+        pictures[index].scaleState = after
     }
 
     func append(_ picture: Picture) {
@@ -176,7 +196,7 @@ final class Board: Identifiable {
         var next = journal
         edit(&next)
         guard next != journal else { return }
-        history.record(journal)
+        history.record(.lines(journal))
         journal = next
     }
 
@@ -211,13 +231,18 @@ final class Board: Identifiable {
         }
     }
 
-    func undo() {
-        journal = history.undo(journal)
-        if let selected { currentID = selected.source }
-    }
+    func undo() { apply(history.undo(journal)) }
+    func redo() { apply(history.redo(journal)) }
 
-    func redo() {
-        journal = history.redo(journal)
-        if let selected { currentID = selected.source }
+    private func apply(_ edit: History.Edit?) {
+        switch edit {
+        case .lines(let previous):
+            journal = previous
+            if let selected { currentID = selected.source }
+        case .scale(let source, let restored, _):
+            guard let index = pictures.firstIndex(where: { $0.id == source }) else { return }
+            pictures[index].scaleState = restored
+        case nil: break
+        }
     }
 }

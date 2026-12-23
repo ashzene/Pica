@@ -101,14 +101,14 @@ final class MeasurementTests: XCTestCase {
         let empty = Segment(start: .zero, end: .zero)
         XCTAssertNil(j.add(empty, source: first))
         XCTAssertNil(j.add(Segment(start: .zero, end: CGPoint(x: CGFloat.nan, y: 0)), source: first))
-        history.record(j)
+        history.record(.lines(j))
         let a = try XCTUnwrap(j.add(Segment(start: .zero, end: CGPoint(x: 10, y: 0)), source: first))
         j.revise(a.id, line: empty)
         XCTAssertEqual(j.selection, a)
-        j = history.undo(j)
-        XCTAssertNil(j.selection)
-        j = history.redo(j)
-        XCTAssertEqual(j.selection, a)
+        guard case .lines(let before) = history.undo(j) else { return XCTFail("Expected the previous lines") }
+        XCTAssertNil(before.selection)
+        guard case .lines(let after) = history.redo(before) else { return XCTFail("Expected the revised lines") }
+        XCTAssertEqual(after.selection, a)
     }
 
     func testFormattingAndScaleHints() {

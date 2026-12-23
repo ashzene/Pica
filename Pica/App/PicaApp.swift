@@ -71,10 +71,10 @@ struct PicaCommands: Commands {
                 .disabled(!model.ready || board.journal.readings.isEmpty)
         }
         CommandGroup(replacing: .undoRedo) {
-            Button("Undo") {
+            Button(board.history.undoScale && model.sheet == nil ? "Undo Image Scale" : "Undo") {
                 if !sendToEditor(Selector(("undo:"))) { model.canvas?.cancelDraft(); board.undo() }
             }.keyboardShortcut("z").disabled(!board.canUndo && model.sheet == nil)
-            Button("Redo") {
+            Button(board.history.redoScale && model.sheet == nil ? "Redo Image Scale" : "Redo") {
                 if !sendToEditor(Selector(("redo:"))) { model.canvas?.cancelDraft(); board.redo() }
             }.keyboardShortcut("z", modifiers: [.command, .shift]).disabled(!board.canRedo && model.sheet == nil)
         }
