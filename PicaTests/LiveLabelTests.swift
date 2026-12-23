@@ -1,0 +1,88 @@
+import AppKit
+import XCTest
+@testable import Pica
+
+@MainActor
+final class LiveLabelTests: XCTestCase {
+    func testTwelveCloseMeasurementsHaveSeparateClickableNumbersClearOfTheRuler() throws {
+        for vertical in [false, true] {
+            let canvas = CGRect(x: 0, y: 0, width: 620, height: 380)
+            let meter = CGRect(x: 480, y: 0, width: 140, height: 100)
+            let lines = (0..<12).map { i -> Segment in
+                let x = CGFloat(248 + 10 * i), y = CGFloat(130 + 10 * i)
+                let length = 26 + CGFloat(i % 4) / 2
+                if vertical {
+                    return Segment(start: CGPoint(x: x, y: 169), end: CGPoint(x: x, y: 169 + length))
+                }
+                return Segment(start: CGPoint(x: 290, y: y), end: CGPoint(x: 290 + length, y: y))
+            }
+            let boxes = try draw(lines, in: canvas, reserved: meter)
+            XCTAssertEqual(boxes.map(\.id), Array(1...12))
+            let collisions = boxes.enumerated().filter { i, box in
+                boxes.prefix(i).contains { $0.rect.intersects(box.rect) }
+            }
+            XCTAssertTrue(collisions.isEmpty, "Overlapping labels \(collisions.map { $0.element.id })")
+            let covered = boxes.filter { box in
+                lines.contains { box.rect.contains($0.start) || box.rect.contains($0.end) || box.rect.contains($0.midpoint) }
+            }
+            XCTAssertTrue(covered.isEmpty, "Measurements obscured by \(covered.map(\.id))")
+            XCTAssertTrue(boxes.allSatisfy { canvas.contains($0.rect) && !$0.rect.intersects(meter) })
+            // Give each number its own place in a column. Leader lines must
+            // never run through the text of a previously drawn measurement.
+            let left = boxes.filter { $0.rect.maxX < 248 }, right = boxes.filter { $0.rect.minX > 358 }
+            XCTAssertEqual(left.count, 6)
+            XCTAssertEqual(right.count, 6)
+            XCTAssertEqual(Set(left.map { $0.rect.maxX }).count, 1)
+            XCTAssertEqual(Set(right.map { $0.rect.minX }).count, 1)
+            if !vertical {
+                XCTAssertEqual(left.map { $0.rect.midY }, left.map { $0.rect.midY }.sorted())
+                XCTAssertEqual(right.map { $0.rect.midY }, right.map { $0.rect.midY }.sorted())
+            }
+        }
+    }
+
+    func testLongReadoutsOnASmallWindowStayInsideIt() throws {
+        let canvas = CGRect(x: 0, y: 0, width: 140, height: 135)
+        let lines = [Segment(start: CGPoint(x: 20, y: 43), end: CGPoint(x: 100.5, y: 43)),
+                     Segment(start: CGPoint(x: 20, y: 80), end: CGPoint(x: 100, y: 80))]
+        let boxes = try draw(lines, in: canvas, reserved: nil, longValues: true)
+        XCTAssertEqual(boxes.map(\.id), [1, 2])
+        XCTAssertTrue(boxes.allSatisfy { canvas.contains($0.rect) && $0.rect.width >= 22 })
+        let first = try XCTUnwrap(boxes.first), last = try XCTUnwrap(boxes.last)
+        XCTAssertFalse(first.rect.intersects(last.rect))
+    }
+
+    private func draw(_ lines: [Segment], in bounds: CGRect, reserved: CGRect?,
+                      longValues: Bool = false) throws -> [(rect: CGRect, id: Int)] {
+        let model = RulerModel()
+        model.snap = false
+        model.showLabels = true
+        if longValues {
+            model.precision = 6
+            model.trailingZeros = true
+            model.selectUnit(.css)
+        }
+        let session = LiveMeasurement(model: model)
+        model.live = session
+        session.isStarting = false
+        defer { model.liveControl.finish() }
+        let screen = try LiveScreen(id: 4, frame: bounds, scale: 2)
+        let image = try Raster(width: Int(screen.pixels.width), height: Int(screen.pixels.height)) { _ in }
+        func global(_ point: CGPoint) -> CGPoint { CGPoint(x: point.x, y: bounds.maxY - point.y) }
+        for line in lines {
+            try session.press(at: global(line.start), on: screen, raster: image, flags: .shift)
+            session.release(at: global(line.end))
+        }
+        model.board.setReference(1)
+        var labels = [(rect: CGRect, id: Int)]()
+        _ = try Raster(width: image.width, height: image.height) { context in
+            context.translateBy(x: 0, y: screen.pixels.height)
+            context.scaleBy(x: 2, y: -2)
+            NSGraphicsContext.saveGraphicsState()
+            defer { NSGraphicsContext.restoreGraphicsState() }
+            NSGraphicsContext.current = NSGraphicsContext(cgContext: context, flipped: true)
+            labels = LiveRuler(session: session, screen: screen).draw(in: bounds, avoiding: reserved)
+        }
+        return labels
+    }
+}

@@ -283,23 +283,41 @@ struct LiveRuler {
         let adding = (draft?.line.length ?? 0) > 0
         var readings = session.keepsPrevious || !adding ? session.ink(on: screen) : []
         if let draft, adding { readings.append(draft) }
+        if readings.count <= 100 {
+            pen.protectedStrokes = readings.map {
+                Segment(start: viewport.view($0.line.start), end: viewport.view($0.line.end))
+            }
+        }
         let selected = session.readout?.reading.id
-        for item in readings {
+        let details = readings.map { item -> String in
+            let value = session.value(for: item)
+            var detail = model.caption(value.length, estimated: false)
+            if session.workingBoard?.journal.fixedID == item.id { detail += "  ·  " + model.text("Ref") }
+            else if let comparison = value.comparison {
+                let delta = model.differenceText(comparison.difference, for: item, includeUnit: false)
+                detail += "  (" + delta + ")"
+            }
+            return detail
+        }
+        let columns = model.showLabels && readings.count >= 4 ? LiveLabelColumns.layout(
+            pen.protectedStrokes, captions: zip(readings, details).map { $0.tag + "  " + $1 },
+            fontSize: pen.labelFontSize, in: bounds, avoiding: pen.occupied) : [:]
+        for (index, item) in readings.enumerated() {
             let isDraft = item.id == draft?.id
             let adjusting = item.id == session.adjustedLine?.id
             let active = isDraft || adjusting || item.id == session.highlighted
             let fixed = session.workingBoard?.journal.fixedID == item.id
             let color = fixed ? Ink.orange : (active || item.id == selected ? Ink.blue : Ink.graphite)
             pen.raster = readings.count <= 100 ? session.sourcePicture(for: item)?.raster : nil
-            let value = session.value(for: item)
-            var detail = model.caption(value.length, estimated: false)
-            if fixed { detail += "  ·  " + model.text("Ref") }
-            else if let comparison = value.comparison {
-                let delta = model.differenceText(comparison.difference, for: item, includeUnit: false)
-                detail += "  (" + delta + ")"
-            }
             let count = pen.occupied.count
-            pen.line(item.line, tag: item.tag, caption: model.showLabels || active ? detail : nil, color: color,
+            let slot = columns[index]
+            if let slot {
+                Ink.path(slot.from, slot.to, color.withAlphaComponent(0.8), width: 1)
+                Ink.chip(slot.text, rect: slot.rect, fill: color)
+                pen.occupied.append(slot.rect.insetBy(dx: -3, dy: -2))
+            }
+            let caption = slot == nil && (model.showLabels || active) ? details[index] : nil
+            pen.line(item.line, tag: item.tag, caption: caption, color: color,
                      active: adjusting ? model.board.activeEnd : (active ? .end : nil), handles: active)
             if pen.occupied.count > count, let rect = pen.occupied.last, !isDraft { labels.append((rect, item.id)) }
         }

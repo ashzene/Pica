@@ -59,6 +59,7 @@ struct Annotations {
     var occupied: [CGRect] = []
     var labelFontSize: CGFloat = 11.5
     var alignCallouts = false
+    var protectedStrokes = [Segment]()
     var lastCallout: (line: Segment, rect: CGRect)?
 
     mutating func line(_ segment: Segment, tag: String, caption: String?, color: NSColor,
@@ -88,11 +89,8 @@ struct Annotations {
             }
         }
         guard let caption else { return }
-        let string = tag.isEmpty ? caption : tag + "  " + caption
-        let label = Ink.text(string, font: .monospacedDigitSystemFont(ofSize: labelFontSize, weight: .semibold), color: .white)
-        let labelSize = CGSize(width: ceil(label.size().width) + 15, height: max(22, ceil(labelFontSize + 10)))
         let line = Segment(start: a, end: b)
-        let rect = aligned(labelSize, for: line) ?? place(labelSize, around: mid, normal: normal, line: line)
+        guard let (label, rect) = callout(tag: tag, caption: caption, line: line, normal: normal) else { return }
         if alignCallouts { lastCallout = (line, rect) }
         occupied.append(rect.insetBy(dx: -3, dy: -2))
         let nearest = CGPoint(x: max(rect.minX, min(rect.maxX, mid.x)), y: max(rect.minY, min(rect.maxY, mid.y)))
@@ -100,6 +98,66 @@ struct Annotations {
             Ink.path(mid, nearest, color.withAlphaComponent(0.85), width: 1, dash: hint ? [2, 2] : [])
         }
         Ink.chip(label, rect: rect, fill: color)
+    }
+
+    private func callout(tag: String, caption: String, line: Segment, normal: CGPoint) -> (NSAttributedString, CGRect)? {
+        let full = tag.isEmpty ? caption : tag + "  " + caption
+        let choices = alignCallouts && !tag.isEmpty ? [full, tag] : [full]
+        for text in choices {
+            let label = Ink.text(text, font: .monospacedDigitSystemFont(ofSize: labelFontSize, weight: .semibold),
+                                 color: .white)
+            let size = CGSize(width: ceil(label.size().width) + 15, height: max(22, ceil(labelFontSize + 10)))
+            if alignCallouts && (size.width + 10 > bounds.width || size.height + 10 > bounds.height) { continue }
+            let rect = aligned(size, for: line) ?? place(size, around: line.midpoint, normal: normal, line: line)
+            if !alignCallouts || available(rect) { return (label, rect) }
+            if let next = nearbySlot(for: size, at: line.midpoint) { return (label, next) }
+        }
+        // A tiny window might not even fit the tag. Its stroke still works,
+        // and the complete result remains available in the meter and inspector.
+        return nil
+    }
+
+    /// Include the padding of every click target. Reject a stroke
+    /// crossing a label even when both endpoints are outside the rectangle.
+    private func available(_ rect: CGRect) -> Bool {
+        let hit = rect.insetBy(dx: -3, dy: -2)
+        guard bounds.contains(hit), !occupied.contains(where: { $0.intersects(hit) }) else { return false }
+        let box = rect.insetBy(dx: -6, dy: -6)
+        return !protectedStrokes.contains { stroke in
+            let mid = stroke.midpoint, x = abs(stroke.dx), y = abs(stroke.dy)
+            guard abs(mid.x - box.midX) * 2 <= x + box.width,
+                  abs(mid.y - box.midY) * 2 <= y + box.height else { return false }
+            // The two box axes and the normal to the stroke are the only
+            // possible separating directions for a segment and a rectangle.
+            let cross = stroke.dx * (mid.y - box.midY) - stroke.dy * (mid.x - box.midX)
+            return 2 * abs(cross) <= x * box.height + y * box.width
+        }
+    }
+
+    /// Search a bounded set of adjacent rows and columns for dense groups.
+    /// If the full reading cannot fit, callout tries the line's short tag.
+    private func nearbySlot(for size: CGSize, at point: CGPoint) -> CGRect? {
+        let area = bounds.insetBy(dx: 5, dy: 5)
+        let x = size.width / 2, y = size.height / 2
+        let offsets: [CGFloat] = [0, x + 22, -x - 22, size.width + 26, -size.width - 26]
+        var best: CGRect?
+        var distance = CGFloat.infinity
+        for row in [0, 1, -1, 2, -2, 3, -3, 4, -4, 5, -5, 6, -6] {
+            for offset in offsets {
+                let origin = CGPoint(x: min(area.maxX - size.width, max(area.minX, (point.x + offset - x).rounded())),
+                                     y: min(area.maxY - size.height, max(area.minY,
+                                         (point.y + CGFloat(row) * (size.height + 5) - y).rounded())))
+                let rect = CGRect(origin: origin, size: size)
+                let dx = max(0, abs(point.x - rect.midX) - x)
+                let dy = max(0, abs(point.y - rect.midY) - y)
+                let cost = hypot(dx, dy)
+                if cost < distance && available(rect) {
+                    best = rect
+                    distance = cost
+                }
+            }
+        }
+        return best
     }
 
     /// Keep a column of short inset measurements easy to scan. Only carry
@@ -118,7 +176,7 @@ struct Annotations {
         let avoid = rect.insetBy(dx: -5, dy: -5)
         guard bounds.contains(avoid), !avoid.contains(line.start), !avoid.contains(line.end), !avoid.contains(p),
               !occupied.contains(where: { $0.intersects(rect) }) else { return nil }
-        return rect
+        return available(rect) ? rect : nil
     }
 
     func place(_ size: CGSize, around middle: CGPoint, normal: CGPoint, line: Segment) -> CGRect {
@@ -137,7 +195,9 @@ struct Annotations {
                                      y: min(safe.maxY - size.height, max(safe.minY, y.rounded())))
                 let candidate = CGRect(origin: origin, size: size)
                 var cost = gap * 0.55 + CGFloat(i) * 1.2 + (i >= 2 ? 12 : 0)
-                if occupied.contains(where: { $0.intersects(candidate) }) { cost += 1800 }
+                if alignCallouts ? !available(candidate) : occupied.contains(where: { $0.intersects(candidate) }) {
+                    cost += 1800
+                }
                 if line.distance(to: CGPoint(x: candidate.midX, y: candidate.midY)) < 5
                     || candidate.insetBy(dx: -3, dy: -3).contains(middle)
                     || candidate.insetBy(dx: -4, dy: -4).contains(line.start)
