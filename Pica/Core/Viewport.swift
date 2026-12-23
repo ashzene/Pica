@@ -15,6 +15,19 @@ struct Viewport: Equatable {
         return Self(size: size, bounds: rect, scale: scale, origin: CGPoint(x: x, y: y))
     }
 
+    /// The lens uses screen pixels per image pixel, never the source's
+    /// points-per-inch estimate. Center short spans, follow the chosen end
+    /// of long ones and align the image origin to a backing pixel.
+    static func magnified(_ size: CGSize, inside rect: CGRect, displayScale: CGFloat,
+                          power: CGFloat, line: Segment, active: Segment.End) -> Self {
+        let scale = power / displayScale
+        let fits = abs(line.dx) * scale <= rect.width - 24 && abs(line.dy) * scale <= rect.height - 24
+        let at = fits ? line.midpoint : line[active]
+        let x = ((rect.midX - at.x * scale) * displayScale).rounded() / displayScale
+        let y = ((rect.midY - at.y * scale) * displayScale).rounded() / displayScale
+        return Self(size: size, bounds: rect, scale: scale, origin: CGPoint(x: x, y: y))
+    }
+
     var imageRect: CGRect { CGRect(origin: origin, size: CGSize(width: size.width * scale, height: size.height * scale)) }
 
     func view(_ pixel: CGPoint) -> CGPoint {

@@ -2,6 +2,7 @@ import SwiftUI
 
 struct Inspector: View {
     @Bindable var model: RulerModel
+    @State private var roomForPreviews = false
     var board: Board { model.board }
     var item: Reading? { board.selected }
     var scale: Calibration { board.current.calibration }
@@ -22,13 +23,17 @@ struct Inspector: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Inspector")
+        .onGeometryChange(for: Bool.self) { proxy in
+            proxy.size.height >= 585 && proxy.size.width >= 280
+        } action: { roomForPreviews = $0 }
     }
 
     private var readout: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack {
                 if let item {
-                    Text(item.title).font(.headline).lineLimit(1).help(item.title)
+                    Text(item.name.isEmpty ? item.title : item.tag + "   " + item.name)
+                        .font(.headline).lineLimit(1).help(item.title)
                     if item.id == board.journal.fixedID {
                         Image(systemName: "pin.fill").accessibilityLabel("Fixed reference").help("Fixed reference")
                     }
@@ -65,7 +70,7 @@ struct Inspector: View {
                 length
             }
             if let item, let comparison = board.comparison(item, in: model.unit) {
-                difference(comparison)
+                difference(comparison, for: item)
             } else if let item, let target = board.journal.target, target.amount(for: item.line) == nil {
                 Text("Axis targets skip diagonals.").foregroundStyle(.secondary)
             } else if let item, board.journal.reference(for: item.id) != nil || board.journal.target != nil {
@@ -120,8 +125,8 @@ struct Inspector: View {
         .accessibilityElement(children: .contain)
     }
 
-    private func difference(_ comparison: Comparison) -> some View {
-        let delta = Text(model.display(comparison.difference, signed: true)).fontWeight(.semibold)
+    private func difference(_ comparison: Comparison, for line: Reading) -> some View {
+        let delta = Text(model.differenceText(comparison.difference, for: line)).fontWeight(.semibold)
         let reference = Text("vs " + comparison.reference).foregroundStyle(.secondary)
         return ViewThatFits(in: .horizontal) {
             if let percent = comparison.percentage {
@@ -277,13 +282,13 @@ struct Inspector: View {
                     if result.allMatch {
                         Label("All \(result.total) match", systemImage: "checkmark")
                         Spacer(minLength: 4)
-                        Text(model.display(0))
+                        Text(model.caption(0, estimated: false))
                     } else if let source = result.unverified, result.difference == 0, result.compared == result.total {
                         Button("Verify scale for " + source.tag + "…") { model.verifyScale(for: source) }
                             .buttonStyle(.link)
                             .help("Check the image scale before confirming a match")
                         Spacer(minLength: 4)
-                        Text(model.display(0))
+                        Text(model.caption(0, estimated: true))
                     } else {
                         let partial = result.compared < result.total
                         Text(partial ? "Largest Δ · \(result.compared)/\(result.total)" :
@@ -291,7 +296,7 @@ struct Inspector: View {
                             .help(partial ? "Only comparable lines count. Check scales and axis targets." :
                                   "Largest absolute difference, shown with its sign")
                         Spacer(minLength: 4)
-                        let value = model.display(result.difference, signed: true)
+                        let value = model.differenceText(result.difference, for: result.line)
                         Button(result.line.tag + "  " + value) {
                             selection.wrappedValue = result.line.id
                             model.canvas?.revealSelection()
@@ -329,9 +334,9 @@ struct Inspector: View {
         let fixed = line.id == board.journal.fixedID
         let comparison = board.comparison(line, in: model.unit)
         let source = board.picture(line.source)
-        let estimate = source?.estimatesScale(for: model.unit) == true
-        let length = (estimate ? "≈" : "") + model.number(board.length(line, in: model.unit))
-        let difference = comparison.map { model.number($0.difference, signed: true) } ?? (fixed ? "Base" : "—")
+        let length = model.lengthText(line, includeUnit: false)
+        let difference = comparison.map { model.differenceText($0.difference, for: line, includeUnit: false) }
+            ?? (fixed ? "Base" : "—")
         let compact = max(length.count, difference.count) <= (model.precision > 3 ? 11 : 9)
         let caption = board.pictures.count > 1 ? source?.name : nil
         let detail = model.detail(line)
@@ -387,36 +392,82 @@ struct Inspector: View {
         }
     }
 
+    private func selectEndpoint(_ end: Segment.End) {
+        board.activeEnd = end
+        model.canvas?.window?.makeFirstResponder(model.canvas)
+        model.canvas?.inspectEndpoint()
+    }
+
+    private func endpointPreview(_ point: CGPoint, end: Segment.End) -> some View {
+        let chosen = board.activeEnd == end
+        let coordinates = model.coordinate(point.x) + ", " + model.coordinate(point.y)
+        return Button { selectEndpoint(end) } label: {
+            VStack(alignment: .leading, spacing: 5) {
+                PixelLoupe(raster: board.current.raster, hit: SnapResult(point: point), power: model.lensPower)
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 52)
+                    .overlay {
+                        RoundedRectangle(cornerRadius: 8)
+                            .strokeBorder(chosen ? Color.accentColor : Color(nsColor: .separatorColor),
+                                          lineWidth: chosen ? 2 : 0.5)
+                    }
+                HStack(spacing: 4) {
+                    Image(systemName: chosen ? "circle.inset.filled" : "circle")
+                        .foregroundStyle(chosen ? Color.accentColor : .secondary)
+                    Text(end.rawValue)
+                    Spacer(minLength: 0)
+                }
+                .font(.callout)
+                Text(coordinates).font(.callout.monospacedDigit()).foregroundStyle(.secondary)
+                    .lineLimit(1).minimumScaleFactor(0.8)
+                    .help(coordinates + " px")
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .help("Inspect " + end.rawValue.lowercased() + " at " + String(model.lensPower) + "×. Use arrows to adjust.")
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(end.rawValue + " point")
+        .accessibilityValue(coordinates + " pixels")
+        .accessibilityAddTraits(chosen ? .isSelected : [])
+    }
+
     private var endpoints: some View {
         VStack(alignment: .leading, spacing: 7) {
             HStack {
                 Text("Endpoints").font(.headline)
                 Text("px").foregroundStyle(.secondary)
                 Spacer()
-                Button(item == nil ? "Add…" : "Fine-tune…") { model.sheet = .endpoints }
-                    .buttonStyle(.link)
+                Button(item == nil ? "Add…" : "Edit…") { model.sheet = .endpoints }
+                    .controlSize(.small).help("Edit endpoint coordinates (⌘E)")
             }
             if let item {
-                ForEach(Segment.End.allCases, id: \.self) { end in
-                    let point = item.line[end]
-                    Button {
-                        board.activeEnd = end
-                        model.canvas?.window?.makeFirstResponder(model.canvas)
-                        model.canvas?.inspectEndpoint()
-                    } label: {
-                        HStack {
-                            Image(systemName: board.activeEnd == end ? "circle.inset.filled" : "circle")
-                                .foregroundStyle(board.activeEnd == end ? Color.accentColor : .secondary)
-                            Text(end.rawValue)
-                            Spacer()
-                            Text("x " + model.coordinate(point.x)).frame(minWidth: 58, alignment: .trailing)
-                            Text("y " + model.coordinate(point.y)).frame(minWidth: 58, alignment: .trailing)
+                if roomForPreviews && model.loupe && board.journal.readings.count <= 3 {
+                    HStack(spacing: 12) {
+                        ForEach(Segment.End.allCases, id: \.self) { end in
+                            endpointPreview(item.line[end], end: end)
                         }
-                        .lineLimit(1).minimumScaleFactor(0.8)
-                        .monospacedDigit().contentShape(Rectangle())
                     }
-                    .buttonStyle(.plain)
-                    .accessibilityAddTraits(board.activeEnd == end ? .isSelected : [])
+                } else {
+                    ForEach(Segment.End.allCases, id: \.self) { end in
+                        let point = item.line[end]
+                        Button {
+                            selectEndpoint(end)
+                        } label: {
+                            HStack {
+                                Image(systemName: board.activeEnd == end ? "circle.inset.filled" : "circle")
+                                    .foregroundStyle(board.activeEnd == end ? Color.accentColor : .secondary)
+                                Text(end.rawValue)
+                                Spacer()
+                                Text("x " + model.coordinate(point.x)).frame(minWidth: 58, alignment: .trailing)
+                                Text("y " + model.coordinate(point.y)).frame(minWidth: 58, alignment: .trailing)
+                            }
+                            .lineLimit(1).minimumScaleFactor(0.8)
+                            .monospacedDigit().contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityAddTraits(board.activeEnd == end ? .isSelected : [])
+                    }
                 }
                 HStack {
                     Button("Start at Midpoint") { model.canvas?.beginAtMidpoint() }

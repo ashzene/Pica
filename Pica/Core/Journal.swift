@@ -100,6 +100,8 @@ struct Journal: Equatable, Sendable {
     }
 
     func reference(for id: Int) -> Reading? {
+        // A live preview uses exactly the next identifier, without committing it.
+        if id == nextID { return referenceForNext }
         guard target == nil, let index = readings.firstIndex(where: { $0.id == id }) else { return nil }
         if let fixed { return fixed.id == id ? nil : fixed }
         return index == 0 ? nil : readings[index - 1]

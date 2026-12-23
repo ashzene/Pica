@@ -46,10 +46,10 @@ enum SpacingStudy {
     }
 
     private static func drawList(in context: CGContext) {
-        let card = NSBezierPath(roundedRect: panel, xRadius: 19, yRadius: 19)
+        let card = NSBezierPath(roundedRect: panel, xRadius: 16, yRadius: 16)
         context.saveGState()
         context.setShadow(offset: CGSize(width: 0, height: -7), blur: 22,
-                          color: NSColor(srgbRed: 0.03, green: 0.12, blue: 0.28, alpha: 0.18).cgColor)
+                          color: NSColor.black.withAlphaComponent(0.17).cgColor)
         NSColor(white: 0.993, alpha: 1).setFill()
         card.fill()
         context.restoreGState()

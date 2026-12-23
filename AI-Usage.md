@@ -10,6 +10,7 @@ This is a working prototype and a record of its development. OpenAI Codex wrote 
 - They wanted free dragging with a held key for quick gap measurement. They identified the visible edge of a letter and the middle between two parallel lines as important targets.
 - They clarified the intended 26-point top and bottom spacing in Toss, supplied build 230 for dimension checks and asked for Apple's Mac conventions to guide Pica's appearance independently of Toss.
 - They chose an explicit local save with Command-S and selection of the screenshots and measurements to include.
+- After reviewing the first interface, they identified its resemblance to Toss and asked for a small Digital Color Meter-style window with live readings that could expand into the existing comparison workspace.
 
 These statements describe product direction. The student has not claimed to have written the code, performed the automated checks or independently validated this version.
 
@@ -19,7 +20,7 @@ OpenAI Codex, including a separate Codex research pass on Apple design guidance,
 
 - Researched the Challenge rules, Apple interface guidance, display scaling and web units. Reviewed the student's existing design history and compared proposed interactions.
 - Created the Xcode project, SwiftUI and AppKit views, drawing and interaction code, screen and image input, pixel analysis, reference comparisons, unit conversions, precision controls, calibration, storage, privacy choices and exports.
-- Chose the detailed algorithms, thresholds, shortcuts, layouts and implementation of the interactions. Drew the layered vector app icon and created the landscape artwork and spacing example in code.
+- Chose the detailed algorithms, thresholds, shortcuts, layouts and implementation of the interactions. Implemented the compact meter, its shared state with the expanded window, and the live magnifier on a frozen screen. Drew the layered vector app icon and created the landscape artwork and spacing example in code.
 - Wrote tests and local verification tools. Built the project, exercised interactions, ran native window and image checks, analyzed rendered Toss fixtures, corrected bugs and packaged the review copy.
 - Drafted the app copy, help, documentation, companion exercises, design notes, project background based on the student's description and this disclosure. No application essay is included.
 

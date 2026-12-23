@@ -6,14 +6,9 @@ struct Workbench: View {
     @State private var confirmClose = false
     @State private var confirmCloseSet = false
     @State private var confirmForget = false
-    private enum ToolbarSize: Equatable {
-        case compact, regular, wide
-    }
-    @State private var toolbarSize = ToolbarSize.wide
-
     var board: Board { model.board }
 
-    var body: some View {
+    private var workspace: some View {
         VStack(spacing: 0) {
             CanvasHost(model: model)
                 .frame(minWidth: 440, maxWidth: .infinity, minHeight: 315, maxHeight: .infinity)
@@ -30,13 +25,43 @@ struct Workbench: View {
             Inspector(model: model)
                 .inspectorColumnWidth(min: 282, ideal: 302, max: 400)
         }
-        .onGeometryChange(for: ToolbarSize.self) { proxy in
-            let width = proxy.size.width
-            return width < 900 ? .compact : (width < 1020 ? .regular : .wide)
-        } action: { toolbarSize = $0 }
         .toolbar(id: "measurement") { toolbar }
+    }
+
+    var body: some View {
+        Group {
+            if model.meter.compact {
+                Meter(model: model)
+                    .overlay(alignment: .bottom) { notification }
+                    .toolbar {
+                        ToolbarItem { captureMenu }
+                        if #available(macOS 26, *) { ToolbarSpacer(.fixed) }
+                        ToolbarItem {
+                            Button { model.showMeter(false) } label: {
+                                Label("Expand", systemImage: "arrow.up.left.and.arrow.down.right")
+                                    .labelStyle(.titleAndIcon)
+                            }
+                            .help("Show the canvas and compare measurements (⌘2)")
+                            .disabled(!model.ready)
+                        }
+                    }
+            } else {
+                workspace
+            }
+        }
+        .onChange(of: model.meter.compact, initial: true) { old, compact in
+            if let window = model.mainWindow {
+                model.meter.present(in: window, restore: old != compact)
+            }
+        }
+        .onChange(of: model.meter.onTop) { _, _ in
+            model.savePreferences()
+            if let window = model.mainWindow {
+                model.meter.present(in: window, restore: false)
+            }
+        }
         .navigationTitle(model.isPractice ? "Spacing Study" : board.current.name)
-        .navigationSubtitle(model.sets.count > 1 && !model.isPractice ? board.title : "")
+        .navigationSubtitle(model.sets.count > 1 && !model.isPractice && !model.meter.compact ? board.title : "")
         .onOpenURL { url in model.load(files: [url]) }
         .onAppear {
             model.revealMain = { openWindow(id: "workspace") }
@@ -99,6 +124,29 @@ struct Workbench: View {
         }
     }
 
+    private var captureMenu: some View {
+        Menu {
+            Button("Measure Screen") { model.capture.begin() }
+            Button("Choose Window or Display…") { model.capture.choose() }
+            CaptureDelay(selection: $model.delay)
+            Divider()
+            Button("Open…") { model.openImage() }
+            Button("Paste") { model.paste() }
+            Button("Measure Full Screen") { model.capture.expandCurrent() }
+            if model.meter.compact {
+                Divider()
+                Toggle("Snap to Edges and Midpoints", isOn: $model.snap)
+                Toggle("Keep Meter on Top", isOn: Binding(get: { model.meter.onTop }, set: { model.meter.onTop = $0 }))
+            }
+        } label: {
+            let title = model.delay > 0 ? "Measure in \(model.delay)s" : "Measure Screen"
+            Label(title, systemImage: model.delay > 0 ? "timer" : "camera.viewfinder")
+        } primaryAction: { model.capture.begin() }
+        .help("Measure Screen" + (model.delay > 0 ? " in \(model.delay) seconds" : "") +
+              (model.shortcutRegistered ? " (⌃⌥M)" : " (⇧⌘M)") + ". Open the menu for more sources.")
+        .disabled(!model.ready)
+    }
+
     @ToolbarContentBuilder
     private var toolbar: some CustomizableToolbarContent {
         ToolbarItem(id: "open") {
@@ -106,48 +154,19 @@ struct Workbench: View {
                 .help("Open images or measurement sets (⌘O). You can also drop or paste screenshots.")
                 .disabled(!model.ready)
         }
-        ToolbarItem(id: "screen") {
-            Menu {
-                Button("Measure Screen") { model.capture.begin() }
-                Button("Choose Window or Display…") { model.capture.choose() }
-                Divider()
-                CaptureDelay(selection: $model.delay)
-            } label: {
-                let title = model.delay > 0 ? "Measure in \(model.delay)s" : "Measure Screen"
-                let icon = model.delay > 0 ? "timer" : "viewfinder"
-                if toolbarSize == .wide {
-                    Label(title, systemImage: icon).labelStyle(.titleAndIcon)
-                } else { Label(title, systemImage: icon) }
-            } primaryAction: { model.capture.begin() }
-            .help("Measure Screen" + (model.delay > 0 ? " in \(model.delay) seconds" : "") +
-                  (model.shortcutRegistered ? " (⌃⌥M)" : " (⇧⌘M)"))
-            .disabled(!model.ready)
-        }
-        .keepVisible()
+        ToolbarItem(id: "screen") { captureMenu }.keepVisible()
         ToolbarItem(id: "unit", placement: .principal) {
-            HStack(spacing: 5) {
-                if toolbarSize != .compact {
-                    Picker("Unit", selection: Binding(get: { model.unit }, set: { model.selectUnit($0) })) {
-                        ForEach([RulerUnit.point, .pixel, .css]) { unit in Text(unit.rawValue).tag(unit) }
-                        if ![RulerUnit.point, .pixel, .css].contains(model.unit) { Text(model.unit.rawValue).tag(model.unit) }
-                    }
-                    .pickerStyle(.segmented).labelsHidden().fixedSize()
-                    .help("Points, original pixels or CSS pixels (U)")
-                }
-                Menu {
-                    UnitPicker(model: model)
-                    Divider()
-                    Menu("Precision") { PrecisionMenu(model: model) }
-                    Button("Image Scale…") { model.sheet = .calibration }
-                } label: {
-                    HStack(spacing: 4) {
-                        if toolbarSize == .compact { Text(model.unit.rawValue).fontWeight(.medium) }
-                        Image(systemName: "chevron.down").font(.caption.bold())
-                    }
-                }
-                .menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize()
-                .help("More units and calibration").accessibilityLabel("Unit").accessibilityValue(model.unit.rawValue)
+            Menu {
+                UnitPicker(model: model)
+                Divider()
+                Menu("Precision") { PrecisionMenu(model: model) }
+                Button("Image Scale…") { model.sheet = .calibration }
+            } label: {
+                Text(model.unit.rawValue).fontWeight(.medium)
             }
+            .fixedSize()
+            .help("Units, precision and calibration (U)")
+            .accessibilityLabel("Unit").accessibilityValue(model.unit.rawValue)
         }
         .keepVisible()
         ToolbarItem(id: "snap") {
@@ -164,6 +183,13 @@ struct Workbench: View {
             }.help("Measure this image full screen (⇧⌘F)").disabled(!model.ready)
         }
         if #available(macOS 26, *) { ToolbarSpacer(.fixed) }
+        ToolbarItem(id: "compactMeter") {
+            Button { model.showMeter(true) } label: {
+                Label("Meter", systemImage: "pip.enter").labelStyle(.titleAndIcon)
+            }
+            .help("Return to the compact meter (⌘1)").disabled(!model.ready)
+        }
+        .keepVisible()
         ToolbarItem(id: "inspector") {
             Button { model.inspector.toggle() } label: {
                 Label("Inspector", systemImage: "sidebar.right")

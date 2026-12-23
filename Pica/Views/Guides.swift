@@ -108,8 +108,10 @@ struct QuickGuide: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
                     if page == 0 {
-                        note("Try the spacing study", "Measure from the left edge of the album list to each divider. The lower divider starts one pixel farther in.")
-                        note("Measure your own work", "Open, drop or paste one or more screenshots. Measure Screen can freeze a display or a window. Choose a delay to capture a menu. Only the selected image is measured.")
+                        note("Start in the meter", "Drag a handle in the magnified image or choose Start or End and use the arrow keys. Use the slider to zoom. Choose Keep Meter on Top in View to change how the meter floats.")
+                        note("Try the spacing study", "Compare Insets measures the second gap. Open Expand to see both lines. Try dragging from the album list’s left edge to the start of the lower divider.")
+                        note("Switch views", "Use Command-2 for the full canvas and comparisons. Choose Meter or press Command-1 to return to the same line.")
+                        note("Measure your own work", "Click the camera to freeze the screen. Its menu lets you choose a window, a display or a delay. Drag to measure on the frozen image. Press T to move the floating controls. Opening, dropping or pasting screenshots takes you to the full canvas.")
                         note("Place the endpoints", "Drag from a flat window edge to a letter’s visible ink, or click the two points. Hold Shift to lock an axis or Option to ignore snapping.")
                         note("Find the middle", "Move halfway between parallel dividers or two lines you drew. An orange diamond marks the midpoint between their centers. Press M to start at the midpoint of a single selected line.")
                         note("Find a gap", "Hold G between edges. The shorter gap appears first. Hold Shift for the other axis, click to keep the line, then release G.")
@@ -152,6 +154,7 @@ struct QuickGuide: View {
     }
 
     static let keys = [
+        ("⌘1 / ⌘2", "Show compact meter or expand to compare"),
         ("⌃⌥M", "Measure the display under the pointer"),
         ("⇧⌘F", "Expand this image for measuring"),
         ("⌘O / ⌘V", "Open or paste images or sets"),

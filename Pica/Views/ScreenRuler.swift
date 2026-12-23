@@ -5,7 +5,10 @@ struct ScreenRuler: View {
     @State private var controlFrame = CGRect.zero
 
     var body: some View {
-        ZStack(alignment: model.barAtTop ? .top : .bottom) {
+        let showMeter = model.meter.compact && model.loupe
+        let alignment: Alignment = showMeter ? (model.barAtTop ? .topTrailing : .bottomTrailing)
+                                             : (model.barAtTop ? .top : .bottom)
+        return ZStack(alignment: alignment) {
             CanvasHost(model: model, fullScreen: true, controlFrame: controlFrame)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .ignoresSafeArea()
@@ -14,87 +17,210 @@ struct ScreenRuler: View {
                     Text(toast).font(.callout).padding(.horizontal, 14).padding(.vertical, 6)
                         .background(.regularMaterial, in: Capsule())
                 }
-                HStack(spacing: 9) {
-                    Button { model.capture.dismiss() } label: {
-                        symbol("xmark")
-                    }
-                    .accessibilityLabel("Return to Previous App")
-                    .help("Return to the previous app (Esc)")
-                    Divider()
-                    if let selected = model.board.selected {
-                        let comparison = model.board.comparison(selected, in: model.unit)
-                        let value = model.board.length(selected, in: model.unit)
-                        let estimated = model.board.scaleToVerify(for: selected, in: model.unit)
-                        VStack(alignment: .leading, spacing: 1) {
-                            Text(selected.tag + "   " + model.caption(value))
-                                .font(.system(size: 14, weight: .semibold)).monospacedDigit()
-                            if let comparison {
-                                let note = estimated == nil ? "" : "  ·  estimate"
-                                Text("vs " + comparison.reference + "   " + model.display(comparison.difference, signed: true) + note)
-                                    .font(.callout).monospacedDigit().foregroundStyle(.secondary)
-                            } else if estimated != nil {
-                                Text("Estimated scale").font(.caption).foregroundStyle(.secondary)
-                            } else if model.board.journal.fixedID == selected.id {
-                                Text("Reference").font(.caption).foregroundStyle(.secondary)
-                            }
-                        }
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.86)
-                        .frame(minWidth: 96, alignment: .leading)
-                        .padding(.horizontal, 3)
-                        .accessibilityElement(children: .combine)
-                        Button { model.board.toggleReference(selected.id) } label: {
-                            symbol(model.board.journal.fixedID == selected.id ? "pin.fill" : "pin")
-                        }
-                        .accessibilityLabel(model.board.journal.fixedID == selected.id ? "Unpin Reference" : "Pin Reference")
-                        .help("Use as reference (R)")
-                        Button { model.copy(.value) } label: { symbol("doc.on.doc") }
-                            .accessibilityLabel("Copy Length")
-                            .help("Copy length (⌘C)")
-                    } else {
-                        Text("Drag or hold G for gaps").fontWeight(.medium)
-                    }
-                    Divider()
-                    Menu(model.unit.rawValue) {
-                        UnitPicker(model: model)
-                        Divider()
-                        Menu("Precision") { PrecisionMenu(model: model) }
-                    }.menuStyle(.borderlessButton).fixedSize()
-                        .help("Change units or precision")
-                    Toggle(isOn: $model.snap) {
-                        Label("Snap to edges and midpoints", systemImage: "scope")
-                    }
-                    .toggleStyle(ToolSwitch())
-                    .help("Snap to edges and midpoints (S). Hold Option to measure freely.")
-                    Toggle(isOn: $model.loupe) {
-                        Label("Loupe", systemImage: "plus.magnifyingglass")
-                    }
-                    .toggleStyle(ToolSwitch())
-                    .help("Show loupe (L)")
-                    Button { model.barAtTop.toggle() } label: {
-                        symbol(model.barAtTop ? "arrow.down.to.line" : "arrow.up.to.line")
-                    }.accessibilityLabel("Move toolbar").help("Move toolbar (T)")
-                    Button("Done") { model.capture.finish() }
-                        .buttonStyle(.borderedProminent).controlSize(.regular)
-                        .help("Review all measurements (Return)")
-                }
-                .buttonStyle(.plain)
-                .imageScale(.large)
-                .frame(height: 34)
-                .padding(.horizontal, 17).padding(.vertical, 9)
-                .modifier(FloatingControls())
+                if showMeter {
+                    ScreenMeter(model: model)
+                } else { controls }
             }
             .onGeometryChange(for: CGRect.self) { proxy in
                 proxy.frame(in: .named("ruler"))
             } action: { controlFrame = $0 }
             .padding(.vertical, model.barAtTop ? 42 : 24)
+            .padding(.trailing, showMeter ? 24 : 0)
         }
         .coordinateSpace(name: "ruler")
         .ignoresSafeArea()
     }
 
+    private var controls: some View {
+        HStack(spacing: 9) {
+            Button { model.capture.dismiss() } label: {
+                symbol("xmark")
+            }
+            .accessibilityLabel("Return to Previous App")
+            .help("Return to the previous app (Esc)")
+            Divider()
+            if let selected = model.board.selected {
+                let comparison = model.board.comparison(selected, in: model.unit)
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(selected.tag + "   " + model.lengthText(selected))
+                        .font(.system(size: 14, weight: .semibold)).monospacedDigit()
+                    if let comparison {
+                        Text("vs " + comparison.reference + "   " + model.differenceText(comparison.difference, for: selected))
+                            .font(.callout).monospacedDigit().foregroundStyle(.secondary)
+                    } else if model.board.current.estimatesScale(for: model.unit) {
+                        Text("Estimated scale").font(.caption).foregroundStyle(.secondary)
+                    } else if model.board.journal.fixedID == selected.id {
+                        Text("Reference").font(.caption).foregroundStyle(.secondary)
+                    }
+                }
+                .lineLimit(1)
+                .minimumScaleFactor(0.86)
+                .frame(minWidth: 96, alignment: .leading)
+                .padding(.horizontal, 3)
+                .accessibilityElement(children: .combine)
+                Button { model.board.toggleReference(selected.id) } label: {
+                    symbol(model.board.journal.fixedID == selected.id ? "pin.fill" : "pin")
+                }
+                .accessibilityLabel(model.board.journal.fixedID == selected.id ? "Unpin Reference" : "Pin Reference")
+                .help("Use as reference (R)")
+                Button { model.copy(.value) } label: { symbol("doc.on.doc") }
+                    .accessibilityLabel("Copy Length")
+                    .help("Copy length (⌘C)")
+            } else {
+                Text("Drag or hold G for gaps").fontWeight(.medium)
+            }
+            Divider()
+            Menu(model.unit.rawValue) {
+                UnitPicker(model: model)
+                Divider()
+                Menu("Precision") { PrecisionMenu(model: model) }
+            }.menuStyle(.borderlessButton).fixedSize()
+                .help("Change units or precision")
+            Toggle(isOn: $model.snap) {
+                Label("Snap to edges and midpoints", systemImage: "scope")
+            }
+            .toggleStyle(ToolSwitch())
+            .help("Snap to edges and midpoints (S). Hold Option to measure freely.")
+            Toggle(isOn: $model.loupe) {
+                Label("Loupe", systemImage: "plus.magnifyingglass")
+            }
+            .toggleStyle(ToolSwitch())
+            .help("Show loupe (L)")
+            Button { model.barAtTop.toggle() } label: {
+                symbol(model.barAtTop ? "arrow.down.to.line" : "arrow.up.to.line")
+            }.accessibilityLabel("Move toolbar").help("Move toolbar (T)")
+            Button("Done") { model.finishScreenMeasurement() }
+                .buttonStyle(.borderedProminent).controlSize(.regular)
+                .help("Review all measurements (Return)")
+        }
+        .buttonStyle(.plain)
+        .imageScale(.large)
+        .frame(height: 34)
+        .padding(.horizontal, 17).padding(.vertical, 9)
+        .modifier(FloatingControls())
+    }
+
     private func symbol(_ name: String) -> some View {
         Image(systemName: name).frame(width: 28, height: 30).contentShape(Rectangle())
+    }
+}
+
+/// On a frozen display the meter follows the pointer in a fixed corner.
+/// Only the crosshair and the measurement itself need to cover the source.
+private struct ScreenMeter: View {
+    @Bindable var model: RulerModel
+
+    var body: some View {
+        VStack(spacing: 10) {
+            ScreenMeterValues(model: model)
+            HStack(spacing: 9) {
+                Button { model.capture.dismiss() } label: { Image(systemName: "xmark") }
+                    .accessibilityLabel("Return to previous app").help("Return to the previous app (Esc)")
+                Divider().frame(height: 16)
+                Menu(String(model.lensPower) + "×") {
+                    Picker("Magnification", selection: $model.lensPower) {
+                        ForEach([6, 12, 20, 32], id: \.self) { Text(String($0) + "×").tag($0) }
+                    }.pickerStyle(.inline)
+                    Divider()
+                    Toggle("Show Loupe", isOn: $model.loupe)
+                }
+                .menuStyle(.borderlessButton).fixedSize().help("Loupe magnification")
+                Toggle(isOn: $model.snap) { Label("Snap to edges and midpoints", systemImage: "scope") }
+                    .toggleStyle(ToolSwitch()).help("Snap (S). Hold Option to measure freely.")
+                ScreenLineActions(model: model)
+                Spacer(minLength: 0)
+                Button { model.barAtTop.toggle() } label: {
+                    Image(systemName: model.barAtTop ? "arrow.down.to.line" : "arrow.up.to.line")
+                }.accessibilityLabel("Move meter").help("Move meter (T)")
+                Button {
+                    if model.finishScreenMeasurement() { model.showMeter(false) }
+                } label: { Image(systemName: "arrow.up.left.and.arrow.down.right") }
+                .accessibilityLabel("Expand to compare").help("Expand to compare")
+                Button("Done") { model.finishScreenMeasurement() }
+                    .buttonStyle(.borderedProminent).help("Return to the meter (Return)")
+            }
+            .buttonStyle(.plain)
+            .imageScale(.large)
+            .frame(height: 30)
+        }
+        .padding(14)
+        .frame(width: 361)
+        .modifier(FloatingControls(panel: true))
+    }
+}
+
+private struct ScreenLineActions: View {
+    let model: RulerModel
+
+    var body: some View {
+        let line = model.board.selected
+        let pinned = line != nil && line?.id == model.board.journal.fixedID
+        Group {
+            Button { if let line { model.board.toggleReference(line.id) } } label: {
+                Image(systemName: pinned ? "pin.fill" : "pin")
+            }
+            .accessibilityLabel(pinned ? "Unpin reference" : "Pin reference")
+            .help(pinned ? "Unpin reference (R)" : "Use as reference (R)")
+            Button { model.copy(.value) } label: { Image(systemName: "doc.on.doc") }
+                .accessibilityLabel("Copy length").help("Copy length (⌘C)")
+        }
+        .disabled(line == nil || model.meterReading.isPreview)
+    }
+}
+
+private struct ScreenMeterValues: View {
+    let model: RulerModel
+
+    var body: some View {
+        let sample = model.meterReading
+        let raster = model.board.current.raster
+        let reading = sample.line
+        let hit = sample.hit ?? sample.point.map { SnapResult(point: $0) }
+        HStack(spacing: 15) {
+            if let hit {
+                PixelLoupe(raster: raster, hit: hit, power: model.lensPower)
+                    .frame(width: 116, height: 100)
+                    .accessibilityLabel("Magnified pixels")
+            } else {
+                Image(systemName: "viewfinder").font(.largeTitle).foregroundStyle(.secondary)
+                    .frame(width: 116, height: 100).background(.quaternary, in: .rect(cornerRadius: 8))
+            }
+            VStack(alignment: .leading, spacing: 5) {
+                HStack {
+                    Text(sample.activity).font(.headline)
+                    Spacer(minLength: 2)
+                    if let hit {
+                        Text(raster.hex(at: hit.point))
+                            .font(.system(.caption, design: .monospaced)).foregroundStyle(.secondary)
+                    }
+                }
+                HStack(alignment: .firstTextBaseline, spacing: 5) {
+                    Text(reading.map { model.lengthText($0, includeUnit: false) } ?? "—")
+                        .font(.system(size: 25, weight: .medium)).minimumScaleFactor(0.48)
+                    Menu(model.unit.rawValue) {
+                        UnitPicker(model: model)
+                        Divider()
+                        Menu("Precision") { PrecisionMenu(model: model) }
+                    }.menuStyle(.borderlessButton).fixedSize().help("Change units or precision")
+                }
+                .frame(height: 31)
+                if let reading {
+                    if let delta = sample.comparison {
+                        Text(reading.tag + "   " + model.differenceText(delta.difference, for: reading) + " vs " + delta.reference)
+                    } else if reading.id == model.board.journal.fixedID {
+                        Label("Reference " + reading.tag, systemImage: "pin.fill")
+                    } else {
+                        Text(reading.title == sample.activity ? "Line " + reading.tag : reading.title)
+                    }
+                } else { Text("Drag or hold G for gaps") }
+                if let point = sample.point {
+                    Text("X " + model.coordinate(point.x) + "   Y " + model.coordinate(point.y) + " px")
+                        .font(.callout).foregroundStyle(.secondary)
+                } else { Text("Move the pointer to inspect").font(.callout).foregroundStyle(.secondary) }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .monospacedDigit().lineLimit(1).minimumScaleFactor(0.77)
+        }
     }
 }
 
@@ -125,13 +251,15 @@ private struct ToolSwitch: ToggleStyle {
 /// Only the controls receive a material. The image and its loupe draw from
 /// the immutable raster, including when a toolbar moves across a measurement.
 private struct FloatingControls: ViewModifier {
+    var panel = false
     @ViewBuilder
     func body(content: Content) -> some View {
+        let shape = RoundedRectangle(cornerRadius: panel ? 22 : 26)
         if #available(macOS 26.0, *) {
-            content.glassEffect(.regular, in: .capsule)
+            content.glassEffect(.regular, in: shape)
         } else {
-            content.background(.regularMaterial, in: Capsule())
-                .overlay(Capsule().stroke(.separator, lineWidth: 0.5))
+            content.background(.regularMaterial, in: shape)
+                .overlay(shape.stroke(.separator, lineWidth: 0.5))
                 .shadow(color: .black.opacity(0.2), radius: 12, y: 2)
         }
     }

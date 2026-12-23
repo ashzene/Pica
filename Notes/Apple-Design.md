@@ -6,12 +6,14 @@
 
 | Apple 的做法 | Pica 可以怎样用 |
 | --- | --- |
-| [数码测色计](https://support.apple.com/zh-cn/guide/digital-color-meter/welcome/mac)把指针下的颜色和数值并排显示，允许锁定取样位置后再拷贝。 | [放大镜](../Pica/Canvas/Loupe.swift)紧邻端点，避开待测边缘。十字线、原图坐标和色值一起更新。选中端点后，移开指针也能核对读数。 |
+| [数码测色计](https://support.apple.com/zh-cn/guide/digital-color-meter/welcome/mac)把指针下的颜色和数值并排显示，允许锁定取样位置后再拷贝。 | [小窗](../Pica/Views/Meter.swift)左边是可操作的放大区，右边是长度、差值和原图坐标。从小窗开始测屏幕时，在定格图右侧显示跟随指针更新的[像素格](../Pica/Views/PixelLoupe.swift)。 |
 | [预览](https://support.apple.com/zh-cn/guide/preview/prvw9c94f0a4/mac)在 PDF 裁剪检查器中显示选区尺寸并允许切换单位。选中注解列表中的一项，文稿会显示对应注解。 | 从[测量列表](../Pica/Views/Inspector.swift)选中 B 时，画布定位到 B 所在的图和线。跨图比较时保留来源，让人看出基准 A 属于哪幅图。 |
 | [截屏](https://support.apple.com/zh-cn/guide/mac-help/mh26782/mac)用一排工具选择捕捉对象，把定时器等放进“选项”。 | 让延时留在捕捉菜单。[全屏工具条](../Pica/Views/ScreenRuler.swift)仅保留当下需要的读数和操作，突出“完成”，允许把工具条移开。 |
 
 ## 窗口和检查器
 
+- **先量，再展开比较。** 初次打开是小窗。用左侧滑块选择适合窗口或 2× 至 32×，直接在图上拖动端点。右边可以换线、选单位、调精度、固定基准。⌘2 展开看完整画面和多条线，⌘1 回到小窗。[两种视图共用一套测量数据](../Pica/App/MeterState.swift)，分别保留各自的位置和缩放。小窗默认置顶，可在 View 菜单关闭。
+- **放大与测量分开。** 小窗中的 4× 表示每个原图像素沿单轴占用 4 个显示背板像素。换屏会重新计算显示比例。图本身的点倍率决定 32 px 是否等于 16 pt。拖动手柄前后可以按 ⌘E 查看两端坐标。
 - **标题跟着内容走。** [Apple 工具栏指南](https://developer.apple.com/design/human-interface-guidelines/toolbars)建议用窗口内容命名，展示了“备忘录”窄窗时的自动收纳行为。[主窗口](../Pica/Views/Workbench.swift)用当前图名作标题，多集合时用副标题区分。吸附与放大镜成组，检查器开关靠右独立放置，低频操作允许系统收起。[WWDC25 的工具栏分组示范](https://developer.apple.com/videos/play/wwdc2025/323/?time=469)
 - **把空间留给图片。** [Keynote 的检查器](https://developer.apple.com/videos/play/wwdc2023/10161/)随所选对象更新，SwiftUI 支持收起和调整列宽。Pica 可保留原生检查器，顶部显示选中线和差值，中间滚动比较各线，底部微调端点。[访达的状态栏](https://developer.apple.com/design/human-interface-guidelines/windows#macOS)只展示少量上下文信息。Pica 底栏可显示图像尺寸、比例和缩放，切换集合与校准也应能从主菜单进入。
 

@@ -6,6 +6,7 @@ final class RulerCanvas: NSView {
     let backdrop: CanvasBackdrop
     let markings = CanvasMarkings()
     let fullScreen: Bool
+    let compact: Bool
     var board: Board { model.board }
     var picture: Picture { board.current }
     var viewport: Viewport? {
@@ -16,13 +17,24 @@ final class RulerCanvas: NSView {
             needsDisplay = true
         }
     }
-    var target: SnapResult?
+    var target: SnapResult? { didSet { updateMeter() } }
     var controlFrame = CGRect.zero
     private(set) var gapHeld = false
-    private(set) var gap: Gap?
+    private var keptGapID: Int?
+    private(set) var gap: Gap? {
+        didSet {
+            if oldValue?.line != gap?.line { keptGapID = nil }
+            updateMeter()
+        }
+    }
+    var previewGap: Gap? {
+        if let keptGapID, keptGapID == board.selected?.id { return nil }
+        return gap
+    }
     var draft: Segment? {
         didSet {
             if (draft == nil) != (oldValue == nil) { markings.needsDisplay = true }
+            updateMeter()
         }
     }
     var editing: (id: Int, end: Segment.End)? {
@@ -40,15 +52,23 @@ final class RulerCanvas: NSView {
     private var lastID: UUID?
     private var lastSelectionID: Int?
     private var fitMode = true
+    var isFitted: Bool { fitMode }
+    private var meterUpdateQueued = false
+    private var lastPower: CGFloat?
+    private var lastEnd: Segment.End?
+    private var lastMeterLine: Segment?
+    private var meterPinch: CGFloat = 0
     private var tracking: NSTrackingArea?
     private var lastDrag: CGPoint?
     private var zoomNotification: Task<Void, Never>?
 
-    var hasRulers: Bool { model.rulers && !fullScreen }
+    var hasRulers: Bool { model.rulers && !fullScreen && !compact }
     override var isFlipped: Bool { true }
     override var acceptsFirstResponder: Bool { true }
+    override func acceptsFirstMouse(for event: NSEvent?) -> Bool { compact }
 
-    init(model: RulerModel, backdrop: CanvasBackdrop, fullScreen: Bool) {
+    init(model: RulerModel, backdrop: CanvasBackdrop, fullScreen: Bool, compact: Bool = false) {
+        self.compact = compact
         self.model = model
         self.backdrop = backdrop
         self.fullScreen = fullScreen
@@ -57,7 +77,7 @@ final class RulerCanvas: NSView {
         registerForDraggedTypes([.fileURL, .png, .tiff])
         setAccessibilityElement(true)
         setAccessibilityRole(.group)
-        setAccessibilityLabel("Measurement canvas")
+        setAccessibilityLabel(compact ? "Magnified measurement" : "Measurement canvas")
         setAccessibilityHelp("Drag between edges or hold G for a gap. Use the arrow keys to adjust an endpoint by the selected step.")
     }
 
@@ -70,7 +90,7 @@ final class RulerCanvas: NSView {
         NotificationCenter.default.addObserver(self, selector: #selector(releaseKeys),
             name: NSWindow.didResignKeyNotification, object: window)
         window.acceptsMouseMovedEvents = true
-        if !fullScreen { model.mainWindow = window }
+        if !fullScreen { model.mainWindow = window; model.workCanvas = self }
         window.makeFirstResponder(self)
         updateLayout()
     }
@@ -97,7 +117,7 @@ final class RulerCanvas: NSView {
     }
 
     var usableRect: CGRect {
-        if fullScreen { return bounds }
+        if fullScreen || compact { return bounds }
         let ruler: CGFloat = hasRulers ? 21 : 0
         let padding: CGFloat = 18
         return CGRect(x: ruler + padding, y: ruler + padding,
@@ -116,13 +136,32 @@ final class RulerCanvas: NSView {
             lastID = picture.id
             fitMode = true
             viewport = nil
+            lastPower = nil
+            if !fullScreen && !compact, let position = model.meter.canvasPosition {
+                model.meter.canvasPosition = nil
+                if position.source == picture.id {
+                    fitMode = false
+                    viewport = position.viewport
+                }
+            }
         }
         backdrop.raster = picture.raster
         markings.needsDisplay = true
         updateLayout()
-        if lastSelectionID != board.journal.selectedID {
+        if lastSelectionID != board.journal.selectedID || (compact && lastEnd != board.activeEnd) {
             lastSelectionID = board.journal.selectedID
-            revealSelection()
+            lastEnd = board.activeEnd
+            if compact {
+                // Never move the image under an endpoint while it is being dragged.
+                if startedAt == nil { focusMeter() }
+            } else { revealSelection() }
+        }
+        if compact && lastMeterLine != board.selected?.line {
+            lastMeterLine = board.selected?.line
+            if startedAt == nil, let line = lastMeterLine, let v = viewport,
+               !bounds.insetBy(dx: 6, dy: 6).contains(v.view(line[board.activeEnd])) {
+                focusMeter()
+            }
         }
         if let editing, board.journal.reading(editing.id) == nil { cancelDraft() }
         if keyboardTarget && anchor == nil {
@@ -139,6 +178,13 @@ final class RulerCanvas: NSView {
     func updateLayout() {
         guard bounds.width > 1, bounds.height > 1 else { return }
         let area = usableRect
+        if compact {
+            let power = model.meter.power / (window?.backingScaleFactor ?? 2)
+            if viewport == nil || viewport?.bounds != area || lastPower != power {
+                focusMeter()
+            }
+            return
+        }
         if var v = viewport, !fitMode {
             if v.bounds != area {
                 let delta = CGPoint(x: area.midX - v.bounds.midX, y: area.midY - v.bounds.midY)
@@ -153,8 +199,48 @@ final class RulerCanvas: NSView {
         publishZoom()
     }
 
+    override func viewDidChangeBackingProperties() {
+        super.viewDidChangeBackingProperties()
+        if compact { updateLayout() }
+    }
+
+    /// A power of 4 means four backing pixels per source pixel. For short
+    /// lines center the whole span. For long ones follow the chosen endpoint.
+    func focusMeter() {
+        guard compact, bounds.width > 1, bounds.height > 1 else { return }
+        let backing = window?.backingScaleFactor ?? 2
+        let scale = model.meter.power / backing
+        lastPower = scale
+        guard scale > 0, let line = board.selected?.line else {
+            viewport = Viewport.fitted(picture.raster.size, inside: bounds, displayScale: backing)
+            fitMode = true
+            return
+        }
+        fitMode = false
+        viewport = Viewport.magnified(picture.raster.size, inside: bounds, displayScale: backing,
+                                      power: model.meter.power, line: line, active: board.activeEnd)
+    }
+
+    /// Live values only invalidate the readout. Coalesce the target, draft
+    /// and gap changes from one input event and ignore detached canvases.
+    private func updateMeter() {
+        guard (compact || fullScreen), !meterUpdateQueued else { return }
+        meterUpdateQueued = true
+        Task { @MainActor [weak self] in
+            guard let self else { return }
+            self.meterUpdateQueued = false
+            guard self.model.canvas === self, self.lastID == self.board.currentID else { return }
+            let tracking = MeterState.Tracking(source: self.picture.id, hit: self.target,
+                draft: self.previewGap?.line ?? self.draft, editing: self.editing?.id,
+                gap: self.gapHeld && self.keptGapID == nil,
+                inspectedEnd: self.keyboardTarget && self.anchor == nil ? self.board.activeEnd : nil)
+            let next = tracking.hit == nil && tracking.draft == nil ? nil : tracking
+            if self.model.meter.tracking != next { self.model.meter.tracking = next }
+        }
+    }
+
     private func publishZoom() {
-        guard let v = viewport, !fullScreen else { return }
+        guard let v = viewport, !fullScreen, !compact else { return }
         let label = fitMode ? "Fit" : Readout.number(100 * v.scale * picture.calibration.pixelsPerPoint, digits: 1) + "%"
         guard label != model.zoomLabel || model.scaleToFit != fitMode else { return }
         zoomNotification?.cancel()
@@ -166,12 +252,26 @@ final class RulerCanvas: NSView {
     }
 
     func fit() {
+        if compact {
+            model.meter.power = 0
+            focusMeter()
+            hideCursorInfo()
+            return
+        }
         fitMode = true
         updateLayout()
         hideCursorInfo()
     }
 
     func zoom(factor: CGFloat, at location: CGPoint? = nil) {
+        if compact {
+            guard factor != 1 else { return }
+            let stops = MeterState.powers
+            let next = factor > 1 ? stops.first { $0 > model.meter.power } : stops.last { $0 < model.meter.power }
+            if let next { model.meter.power = next }
+            focusMeter()
+            return
+        }
         guard let viewport else { return }
         zoom(to: viewport.scale * factor, at: location)
     }
@@ -191,6 +291,7 @@ final class RulerCanvas: NSView {
     /// Follow a newly selected measurement without disturbing a useful close-up.
     /// In particular, never move the frozen display, a visible line or a nudge.
     func revealSelection() {
+        if compact { focusMeter(); return }
         guard !fullScreen, !fitMode, lastID == picture.id, let line = board.selected?.line,
               var view = viewport else { return }
         let visible = view.bounds.insetBy(dx: -0.5, dy: -0.5)
@@ -206,6 +307,11 @@ final class RulerCanvas: NSView {
     }
 
     func zoomToSelection() {
+        if compact {
+            if model.meter.power == 0 { model.meter.power = 4 }
+            focusMeter()
+            return
+        }
         guard let selected = board.selected, var v = viewport, !fullScreen else { return }
         let line = selected.line
         let center = CGPoint(x: v.bounds.midX, y: v.bounds.midY)
@@ -220,6 +326,15 @@ final class RulerCanvas: NSView {
     }
 
     override func magnify(with event: NSEvent) {
+        if compact {
+            if event.phase == .began { meterPinch = 0 }
+            meterPinch += event.magnification
+            if abs(meterPinch) >= 0.14 {
+                zoom(factor: meterPinch > 0 ? 1.25 : 0.8)
+                meterPinch = 0
+            }
+            return
+        }
         zoom(factor: 1 + event.magnification, at: convert(event.locationInWindow, from: nil))
     }
 
@@ -453,6 +568,9 @@ final class RulerCanvas: NSView {
     func keepGap() {
         guard gapHeld, let gap else { return }
         saveLine(gap.line)
+        keptGapID = board.selected?.id
+        updateMeter()
+        needsDisplay = true
     }
 
     func beginAtMidpoint() {

@@ -16,6 +16,7 @@ struct Notice: Identifiable {
 @Observable
 @MainActor
 final class RulerModel {
+    let meter = MeterState()
     var practice = SpacingStudy.make()
     private(set) var sets: [Board] = []
     var personal: Board? { sets.last }
@@ -93,7 +94,7 @@ final class RulerModel {
         if globalShortcut && !Self.isTesting {
             shortcut = ScreenShortcut { [weak self] in
                 guard let self else { return }
-                if self.inOverlay { self.capture.finish() }
+                if self.inOverlay { self.finishScreenMeasurement() }
                 else if self.ready { self.capture.begin() }
             }
             shortcutRegistered = shortcut != nil
@@ -111,6 +112,7 @@ final class RulerModel {
             }
             if let radius = settings["radius"] as? Double, (2...12).contains(radius) { snapRadius = radius }
             globalShortcut = settings["hotKey"] as? Bool ?? true
+            meter.onTop = settings["meterOnTop"] as? Bool ?? true
             straighten = settings["straighten"] as? Bool ?? true
             rulers = settings["rulers"] as? Bool ?? true
             showLabels = settings["labels"] as? Bool ?? true
@@ -119,12 +121,13 @@ final class RulerModel {
         }
     }
 
-    private func savePreferences() {
+    func savePreferences() {
         guard started, !Self.isTesting else { return }
         UserDefaults.standard.set([
             "power": lensPower, "precision": precision, "radius": Double(snapRadius),
             "trailingZeros": trailingZeros, "arrowStep": arrowStep.rawValue,
-            "hotKey": globalShortcut, "straighten": straighten, "rulers": rulers,
+            "hotKey": globalShortcut, "meterOnTop": meter.onTop,
+            "straighten": straighten, "rulers": rulers,
             "labels": showLabels, "snap": snap, "lens": loupe
         ], forKey: "RulerPreferences")
     }
@@ -142,11 +145,24 @@ final class RulerModel {
         return Double(detailed) == Double(value) ? detailed : "≈" + detailed
     }
 
-    func caption(_ value: CGFloat?, estimated: Bool? = nil) -> String {
-        guard value != nil else { return display(nil) }
+    func caption(_ value: CGFloat?, estimated: Bool? = nil, signed: Bool = false, includeUnit: Bool = true) -> String {
+        guard let value else { return "—" }
         let needsScale = estimated ?? board.current.estimatesScale(for: unit)
-        let marker = needsScale || Readout.isRounded(value, digits: precision) ? "≈ " : ""
-        return marker + display(value)
+        let approximate = needsScale || Readout.isRounded(value, digits: precision)
+        let marker = approximate ? (includeUnit ? "≈ " : "≈") : ""
+        return marker + (includeUnit ? display(value, signed: signed) : number(value, signed: signed))
+    }
+
+    /// A length uses only its own source. A difference may also depend on an
+    /// unverified reference on a different image, or on a target's unit.
+    func lengthText(_ line: Reading, includeUnit: Bool = true) -> String {
+        let estimate = board.picture(line.source)?.estimatesScale(for: unit) == true
+        return caption(board.length(line, in: unit), estimated: estimate, includeUnit: includeUnit)
+    }
+
+    func differenceText(_ value: CGFloat, for line: Reading, includeUnit: Bool = true) -> String {
+        let estimate = board.scaleToVerify(for: line, in: unit) != nil
+        return caption(value, estimated: estimate, signed: true, includeUnit: includeUnit)
     }
 
     func display(_ value: CGFloat?, in alternate: RulerUnit? = nil, signed: Bool = false) -> String {
@@ -227,7 +243,8 @@ final class RulerModel {
         }
         inspector = true
         if unit != .pixel && unit != .point { unit = .point }
-        canvas?.fit()
+        if let canvas, canvas.compact { canvas.focusMeter() }
+        else { canvas?.fit() }
     }
 
     func showMain() {

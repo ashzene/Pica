@@ -115,6 +115,7 @@ extension RulerModel {
             let added = pictures.filter { accept($0) }
             if added.count > 1, let first = added.first { personal?.show(first.id) }
             for (set, title) in documents { restore(set, title: title) }
+            if !documents.isEmpty || !added.isEmpty { showMeter(false) }
             if !documents.isEmpty {
                 showMain()
                 let count = board.journal.readings.count

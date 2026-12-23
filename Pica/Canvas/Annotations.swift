@@ -134,6 +134,12 @@ struct Annotations {
         let dx = rect.width / 16 / viewport.scale
         let dy = rect.height / 7 / viewport.scale
         return raster.withPixels { plane in
+            // A soft lighting gradient is a better label background than a
+            // single glyph or control edge surrounded by uniform pixels.
+            func cost(_ a: Int, _ b: Int) -> Int {
+                let contrast = plane.contrast(a, b)
+                return max(0, min(160, contrast) - 18)
+            }
             var total = 0
             var previous = [Int](repeating: -1, count: 17)
             for row in 0...7 {
@@ -144,8 +150,8 @@ struct Annotations {
                     let x = Int(floor(origin.x + CGFloat(column) * dx))
                     guard (0..<plane.width).contains(x) else { continue }
                     let index = (y * plane.width + x) * 4
-                    if left >= 0 { total += min(110, plane.contrast(left, index)) }
-                    if previous[column] >= 0 { total += min(110, plane.contrast(previous[column], index)) }
+                    if left >= 0 { total += cost(left, index) }
+                    if previous[column] >= 0 { total += cost(previous[column], index) }
                     previous[column] = index
                     left = index
                 }
@@ -162,7 +168,9 @@ extension RulerCanvas {
 
     func drawMarks(in v: Viewport) -> [CGRect] {
         let safe = visibleArea
-        if v.scale >= 9 { drawCellGrid(v, in: safe) }
+        if v.scale >= 9 || (compact && v.scale * (window?.backingScaleFactor ?? 2) >= 4) {
+            drawCellGrid(v, in: safe)
+        }
         let visible = board.visible
         var pen = Annotations(viewport: v, bounds: safe, raster: visible.count <= 100 ? picture.raster : nil)
         if !controlFrame.isEmpty { pen.occupied.append(controlFrame.insetBy(dx: -6, dy: -6)) }
@@ -170,7 +178,7 @@ extension RulerCanvas {
         if let selection, selection.id != editing?.id {
             let isFixed = board.journal.fixedID == selection.id
             pen.line(selection.line, tag: selection.tag + (isFixed ? " · Ref" : ""),
-                     caption: model.showLabels ? model.caption(board.length(selection, in: model.unit)) : nil,
+                     caption: model.showLabels && !compact ? model.caption(board.length(selection, in: model.unit)) : nil,
                      color: isFixed ? Ink.orange : Ink.blue, active: draft == nil ? board.activeEnd : nil)
         }
         for line in visible.reversed() where line.id != selection?.id && line.id != editing?.id {
@@ -178,10 +186,10 @@ extension RulerCanvas {
             let hovered = board.highlightedID == line.id
             let color = isBase ? Ink.orange : (hovered ? Ink.blue : Ink.graphite)
             pen.line(line.line, tag: line.tag + (isBase ? " · Ref" : ""),
-                     caption: model.showLabels ? model.caption(board.length(line, in: model.unit)) : nil,
+                     caption: model.showLabels && !compact ? model.caption(board.length(line, in: model.unit)) : nil,
                      color: color, handles: false)
         }
-        if model.isPractice && model.showingTips && !gapHeld && draft == nil && board.journal.readings.count == 1 {
+        if !compact && model.isPractice && model.showingTips && !gapHeld && draft == nil && board.journal.readings.count == 1 {
             let pair = model.studyPair
             if pair.0 != nil && pair.1 == nil {
                 pen.line(SpacingStudy.measure(1, on: picture.raster), tag: "",
@@ -204,20 +212,18 @@ extension RulerCanvas {
         NSGraphicsContext.saveGraphicsState()
         defer { NSGraphicsContext.restoreGraphicsState() }
         NSBezierPath(rect: safe).addClip()
-        if let draft = gap?.line ?? draft, draft.length > 0 {
+        if let draft = previewGap?.line ?? draft, draft.length > 0 {
             let id = editing?.id ?? board.journal.nextID
-            let value = picture.calibration.convert(draft.length, to: model.unit)
-            var caption = model.caption(value)
-            let reference = editing.map { board.journal.reference(for: $0.id) } ?? board.journal.referenceForNext
-            let targetValue = board.journal.target?.value(for: draft, in: model.unit, scale: picture.calibration)
-            if let value, let base = targetValue ?? reference.flatMap({ board.length($0, in: model.unit) }) {
-                caption += "   Δ " + model.number(Readout.delta(value, base), signed: true)
+            let line = Reading(id: id, source: picture.id, line: draft)
+            var caption = model.lengthText(line)
+            if let delta = board.comparison(line, in: model.unit) {
+                caption += "   Δ " + model.differenceText(delta.difference, for: line, includeUnit: false)
             }
             if let gap {
                 let direction = gap.horizontal ? "Horizontal gap" : "Vertical gap"
-                pen.line(draft, tag: "", caption: direction + "   " + caption, color: Ink.orange, hint: true)
+                pen.line(draft, tag: "", caption: compact ? nil : direction + "   " + caption, color: Ink.orange, hint: true)
             } else {
-                pen.line(draft, tag: Readout.tag(id), caption: caption, color: Ink.blue, active: editing?.end ?? .end)
+                pen.line(draft, tag: Readout.tag(id), caption: compact ? nil : caption, color: Ink.blue, active: editing?.end ?? .end)
             }
         }
         if let target, !spaceDown {
@@ -228,7 +234,8 @@ extension RulerCanvas {
                 } else {
                     drawReticle(at: at, hit: target)
                 }
-                if model.loupe { drawLoupe(v, hit: target, avoiding: pen.occupied, in: safe) }
+                if compact { return }
+                if model.loupe && !(fullScreen && model.meter.compact) { drawLoupe(v, hit: target, avoiding: pen.occupied, in: safe) }
                 else if target.midpoint != nil || (gapHeld && gap == nil) {
                     let text = target.midpoint == nil ? "No edge pair" : "Midpoint"
                     let label = Ink.text(text, font: .systemFont(ofSize: 11, weight: .medium), color: .white)
@@ -295,8 +302,8 @@ extension RulerCanvas {
             grid.move(to: CGPoint(x: part.minX, y: at))
             grid.line(to: CGPoint(x: part.maxX, y: at))
         }
-        NSColor.gray.withAlphaComponent(0.43).setStroke()
-        grid.lineWidth = 0.5
+        NSColor.gray.withAlphaComponent(compact && v.scale < 3 ? 0.24 : 0.43).setStroke()
+        grid.lineWidth = 1 / (window?.backingScaleFactor ?? 2)
         grid.stroke()
     }
 

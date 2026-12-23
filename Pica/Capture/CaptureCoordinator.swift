@@ -229,7 +229,10 @@ final class CaptureCoordinator: NSObject, SCContentSharingPickerObserver {
         if let screen {
             takenID = picture.id
             presentOverlay(on: screen)
-        } else { model.showMain() }
+        } else {
+            model.showMeter(false)
+            model.showMain()
+        }
     }
 
     func expandCurrent() {
@@ -241,6 +244,7 @@ final class CaptureCoordinator: NSObject, SCContentSharingPickerObserver {
     func presentOverlay(on screen: NSScreen) {
         guard panel == nil else { return }
         model.barAtTop = false
+        model.meter.tracking = nil
         model.inOverlay = true
         observedScreenID = screen.screenID
         observedFrame = screen.frame
@@ -291,6 +295,7 @@ final class CaptureCoordinator: NSObject, SCContentSharingPickerObserver {
         panel?.contentView = nil
         panel?.close()
         panel = nil
+        model.meter.tracking = nil
         model.inOverlay = false
         model.fullCanvas = nil
         takenID = nil

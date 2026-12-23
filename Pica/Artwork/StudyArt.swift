@@ -12,33 +12,97 @@ enum StudyArt {
         CGGradient(colorsSpace: CGColorSpace(name: CGColorSpace.sRGB), colors: colors as CFArray, locations: nil)!
     }
 
+    /// A miniature landscape drawn directly into the exercise image. The
+    /// same deterministic image is available offline and in either appearance.
     static func background(in ctx: CGContext, size: CGSize) {
-        ctx.drawLinearGradient(gradient([rgb(0x9DBAED), rgb(0x679BE2), rgb(0x7ABDE9)]), start: .zero,
-                               end: CGPoint(x: size.width, y: size.height), options: [.drawsAfterEndLocation])
-        func light(_ x: CGFloat, _ y: CGFloat, _ radius: CGFloat, _ hex: Int) {
-            let point = CGPoint(x: x, y: y)
-            ctx.drawRadialGradient(gradient([rgb(hex), rgb(hex, alpha: 0)]), startCenter: point, startRadius: 0,
-                                   endCenter: point, endRadius: radius, options: [])
+        ctx.saveGState()
+        defer { ctx.restoreGState() }
+        ctx.scaleBy(x: size.width / 620, y: size.height / 380)
+        func wash(_ colors: [Int], from: CGFloat, to: CGFloat) {
+            ctx.drawLinearGradient(gradient(colors.map { rgb($0) }), start: CGPoint(x: 0, y: from),
+                                   end: CGPoint(x: 0, y: to), options: [.drawsAfterEndLocation])
         }
-        light(70, 24, 376, 0xDAF3FF)
-        light(600, -18, 365, 0xAAA7FF)
-        light(560, 367, 247, 0x5F86E8)
-        light(43, 337, 287, 0x6999F3)
-        func ridge(_ start: CGFloat, _ controls: [CGPoint], _ color: Int, _ tint: Int) {
+        func ridge(_ start: CGFloat, _ nodes: [(CGFloat, CGFloat, CGFloat, CGFloat, CGFloat, CGFloat)],
+                   colors: [Int], from: CGFloat, to: CGFloat) {
             ctx.saveGState()
             ctx.move(to: CGPoint(x: 0, y: start))
-            ctx.addCurve(to: controls[2], control1: controls[0], control2: controls[1])
-            ctx.addLine(to: CGPoint(x: size.width, y: size.height))
-            ctx.addLine(to: CGPoint(x: 0, y: size.height))
+            for (x1, y1, x2, y2, x, y) in nodes {
+                ctx.addCurve(to: CGPoint(x: x, y: y), control1: CGPoint(x: x1, y: y1), control2: CGPoint(x: x2, y: y2))
+            }
+            ctx.addLine(to: CGPoint(x: 620, y: 380))
+            ctx.addLine(to: CGPoint(x: 0, y: 380))
             ctx.closePath()
             ctx.clip()
-            ctx.drawLinearGradient(gradient([rgb(color, alpha: 0.78), rgb(tint, alpha: 0.12)]),
-                                   start: CGPoint(x: 255,y: 155), end: CGPoint(x: 300,y: 362),
-                                   options: [.drawsBeforeStartLocation, .drawsAfterEndLocation])
+            wash(colors, from: from, to: to)
             ctx.restoreGState()
         }
-        ridge(260, [CGPoint(x: 285, y: 377), CGPoint(x: 332, y: 51), CGPoint(x: 620, y: 53)], 0xA4E9FF, 0x3070C7)
-        ridge(330, [CGPoint(x: 251, y: 396), CGPoint(x: 379, y: 148), CGPoint(x: 620, y: 114)], 0x5A9AFB, 0x2345BD)
+        wash([0x8AA3B0, 0xF1CDB2, 0xFFE6B6], from: 0, to: 150)
+        let sun = CGPoint(x: 548, y: 92)
+        ctx.drawRadialGradient(gradient([rgb(0xFFF4CC), rgb(0xFFD298, alpha: 0.56), rgb(0xFFCBB0, alpha: 0)]),
+                               startCenter: sun, startRadius: 0, endCenter: sun, endRadius: 183, options: [])
+        ctx.setFillColor(rgb(0xFFF9DE))
+        ctx.fillEllipse(in: CGRect(x: sun.x - 19, y: sun.y - 19, width: 38, height: 38))
+        ridge(85, [(37, 78, 55, 110, 89, 100), (121, 90, 128, 77, 211, 119),
+                   (360, 181, 436, 106, 504, 141), (545, 162, 603, 101, 620, 109)],
+              colors: [0xAB8F97, 0xF5B892, 0xFFD7A2], from: 70, to: 166)
+        ridge(95, [(36, 98, 76, 133, 118, 142), (165, 154, 227, 100, 390, 141),
+                   (489, 162, 481, 136, 524, 155), (558, 167, 588, 128, 620, 129)],
+              colors: [0x856F83, 0xBB938F, 0xE9BF9C], from: 92, to: 194)
+
+        // A narrow band of sunlight breaks into small reflections on the lake.
+        wash([0xF6CCAB, 0x7DA8A7, 0x355F68], from: 163, to: 340)
+        for i in 0..<117 {
+            let depth = CGFloat(i) / 117
+            let x = sun.x + sin(CGFloat(i * 48)) * (10 + depth * 17)
+            let width = (4 + 17 * depth) * (1 + cos(CGFloat(i * 15)))
+            ctx.setFillColor(rgb(0xFFF2C3, alpha: 0.64 - 0.54 * depth))
+            ctx.fillEllipse(in: CGRect(x: x - width / 2, y: 164 + depth * 127, width: width, height: 0.9))
+        }
+        ridge(117, [(60, 147, 73, 133, 129, 158), (265, 223, 400, 151, 477, 163),
+                    (498, 163, 519, 177, 533, 179), (495, 183, 416, 188, 396, 202),
+                    (459, 207, 530, 215, 620, 207)],
+              colors: [0x686E78, 0xA99A91, 0xB6B8A5], from: 116, to: 183)
+        ridge(138, [(79, 157, 32, 190, 138, 195), (294, 210, 357, 209, 489, 219),
+                    (511, 226, 549, 225, 556, 218), (568, 206, 602, 201, 620, 192)],
+              colors: [0x565F6D, 0x697D7C, 0x95A99A], from: 136, to: 255)
+        ridge(188, [(32, 188, 77, 235, 134, 239), (290, 253, 395, 292, 538, 252),
+                    (562, 244, 599, 233, 620, 232)],
+              colors: [0x3A575A, 0x568180, 0xACBF9F], from: 186, to: 334)
+        ridge(245, [(70, 252, 68, 308, 196, 319), (330, 337, 478, 349, 620, 262)],
+              colors: [0x244448, 0x395D56, 0x75896E], from: 245, to: 372)
+
+        func fir(x: CGFloat, base: CGFloat, height: CGFloat, color: Int) {
+            ctx.saveGState()
+            ctx.translateBy(x: x, y: base - height)
+            ctx.scaleBy(x: height, y: height)
+            ctx.setFillColor(rgb(color))
+            ctx.fill(CGRect(x: -0.009, y: 0.12, width: 0.018, height: 0.88))
+            for side: CGFloat in [-1, 1] {
+                for i in 1...19 {
+                    let y = CGFloat(i) * 0.044
+                    let width = (0.011 + 0.13 * y) * (0.94 + 0.18 * sin(CGFloat(i * 11) + x)) * side
+                    ctx.move(to: CGPoint(x: 0, y: y - 0.056))
+                    ctx.addLine(to: CGPoint(x: width, y: y + 0.068))
+                    ctx.addLine(to: CGPoint(x: 0, y: y + 0.031))
+                    ctx.closePath()
+                    ctx.fillPath()
+                }
+            }
+            ctx.restoreGState()
+        }
+        for x in stride(from: 0, through: 620, by: 4) {
+            let pos = CGFloat(x)
+            let root = 299 + 56 * sin(pos * .pi / 620) - 8 * cos(pos * .pi / 68)
+            fir(x: pos, base: root + 5, height: 19 + 9 * sin(46 * pos + 2), color: 0x264647)
+        }
+        ridge(283, [(76, 298, 125, 341, 266, 349), (375, 355, 548, 320, 620, 288)],
+              colors: [0x264647, 0x1E3A3B], from: 278, to: 380)
+        for x in stride(from: 0, through: 620, by: 7) {
+            let pos = CGFloat(x)
+            let edge = pow(abs(pos - 310) / 310, 3)
+            let height = 46 + 14 * sin(pos * 11) + (78 + 31 * cos(pos)) * edge
+            fir(x: pos, base: 397, height: height, color: 0x152E32)
+        }
     }
 
     static func cover(_ index: Int, in ctx: CGContext, frame: CGRect) {

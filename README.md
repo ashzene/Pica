@@ -8,9 +8,11 @@ A Mac ruler for checking the spaces between things you can see. Freeze an image,
 
 Open `Pica.xcodeproj` in Xcode 27 or later, select **Pica** and **My Mac**, and press **⌘R**. The app targets macOS 15 or later. It uses local signing and system frameworks, with no external packages. The sample needs no sign-in, internet connection, screen permission or personal images.
 
+Pica opens as a small floating meter. Adjust magnification below the image, select **Start** or **End** and use the arrow keys for small changes. Click the unit beside the number to change precision or scale. Choose **Expand** (⌘2) for the full image and list of measurements. **Meter** (⌘1) brings back the small window with the same selection and reference. Turn off **View → Keep Meter on Top** if you prefer an ordinary window.
+
 ## A three-minute study
 
-1. **Find the extra pixel.** Line A runs from the left edge of the white album list to the start of the first divider. For B, drag between the orange marks on the lower divider. You can also hold **G** over the blank space between the marks and click, or choose **Show Me** to run the edge detector.
+1. **Find the extra pixel.** The meter shows line A, from the left edge of the white album list to the first divider. Click **Compare Insets** to measure the lower divider, then **Expand** to see both lines. To measure B yourself, expand before clicking Compare Insets and drag between the orange marks. You can also hold **G** over the blank space between the marks and click, or choose **Show Me** to run the edge detector.
 2. **Check the result.** The two insets are 16 pt and 16.5 pt. Press **U** once to see 32 px and 33 px. The difference is 1 px, or 3.125% of A. Pin B in the inspector. A now reads −1 px against B. Unpin it to return to comparisons with the previous line.
 3. **Inspect a boundary.** Select B and press **Z**. Press **Tab** to change endpoints. With the default step, an arrow key moves the selected endpoint by one original pixel. Try **⌘Z**, then **F** to fit the image. **⌘E** shows both pixel grids and the length calculation.
 4. **Find a midpoint.** In the open space to the right of the album titles, move halfway between the dividers. An orange diamond marks the midpoint between their centers. Hold **G** in the same area to see the empty distance between their inner edges. Release the key to discard the preview.
@@ -21,9 +23,9 @@ Open `Pica.xcodeproj` in Xcode 27 or later, select **Pica** and **My Mac**, and 
 
 | Task | Action |
 | --- | --- |
-| Measure a screenshot | Open with ⌘O, drag files onto the canvas or paste with ⌘V. Switch images with ⌘[ and ⌘]. |
+| Measure a screenshot | Open with ⌘O, drag files onto the window or paste with ⌘V. Imported images and reopened sets appear in the expanded workspace. Switch images with ⌘[ and ⌘]. |
 | Measure another app | Choose **Choose Window or Display** from the capture menu, or allow quick capture and press ⌃⌥M with the pointer on the desired display. ⇧⌘M works inside Pica. A 3 or 5 second delay can help with menus. |
-| See the full image | ⇧⌘F expands the current image. T moves the floating controls, Return goes back to the inspector and Esc cancels a gesture or leaves the overlay. |
+| See the full image | ⇧⌘F shows the current image full screen. From the meter, a corner magnifier follows your pointer on the frozen image. T moves the floating controls. Return finishes a line or goes back to your window. Esc cancels a gesture or leaves the overlay. |
 | Place a line | Drag or click both ends. Shift locks an axis. Option bypasses snapping. Hold Command to start on an existing handle. Hold G for a gap, adding Shift for the other axis. Click or press Return to keep a preview. |
 | Adjust the result | Drag a handle or use ⌘E. ⌘N enters a new line by coordinates. M starts at the selected line’s midpoint. S, L and H toggle snapping, the loupe and labels. Space-drag pans a zoomed image. |
 | Compare a group | New lines compare with their predecessors across images. Pin a row or press R for a shared reference. ⇧⌘T sets a target, optionally one per axis. Paired targets skip diagonals. With three or more lines and a target or pinned reference, click the largest difference to find its line. |
@@ -53,6 +55,7 @@ With the Pica scheme, press **⌘U** to run the tests. The window capture test u
 
 | Question | Start here |
 | --- | --- |
+| How does the meter stay in sync with the canvas? | [Meter state](Pica/App/MeterState.swift), [compact view](Pica/Views/Meter.swift) and [tests](PicaTests/MeterTests.swift) |
 | Why does the lower divider measure 16.5 pt? | [Study](Pica/Artwork/SpacingStudy.swift) and [unit conversions](Pica/Core/Measurement.swift) |
 | What makes the pointer snap? | [Edges](Pica/Core/Snap.swift), [midpoints](Pica/Core/Midpoint.swift) and [gaps](Pica/Core/Gap.swift) |
 | How are lines compared across screenshots? | [Journal](Pica/Core/Journal.swift) and [board](Pica/Core/Board.swift) |

@@ -38,7 +38,7 @@ extension RulerModel {
         let line = reading.line
         let cal = source.calibration
         func point(_ p: CGPoint) -> String { "(" + Input.exact(p.x) + ", " + Input.exact(p.y) + ")" }
-        var result = reading.tag + " · " + reading.title + " — " + display(board.length(reading, in: unit))
+        var result = reading.tag + " · " + reading.title + " — " + lengthText(reading)
         result += "\n" + source.name + " · " + source.sizeLabel + " · " + source.densityLabel
         if source.needsScaleCheck { result += " (unverified)" }
         if unit.isWeb { result += "\nWeb · " + cal.webScaleLabel + " · " + Readout.number(cal.rootFont) + " CSS px/rem" }
@@ -47,7 +47,7 @@ extension RulerModel {
         result += "\nΔx " + display(cal.convert(line.dx, to: unit))
         result += " · Δy " + display(cal.convert(line.dy, to: unit)) + " · " + number(line.angle) + "°"
         if let delta = board.comparison(reading, in: unit) {
-            result += "\nvs " + delta.reference + "   " + display(delta.difference, signed: true)
+            result += "\nvs " + delta.reference + "   " + differenceText(delta.difference, for: reading)
             if let percentage = delta.percentage { result += " (" + number(percentage, signed: true) + "%)" }
             if let source = board.scaleToVerify(for: reading, in: unit) {
                 result += " · Estimated scale for " + source.tag

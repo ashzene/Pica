@@ -10,8 +10,8 @@ struct PicaApp: App {
             Workbench(model: model)
                 .onAppear { saveLifecycle.model = model }
         }
-        .windowResizability(.contentMinSize)
-        .defaultSize(width: 1080, height: 666)
+        .windowResizability(.contentSize)
+        .defaultSize(width: MeterState.width, height: MeterState.height)
         .windowToolbarStyle(.unified)
         .commands { PicaCommands(model: model) }
 
@@ -30,7 +30,7 @@ struct MenuBarControls: View {
 
     var body: some View {
         if model.inOverlay {
-            Button("Done") { model.capture.finish() }
+            Button("Done") { model.finishScreenMeasurement() }
         } else {
             Button(model.shortcutRegistered ? "Measure Screen     ⌃⌥M" : "Measure Screen") { model.capture.begin() }
                 .disabled(!model.ready)
@@ -117,7 +117,15 @@ struct PicaCommands: Commands {
                 .keyboardShortcut("f", modifiers: [.command, .shift]).disabled(!model.ready)
         }
         CommandGroup(after: .toolbar) {
-            Button(model.inspector ? "Hide Inspector" : "Show Inspector") { model.inspector.toggle() }
+            Button("Compact Meter") { model.showMeter(true) }
+                .keyboardShortcut("1").disabled(!model.ready || model.meter.compact)
+            Button("Expand to Compare") { model.showMeter(false) }
+                .keyboardShortcut("2").disabled(!model.ready || !model.meter.compact)
+            Toggle("Keep Meter on Top", isOn: Binding(get: { model.meter.onTop }, set: { model.meter.onTop = $0 }))
+            Divider()
+            Button(model.inspector && !model.meter.compact ? "Hide Inspector" : "Show Inspector") {
+                if model.meter.compact { model.showMeter(false) } else { model.inspector.toggle() }
+            }
                 .keyboardShortcut("i", modifiers: [.option, .command])
             Menu("Measurement Sets") {
                 Button { model.showStudy() } label: {

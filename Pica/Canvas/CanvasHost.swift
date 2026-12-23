@@ -5,9 +5,10 @@ struct CanvasHost: NSViewRepresentable {
     let model: RulerModel
     var fullScreen = false
     var controlFrame = CGRect.zero
+    var compact = false
 
     func makeNSView(context: Context) -> CanvasContainer {
-        CanvasContainer(model: model, fullScreen: fullScreen)
+        CanvasContainer(model: model, fullScreen: fullScreen, compact: compact)
     }
 
     func updateNSView(_ view: CanvasContainer, context: Context) {
@@ -16,6 +17,7 @@ struct CanvasHost: NSViewRepresentable {
         _ = (board.current, board.journal, board.activeEnd, board.highlightedID,
              model.barAtTop, model.showingTips, model.unit, model.snap, model.loupe, model.rulers,
              model.showLabels, model.precision, model.trailingZeros, model.lensPower, model.straighten, model.snapRadius)
+        if compact { _ = model.meter.power }
         view.canvas.controlFrame = controlFrame
         view.canvas.refresh()
     }
@@ -28,8 +30,8 @@ final class CanvasContainer: NSView {
     let backdrop = CanvasBackdrop()
     let canvas: RulerCanvas
 
-    init(model: RulerModel, fullScreen: Bool) {
-        canvas = RulerCanvas(model: model, backdrop: backdrop, fullScreen: fullScreen)
+    init(model: RulerModel, fullScreen: Bool, compact: Bool = false) {
+        canvas = RulerCanvas(model: model, backdrop: backdrop, fullScreen: fullScreen, compact: compact)
         super.init(frame: .zero)
         wantsLayer = true
         for child in [backdrop as NSView, canvas.markings, canvas] {
