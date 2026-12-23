@@ -53,7 +53,24 @@ final class LiveMeasurement {
     }
 
     private var gesture: Gesture?
-    private var marks: [Int: LiveScreen] = [:]
+    /// Keep only the position of each live line, never another copy of its image.
+    /// Undo restores the journal's nextID, including after a new group hid the old one.
+    private struct Mark {
+        let screen: LiveScreen
+        let group: Int
+    }
+    private var marks: [Int: Mark] = [:]
+
+    private var group: Int? {
+        guard let journal = model.personal?.journal else { return nil }
+        return marks[journal.nextID - 1]?.group
+    }
+
+    private func visibleScreen(for id: Int) -> LiveScreen? {
+        guard let mark = marks[id], mark.group == group else { return nil }
+        return mark.screen
+    }
+
     private var sources: [CGDirectDisplayID: UUID] = [:]
     private(set) var outside = false
     var dragging: Bool { gesture != nil }
@@ -75,7 +92,9 @@ final class LiveMeasurement {
     var hoveringGap: Bool { gapHeld && !keptGap && !dragging }
     var previewing: Bool { dragging || hoveringGap }
     var highlighted: Int?
-    var hasInk: Bool { !marks.isEmpty }
+    var hasInk: Bool {
+        model.personal?.journal.readings.contains { visibleScreen(for: $0.id) != nil } ?? false
+    }
     var hasMeasurements: Bool { !sources.isEmpty }
     var canSave: Bool { hasMeasurements && !previewing && !isStarting }
 
@@ -112,7 +131,7 @@ final class LiveMeasurement {
     }
 
     func ink(on screen: LiveScreen) -> [Reading] {
-        model.personal?.journal.readings.filter { marks[$0.id] == screen } ?? []
+        model.personal?.journal.readings.filter { visibleScreen(for: $0.id) == screen } ?? []
     }
 
     var readout: LiveReadout? {
@@ -130,18 +149,18 @@ final class LiveMeasurement {
             return value(for: Reading(id: model.personal?.journal.nextID ?? 1, source: previewID, line: gapPreview.line))
         }
         guard let journal = model.personal?.journal else { return nil }
-        if let id = highlighted, marks[id] != nil, id != journal.fixedID, let line = journal.reading(id) {
+        if let id = highlighted, visibleScreen(for: id) != nil, id != journal.fixedID, let line = journal.reading(id) {
             return value(for: line)
         }
-        if let selected = journal.selection, marks[selected.id] != nil, selected.id != journal.fixedID {
+        if let selected = journal.selection, visibleScreen(for: selected.id) != nil, selected.id != journal.fixedID {
             return value(for: selected)
         }
         // A click on the newest line pins it. Keep a useful difference in
         // the meter by showing the most recent other member of the group.
-        if let other = journal.readings.last(where: { marks[$0.id] != nil && $0.id != journal.fixedID }) {
+        if let other = journal.readings.last(where: { visibleScreen(for: $0.id) != nil && $0.id != journal.fixedID }) {
             return value(for: other)
         }
-        if let fixed = journal.fixed, marks[fixed.id] != nil { return value(for: fixed) }
+        if let fixed = journal.fixed, visibleScreen(for: fixed.id) != nil { return value(for: fixed) }
         return nil
     }
 
@@ -243,9 +262,9 @@ final class LiveMeasurement {
             guard model.accept(completed.picture) else { return }
             sources[completed.screen.id] = completed.picture.id
         }
-        if !completed.keep { marks.removeAll() }
+        let keepGroup = completed.keep ? group : nil
         if completed.gap { keptGap = true }
         model.board.add(Segment(start: completed.start.point, end: completed.tip.point))
-        if let id = model.board.selected?.id { marks[id] = completed.screen }
+        if let id = model.board.selected?.id { marks[id] = Mark(screen: completed.screen, group: keepGroup ?? id) }
     }
 }
