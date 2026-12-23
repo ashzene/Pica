@@ -14,8 +14,16 @@ project=(Info.plist Pica.entitlements Pica.xcodeproj/project.pbxproj
 art=(Pica/Artwork/Pica.icon/icon.json Pica/Artwork/Pica.icon/Assets/Ruler.svg
           Pica/Artwork/Pica.icon/Assets/Span.svg)
 paths=("${project[@]}" Pica PicaTests)
-revision="$(git rev-parse HEAD)"
-if ! git diff --quiet "$revision" -- "${paths[@]}"; then
+# Changes to the local guide or QA scripts should leave the ZIP byte-identical.
+# Xcode automatically builds untracked Swift files in its synchronized folders,
+# while git archive omits them. Tell a new contributor exactly what is missing.
+revision="$(git log -1 --format=%H -- "${paths[@]}")"
+untracked="$(git ls-files --others --exclude-standard -- "${paths[@]}")"
+if [[ -n "$untracked" ]]; then
+    printf 'The following project files are not in Git. Review and commit the intended files before packaging.\n%s\n' "$untracked" >&2
+    exit 2
+fi
+if ! git diff --quiet "$revision" -- "${paths[@]}" || ! git diff --cached --quiet "$revision" -- "${paths[@]}"; then
     echo "Uncommitted changes in the review project. Inspect them before packaging." >&2
     exit 2
 fi
