@@ -133,7 +133,14 @@ struct SaveSetOptions: View {
             .toggleStyle(.checkbox)
             .disabled(choice.included.count == 1 && choice.included.contains(picture.id))
             Spacer()
-            Text(picture.sizeLabel).foregroundStyle(.secondary).monospacedDigit().fixedSize()
+            if let preview = choice.preview(picture) {
+                if !preview.lineTags.isEmpty {
+                    Text(preview.lineTags).font(.callout.weight(.medium)).lineLimit(1)
+                        .frame(maxWidth: 74, alignment: .trailing)
+                }
+                Text(picture.sizeLabel).foregroundStyle(.secondary).monospacedDigit().fixedSize()
+                SavePreviewButton(preview: preview, text: choice.text)
+            }
         }.frame(height: 26)
     }
 
@@ -157,6 +164,9 @@ struct SaveSetOptions: View {
             Spacer()
             Text(Readout.length(line.line.length, unit: .pixel, digits: 6))
                 .foregroundStyle(.secondary).monospacedDigit().fixedSize()
+            if let picture = board.picture(line.source), let preview = choice.preview(picture, focusing: line) {
+                SavePreviewButton(preview: preview, text: choice.text)
+            }
         }.frame(height: 26)
     }
 }

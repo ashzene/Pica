@@ -1178,6 +1178,17 @@
         }
       }
     },
+    "Close Preview": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "关闭预览"
+          }
+        }
+      }
+    },
     "Close Set": {
       "extractionState": "manual",
       "localizations": {
@@ -2559,6 +2570,39 @@
         }
       }
     },
+    "Full image and %@ line selected.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "将保留整张图像和 %@ 条线。"
+          }
+        }
+      }
+    },
+    "Full image and %@ lines selected.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "将保留整张图像和 %@ 条线。"
+          }
+        }
+      }
+    },
+    "Full image selected. Line %@ is excluded.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "将保留整张图像，未选中线段 %@。"
+          }
+        }
+      }
+    },
     "Gap": {
       "extractionState": "manual",
       "localizations": {
@@ -3061,6 +3105,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "线段 %@"
+          }
+        }
+      }
+    },
+    "Line %@ selected. The entire image is included.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "线段 %@ 已选中，原图将完整保存。"
           }
         }
       }
@@ -4506,6 +4561,17 @@
         }
       }
     },
+    "Preview %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "预览%@"
+          }
+        }
+      }
+    },
     "Preview a gap and click to keep it": {
       "extractionState": "manual",
       "localizations": {
@@ -4513,6 +4579,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "预览空隙，点一下保留"
+          }
+        }
+      }
+    },
+    "Preview line %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "预览线段 %@"
           }
         }
       }
@@ -5210,6 +5287,17 @@
         }
       }
     },
+    "Show Line": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "显示线段"
+          }
+        }
+      }
+    },
     "Show Loupe": {
       "extractionState": "manual",
       "localizations": {
@@ -5855,6 +5943,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "无法读取图像。请尝试 PNG、JPEG、TIFF 或 HEIC 文件。"
+          }
+        }
+      }
+    },
+    "This image is not selected.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这张图像未选中。"
           }
         }
       }

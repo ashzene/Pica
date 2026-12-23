@@ -43,6 +43,46 @@ final class MeasurementSetTests: XCTestCase {
         try MeasurementSet(board, unit: .css, including: Set(board.pictures.map(\.id))).encode()
     }
 
+    func testPreviewWithMatchingImageSizesNeverSelectsOrExportsOtherFrames() async throws {
+        let board = try sample()
+        let photos = board.pictures
+        let journal = board.journal
+        let choice = SaveSelection(board, text: .chinese)
+        let selected = choice.selectedLines
+        let baseline = try XCTUnwrap(journal.fixed)
+        let line = try XCTUnwrap(journal.selection)
+        XCTAssertEqual(photos[0].sizeLabel, photos[1].sizeLabel)
+        let hidden = try XCTUnwrap(choice.preview(photos[0]))
+        XCTAssertTrue(hidden.picture.raster === photos[0].raster)
+        XCTAssertFalse(hidden.includesImage)
+        XCTAssertEqual(hidden.lineTags, "A")
+        XCTAssertTrue(hidden.includedLines.isEmpty)
+        XCTAssertEqual(hidden.status(.chinese), "这张图像未选中。")
+        let active = try XCTUnwrap(choice.preview(photos[1], focusing: line))
+        XCTAssertTrue(active.picture.raster === photos[1].raster)
+        XCTAssertEqual(active.lineTags, "C")
+        XCTAssertEqual(active.focus?.id, line.id)
+        XCTAssertEqual(active.includedLines, [line])
+        XCTAssertEqual(active.status(.chinese), "线段 C 已选中，原图将完整保存。")
+        XCTAssertNil(choice.preview(photos[1], focusing: baseline))
+        XCTAssertNil(choice.preview(try fixture(photos[0].name)))
+        XCTAssertEqual(board.journal, journal)
+        XCTAssertEqual(choice.included, [photos[1].id])
+        XCTAssertEqual(choice.selectedLines, selected)
+        choice.chooseAll()
+        choice.lines.remove(line.id)
+        let deselected = try XCTUnwrap(choice.preview(photos[1], focusing: line))
+        XCTAssertTrue(deselected.includesImage)
+        XCTAssertEqual(deselected.focus?.id, line.id)
+        XCTAssertTrue(deselected.includedLines.isEmpty)
+        XCTAssertTrue(deselected.status(.english).contains("Line C is excluded"))
+        let snapshot = try MeasurementSet(board, unit: .point, including: choice.included, lines: choice.selectedLines)
+        let reopened = try MeasurementSet(data: snapshot.encode())
+        XCTAssertEqual(reopened.journal.readings.map(\.id), [baseline.id])
+        XCTAssertEqual(reopened.pictures.count, 2)
+        XCTAssertEqual(board.journal, journal)
+    }
+
     func testLosslessFilePreservesAlphaCoordinatesUnitAndReference() async throws {
         let original = try sample()
         let bytes = try all(original)
