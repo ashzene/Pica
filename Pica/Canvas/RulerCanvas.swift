@@ -17,6 +17,7 @@ final class RulerCanvas: NSView {
         }
     }
     var target: SnapResult?
+    var controlFrame = CGRect.zero
     private(set) var gapHeld = false
     private(set) var gap: Gap?
     var draft: Segment? {
@@ -56,7 +57,7 @@ final class RulerCanvas: NSView {
         setAccessibilityElement(true)
         setAccessibilityRole(.group)
         setAccessibilityLabel("Measurement canvas")
-        setAccessibilityHelp("Drag from one edge to another, or press Return to enter exact endpoints. Use the arrow keys to adjust one pixel at a time.")
+        setAccessibilityHelp("Drag between edges or hold G for a gap. Use the arrow keys to adjust an endpoint by the selected step.")
     }
 
     required init?(coder: NSCoder) { nil }

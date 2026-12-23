@@ -1,26 +1,67 @@
 import AppKit
 
 struct LoupePlacement {
+    private static let margin: CGFloat = 18
+    private static let inset: CGFloat = 6
+
+    /// A long coordinate can make the lens wider than half a small canvas.
+    /// Shorten the aperture so the lens can still fit above or below the pointer.
+    static func size(width: CGFloat, inside bounds: CGRect) -> CGSize {
+        let available = floor(bounds.height / 2 - margin - inset)
+        let height = bounds.width >= (width + margin + inset) * 2 ? 174 : min(174, max(104, available))
+        return CGSize(width: width, height: 2 * floor(height / 2))
+    }
+
     static func frame(near target: CGPoint, size: CGSize, avoiding obstacles: [CGRect], inside bounds: CGRect) -> CGRect {
-        let margin: CGFloat = 18
-        let room = bounds.insetBy(dx: 6, dy: 6)
+        let room = bounds.insetBy(dx: inset, dy: inset)
         var best = CGRect.zero
         var cost = CGFloat.infinity
-        for dx in [margin, -size.width - margin] {
-            for dy in [-size.height - margin, margin, -size.height / 2] {
-                let x = target.x + dx
-                let y = target.y + dy
-                let origin = CGPoint(x: min(room.maxX - size.width, max(room.minX, x.rounded())),
-                                     y: min(room.maxY - size.height, max(room.minY, y.rounded())))
-                let candidate = CGRect(origin: origin, size: size)
-                var weight = (abs(x - origin.x) + abs(y - origin.y)) * 0.05
-                if candidate.insetBy(dx: -10, dy: -10).contains(target) { weight += 10000 }
-                if dy == -size.height / 2 { weight += 12 }
-                for obstacle in obstacles {
-                    let overlap = obstacle.intersection(candidate)
-                    if !overlap.isEmpty { weight += overlap.width * overlap.height }
+        var blocked = true
+        func tryPosition(_ x: CGFloat, _ y: CGFloat, preference: CGFloat) {
+            let origin = CGPoint(x: min(room.maxX - size.width, max(room.minX, x.rounded())),
+                                 y: min(room.maxY - size.height, max(room.minY, y.rounded())))
+            let candidate = CGRect(origin: origin, size: size)
+            var weight = (abs(x - origin.x) + abs(y - origin.y)) * 0.08 + preference
+            var overlaps = false
+            if candidate.insetBy(dx: -10, dy: -10).contains(target) {
+                weight += 1e9
+                overlaps = true
+            }
+            for obstacle in obstacles {
+                let overlap = obstacle.intersection(candidate)
+                if !overlap.isEmpty {
+                    weight += 1000 + overlap.width * overlap.height
+                    overlaps = true
                 }
-                if weight < cost { best = candidate; cost = weight }
+                if weight >= cost { return }
+            }
+            if weight < cost { best = candidate; cost = weight; blocked = overlaps }
+        }
+        let left = target.x - size.width - margin
+        let right = target.x + margin
+        let above = target.y - size.height - margin
+        let below = target.y + margin
+        for x in [right, left] {
+            tryPosition(x, above, preference: 0)
+            if cost == 0 { return best }
+            tryPosition(x, below, preference: 0)
+            if cost == 0 { return best }
+            tryPosition(x, target.y - size.height / 2, preference: 12)
+        }
+        guard blocked else { return best }
+        // Slide along the nearest obstructing labels. Keep work bounded even
+        // on a canvas with hundreds of segments.
+        let initial = best
+        for blocker in obstacles.lazy.filter({ initial.intersects($0) }).prefix(5) {
+            for x in [right, left] {
+                for y in [blocker.minY - size.height - inset, blocker.maxY + inset] {
+                    tryPosition(x, y, preference: 16 + min(abs(y - above), abs(y - below)))
+                }
+            }
+            for y in [above, below] {
+                for x in [blocker.minX - size.width - inset, blocker.maxX + inset] {
+                    tryPosition(x, y, preference: 16 + min(abs(x - right), abs(x - left)))
+                }
             }
         }
         return best
@@ -32,9 +73,22 @@ extension RulerCanvas {
         guard let ctx = NSGraphicsContext.current?.cgContext else { return }
         let at = viewport.view(hit.point)
         var blockers = labels
+        // Leave the short spans people are comparing visible as well as their
+        // captions. A long diagonal's bounding box may cover the entire canvas.
+        for item in board.journal.readings.suffix(12) where item.source == picture.id {
+            let a = viewport.view(item.line.start)
+            let b = viewport.view(item.line.end)
+            if a.distance(to: b) < 80 {
+                blockers.append(CGRect(x: min(a.x, b.x), y: min(a.y, b.y),
+                    width: abs(a.x - b.x), height: abs(a.y - b.y)).insetBy(dx: -8, dy: -8))
+            } else {
+                blockers.append(CGRect(origin: a, size: .zero).insetBy(dx: -8, dy: -8))
+                blockers.append(CGRect(origin: b, size: .zero).insetBy(dx: -8, dy: -8))
+            }
+        }
         if let anchor { blockers.append(CGRect(origin: viewport.view(anchor), size: .zero).insetBy(dx: -10, dy: -10)) }
         if let pointer { blockers.append(CGRect(origin: pointer, size: .zero).insetBy(dx: -8, dy: -8)) }
-        if fullScreen {
+        if fullScreen && controlFrame.isEmpty {
             blockers.append(CGRect(x: bounds.midX - 285, y: model.barAtTop ? 0 : bounds.maxY - 96,
                                    width: 570, height: model.barAtTop ? 114 : 96))
         }
@@ -49,7 +103,7 @@ extension RulerCanvas {
         let sample = String(repeating: "0", count: 5) + "." + String(repeating: "0", count: digits)
         let maximum = Ink.text(sample + ", " + sample + " px", font: small, color: .white)
         let width = 2 * ceil((max(maximum.size().width, source.size().width) + color.size().width + 30) / 2)
-        let panel = LoupePlacement.frame(near: at, size: CGSize(width: width, height: 174),
+        let panel = LoupePlacement.frame(near: at, size: LoupePlacement.size(width: width, inside: safeArea),
                                          avoiding: blockers, inside: safeArea)
         let body = NSBezierPath(roundedRect: panel, xRadius: 13, yRadius: 13)
         ctx.saveGState()
@@ -58,13 +112,13 @@ extension RulerCanvas {
         shadow.shadowBlurRadius = 14
         shadow.shadowOffset = CGSize(width: 0, height: -3)
         shadow.set()
-        NSColor(srgbRed: 0.105, green: 0.11, blue: 0.13, alpha: 0.97).setFill()
+        NSColor(srgbRed: 0.105, green: 0.11, blue: 0.13, alpha: 1).setFill()
         body.fill()
         ctx.restoreGState()
         NSColor.white.withAlphaComponent(0.54).setStroke()
         body.lineWidth = 0.8
         body.stroke()
-        let aperture = CGRect(x: panel.minX + 5, y: panel.minY + 5, width: panel.width - 10, height: 118)
+        let aperture = CGRect(x: panel.minX + 5, y: panel.minY + 5, width: panel.width - 10, height: panel.height - 56)
         let backing = window?.backingScaleFactor ?? 2
         // This ratio is display backing pixels per source pixel, independent of canvas zoom.
         let power = max(model.lensPower, Int(ceil(viewport.scale * backing)))

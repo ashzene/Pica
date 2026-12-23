@@ -4,6 +4,23 @@ import XCTest
 
 @MainActor
 final class CanvasTests: XCTestCase {
+    func testWhiteCaptionContrastOverLightAndDarkPixels() async throws {
+        func luminance(_ component: CGFloat) -> CGFloat {
+            component <= 0.04045 ? component / 12.92 : pow((component + 0.055) / 1.055, 2.4)
+        }
+        // The labels are drawn over user-supplied pixels. Test even the
+        // translucent plate on pure black and white, including linear compositing.
+        for ink in [Ink.blue, Ink.orange, Ink.graphite] {
+            let c = try XCTUnwrap(ink.usingColorSpace(.sRGB))
+            let y = 0.2126 * luminance(c.redComponent) + 0.7152 * luminance(c.greenComponent)
+                + 0.0722 * luminance(c.blueComponent)
+            for backdrop: CGFloat in [0, 1] {
+                let composite = c.alphaComponent * y + (1 - c.alphaComponent) * backdrop
+                XCTAssertGreaterThanOrEqual(1.05 / (0.05 + composite), 4.5)
+            }
+        }
+    }
+
     /// Draw in an isolated bitmap. This never inspects the desktop or moves the user's pointer.
     private func draw(width: Int, height: Int, _ body: (CGContext) -> Void) throws -> Raster {
         try Raster(width: width, height: height) { context in

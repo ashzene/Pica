@@ -2,10 +2,11 @@ import SwiftUI
 
 struct ScreenRuler: View {
     @Bindable var model: RulerModel
+    @State private var controlFrame = CGRect.zero
 
     var body: some View {
         ZStack(alignment: model.barAtTop ? .top : .bottom) {
-            CanvasHost(model: model, fullScreen: true)
+            CanvasHost(model: model, fullScreen: true, controlFrame: controlFrame)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .ignoresSafeArea()
             VStack(spacing: 8) {
@@ -80,8 +81,12 @@ struct ScreenRuler: View {
                 .padding(.horizontal, 17).padding(.vertical, 9)
                 .modifier(FloatingControls())
             }
+            .onGeometryChange(for: CGRect.self) { proxy in
+                proxy.frame(in: .named("ruler"))
+            } action: { controlFrame = $0 }
             .padding(.vertical, model.barAtTop ? 42 : 24)
         }
+        .coordinateSpace(name: "ruler")
         .ignoresSafeArea()
     }
 

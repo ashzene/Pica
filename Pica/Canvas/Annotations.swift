@@ -3,7 +3,7 @@ import AppKit
 @MainActor
 enum Ink {
     static let blue = NSColor(srgbRed: 0.01, green: 0.395, blue: 0.89, alpha: 1)
-    static let orange = NSColor(srgbRed: 0.78, green: 0.31, blue: 0.03, alpha: 1)
+    static let orange = NSColor(srgbRed: 0.75, green: 0.29, blue: 0.015, alpha: 1)
     static let graphite = NSColor(srgbRed: 0.12, green: 0.15, blue: 0.20, alpha: 0.92)
     static let halo = NSColor.white.withAlphaComponent(0.93)
     static let guide = NSColor(srgbRed: 0, green: 0.52, blue: 0.92, alpha: 1)
@@ -165,10 +165,11 @@ extension RulerCanvas {
         if v.scale >= 9 { drawCellGrid(v, in: safe) }
         let visible = board.visible
         var pen = Annotations(viewport: v, bounds: safe, raster: visible.count <= 100 ? picture.raster : nil)
+        if !controlFrame.isEmpty { pen.occupied.append(controlFrame.insetBy(dx: -6, dy: -6)) }
         let selection = board.selected
         if let selection, selection.id != editing?.id {
             let isFixed = board.journal.fixedID == selection.id
-            pen.line(selection.line, tag: selection.tag,
+            pen.line(selection.line, tag: selection.tag + (isFixed ? " · Ref" : ""),
                      caption: model.showLabels ? model.display(board.length(selection, in: model.unit)) : nil,
                      color: isFixed ? Ink.orange : Ink.blue, active: draft == nil ? board.activeEnd : nil)
         }
@@ -176,7 +177,7 @@ extension RulerCanvas {
             let isBase = board.journal.fixedID == line.id
             let hovered = board.highlightedID == line.id
             let color = isBase ? Ink.orange : (hovered ? Ink.blue : Ink.graphite)
-            pen.line(line.line, tag: line.tag,
+            pen.line(line.line, tag: line.tag + (isBase ? " · Ref" : ""),
                      caption: model.showLabels ? model.display(board.length(line, in: model.unit)) : nil,
                      color: color, handles: false)
         }
@@ -308,11 +309,12 @@ extension RulerCanvas {
         let factor = picture.calibration.pixelsPerUnit(model.unit)
         let unitSize = (factor ?? 1) * v.scale
         guard unitSize > 0, unitSize.isFinite else { return }
-        let targetInterval = 56 / unitSize
+        let targetInterval = 60 / unitSize
         let decade = pow(10, floor(log10(targetInterval)))
         let interval = ([1.0, 2, 5, 10].map { CGFloat($0) * decade }.first { $0 >= targetInterval } ?? decade * 10)
         let step = interval * unitSize / 5
         guard step.isFinite, step > 0 else { return }
+        let places = max(0, min(12, Int(-floor(log10(interval)))))
         for vertical in [false, true] {
             let origin = vertical ? v.origin.y : v.origin.x
             let length = vertical ? bounds.height : bounds.width
@@ -320,6 +322,7 @@ extension RulerCanvas {
             let first = Int(ceil((max(breadth, origin) - origin) / step))
             let last = Int(floor((min(length, origin + limit) - origin) / step))
             guard first <= last else { continue }
+            var lastLabel = breadth + 1
             for index in first...last {
                 let pos = (origin + CGFloat(index) * step).rounded()
                 let major = index.isMultiple(of: 5)
@@ -328,9 +331,13 @@ extension RulerCanvas {
                          vertical ? CGPoint(x: breadth, y: pos) : CGPoint(x: pos, y: breadth),
                          subtle, width: 0.65)
                 if major {
-                    let value = Readout.number(CGFloat(index) * interval / 5, digits: 4)
-                    let label = Ink.text(value, font: .monospacedDigitSystemFont(ofSize: 9, weight: .regular),
+                    let value = Readout.number(CGFloat(index / 5) * interval, digits: places)
+                    let label = Ink.text(value, font: .monospacedDigitSystemFont(ofSize: 10, weight: .regular),
                                          color: .secondaryLabelColor)
+                    let start = vertical ? pos - 2 - label.size().width : pos + 3
+                    let end = start + label.size().width
+                    guard start >= lastLabel, end <= length - 1 else { continue }
+                    lastLabel = end + 5
                     if vertical {
                         NSGraphicsContext.saveGraphicsState()
                         let matrix = NSAffineTransform()
@@ -339,14 +346,14 @@ extension RulerCanvas {
                         matrix.concat()
                         label.draw(at: .zero)
                         NSGraphicsContext.restoreGraphicsState()
-                    } else { label.draw(at: CGPoint(x: pos + 3, y: 1)) }
+                    } else { label.draw(at: CGPoint(x: pos + 3, y: 0)) }
                 }
             }
         }
         Ink.path(CGPoint(x: breadth, y: 0), CGPoint(x: breadth, y: bounds.height), .separatorColor, width: 1)
         Ink.path(CGPoint(x: 0, y: breadth), CGPoint(x: bounds.width, y: breadth), .separatorColor, width: 1)
         let unitLabel = factor == nil || model.unit == .css ? (factor == nil ? "px" : "css") : model.unit.rawValue
-        let unit = Ink.text(unitLabel, font: .systemFont(ofSize: 9, weight: .semibold), color: .secondaryLabelColor)
+        let unit = Ink.text(unitLabel, font: .systemFont(ofSize: 10, weight: .semibold), color: .secondaryLabelColor)
         unit.draw(at: CGPoint(x: (breadth - unit.size().width) / 2, y: 4))
     }
 }

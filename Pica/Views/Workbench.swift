@@ -279,6 +279,7 @@ struct Workbench: View {
         .font(.callout)
         .foregroundStyle(.secondary)
         .padding(.horizontal, 15).frame(height: 36)
+        .background(.bar)
     }
 }
 

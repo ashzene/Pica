@@ -103,6 +103,41 @@ final class IntegrationTests: XCTestCase {
         }
     }
 
+    func testLoupeAvoidsPriorReadingAndToolbarAtSixPlaces() async {
+        let bounds = CGRect(x: 0, y: 0, width: 888, height: 560)
+        let point = CGPoint(x: 235, y: 352)
+        let labels = [
+            CGRect(x: 237, y: 238, width: 116, height: 26),
+            CGRect(x: 237, y: 338, width: 116, height: 26),
+            CGRect(x: 143, y: 478, width: 602, height: 64)
+        ]
+        for width: CGFloat in [170, 220, 264] {
+            let lens = LoupePlacement.frame(near: point, size: CGSize(width: width, height: 174),
+                                             avoiding: labels, inside: bounds)
+            XCTAssertTrue(bounds.contains(lens))
+            XCTAssertFalse(lens.insetBy(dx: -10, dy: -10).contains(point))
+            XCTAssertFalse(labels.contains { $0.intersects(lens) }, "The loupe at \(lens) covers A, B or the controls.")
+        }
+    }
+
+    func testRoomForCrosshairEvenOnTheSmallestCanvas() async {
+        for bounds in [CGRect(x: 21, y: 21, width: 489, height: 294),
+                       CGRect(x: 21, y: 21, width: 489, height: 362),
+                       CGRect(x: 21, y: 21, width: 602, height: 320)] {
+            for width: CGFloat in [200, 220, 264] {
+                let size = LoupePlacement.size(width: width, inside: bounds)
+                for x in stride(from: bounds.minX, through: bounds.maxX, by: 11) {
+                    for y in stride(from: bounds.minY, through: bounds.maxY, by: 9) {
+                        let at = CGPoint(x: x, y: y)
+                        let lens = LoupePlacement.frame(near: at, size: size, avoiding: [], inside: bounds)
+                        XCTAssertTrue(bounds.contains(lens))
+                        XCTAssertFalse(lens.insetBy(dx: -10, dy: -10).contains(at))
+                    }
+                }
+            }
+        }
+    }
+
     func testStudyLabelsKeepCoversAndLettersVisible() async throws {
         let image = SpacingStudy.make().current.raster
         for width: CGFloat in [452, 602, 728, 932, 1140] {

@@ -4,6 +4,7 @@ import AppKit
 struct CanvasHost: NSViewRepresentable {
     let model: RulerModel
     var fullScreen = false
+    var controlFrame = CGRect.zero
 
     func makeNSView(context: Context) -> CanvasContainer {
         CanvasContainer(model: model, fullScreen: fullScreen)
@@ -15,6 +16,7 @@ struct CanvasHost: NSViewRepresentable {
         _ = (board.current, board.journal, board.activeEnd, board.highlightedID,
              model.barAtTop, model.showingTips, model.unit, model.snap, model.loupe, model.rulers,
              model.showLabels, model.precision, model.trailingZeros, model.lensPower, model.straighten, model.snapRadius)
+        view.canvas.controlFrame = controlFrame
         view.canvas.refresh()
     }
 }
@@ -58,7 +60,13 @@ final class CanvasMarkings: NSView {
 
     override func draw(_ dirtyRect: NSRect) {
         guard let owner, let viewport = owner.viewport else { return }
-        labels = owner.drawMarks(in: viewport)
+        let layout = owner.drawMarks(in: viewport)
+        if labels != layout {
+            labels = layout
+            // Core Animation can request the front layer before drawing this
+            // layer. Resolve a stationary lens against the new labels as well.
+            if owner.target != nil { owner.needsDisplay = true }
+        }
     }
 }
 
@@ -84,7 +92,9 @@ final class CanvasBackdrop: NSView {
 
     override func draw(_ dirtyRect: NSRect) {
         let dark = effectiveAppearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
-        NSColor(white: dark ? 0.115 : 0.928, alpha: 1).setFill()
+        NSColor.windowBackgroundColor.setFill()
+        dirtyRect.fill()
+        NSColor.black.withAlphaComponent(dark ? 0.18 : 0.045).setFill()
         dirtyRect.fill()
         guard let viewport, let nsImage else { return }
         let rect = viewport.imageRect

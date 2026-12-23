@@ -237,11 +237,23 @@ struct Inspector: View {
                     }
                     .listStyle(.inset)
                     .scrollContentBackground(.hidden)
+                    .contentMargins(.vertical, 2, for: .scrollContent)
                     .environment(\.defaultMinListRowHeight, 27)
                     .onChange(of: board.journal.selectedID, initial: true) { _, next in
                         if let next { proxy.scrollTo(next) }
                     }
+                    .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { old, height in
+                        guard height < old, let selected = board.journal.selectedID else { return }
+                        // NSTableView applies its clip bounds after SwiftUI has
+                        // proposed the new height.
+                        Task { @MainActor in
+                            await Task.yield()
+                            guard selected == board.journal.selectedID else { return }
+                            proxy.scrollTo(selected, anchor: .center)
+                        }
+                    }
                 }
+                .id(board.id)
                 if board.journal.readings.count >= 3 { spread }
             }
         }
