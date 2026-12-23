@@ -90,6 +90,36 @@ final class LiveStreamTests: XCTestCase {
         try mouse(.leftMouseDown, 25, 95)
         try mouse(.leftMouseUp, 25, 95)
         XCTAssertEqual(model.live?.readout?.comparison?.difference, 2)
+
+        // Right-click the middle line while C is the latest reading and A is pinned.
+        let secondary = try XCTUnwrap(NSEvent.mouseEvent(with: .rightMouseDown, location: CGPoint(x: 31, y: 63),
+            modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: overlay.windowNumber,
+            context: nil, eventNumber: 3, clickCount: 1, pressure: 1))
+        let menu = try XCTUnwrap(overlay.contentView?.menu(for: secondary))
+        let adjust = try XCTUnwrap(menu.items.firstIndex { $0.title == model.text("Adjust Start") })
+        menu.performActionForItem(at: adjust)
+        XCTAssertEqual(model.board.selected?.tag, "B")
+        XCTAssertEqual(model.board.activeEnd, .start)
+        let right = try XCTUnwrap(NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: [],
+            timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: overlay.windowNumber, context: nil,
+            characters: "\u{F703}", charactersIgnoringModifiers: "\u{F703}", isARepeat: false, keyCode: 124))
+        NSApp.sendEvent(right)
+        try await Task.sleep(for: .milliseconds(65))
+        let changed = 51 - 1 / screen.scale
+        XCTAssertEqual(model.live?.readout?.length, changed)
+        XCTAssertEqual(model.live?.readout?.comparison?.difference, changed - 50)
+        XCTAssertEqual(model.live?.lens?.source.point.x, 20 * screen.scale + 1)
+        try holdZoom(true)
+        XCTAssertEqual(model.live?.power, 24)
+        XCTAssertEqual(model.live?.readout?.length, changed)
+        try holdZoom(false)
+        model.board.undo()
+        XCTAssertEqual(model.live?.readout?.length, 51)
+        let remove = try XCTUnwrap(menu.items.firstIndex { $0.title == model.text("Delete Line") })
+        menu.performActionForItem(at: remove)
+        XCTAssertEqual(model.live?.ink(on: screen).map(\.tag), ["A", "C"])
+        model.board.undo()
+        XCTAssertEqual(model.live?.ink(on: screen).map(\.tag), ["A", "B", "C"])
         try mouse(.leftMouseDown, 50, 32, flags: .shift)
         try mouse(.leftMouseDragged, 100, 25)
         let escape = try XCTUnwrap(NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: [],

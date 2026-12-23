@@ -27,7 +27,11 @@ struct LiveValues: View {
         let sample = live.readout
         VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 8) {
-                Text(status(sample)).font(.headline).lineLimit(1).minimumScaleFactor(0.8)
+                if let reading = sample?.reading, !live.previewing {
+                    editMenu(reading)
+                } else {
+                    Text(status(sample)).font(.headline).lineLimit(1).minimumScaleFactor(0.8)
+                }
                 Spacer(minLength: 0)
                 Button { model.copy(.value) } label: { Image(systemName: "doc.on.doc") }
                     .buttonStyle(.borderless).accessibilityLabel("Copy length").help("Copy length (⌘C)")
@@ -52,14 +56,34 @@ struct LiveValues: View {
         .frame(height: 163)
     }
 
+    private func editMenu(_ line: Reading) -> some View {
+        let title = model.text("Line %@", line.tag)
+        return Menu {
+            ForEach(Segment.End.allCases, id: \.self) { end in
+                Button(model.text(end == .start ? "Adjust Start" : "Adjust End")) {
+                    live.focusEndpoint(of: line.id, end: end, at: NSEvent.mouseLocation)
+                    model.liveControl.refresh()
+                }
+            }
+            Menu("Precision") { PrecisionMenu(model: model) }
+            Divider()
+            Button("Delete Line", role: .destructive) {
+                live.removeVisibleLine(line.id)
+                model.liveControl.refresh()
+            }
+        } label: {
+            Text(title).font(.headline).lineLimit(1).minimumScaleFactor(0.8)
+        }
+        .menuStyle(.borderlessButton).fixedSize()
+        .accessibilityLabel(title)
+        .help("Adjust an endpoint with the arrow keys. Tab switches ends.")
+    }
+
     private func status(_ sample: LiveReadout?) -> String {
         if live.outside { return model.text("Stay on one display") }
         if live.isStarting { return model.text("Starting live preview…") }
         if live.hoveringGap { return model.text(sample == nil ? "No edge pair" : "Click to keep") }
-        if let line = sample?.reading {
-            if live.dragging { return model.text("Measuring %@", line.tag) }
-            return model.text("Line %@", line.tag)
-        }
+        if let line = sample?.reading { return model.text("Measuring %@", line.tag) }
         return model.text("Drag to measure")
     }
 
@@ -146,8 +170,12 @@ private struct LivePosition: View {
                 Text(model.coordinate(hit.point.y))
                 Text("px").foregroundStyle(.secondary)
                 Spacer(minLength: 0)
-                Text(hit.hasSnap ? model.text(hit.midpoint == nil ? "Edge" : "Midpoint")
-                     : Readout.number(lens.screen.scale) + "×").font(.callout).foregroundStyle(.secondary)
+                if live.adjustedLine != nil {
+                    Text(model.text(model.board.activeEnd.rawValue)).font(.callout.weight(.medium))
+                } else {
+                    Text(hit.hasSnap ? model.text(hit.midpoint == nil ? "Edge" : "Midpoint")
+                         : Readout.number(lens.screen.scale) + "×").font(.callout).foregroundStyle(.secondary)
+                }
             }
             .monospacedDigit().lineLimit(1).minimumScaleFactor(0.72)
             .accessibilityElement(children: .combine)

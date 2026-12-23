@@ -158,12 +158,14 @@ final class LiveCoordinator: NSObject {
                    preferencesWindow.frame.contains(position) { continue }
                 let prior = session.lens?.source
                 let old = session.highlighted
+                let adjusting = session.adjustedLine != nil
                 try session.hover(at: position, frame: frame, flags: flags)
-                session.highlighted = panels.first(where: { $0.source == feed.screen })?.hitLabel(at: position)
+                session.highlighted = session.adjustedLine?.id
+                    ?? panels.first(where: { $0.source == feed.screen })?.hitLabel(at: position)
                     ?? session.line(at: position, on: feed.screen)?.id
                 let next = session.lens?.source
                 let markerMoved = (prior?.hasSnap == true || next?.hasSnap == true) && prior != next
-                if old != session.highlighted || markerMoved || session.hoveringGap { draw() }
+                if old != session.highlighted || markerMoved || session.hoveringGap || adjusting != (session.adjustedLine != nil) { draw() }
             }
         } catch { failed(error) }
     }
@@ -277,15 +279,34 @@ final class LiveCoordinator: NSObject {
             }
             return true
         }
+        if !session.previewing, event.modifierFlags.isDisjoint(with: [.control, .command]) {
+            let delta = event.rulerNudge(step: model.arrowStep)
+            if delta != nil || (event.keyCode == 48 && !event.isARepeat) {
+                guard session.adjust(by: delta, at: NSEvent.mouseLocation) else { return false }
+                draw()
+                return true
+            }
+        }
         if key == "z", !event.modifierFlags.contains(.control) {
             if !event.isARepeat { session.inspecting = true }
             return true
         }
+        guard !event.modifierFlags.contains(.control) else { return false }
         if key == "t", !event.isARepeat { moveMeter(); return true }
         guard !session.dragging, !event.isARepeat else { return false }
+        if event.keyCode == 51 || event.keyCode == 117 {
+            guard let line = session.actionLine, session.removeVisibleLine(line.id) else { return false }
+            refresh()
+            return true
+        }
         switch key {
         case "g": session.gapHeld = true
         case "s": model.snap.toggle()
+        case "u": model.cycleUnit()
+        case "r":
+            guard let line = session.actionLine else { return false }
+            model.personal?.toggleReference(line.id)
+        case "h": model.showLabels.toggle()
         case " ": session.clearInk()
         default: return false
         }

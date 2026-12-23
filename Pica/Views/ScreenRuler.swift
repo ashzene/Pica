@@ -286,7 +286,8 @@ struct LiveRuler {
         let selected = session.readout?.reading.id
         for item in readings {
             let isDraft = item.id == draft?.id
-            let active = isDraft || item.id == session.highlighted
+            let adjusting = item.id == session.adjustedLine?.id
+            let active = isDraft || adjusting || item.id == session.highlighted
             let fixed = model.personal?.journal.fixedID == item.id
             let color = fixed ? Ink.orange : (active || item.id == selected ? Ink.blue : Ink.graphite)
             pen.raster = readings.count <= 100 ? session.sourcePicture(for: item)?.raster : nil
@@ -299,7 +300,7 @@ struct LiveRuler {
             }
             let count = pen.occupied.count
             pen.line(item.line, tag: item.tag, caption: model.showLabels || active ? detail : nil, color: color,
-                     active: active ? .end : nil, handles: active)
+                     active: adjusting ? model.board.activeEnd : (active ? .end : nil), handles: active)
             if pen.occupied.count > count, let rect = pen.occupied.last, !isDraft { labels.append((rect, item.id)) }
         }
         if let lens = session.lens, lens.screen == screen, !session.outside, lens.source.hasSnap {

@@ -63,6 +63,61 @@ private final class LiveSurface: NSView {
 
     func label(at point: CGPoint) -> Int? { labels.last { $0.rect.contains(point) }?.id }
 
+    /// Resolve the stroke once, before opening the menu. Moving the pointer
+    /// through the menu must not redirect the action to a different line.
+    override func menu(for event: NSEvent) -> NSMenu? {
+        guard let window, !session.previewing else { return nil }
+        let point = window.convertPoint(toScreen: event.locationInWindow)
+        let hit = label(at: convert(event.locationInWindow, from: nil))
+            ?? session.line(at: point, on: feed.screen)?.id
+        guard let id = hit, let line = visibleLine(id) else { return nil }
+        let model = session.model
+        let menu = NSMenu()
+        func add(_ title: String, _ action: Selector) {
+            let item = menu.addItem(withTitle: title, action: action, keyEquivalent: "")
+            item.tag = id
+            item.target = self
+        }
+        add(model.text("Copy %@", model.lengthText(line)), #selector(copyLength(_:)))
+        let fixed = model.board.journal.fixedID == id
+        add(fixed ? model.text("Compare with Previous") : model.text("Use %@ as Reference", line.tag),
+            #selector(toggleReference(_:)))
+        menu.addItem(.separator())
+        add(model.text("Adjust Start"), #selector(adjustStart(_:)))
+        add(model.text("Adjust End"), #selector(adjustEnd(_:)))
+        menu.addItem(.separator())
+        add(model.text("Delete Line"), #selector(deleteLine(_:)))
+        return menu
+    }
+
+    private func visibleLine(_ id: Int) -> Reading? {
+        session.ink(on: feed.screen).first { $0.id == id }
+    }
+
+    @objc private func copyLength(_ item: NSMenuItem) {
+        if let line = visibleLine(item.tag) { session.model.copy(.value, of: line) }
+    }
+
+    @objc private func toggleReference(_ item: NSMenuItem) {
+        guard visibleLine(item.tag) != nil else { return }
+        session.model.board.toggleReference(item.tag)
+        owner?.refresh()
+    }
+
+    @objc private func adjustStart(_ item: NSMenuItem) {
+        session.focusEndpoint(of: item.tag, end: .start, at: NSEvent.mouseLocation)
+        owner?.refresh()
+    }
+
+    @objc private func adjustEnd(_ item: NSMenuItem) {
+        session.focusEndpoint(of: item.tag, end: .end, at: NSEvent.mouseLocation)
+        owner?.refresh()
+    }
+
+    @objc private func deleteLine(_ item: NSMenuItem) {
+        if session.removeVisibleLine(item.tag) { owner?.refresh() }
+    }
+
     override func mouseDown(with event: NSEvent) {
         guard let window, !session.dragging else { return }
         do {

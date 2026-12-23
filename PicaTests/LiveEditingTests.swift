@@ -4,6 +4,93 @@ import XCTest
 
 @MainActor
 final class LiveEditingTests: XCTestCase {
+    func testNudgingOverAPinnedStrokeMovesThatStrokeWithoutMovingTheComparison() async throws {
+        let model = RulerModel()
+        let set = try Measurements(model)
+        try set.drag(row: 0, width: 26)
+        try set.drag(row: 1, width: 26.5, adding: true)
+        model.board.setReference(1)
+        set.session.highlighted = 1
+        XCTAssertEqual(set.session.readout?.comparison?.difference, 0.5)
+        try set.key(124, "\u{F703}")
+        XCTAssertEqual(set.session.adjustedLine?.tag, "A")
+        XCTAssertEqual(model.board.journal.readings.map { $0.line.length }, [53, 53])
+        XCTAssertEqual(model.board.journal.fixedID, 1)
+        let b = model.board.journal.readings[1]
+        XCTAssertEqual(set.session.value(for: b).comparison?.difference, 0)
+        XCTAssertEqual(set.session.lens?.source.point, CGPoint(x: 93, y: 40))
+        XCTAssertTrue(set.session.lens?.raster === set.raster)
+        try set.drag(row: 2, width: 20, adding: true)
+        XCTAssertNil(set.session.adjustedLine)
+        XCTAssertEqual(set.session.readout?.comparison?.difference, -6.5)
+    }
+
+    func testLiveUnitReferenceAndDeleteCommandsRespectTheVisibleLines() async throws {
+        let model = RulerModel()
+        let set = try Measurements(model)
+        try set.drag(row: 0, width: 26)
+        try set.drag(row: 1, width: 26.5, adding: true)
+        try set.drag(row: 2, width: 20, adding: true)
+        XCTAssertTrue(try set.key(32, "u"))
+        XCTAssertEqual(set.session.readout?.length, 40)
+        XCTAssertEqual(set.session.readout?.comparison?.difference, -13)
+        set.session.highlighted = 1
+        XCTAssertTrue(try set.key(15, "r"))
+        XCTAssertEqual(set.session.readout?.comparison?.difference, -12)
+        XCTAssertEqual(model.board.journal.fixed?.tag, "A")
+        XCTAssertTrue(try set.key(15, "r"))
+        XCTAssertNil(model.board.journal.fixed)
+        XCTAssertTrue(try set.key(4, "h"))
+        XCTAssertFalse(model.showLabels)
+        set.session.highlighted = 2
+        XCTAssertTrue(try set.key(51, "\u{7f}"))
+        XCTAssertEqual(set.tags, ["A", "C"])
+        XCTAssertEqual(set.session.readout?.comparison?.difference, -12)
+        _ = try set.key(51, "\u{7f}", repeatKey: true)
+        XCTAssertEqual(set.tags, ["A", "C"])
+        model.board.undo()
+        XCTAssertEqual(set.tags, ["A", "B", "C"])
+        XCTAssertTrue(try set.key(32, "u"))
+        XCTAssertEqual(model.unit, .css)
+        XCTAssertTrue(try set.key(32, "u"))
+        XCTAssertEqual(model.unit, .point)
+        set.session.clearInk()
+        _ = try set.key(117, "\u{F728}")
+        XCTAssertEqual(model.board.journal.readings.count, 3)
+    }
+
+    func testLiveArrowsEditTheShownLineOnItsOriginalPixelGridAndTabSwitchesEnds() async throws {
+        let model = RulerModel()
+        let set = try Measurements(model)
+        try set.drag(row: 0, width: 26)
+        try set.drag(row: 1, width: 26.5, adding: true)
+        let first = model.board.journal.readings[0]
+        XCTAssertTrue(try set.key(123, "\u{F702}"))
+        XCTAssertEqual(set.session.readout?.length, 26)
+        XCTAssertEqual(set.session.readout?.comparison?.difference, 0)
+        XCTAssertEqual(set.session.lens?.source.point, CGPoint(x: 92, y: 80))
+        XCTAssertEqual(set.session.lens?.source.hasSnap, false)
+        model.board.undo()
+        XCTAssertEqual(set.session.readout?.length, 26.5)
+        XCTAssertEqual(set.session.lens?.source.point, CGPoint(x: 93, y: 80))
+        model.board.redo()
+        XCTAssertTrue(try set.key(48, "\t"))
+        XCTAssertEqual(set.session.lens?.source.point, CGPoint(x: 40, y: 80))
+        model.arrowStep = .quarter
+        XCTAssertTrue(try set.key(124, "\u{F703}", repeatKey: true))
+        XCTAssertEqual(set.session.readout?.length, 25.875)
+        XCTAssertEqual(set.session.lens?.source.point, CGPoint(x: 40.25, y: 80))
+        XCTAssertTrue(try set.key(124, "\u{F703}", .option))
+        XCTAssertEqual(set.session.readout?.length, 25.625)
+        XCTAssertTrue(try set.key(123, "\u{F702}", .shift))
+        XCTAssertEqual(set.session.readout?.length, 30.625)
+        XCTAssertEqual(model.board.journal.readings[0], first)
+        XCTAssertEqual(set.tags, ["A", "B"])
+        set.session.clearInk()
+        XCTAssertFalse(try set.key(123, "\u{F702}"))
+        XCTAssertEqual(model.board.selected?.line.length, 61.25)
+    }
+
     func testUndoAnUnshiftedDragRecoversTheVisibleGroupAndReference() async throws {
         let model = RulerModel()
         let set = try Measurements(model)
@@ -46,6 +133,14 @@ private struct Measurements {
         model.live = session
         screen = try LiveScreen(id: 7, frame: CGRect(x: 0, y: 0, width: 160, height: 100), scale: 2)
         raster = try Raster(width: 320, height: 200) { _ in }
+    }
+
+    @discardableResult
+    func key(_ code: UInt16, _ characters: String, _ flags: NSEvent.ModifierFlags = [], repeatKey: Bool = false) throws -> Bool {
+        let event = try XCTUnwrap(NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: flags,
+            timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: 0, context: nil, characters: characters,
+            charactersIgnoringModifiers: characters, isARepeat: repeatKey, keyCode: code))
+        return session.model.liveControl.handle(event)
     }
 
     var tags: [String] { session.ink(on: screen).map(\.tag) }

@@ -1,6 +1,19 @@
 import AppKit
 
 extension NSEvent {
+    /// Arrow distances are in the source picture's pixels, at any loupe power.
+    func rulerNudge(step: ArrowStep) -> CGPoint? {
+        guard type == .keyDown, modifierFlags.isDisjoint(with: [.command, .control]) else { return nil }
+        let amount: CGFloat = modifierFlags.contains(.shift) ? 10 : (modifierFlags.contains(.option) ? 0.5 : step.pixels)
+        switch keyCode {
+        case 123: return CGPoint(x: -amount, y: 0)
+        case 124: return CGPoint(x: amount, y: 0)
+        case 125: return CGPoint(x: 0, y: amount)
+        case 126: return CGPoint(x: 0, y: -amount)
+        default: return nil
+        }
+    }
+
     /// AppKit can deliver either the shifted glyph or its base key. Leave
     /// Command-Option shortcuts, including macOS accessibility zoom, alone.
     var rulerZoomIn: Bool? {
@@ -73,9 +86,8 @@ extension RulerCanvas {
             spaceDown = true
             NSCursor.openHand.set()
         case 123...126:
-            let step: CGFloat = flags.contains(.shift) ? 10 : (flags.contains(.option) ? 0.5 : model.arrowStep.pixels)
-            let x = event.keyCode == 123 ? -step : (event.keyCode == 124 ? step : 0)
-            let y = event.keyCode == 126 ? -step : (event.keyCode == 125 ? step : 0)
+            guard let distance = event.rulerNudge(step: model.arrowStep) else { return false }
+            let x = distance.x, y = distance.y
             if let anchor {
                 let last = target?.point ?? anchor
                 let point = CGPoint(x: last.x + x, y: last.y + y).clamped(to: picture.raster.size)
@@ -97,10 +109,7 @@ extension RulerCanvas {
             case "t" where fullScreen: model.barAtTop.toggle()
             case "r":
                 if let selected = board.selected { board.toggleReference(selected.id) }
-            case "u":
-                let units: [RulerUnit] = [.point, .pixel, .css]
-                let current = units.firstIndex(of: model.unit) ?? -1
-                model.selectUnit(units[(current + 1) % units.count])
+            case "u": model.cycleUnit()
             case "f" where !fullScreen: fit()
             case "z" where !fullScreen: zoomToSelection()
             default: return false

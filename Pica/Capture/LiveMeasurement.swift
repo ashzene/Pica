@@ -98,13 +98,51 @@ final class LiveMeasurement {
     var hasMeasurements: Bool { !sources.isEmpty }
     var canSave: Bool { hasMeasurements && !previewing && !isStarting }
 
-    private(set) var lens: LiveLens?
+    private var pointerLens: LiveLens?
+    private var adjustment: (id: Int, pointer: CGPoint)?
+
+    /// Use the captured image while nudging, even if the underlying view animates.
+    /// Reading the line from the journal also keeps the loupe in sync with Undo.
+    var adjustedLine: Reading? {
+        guard let adjustment, let line = model.personal?.selected, line.id == adjustment.id,
+              visibleScreen(for: line.id) != nil else { return nil }
+        return line
+    }
+
+    var lens: LiveLens? {
+        guard let line = adjustedLine, let screen = visibleScreen(for: line.id),
+              let source = model.personal?.picture(line.source) else { return pointerLens }
+        let hit = SnapResult(point: line.line[model.board.activeEnd])
+        return LiveLens(raster: source.raster, source: hit, local: hit, screen: screen)
+    }
+
+    @discardableResult
+    func focusEndpoint(of id: Int, end: Segment.End, at pointer: CGPoint) -> Bool {
+        guard !dragging, !gapHeld, !isStarting, visibleScreen(for: id) != nil,
+              let board = model.personal, board.journal.reading(id) != nil else { return false }
+        board.select(id, end: end)
+        adjustment = (id, pointer)
+        highlighted = id
+        outside = false
+        return true
+    }
+
+    func adjust(by delta: CGPoint?, at pointer: CGPoint) -> Bool {
+        guard !previewing, let line = adjustedLine ?? actionLine else { return false }
+        let current: Segment.End = adjustedLine == nil ? .end : model.board.activeEnd
+        let end = delta == nil ? current.other : current
+        guard focusEndpoint(of: line.id, end: end, at: pointer) else { return false }
+        if let delta { model.board.nudge(dx: delta.x, dy: delta.y) }
+        return true
+    }
 
     func hover(at position: CGPoint, frame: LiveFrame, flags: NSEvent.ModifierFlags = []) throws {
         guard !dragging, frame.screen.contains(position) else { return }
+        if let adjustment, adjustedLine != nil, !gapHeld, adjustment.pointer.distance(to: position) <= 1 { return }
+        adjustment = nil
         outside = false
         let point = frame.screen.source(position)
-        lens = try frame.sample { plane in
+        pointerLens = try frame.sample { plane in
             if hoveringGap {
                 gapPreview = GapFinder.resolve(point, raster: plane, zoom: 1 / frame.screen.scale,
                                                alternate: flags.contains(.option))
@@ -114,14 +152,33 @@ final class LiveMeasurement {
         }
     }
 
+    /// Actions on a visible stroke also work on its larger number label.
+    var actionLine: Reading? {
+        guard !isStarting, !outside, !dragging, !gapHeld else { return nil }
+        if let highlighted, visibleScreen(for: highlighted) != nil,
+           let line = model.personal?.journal.reading(highlighted) { return line }
+        return readout?.reading
+    }
+
+    @discardableResult
+    func removeVisibleLine(_ id: Int) -> Bool {
+        guard !previewing, visibleScreen(for: id) != nil,
+              let board = model.personal, board.journal.reading(id) != nil else { return false }
+        board.remove(id)
+        if adjustment?.id == id { adjustment = nil }
+        highlighted = nil
+        return true
+    }
+
     func clearInk() {
         guard !dragging else { return }
+        adjustment = nil
         marks.removeAll()
         highlighted = nil
     }
 
     func end() {
-        lens = nil
+        pointerLens = nil
         gesture = nil
         gapHeld = false
         inspecting = false
@@ -148,6 +205,7 @@ final class LiveMeasurement {
             guard let gapPreview else { return nil }
             return value(for: Reading(id: model.personal?.journal.nextID ?? 1, source: previewID, line: gapPreview.line))
         }
+        if let adjustedLine { return value(for: adjustedLine) }
         guard let journal = model.personal?.journal else { return nil }
         if let id = highlighted, visibleScreen(for: id) != nil, id != journal.fixedID, let line = journal.reading(id) {
             return value(for: line)
@@ -198,6 +256,7 @@ final class LiveMeasurement {
     func press(at position: CGPoint, on screen: LiveScreen, raster: Raster, flags: NSEvent.ModifierFlags = [],
                label: Int? = nil) throws {
         guard raster.size == screen.pixels, screen.contains(position) else { throw PictureError.differentScale }
+        adjustment = nil
         outside = false
         let raw = screen.source(position)
         let point: SnapResult
@@ -219,7 +278,7 @@ final class LiveMeasurement {
             picture = Picture(name: "Display", raster: raster, kind: .capture,
                               calibration: Calibration(pixelsPerPoint: screen.scale), scaleHint: "From ScreenCaptureKit")
         }
-        lens = LiveLens(raster: picture.raster, source: end, local: end, screen: screen)
+        pointerLens = LiveLens(raster: picture.raster, source: end, local: end, screen: screen)
         highlighted = nil
         // Allow a little motion when clicking a label or the stroke itself.
         // Never impose a minimum line length in empty space or with Shift/Option.
@@ -243,7 +302,7 @@ final class LiveMeasurement {
         let tip = resolve(current.screen.source(position), raster: current.picture.raster,
                           on: current.screen, from: current.start.point, flags: flags)
         gesture?.tip = tip
-        lens = LiveLens(raster: current.picture.raster, source: tip, local: tip, screen: current.screen)
+        pointerLens = LiveLens(raster: current.picture.raster, source: tip, local: tip, screen: current.screen)
     }
 
     func release(at position: CGPoint, flags: NSEvent.ModifierFlags = []) {

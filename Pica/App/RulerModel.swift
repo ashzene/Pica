@@ -214,6 +214,12 @@ final class RulerModel {
         Readout.length(value, unit: alternate ?? unit, digits: precision, signed: signed, padded: trailingZeros)
     }
 
+    func cycleUnit() {
+        let units: [RulerUnit] = [.point, .pixel, .css]
+        let current = units.firstIndex(of: unit) ?? -1
+        selectUnit(units[(current + 1) % units.count])
+    }
+
     func selectUnit(_ newUnit: RulerUnit) {
         guard live == nil || !newUnit.isPhysical else { return }
         if newUnit.isPhysical && board.current.calibration.pixelsPerInch == nil {

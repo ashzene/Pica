@@ -5,7 +5,7 @@ enum CopyKind { case value, detail, table, color }
 
 @MainActor
 extension RulerModel {
-    func copy(_ kind: CopyKind) {
+    func copy(_ kind: CopyKind, of line: Reading? = nil) {
         let content: String
         let message: String
         switch kind {
@@ -23,7 +23,8 @@ extension RulerModel {
             }
             message = text("Copied %@", text.color(content))
         case .value, .detail:
-            guard live?.previewing != true, let selected = live?.readout?.reading ?? board.selected else { return }
+            let active = live == nil ? board.selected : live?.readout?.reading
+            guard live?.previewing != true, let selected = line ?? active else { return }
             guard let length = board.length(selected, in: unit) else { show(.calibration); return }
             if kind == .value {
                 content = display(length)

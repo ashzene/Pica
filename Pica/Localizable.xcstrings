@@ -353,6 +353,39 @@
         }
       }
     },
+    "Adjust End": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "微调终点"
+          }
+        }
+      }
+    },
+    "Adjust Start": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "微调起点"
+          }
+        }
+      }
+    },
+    "Adjust an endpoint with the arrow keys. Tab switches ends.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "方向键微调，Tab 切换起点和终点。"
+          }
+        }
+      }
+    },
     "Albums": {
       "extractionState": "manual",
       "localizations": {
@@ -2157,6 +2190,17 @@
         }
       }
     },
+    "Fine-tune a live line": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "微调屏幕上的线"
+          }
+        }
+      }
+    },
     "Finish Measuring": {
       "extractionState": "manual",
       "localizations": {
@@ -3483,6 +3527,17 @@
         }
       }
     },
+    "Move to a line and use the arrows to adjust its end. Tab switches ends. You can also right-click a line or its number and choose Adjust Start or Adjust End. The loupe uses the original pixels until you move the pointer. Use Delete for one line or Command-Z to undo.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "把指针移到一条线上，按方向键微调终点，按 Tab 切换起点和终点。也可以右键点线或数字，选「微调起点」或「微调终点」。调整时放大镜显示测量时的原图，移动指针后恢复跟随。Delete 删除一条，⌘Z 撤销。"
+          }
+        }
+      }
+    },
     "Move toolbar": {
       "extractionState": "manual",
       "localizations": {
@@ -4293,6 +4348,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "其他线段都与此线比较"
+          }
+        }
+      }
+    },
+    "Remove one line. Undo with ⌘Z.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "删除一条线，可用 ⌘Z 撤销。"
           }
         }
       }

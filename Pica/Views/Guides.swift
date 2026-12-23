@@ -146,6 +146,7 @@ struct QuickGuide: View {
                 VStack(alignment: .leading, spacing: 14) {
                     if page == 0 {
                         note("Measure under the pointer", "Choose Live Measure. Hold the left mouse button, drag and release. Shift-drag to keep adding lines. Each line compares with the one before it. Click a line or its label to set the reference. Click again to return to the previous-line comparison.")
+                        note("Fine-tune a live line", "Move to a line and use the arrows to adjust its end. Tab switches ends. You can also right-click a line or its number and choose Adjust Start or Adjust End. The loupe uses the original pixels until you move the pointer. Use Delete for one line or Command-Z to undo.")
                         note("Look closer", "Press Command-Plus or Command-Minus to change the loupe zoom, or choose a value in Settings. Hold Z for a closer look, even during a drag. T moves the meter out of the way.")
                         note("Finish a live measurement", "Hold Option to ignore snapping or press Control during a drag to lock an axis. Space clears the labels and lines from the screen. Esc stops the preview and restores normal clicks. Completed lines stay in memory.")
                         note("Start in the meter", "Drag a handle in the magnified image or choose Start or End and use the arrow keys. Use the slider to zoom. Choose Keep Meter on Top in View to change how the meter floats.")
@@ -217,6 +218,7 @@ struct QuickGuide: View {
         ("Option", "Temporarily disable snapping"),
         ("⌘ drag", "Start a new line on an existing handle"),
         ("Tab", "Switch the active endpoint"),
+        ("Delete", "Remove one line. Undo with ⌘Z."),
         ("Arrows", "Nudge by the selected step (default 1 px)"),
         ("⇧ / ⌥ arrows", "Move by ten pixels or half a pixel"),
         ("S / L / H", "Toggle snap, loupe or labels on still images"),
