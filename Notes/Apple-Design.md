@@ -10,6 +10,14 @@
 | [预览](https://support.apple.com/zh-cn/guide/preview/prvw9c94f0a4/mac)在 PDF 裁剪检查器中显示选区尺寸并允许切换单位。选中注解列表中的一项，文稿会显示对应注解。 | 从[测量列表](../Pica/Views/Inspector.swift)选中 B 时，画布定位到 B 所在的图和线。跨图比较时保留来源，让人看出基准 A 属于哪幅图。 |
 | [截屏](https://support.apple.com/zh-cn/guide/mac-help/mh26782/mac)用一排工具选择捕捉对象，把定时器等放进“选项”。 | 让延时留在捕捉菜单。[全屏工具条](../Pica/Views/ScreenRuler.swift)仅保留当下需要的读数和操作，突出“完成”，允许把工具条移开。 |
 
+## 在其他 App 上量一条边
+
+点「实时测量」可读取桌面。展开旁边的菜单也可以从 [macOS 窗口选择器](https://developer.apple.com/documentation/screencapturekit/sccontentsharingpicker)只共享一个窗口，或者在内置示例里练习。选择时让开小窗，取消后放回原处。拖动时保持同一张图，F 定格便于连续判断几个相邻的间距。工具栏的播放符号能恢复实时画面。Esc 结束共享。
+
+- **看清边界。** 放大图固定在小窗，让指针附近留给原图。按住 Z 时可直接在[指针附近查看像素](../Deliverables/Checks/pointer-drag.png)。这块区域与小窗共用同一份像素，空间狭小就只保留小窗。喜欢它一直跟着指针时，按 L。
+- **分清多条短线。** [十二条线的例子](../Deliverables/Checks/dense-horizontal.png)把数字错开到两列，数字和测量线都能点击。刚松手的一小段抖动仍显示刚量的线。用方向键微调时，预览跟着端点。
+- **核对再存。** 选中一条线之前可以先看[原图上它的位置](../Deliverables/Checks/save-preview.png)。眼睛按钮只预览。显示、隐藏或关闭预览都不改变勾选项。系统保存窗口保持亲自确认保存的最后一步。
+
 ## 窗口和检查器
 
 - **先量，再展开比较。** 初次打开是小窗。用左侧滑块选择适合窗口或 2× 至 32×，直接在图上拖动端点。右边可以换线、选单位、调精度、固定基准。⌘2 展开看完整画面和多条线，⌘1 回到小窗。[两种视图共用一套测量数据](../Pica/App/MeterState.swift)，分别保留各自的位置和缩放。小窗默认置顶，可在 View 菜单关闭。
