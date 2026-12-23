@@ -114,7 +114,7 @@ struct QuickGuide: View {
                         note("Find the middle", "Move halfway between parallel dividers or two lines you drew. An orange diamond marks the midpoint between their centers. Press M to start at the midpoint of a single selected line.")
                         note("Find a gap", "Hold G between edges. The shorter gap appears first. Hold Shift for the other axis, click to keep the line, then release G.")
                         note("Compare a whole set", "Every new line compares with the previous line, even on a different image. Pin any row to compare all lines with it. Choose Set Target for a fixed length or a different gap on each axis.")
-                        note("Keep what you need", "Use Command-S to save a local set with copies of the images you select. Open it later with Command-O. Switch sets from the image menu at the lower left. Nothing saves automatically.")
+                        note("Keep what you need", "Press Command-S. Choose the images and lines to keep. Each selected image is saved in full, even if you omit a line. Reopen the local set with Command-O. Switch sets in the View menu. Nothing saves automatically.")
                         note("Share measurements", "Export a marked image for the current picture or a CSV for all lines in this set. A marked image includes the original content. The spacing study stays separate.")
                     } else if page == 1 {
                         note("Points and pixels", "Pica measures the distance between boundaries. A span from x = 10 to x = 50 is 40 image pixels. At 2× it measures 20 macOS points. A backing pixel may differ from a physical screen pixel.")

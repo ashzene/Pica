@@ -29,19 +29,21 @@ struct MeasurementSet: Sendable {
     var byteCount: Int { pictures.reduce(0) { $0 + $1.raster.byteCount } }
 
     @MainActor
-    init(_ board: Board, unit: RulerUnit, including ids: Set<UUID>) throws {
+    init(_ board: Board, unit: RulerUnit, including ids: Set<UUID>, lines: Set<Int>? = nil) throws {
         let included = board.pictures.filter { ids.contains($0.id) }
         guard let first = included.first else { throw MeasurementFileError.empty }
         pictures = included
         let current = ids.contains(board.currentID) ? board.currentID : first.id
         currentID = current
         var journal = board.journal
-        journal.remove(Set(journal.readings.filter { !ids.contains($0.source) }.map(\.id)))
-        if current != board.currentID {
+        journal.remove(Set(journal.readings.filter {
+            !ids.contains($0.source) || lines?.contains($0.id) == false
+        }.map(\.id)))
+        if current != board.currentID || journal.selectedID != board.journal.selectedID {
             journal.select(journal.readings.last { $0.source == current }?.id)
         }
         self.journal = journal
-        activeEnd = current == board.currentID ? board.activeEnd : .end
+        activeEnd = current == board.currentID && journal.selectedID == board.journal.selectedID ? board.activeEnd : .end
         self.unit = unit
     }
 

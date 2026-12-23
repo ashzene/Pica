@@ -109,6 +109,68 @@ final class MeasurementSetTests: XCTestCase {
         XCTAssertEqual(SpacingStudy.measure(1, on: copy.current.raster).length, 33)
     }
 
+    func testExplicitImageAndLineSelectionsRoundTripIndependently() async throws {
+        let source = try sample()
+        source.show(source.pictures[0].id)
+        source.add(Segment(start: .zero, end: CGPoint(x: 7, y: 9)), name: "Confidential draft")
+        source.select(3, end: .start)
+        let before = source.journal
+        for imageMask in 1...3 {
+            for mask in 0...7 {
+                let ids = Set(source.pictures.enumerated().compactMap { i, picture in
+                    imageMask & (1 << i) != 0 ? picture.id : nil
+                })
+                let kept = Set(before.readings.enumerated().compactMap { i, row in mask & (1 << i) != 0 ? row.id : nil })
+                let candidate = try MeasurementSet(source, unit: .point, including: ids, lines: kept)
+                let bytes = try candidate.encode()
+                let file = try MeasurementSet(data: bytes)
+                let expected = before.readings.filter { ids.contains($0.source) && kept.contains($0.id) }
+                XCTAssertEqual(file.pictures.map(\.name), source.pictures.filter { ids.contains($0.id) }.map(\.name))
+                XCTAssertEqual(file.journal.readings.map(\.id), expected.map(\.id))
+                XCTAssertEqual(file.journal.readings.map(\.line), expected.map(\.line))
+                XCTAssertEqual(file.journal.readings.map(\.name), expected.map(\.name))
+                XCTAssertEqual(file.journal.fixedID, expected.first { $0.id == 1 }?.id)
+                if expected.allSatisfy({ $0.id != 4 }) {
+                    XCTAssertNil(bytes.range(of: Data("Confidential draft".utf8)))
+                }
+                if let item = file.journal.selection { XCTAssertEqual(item.source, file.currentID) }
+                if file.journal.selection?.id == 3 { XCTAssertEqual(file.activeEnd, .start) }
+                else { XCTAssertEqual(file.activeEnd, .end) }
+                XCTAssertEqual(source.journal, before)
+            }
+        }
+    }
+
+    func testSavePanelSelectsOnlyTheCurrentImageUntilChanged() async throws {
+        let board = try sample()
+        board.add(Segment(start: .zero, end: CGPoint(x: 127.125, y: 207.5)), name: "Last")
+        let selection = SaveSelection(board)
+        XCTAssertFalse(selection.choosingLines)
+        XCTAssertEqual(selection.selectedLines, [3,4])
+        selection.choosingLines = true
+        selection.chooseCurrent()
+        XCTAssertEqual(selection.selectedLines, [4])
+        selection.choosingLines = false
+        selection.chooseAll()
+        XCTAssertEqual(selection.selectedLines, [1,4])
+        selection.choosingLines = true
+        selection.chooseAll()
+        XCTAssertEqual(selection.selectedLines, [1,3,4])
+        selection.lines.remove(1)
+        XCTAssertTrue(selection.message.contains("Reference A is excluded"))
+        selection.included = [board.pictures[0].id]
+        XCTAssertTrue(selection.selectedLines.isEmpty)
+        XCTAssertFalse(selection.canChooseCurrent)
+        selection.chooseCurrent()
+        XCTAssertTrue(selection.selectedLines.isEmpty)
+        selection.chooseAll()
+        XCTAssertEqual(selection.selectedLines, [1])
+        XCTAssertEqual(board.journal.readings.map(\.id), [1,3,4])
+        let single = SaveSelection(SpacingStudy.make())
+        XCTAssertTrue(single.choosingLines)
+        XCTAssertEqual(single.selectedLines, [1])
+    }
+
     func testMalformedFilesAndInsufficientBudgetLeaveOriginalUntouched() async throws {
         let board = try sample()
         let original = board.journal

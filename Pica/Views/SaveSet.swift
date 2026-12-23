@@ -8,59 +8,131 @@ import UniformTypeIdentifiers
 final class SaveSelection {
     let board: Board
     var included: Set<UUID>
+    var lines: Set<Int>
+    var choosingLines: Bool
 
     init(_ board: Board) {
         self.board = board
         included = [board.currentID]
+        lines = Set(board.journal.readings.map(\.id))
+        choosingLines = board.pictures.count == 1
+    }
+
+    var available: [Reading] {
+        board.journal.readings.filter { included.contains($0.source) }
+    }
+    var selectedLines: Set<Int> { lines.intersection(available.map(\.id)) }
+    var canChooseCurrent: Bool {
+        !choosingLines || board.selected.map { included.contains($0.source) } == true
+    }
+
+    func chooseCurrent() {
+        if choosingLines {
+            guard canChooseCurrent, let current = board.selected else { return }
+            lines.subtract(available.map(\.id))
+            lines.insert(current.id)
+        } else { included = [board.currentID] }
+    }
+
+    func chooseAll() {
+        if choosingLines { lines.formUnion(available.map(\.id)) }
+        else { included = Set(board.pictures.map(\.id)) }
     }
 
     var message: String {
-        if let base = board.journal.fixed, !included.contains(base.source) {
-            return "Reference \(base.tag) is excluded. The saved copy will compare with the previous line."
-        }
-        let count = board.journal.readings.filter { included.contains($0.source) }.count
+        let saved = selectedLines
         let images = included.count == 1 ? "1 image" : "\(included.count) images"
-        return images + " and " + (count == 1 ? "1 measurement" : "\(count) measurements") + " will be saved."
+        let summary = images + " and " + (saved.count == 1 ? "1 line." : "\(saved.count) lines.")
+        if let base = board.journal.fixed, !saved.contains(base.id) {
+            return summary + " Reference \(base.tag) is excluded. The copy compares with the previous line."
+        }
+        return summary + " Each selected image is saved in full."
     }
 }
 
 struct SaveSetOptions: View {
-    let choice: SaveSelection
+    @Bindable var choice: SaveSelection
     private var board: Board { choice.board }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            HStack {
-                Text("Include Images").font(.headline)
+            HStack(spacing: 6) {
+                if board.pictures.count > 1 && !board.journal.readings.isEmpty {
+                    Picker("Include", selection: $choice.choosingLines) {
+                        Text("Images").tag(false)
+                        Text("Lines").tag(true)
+                    }.pickerStyle(.segmented).labelsHidden().frame(width: 148)
+                } else {
+                    Text(choice.choosingLines ? "Include Lines" : "Include Images").font(.headline)
+                }
                 Spacer()
-                Button("Current") { choice.included = [board.currentID] }
-                Button("All") { choice.included = Set(board.pictures.map(\.id)) }
+                Button("Current") { choice.chooseCurrent() }
+                    .disabled(!choice.canChooseCurrent)
+                    .help(choice.choosingLines ? "Only the active line on the selected images" : "Only the current image")
+                Button("All") { choice.chooseAll() }
+                    .help(choice.choosingLines ? "All lines on the selected images" : "All images in this set")
             }.controlSize(.small)
             ScrollView {
-                VStack(spacing: 0) {
-                    ForEach(board.pictures) { picture in
-                        HStack {
-                            Toggle(isOn: Binding(get: { choice.included.contains(picture.id) }, set: { enabled in
-                                if enabled { choice.included.insert(picture.id) }
-                                else if choice.included.count > 1 { choice.included.remove(picture.id) }
-                            })) {
-                                Text(picture.name).lineLimit(1).truncationMode(.middle)
-                            }
-                            .toggleStyle(.checkbox)
-                            .disabled(choice.included.count == 1 && choice.included.contains(picture.id))
-                            Spacer()
-                            Text(picture.sizeLabel).foregroundStyle(.secondary).monospacedDigit()
+                LazyVStack(spacing: 0) {
+                    if choice.choosingLines {
+                        if choice.available.isEmpty {
+                            Text("The selected images have no lines.").foregroundStyle(.secondary).padding(.top, 5)
                         }
-                        .frame(height: 26)
+                        ForEach(choice.available) { line in
+                            lineRow(line)
+                        }
+                    } else {
+                        ForEach(board.pictures) { picture in
+                            imageRow(picture)
+                        }
                     }
                 }.padding(.trailing, 8)
             }
-            .frame(height: CGFloat(min(4, board.pictures.count)) * 26)
+            .id(choice.choosingLines)
+            .frame(height: CGFloat(min(4, max(board.pictures.count, board.journal.readings.count))) * 26)
             Text(choice.message).font(.callout).foregroundStyle(.secondary)
                 .lineLimit(2, reservesSpace: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
         }
         .padding(.vertical, 6).frame(width: 380)
+    }
+
+    private func imageRow(_ picture: Picture) -> some View {
+        HStack {
+            Toggle(isOn: Binding(get: { choice.included.contains(picture.id) }, set: { enabled in
+                if enabled { choice.included.insert(picture.id) }
+                else if choice.included.count > 1 { choice.included.remove(picture.id) }
+            })) {
+                Text(picture.name).lineLimit(1).truncationMode(.middle).help(picture.name)
+            }
+            .toggleStyle(.checkbox)
+            .disabled(choice.included.count == 1 && choice.included.contains(picture.id))
+            Spacer()
+            Text(picture.sizeLabel).foregroundStyle(.secondary).monospacedDigit().fixedSize()
+        }.frame(height: 26)
+    }
+
+    private func lineRow(_ line: Reading) -> some View {
+        let source = board.picture(line.source)?.name ?? ""
+        let name = line.name.isEmpty ? source : line.name
+        return HStack {
+            Toggle(isOn: Binding(get: { choice.lines.contains(line.id) }, set: { enabled in
+                if enabled { choice.lines.insert(line.id) }
+                else { choice.lines.remove(line.id) }
+            })) {
+                HStack(spacing: 6) {
+                    Text(line.tag).fontWeight(.medium)
+                    Text(name).lineLimit(1).truncationMode(.middle)
+                    if board.journal.fixedID == line.id {
+                        Image(systemName: "pin.fill").accessibilityLabel("Reference")
+                    }
+                }
+            }
+            .toggleStyle(.checkbox).help(line.title + " · " + source)
+            Spacer()
+            Text(Readout.length(line.line.length, unit: .pixel, digits: 6))
+                .foregroundStyle(.secondary).monospacedDigit().fixedSize()
+        }.frame(height: 26)
     }
 }
 
@@ -74,21 +146,21 @@ extension RulerModel {
         panel.nameFieldStringValue = (board.title == "Untitled" ? "Measurements" : board.title) +
             "." + MeasurementSet.fileExtension
         panel.message = board.pictures.count > 1
-            ? "Save copies of the selected images with their measurements and scales."
-            : "Save a full copy of this image with its measurements and scale."
-        if board.pictures.count > 1 {
+            ? "Choose full images and lines for a local copy."
+            : "Save a local copy of this entire image and its scale."
+        if board.pictures.count > 1 || !board.journal.readings.isEmpty {
             let accessory = NSHostingView(rootView: SaveSetOptions(choice: options))
             accessory.frame.size = accessory.fittingSize
             panel.accessoryView = accessory
         }
-        guard panel.runModal() == .OK, let url = panel.url else { return }
-        saveMeasurementSet(to: url, including: options.included)
+        guard panel.runModal() == .OK, let url = panel.url, board === options.board else { return }
+        saveMeasurementSet(to: url, including: options.included, lines: options.selectedLines)
     }
 
-    func saveMeasurementSet(to url: URL, including images: Set<UUID>) {
+    func saveMeasurementSet(to url: URL, including images: Set<UUID>, lines: Set<Int>? = nil) {
         guard ready else { return }
         do {
-            let snapshot = try MeasurementSet(board, unit: unit, including: images)
+            let snapshot = try MeasurementSet(board, unit: unit, including: images, lines: lines)
             isSaving = true
             Task { @MainActor in
                 defer { isSaving = false }
