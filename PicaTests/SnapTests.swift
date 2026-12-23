@@ -74,6 +74,59 @@ final class SnapTests: XCTestCase {
         XCTAssertEqual(EdgeFinder.resolve(CGPoint(x: -5, y: 185), raster: raster, zoom: 1).point, CGPoint(x: 0, y: 180))
     }
 
+    func testFaintFlatWindowEdgesInBothOrientationsAndThemes() throws {
+        for vertical in [false, true] {
+            for dark in [false, true] {
+                func p(_ along: CGFloat, _ across: CGFloat) -> CGPoint {
+                    vertical ? CGPoint(x: across, y: along) : CGPoint(x: along, y: across)
+                }
+                let image = try Raster(width: 190, height: 190) { c in
+                    c.translateBy(x: 0, y: 190)
+                    c.scaleBy(x: 1, y: -1)
+                    func paint(_ value: CGFloat, at start: CGFloat) {
+                        let channel = value / 255
+                        c.setFillColor(CGColor(srgbRed: channel, green: channel, blue: channel, alpha: 1))
+                        let size = vertical ? CGSize(width: 190, height: 190-start) : CGSize(width: 190-start, height: 190)
+                        c.fill(CGRect(origin: p(start, 0), size: size))
+                    }
+                    paint(dark ? 11 : 255, at: 0)
+                    paint(dark ? 6 : 250, at: 60)
+                    paint(dark ? 210 : 30, at: 92)
+                }
+                for zoom: CGFloat in [0.3, 0.5, 1, 2] {
+                    let edge = EdgeFinder.resolve(p(58, 48), raster: image, zoom: zoom)
+                    XCTAssertTrue(edge.hasEdge)
+                    XCTAssertEqual(edge.point, p(60, 48))
+                    let gap = try XCTUnwrap(GapFinder.resolve(p(81, 48), raster: image, zoom: zoom))
+                    XCTAssertEqual(gap.line, Segment(start: p(60, 48), end: p(92, 48)))
+                }
+            }
+        }
+    }
+
+    func testFaintNoiseAndGradientsDoNotBecomeWindowBoundaries() throws {
+        let texture = try Raster(width: 144, height: 128) { c in
+            for x in 0..<144 {
+                let channel = CGFloat(x / 3 * 5) / 255
+                c.setFillColor(CGColor(srgbRed: channel, green: channel, blue: channel, alpha: 1))
+                c.fill(CGRect(x: x, y: 0, width: 1, height: 128))
+            }
+        }
+        for x in 10..<126 {
+            let p = CGPoint(x: x, y: 44)
+            XCTAssertFalse(EdgeFinder.resolve(p, raster: texture, zoom: 1).hasSnap)
+            XCTAssertNil(GapFinder.resolve(p, raster: texture, zoom: 1))
+        }
+        let isolated = try Raster(width: 128, height: 128) { c in
+            c.setFillColor(CGColor(gray: 0, alpha: 1))
+            c.fill(CGRect(x: 0, y: 0, width: 128, height: 128))
+            c.setFillColor(CGColor(srgbRed: 0.02, green: 0.02, blue: 0.02, alpha: 1))
+            c.fill(CGRect(x: 38, y: 55, width: 57, height: 4))
+        }
+        XCTAssertFalse(EdgeFinder.resolve(CGPoint(x: 38, y: 71), raster: isolated, zoom: 1).hasSnap)
+        XCTAssertNil(GapFinder.resolve(CGPoint(x: 32, y: 71), raster: isolated, zoom: 1))
+    }
+
     func testAxisLockSamplesTheIntendedRowInsteadOfAnUnrelatedEdge() throws {
         for vertical in [false, true] {
             func point(_ axis: CGFloat, _ cross: CGFloat) -> CGPoint {

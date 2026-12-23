@@ -28,6 +28,10 @@ function check_dimensions() {
 check_dimensions InspectToss simple Insets
 check_dimensions CheckPopover extended Popovers
 check_dimensions CheckSettings settings Settings
+xcrun swiftc -O -swift-version 6 Pica/Core/*.swift Scripts/CheckWindowEdges.swift -o "$work/CheckWindowEdges"
+"$work/CheckWindowEdges" "$out/extended"
+xcrun swiftc -O -swift-version 6 Pica/Core/*.swift Scripts/MakeTossReview.swift -o "$work/MakeTossReview"
+"$work/MakeTossReview" "$out" "$out/Toss 230.picaset"
 awk -F, 'NR>1 {total+=$8; if ($9!="\"\"") n++} END {print NR-1,"layouts,",total,"control visits,",n+0,"flagged";exit (n || NR!=375)}' "$out/Layouts.csv"
 awk -F, 'NR>1 {a+=$15; b+=$16; c+=$17; if ($5!=26 || $6!=26 || $7!=20 || $8!=20 || $9!=20 || $10!=20 || $11!=1 || $12!=1 || $18!="") n++} END {print NR-1,"images,",a,"edges,",b,"gaps,",c,"midpoints,",n+0,"flagged";exit (n || NR!=661 || a!=15840 || b!=15840 || c!=5280)}' "$out/Popovers.csv"
 awk -F, 'NR>1 {m+=$28; g+=$29} END {print NR-1,"settings images,",m,"midpoints,",g,"gaps";exit (NR!=9 || m!=576 || g!=288)}' "$out/Settings.csv"

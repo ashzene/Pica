@@ -139,11 +139,39 @@ extension PixelPlane {
     @inline(__always)
     func edgeStrength(at index: Int, position: Int, limit: Int, step: Int) -> Int? {
         let strength = contrast(index, index - step)
-        guard strength >= 12 else { return nil }
+        guard strength >= 4 else { return nil }
+        if strength < 12 {
+            return isFaintStep(at: index, position: position, limit: limit, step: step) ? strength : nil
+        }
         let before = position > 1 ? contrast(index - step, index - step * 2) : 0
         let after = position + 1 < limit ? contrast(index, index + step) : 0
         guard strength >= before, strength >= after,
               strength > min(before, after) + 3 || strength >= 48 else { return nil }
         return strength
+    }
+
+    /// Almost matching, flat colors can hide a window edge on a desktop.
+    /// Only accept that weaker signal when both regions persist, and the
+    /// same boundary continues in both directions. This rules out narrow
+    /// bands, antialiased shoulders, single-row noise and smooth ramps.
+    private func isFaintStep(at index: Int, position: Int, limit: Int, step: Int) -> Bool {
+        let depth = 8
+        guard width >= 2 * depth + 1, height >= 2 * depth + 1,
+              position > depth, position + depth < limit else { return false }
+        let across = step == 4 ? width * 4 : 4
+        let row = step == 4 ? index / across : (index / 4) % width
+        let count = step == 4 ? height : width
+        guard row >= depth, row + depth < count else { return false }
+        let previous = index - step
+        for d in 1...depth {
+            guard contrast(previous, previous - d * step) <= 1,
+                  contrast(index, index + d * step) <= 1 else { return false }
+        }
+        for d in [-8, -4, -1, 1, 4, 8] {
+            let offset = d * across
+            guard contrast(previous, previous + offset) <= 1,
+                  contrast(index, index + offset) <= 1 else { return false }
+        }
+        return true
     }
 }
