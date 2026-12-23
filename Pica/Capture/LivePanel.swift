@@ -215,6 +215,7 @@ private final class LiveSurface: NSView {
         let meter = window.flatMap { panel in
             session.model.mainWindow.map { convert(panel.convertFromScreen($0.frame), from: nil) }
         }
-        labels = LiveRuler(session: session, screen: source).draw(in: bounds, avoiding: meter)
+        labels = LiveRuler(session: session, screen: source).draw(in: bounds, avoiding: meter,
+                                                                    backing: window?.backingScaleFactor ?? 2)
     }
 }

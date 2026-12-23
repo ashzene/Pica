@@ -40,6 +40,8 @@ struct LiveMeter: View {
             .onChange(of: model.snap) { model.liveControl.refresh() }
             .onChange(of: model.snapRadius) { model.liveControl.refresh() }
             .onChange(of: model.showLabels) { model.liveControl.draw() }
+            .onChange(of: model.liveLoupe) { model.liveControl.draw() }
+            .onChange(of: model.lensPower) { model.liveControl.draw() }
             .onChange(of: model.unit) { model.liveControl.draw() }
             .onChange(of: model.precision) { model.liveControl.draw() }
             .onChange(of: model.trailingZeros) { model.liveControl.draw() }

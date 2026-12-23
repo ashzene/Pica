@@ -147,7 +147,11 @@ struct PicaCommands: Commands {
                 .disabled((board.journal.fixedID == nil && board.journal.target == nil) || !canEditLive)
             Divider()
             Toggle(model.text("Snap to Edges and Midpoints"), isOn: $model.snap)
-            Toggle(model.text("Show Loupe"), isOn: $model.loupe)
+            if model.live != nil {
+                Toggle(model.text("Loupe by Pointer"), isOn: $model.liveLoupe)
+            } else {
+                Toggle(model.text("Show Loupe"), isOn: $model.loupe)
+            }
             Picker(model.text("Loupe Zoom"), selection: $model.lensPower) {
                 ForEach(MeterState.loupePowers, id: \.self) { power in Text(String(power) + "×").tag(power) }
             }

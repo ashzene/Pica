@@ -2845,17 +2845,6 @@
         }
       }
     },
-    "In Live Measure, use ⌘+ and ⌘− to zoom. Hold Z to zoom in temporarily.": {
-      "extractionState": "manual",
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "实时测量时，用 ⌘+ 和 ⌘− 调整倍率，按住 Z 临时放大。"
-          }
-        }
-      }
-    },
     "Inches": {
       "extractionState": "manual",
       "localizations": {
@@ -2951,6 +2940,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "保留屏幕上的线，再量一条"
+          }
+        }
+      }
+    },
+    "Keep the loupe by the pointer in Live Measure": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "切换实时测量时指针旁的放大镜"
           }
         }
       }
@@ -3237,6 +3237,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "放大镜倍率"
+          }
+        }
+      }
+    },
+    "Loupe by Pointer": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "指针旁放大镜"
           }
         }
       }
@@ -4473,13 +4484,13 @@
         }
       }
     },
-    "Press Command-Plus or Command-Minus to change the loupe zoom, or choose a value in Settings. Hold Z for a closer look, even during a drag. T moves the meter out of the way.": {
+    "Press Command-Plus or Command-Minus to change the zoom. Hold Z to see the pixels next to the pointer, even during a drag. Press L to keep that loupe open. On crowded windows use the meter. T moves it out of the way.": {
       "extractionState": "manual",
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "用 ⌘+ 和 ⌘− 调整放大镜，也可以在设置里选倍率。拖动中按住 Z 临时放大，松开复原。小窗挡住内容时按 T 移开。"
+            "value": "按 ⌘+ 或 ⌘− 调节倍率。按住 Z 就能在指针旁看清像素，拖动中也可以。按 L 让放大镜常驻。空间不够时看小窗，按 T 可移开小窗。"
           }
         }
       }
@@ -5239,6 +5250,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "保留末尾的零"
+          }
+        }
+      }
+    },
+    "Show a loupe beside the pointer in Live Measure": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "实时测量时在指针旁显示放大镜"
           }
         }
       }
@@ -6273,6 +6295,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "在 macOS 里选择一个窗口，仅在本次测量时共享。"
+          }
+        }
+      }
+    },
+    "Use ⌘+ and ⌘− to zoom. In Live Measure, hold Z to look closer. Press L to keep the loupe by the pointer.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "用 ⌘+ 和 ⌘− 调节倍率。实时测量时，按住 Z 临时放大，按 L 让放大镜跟着指针。"
           }
         }
       }

@@ -262,6 +262,8 @@ final class LiveTests: XCTestCase {
         try live.press(at: CGPoint(x: 10, y: 15), on: source, raster: raster)
         live.release(at: CGPoint(x: 30, y: 15))
         first.meter.onTop = false
+        XCTAssertFalse(first.liveLoupe)
+        first.liveLoupe = true
         first.lensPower = 48
         first.stepMagnification(up: true)
         first.liveControl.finish()
@@ -269,6 +271,7 @@ final class LiveTests: XCTestCase {
         second.start()
         XCTAssertFalse(second.meter.onTop)
         XCTAssertEqual(second.lensPower, 64)
+        XCTAssertTrue(second.liveLoupe)
         XCTAssertTrue(second.sets.isEmpty)
         XCTAssertNil(second.live)
         let stored = try XCTUnwrap(preferences.persistentDomain(forName: suite))

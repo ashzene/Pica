@@ -105,19 +105,7 @@ extension RulerCanvas {
         let width = 2 * ceil((max(maximum.size().width, source.size().width) + color.size().width + 30) / 2)
         let panel = LoupePlacement.frame(near: at, size: LoupePlacement.size(width: width, inside: safeArea),
                                          avoiding: blockers, inside: safeArea)
-        let body = NSBezierPath(roundedRect: panel, xRadius: 13, yRadius: 13)
-        ctx.saveGState()
-        let shadow = NSShadow()
-        shadow.shadowColor = NSColor.black.withAlphaComponent(0.35)
-        shadow.shadowBlurRadius = 14
-        shadow.shadowOffset = CGSize(width: 0, height: -3)
-        shadow.set()
-        NSColor(srgbRed: 0.105, green: 0.11, blue: 0.13, alpha: 1).setFill()
-        body.fill()
-        ctx.restoreGState()
-        NSColor.white.withAlphaComponent(0.54).setStroke()
-        body.lineWidth = 0.8
-        body.stroke()
+        Self.drawLoupeBody(panel, context: ctx)
         let aperture = CGRect(x: panel.minX + 5, y: panel.minY + 5, width: panel.width - 10, height: panel.height - 56)
         let backing = window?.backingScaleFactor ?? 2
         // This ratio is display backing pixels per source pixel, independent of canvas zoom.
@@ -135,6 +123,22 @@ extension RulerCanvas {
         zoom.draw(at: CGPoint(x: panel.maxX - 10 - zoom.size().width, y: aperture.maxY + 5))
         source.draw(at: CGPoint(x: panel.minX + 10, y: aperture.maxY + 26))
         color.draw(at: CGPoint(x: panel.maxX - 10 - color.size().width, y: aperture.maxY + 26))
+    }
+
+    static func drawLoupeBody(_ panel: CGRect, context ctx: CGContext) {
+        let body = NSBezierPath(roundedRect: panel, xRadius: 13, yRadius: 13)
+        ctx.saveGState()
+        let shadow = NSShadow()
+        shadow.shadowColor = NSColor.black.withAlphaComponent(0.35)
+        shadow.shadowBlurRadius = 14
+        shadow.shadowOffset = CGSize(width: 0, height: -3)
+        shadow.set()
+        NSColor(srgbRed: 0.105, green: 0.11, blue: 0.13, alpha: 1).setFill()
+        body.fill()
+        ctx.restoreGState()
+        NSColor.white.withAlphaComponent(0.54).setStroke()
+        body.lineWidth = 0.8
+        body.stroke()
     }
 
     static func drawPixels(of raster: Raster, centeredAt point: CGPoint, inside aperture: CGRect,

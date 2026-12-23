@@ -178,6 +178,7 @@ struct Workbench: View {
             Divider()
             Toggle("Snap to Edges and Midpoints", isOn: $model.snap)
             Toggle("Show Labels", isOn: $model.showLabels)
+            Toggle("Loupe by Pointer", isOn: $model.liveLoupe)
             Menu("Loupe Zoom") { LoupePowerPicker(model: model) }
             Menu("Precision") { PrecisionMenu(model: model) }
             Divider()

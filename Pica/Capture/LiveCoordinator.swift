@@ -221,19 +221,21 @@ final class LiveCoordinator: NSObject {
         do {
             let position = NSEvent.mouseLocation
             let flags = NSEvent.modifierFlags.intersection([.option, .control, .shift])
+            var overSurface = false
             for panel in panels {
                 let frame = try panel.feed?.latest()
                 if let frame, panel.source.isWindow { try panel.updateWindowImage(frame) }
                 guard frame != nil || session.studyScreen != nil, !session.dragging,
                       NSMouseInRect(position, panel.source.frame, false) else { continue }
+                if model.mainWindow?.frame.contains(position) == true { continue }
+                if let preferencesWindow, preferencesWindow.isVisible,
+                   preferencesWindow.frame.contains(position) { continue }
+                overSurface = true
                 let changed = lastFrame !== frame && session.stillImage(on: panel.source) == nil
                 guard lastPoint != position || changed || lastFlags != flags else { continue }
                 lastPoint = position
                 lastFrame = frame
                 lastFlags = flags
-                if model.mainWindow?.frame.contains(position) == true { continue }
-                if let preferencesWindow, preferencesWindow.isVisible,
-                   preferencesWindow.frame.contains(position) { continue }
                 let prior = session.lens?.source
                 let old = session.highlighted
                 let adjusting = session.adjustedLine != nil
@@ -242,7 +244,14 @@ final class LiveCoordinator: NSObject {
                 session.updateHighlight(at: position, on: panel.source, label: panel.hitLabel(at: position))
                 let next = session.lens?.source
                 let markerMoved = (prior?.hasSnap == true || next?.hasSnap == true) && prior != next
-                if old != session.highlighted || markerMoved || session.hoveringGap || adjusting != (session.adjustedLine != nil) { draw() }
+                if old != session.highlighted || markerMoved || session.hoveringGap ||
+                    adjusting != (session.adjustedLine != nil) || session.pointerLoupe != nil { draw() }
+            }
+            if !session.dragging, !overSurface, session.pointer != nil {
+                let visible = session.pointerLoupe != nil
+                session.leaveSurface()
+                lastPoint = nil
+                if visible { draw() }
             }
         } catch { failed(error) }
     }
@@ -364,7 +373,7 @@ final class LiveCoordinator: NSObject {
         }
         let key = event.charactersIgnoringModifiers?.lowercased()
         if event.type == .keyUp {
-            if key == "z", session.inspecting { session.inspecting = false; return true }
+            if key == "z", session.inspecting { session.inspecting = false; draw(); return true }
             if key == "g" && session.gapHeld { session.gapHeld = false; refresh(); return true }
             return false
         }
@@ -392,11 +401,12 @@ final class LiveCoordinator: NSObject {
             }
         }
         if key == "z", !event.modifierFlags.contains(.control) {
-            if !event.isARepeat { session.inspecting = true }
+            if !event.isARepeat { session.inspecting = true; draw() }
             return true
         }
         guard !event.modifierFlags.contains(.control) else { return false }
         if key == "t", !event.isARepeat { moveMeter(); return true }
+        if key == "l", !event.isARepeat { model.liveLoupe.toggle(); draw(); return true }
         guard !session.dragging, !event.isARepeat else { return false }
         if event.keyCode == 51 || event.keyCode == 117 {
             guard let line = session.actionLine, session.removeVisibleLine(line.id) else { return false }

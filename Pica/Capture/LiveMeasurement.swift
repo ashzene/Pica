@@ -168,6 +168,15 @@ final class LiveMeasurement {
     var canSave: Bool { hasMeasurements && !previewing && !isStarting }
 
     private var pointerLens: LiveLens?
+    private(set) var pointer: CGPoint?
+
+    var pointerLoupe: LiveLens? {
+        guard (inspecting || model.liveLoupe), !isStarting, !outside,
+              pointer != nil || adjustedLine != nil else { return nil }
+        return lens
+    }
+
+    func leaveSurface() { pointer = nil }
     private var adjustment: (id: Int, pointer: CGPoint)?
     private var lastDrop: (id: Int, pointer: CGPoint)?
 
@@ -191,6 +200,7 @@ final class LiveMeasurement {
         guard !dragging, !gapHeld, !isStarting, visibleScreen(for: id) != nil,
               let board = workingBoard, board.journal.reading(id) != nil else { return false }
         board.select(id, end: end)
+        self.pointer = pointer
         adjustment = (id, pointer)
         lastDrop = nil
         highlighted = id
@@ -228,6 +238,7 @@ final class LiveMeasurement {
 
     private func canHover(at position: CGPoint, on screen: LiveScreen) -> Bool {
         guard !dragging, screen.contains(position) else { return false }
+        pointer = position
         if let adjustment, adjustedLine != nil, !gapHeld, adjustment.pointer.distance(to: position) <= 1 { return false }
         adjustment = nil
         outside = false
@@ -279,6 +290,7 @@ final class LiveMeasurement {
             })
         }
         pointerLens = nil
+        pointer = nil
         held = nil
         gesture = nil
         gapHeld = false
@@ -375,6 +387,7 @@ final class LiveMeasurement {
         guard !dragging else { return }
         guard incoming.size == screen.pixels, screen.contains(position) else { throw PictureError.differentScale }
         let raster = stillImage(on: screen) ?? incoming
+        pointer = position
         lastDrop = nil
         adjustment = nil
         outside = false
@@ -418,6 +431,7 @@ final class LiveMeasurement {
 
     func drag(to position: CGPoint, flags: NSEvent.ModifierFlags = []) {
         guard let current = gesture else { return }
+        pointer = position
         outside = !current.screen.contains(position)
         guard !outside, !current.gap else { return }
         if current.clickedID != nil {

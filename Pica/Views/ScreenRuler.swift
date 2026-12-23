@@ -273,7 +273,7 @@ struct LiveRuler {
     let session: LiveMeasurement
     let screen: LiveScreen
 
-    func draw(in bounds: CGRect, avoiding meter: CGRect?) -> [(rect: CGRect, id: Int)] {
+    func draw(in bounds: CGRect, avoiding meter: CGRect?, backing: CGFloat = 2) -> [(rect: CGRect, id: Int)] {
         var labels = [(rect: CGRect, id: Int)]()
         let model = session.model
         let viewport = Viewport(size: screen.pixels, bounds: bounds, scale: 1 / screen.scale, origin: .zero)
@@ -325,6 +325,7 @@ struct LiveRuler {
             let inset = SpacingStudy.measure(index, on: model.practice.current.raster)
             // These marks show where to aim. They must never become clickable readings.
             pen.line(inset, tag: "", caption: nil, color: Ink.orange, hint: true)
+            pen.protectedStrokes.append(Segment(start: viewport.view(inset.start), end: viewport.view(inset.end)))
         }
         if let lens = session.lens, lens.screen == screen, !session.outside, lens.source.hasSnap {
             let hit = lens.source
@@ -334,6 +335,14 @@ struct LiveRuler {
                 Ink.path(viewport.view(span.start), viewport.view(span.end), Ink.orange, width: 1, dash: [3, 2])
             }
             Ink.disk(at, radius: 3, fill: Ink.orange, stroke: .white, width: 1)
+        }
+        if let lens = session.pointerLoupe, lens.screen == screen {
+            var blockers = pen.occupied
+            if session.studyScreen != nil {
+                blockers.append(CGRect(x: 0, y: bounds.maxY - 48, width: bounds.width, height: 48))
+            }
+            LivePointerLoupe.draw(lens, for: session, in: viewport, avoiding: blockers,
+                                  lines: pen.protectedStrokes, backing: backing)
         }
         return labels
     }

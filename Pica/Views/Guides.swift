@@ -106,8 +106,9 @@ struct Preferences: View {
                 }
                 Toggle("Keep Meter on Top", isOn: Binding(get: { model.meter.onTop },
                     set: { model.meter.onTop = $0; model.savePreferences() }))
+                Toggle("Show a loupe beside the pointer in Live Measure", isOn: $model.liveLoupe)
                 Toggle("Show loupe on still images", isOn: $model.loupe)
-                Text("In Live Measure, use ⌘+ and ⌘− to zoom. Hold Z to zoom in temporarily.")
+                Text("Use ⌘+ and ⌘− to zoom. In Live Measure, hold Z to look closer. Press L to keep the loupe by the pointer.")
                     .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             }
             Section("Global Shortcuts") {
@@ -174,7 +175,7 @@ struct QuickGuide: View {
                     if page == 0 {
                         note("Measure under the pointer", "Choose Live Measure. Hold the left mouse button, drag and release. Shift-drag to keep adding lines. Each line compares with the one before it. Click a line or its label to set the reference. Click again to return to the previous-line comparison.")
                         note("Fine-tune a live line", "Move to a line and use the arrows to adjust its end. Tab switches ends. You can also right-click a line or its number and choose Adjust Start or Adjust End. The loupe uses the original pixels until you move the pointer. Use Delete for one line or Command-Z to undo.")
-                        note("Look closer", "Press Command-Plus or Command-Minus to change the loupe zoom, or choose a value in Settings. Hold Z for a closer look, even during a drag. T moves the meter out of the way.")
+                        note("Look closer", "Press Command-Plus or Command-Minus to change the zoom. Hold Z to see the pixels next to the pointer, even during a drag. Press L to keep that loupe open. On crowded windows use the meter. T moves it out of the way.")
                         note("Measure one window", "Open the menu beside Live Measure and choose Measure One Window. Select a window in macOS. Pica shows its pixels at their original scale. Drag inside that window and press Esc to end sharing.")
                         note("Hold a moving image", "The image holds during a drag. Press F to keep one frame of the current window or display for more lines. Press F again to resume. Sharing continues until you press Esc.")
                         note("Browser zoom", "Choose CSS px, rem or pc and set Page to your browser’s zoom. The setting applies to images measured in this live session. ⌘Z reverses a change. For a custom ratio, press ⌘I after measuring.")
@@ -232,6 +233,7 @@ struct QuickGuide: View {
         ("F", "Hold or resume the image in Live Measure"),
         ("Shift-drag", "Keep existing lines and add another live line"),
         ("Hold Z", "Temporarily magnify the live preview"),
+        ("L", "Keep the loupe by the pointer in Live Measure"),
         ("⌘+ / ⌘−", "Zoom in or out"),
         ("Control", "Lock an axis during a live drag"),
         ("G + Option", "Preview the other axis in Live Measure"),
