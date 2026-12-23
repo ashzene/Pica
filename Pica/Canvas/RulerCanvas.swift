@@ -618,6 +618,11 @@ final class RulerCanvas: NSView {
         needsDisplay = true
     }
 
+    override func performKeyEquivalent(with event: NSEvent) -> Bool {
+        if window?.firstResponder === self, adjustZoom(event) { return true }
+        return super.performKeyEquivalent(with: event)
+    }
+
     override func keyDown(with event: NSEvent) {
         if handleKey(event) { return }
         super.keyDown(with: event)

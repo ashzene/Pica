@@ -1,7 +1,29 @@
 import AppKit
 
+extension NSEvent {
+    /// AppKit can deliver either the shifted glyph or its base key. Leave
+    /// Command-Option shortcuts, including macOS accessibility zoom, alone.
+    var rulerZoomIn: Bool? {
+        guard type == .keyDown, modifierFlags.contains(.command),
+              modifierFlags.isDisjoint(with: [.option, .control]) else { return nil }
+        switch charactersIgnoringModifiers {
+        case "+", "=": return true
+        case "-", "−": return false
+        default: return characters == "+" ? true : nil
+        }
+    }
+}
+
 extension RulerCanvas {
+    func adjustZoom(_ event: NSEvent) -> Bool {
+        guard let up = event.rulerZoomIn else { return false }
+        if fullScreen { model.stepMagnification(up: up) }
+        else { zoom(factor: up ? 1.25 : 0.8) }
+        return true
+    }
+
     func handleKey(_ event: NSEvent) -> Bool {
+        if adjustZoom(event) { return true }
         let flags = event.modifierFlags
         let key = event.charactersIgnoringModifiers?.lowercased()
         if flags.contains(.command) {

@@ -184,11 +184,11 @@ struct PicaCommands: Commands {
                 .keyboardShortcut("]").disabled(!model.ready || board.pictureIndex + 1 >= board.pictures.count)
             Divider()
             Button(model.text("Zoom In")) {
-                if model.live != nil { model.stepMagnification(up: true) }
+                if model.live != nil || model.inOverlay { model.stepMagnification(up: true) }
                 else { model.canvas?.zoom(factor: 1.25) }
-            }.keyboardShortcut("=")
+            }.keyboardShortcut("+")
             Button(model.text("Zoom Out")) {
-                if model.live != nil { model.stepMagnification(up: false) }
+                if model.live != nil || model.inOverlay { model.stepMagnification(up: false) }
                 else { model.canvas?.zoom(factor: 0.8) }
             }.keyboardShortcut("-")
             Button(model.text("Fit to Window")) { model.canvas?.fit() }.keyboardShortcut("0").disabled(model.live != nil)

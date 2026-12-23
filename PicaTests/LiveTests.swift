@@ -5,6 +5,34 @@ import XCTest
 
 @MainActor
 final class LiveTests: XCTestCase {
+    func testZoomUnderstandsEqualsShiftedPlusAndKeypadWithoutChangingTheAnswer() async throws {
+        let model = RulerModel()
+        model.showStudyDifference()
+        let original = model.board.journal
+        let view = RulerCanvas(model: model, backdrop: CanvasBackdrop(), fullScreen: false, compact: true)
+        let fullscreen = RulerCanvas(model: model, backdrop: CanvasBackdrop(), fullScreen: true)
+        func key(_ symbol: String, _ code: UInt16, _ modifiers: NSEvent.ModifierFlags = .command) throws -> NSEvent {
+            try XCTUnwrap(NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: modifiers,
+                timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: 0, context: nil, characters: symbol,
+                charactersIgnoringModifiers: symbol, isARepeat: false, keyCode: code))
+        }
+        let keys = try [key("=", 24), key("+", 24, [.command, .shift]), key("+", 69, [.command, .numericPad])]
+        for event in keys {
+            model.meter.power = 4
+            XCTAssertTrue(view.handleKey(event))
+            XCTAssertEqual(model.meter.power, 6)
+            XCTAssertTrue(try view.handleKey(key("-", 27)))
+            XCTAssertEqual(model.meter.power, 4)
+            model.lensPower = 12
+            XCTAssertTrue(fullscreen.handleKey(event))
+            XCTAssertEqual(model.lensPower, 16)
+            XCTAssertTrue(try fullscreen.handleKey(key("-", 78, [.command, .numericPad])))
+            XCTAssertEqual(model.lensPower, 12)
+        }
+        XCTAssertFalse(try view.handleKey(key("=", 24, [.command, .option])))
+        XCTAssertEqual(model.board.journal, original)
+    }
+
     func testEscapeReattachesKeyboardEditingToTheVisibleCanvas() async throws {
         let model = RulerModel()
         model.snap = false

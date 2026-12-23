@@ -264,10 +264,12 @@ final class LiveCoordinator: NSObject {
         }
         if event.keyCode == 53 { finish(); return true }
         if let preferencesWindow, event.window === preferencesWindow { return false }
+        if let up = event.rulerZoomIn {
+            model.stepMagnification(up: up)
+            return true
+        }
         if event.modifierFlags.contains(.command) {
             switch key {
-            case "=", "+": model.stepMagnification(up: true)
-            case "-": model.stepMagnification(up: false)
             case "w": finish()
             case "c" where event.modifierFlags.isDisjoint(with: [.option, .shift]):
                 if session.readout != nil, !session.previewing { model.copy(.value) }
