@@ -33,11 +33,7 @@ struct MenuBarControls: View {
             Button(model.shortcutRegistered ? "Measure Screen     ⌃⌥M" : "Measure Screen") { model.capture.begin() }
                 .disabled(!model.ready)
             Button("Choose Window or Display…") { model.capture.choose() }.disabled(!model.ready)
-            Picker("Delay", selection: $model.delay) {
-                Text("No Delay").tag(0)
-                Text("3 Seconds").tag(3)
-                Text("5 Seconds").tag(5)
-            }
+            CaptureDelay(selection: $model.delay)
             Divider()
             Button("Show Pica") { openWindow(id: "workspace"); model.showMain() }
             Button("Open…") { model.openImage() }.disabled(!model.ready)
@@ -61,6 +57,7 @@ struct PicaCommands: Commands {
             Button("Measure Screen") { model.capture.begin() }
                 .keyboardShortcut("m", modifiers: [.command, .shift]).disabled(!model.ready)
             Button("Choose Window or Display…") { model.capture.choose() }.disabled(!model.ready)
+            CaptureDelay(selection: $model.delay).disabled(!model.ready)
             Divider()
             Button("Save Measurement Set…") { model.saveMeasurementSet() }
                 .keyboardShortcut("s").disabled(!model.ready)
@@ -93,6 +90,7 @@ struct PicaCommands: Commands {
             Button("Clear Measurements") { board.clear() }.disabled(board.journal.readings.isEmpty || model.sheet != nil)
         }
         CommandMenu("Measure") {
+            Menu("Unit") { UnitPicker(model: model) }.disabled(model.sheet != nil)
             Button("Image Scale…") { model.show(.calibration) }.keyboardShortcut("i").disabled(!model.ready)
             Button("Edit Endpoints…") { model.show(.endpoints) }
                 .keyboardShortcut("e").disabled(!model.ready || board.selected == nil)
@@ -118,6 +116,19 @@ struct PicaCommands: Commands {
         CommandGroup(after: .toolbar) {
             Button(model.inspector ? "Hide Inspector" : "Show Inspector") { model.inspector.toggle() }
                 .keyboardShortcut("i", modifiers: [.option, .command])
+            Menu("Measurement Sets") {
+                Button { model.showStudy() } label: {
+                    if model.isPractice { Label("Spacing Study", systemImage: "checkmark") }
+                    else { Text("Spacing Study") }
+                }
+                if !model.sets.isEmpty { Divider() }
+                ForEach(model.sets.reversed()) { set in
+                    Button { model.activate(set) } label: {
+                        if set === board { Label(set.title, systemImage: "checkmark") }
+                        else { Text(set.title) }
+                    }
+                }
+            }.disabled(!model.ready)
             Button("Previous Image") { board.moveImage(by: -1) }
                 .keyboardShortcut("[").disabled(!model.ready || board.pictureIndex == 0)
             Button("Next Image") { board.moveImage(by: 1) }

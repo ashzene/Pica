@@ -1,0 +1,31 @@
+# Pica 的 Mac 界面设计参考
+
+让人一眼看清正在量哪幅图、哪条边、相差多少。下面先列出 Apple 自带应用的做法，再给出 Pica 的设计取舍。示例读数来自 Pica 的[间距练习](../Pica/Artwork/SpacingStudy.swift)。
+
+## 三个最接近的系统工具
+
+| Apple 的做法 | Pica 可以怎样用 |
+| --- | --- |
+| [数码测色计](https://support.apple.com/zh-cn/guide/digital-color-meter/welcome/mac)把指针下的颜色和数值并排显示，允许锁定取样位置后再拷贝。 | [放大镜](../Pica/Canvas/Loupe.swift)紧邻端点，避开待测边缘。十字线、原图坐标和色值一起更新。选中端点后，移开指针也能核对读数。 |
+| [预览](https://support.apple.com/zh-cn/guide/preview/prvw9c94f0a4/mac)在 PDF 裁剪检查器中显示选区尺寸并允许切换单位。选中注解列表中的一项，文稿会显示对应注解。 | 从[测量列表](../Pica/Views/Inspector.swift)选中 B 时，画布定位到 B 所在的图和线。跨图比较时保留来源，让人看出基准 A 属于哪幅图。 |
+| [截屏](https://support.apple.com/zh-cn/guide/mac-help/mh26782/mac)用一排工具选择捕捉对象，把定时器等放进“选项”。 | 让延时留在捕捉菜单。[全屏工具条](../Pica/Views/ScreenRuler.swift)仅保留当下需要的读数和操作，突出“完成”，允许把工具条移开。 |
+
+## 窗口和检查器
+
+- **标题跟着内容走。** [Apple 工具栏指南](https://developer.apple.com/design/human-interface-guidelines/toolbars)建议用窗口内容命名，展示了“备忘录”窄窗时的自动收纳行为。[主窗口](../Pica/Views/Workbench.swift)用当前图名作标题，多集合时用副标题区分。吸附与放大镜成组，检查器开关靠右独立放置，低频操作允许系统收起。[WWDC25 的工具栏分组示范](https://developer.apple.com/videos/play/wwdc2025/323/?time=469)
+- **把空间留给图片。** [Keynote 的检查器](https://developer.apple.com/videos/play/wwdc2023/10161/)随所选对象更新，SwiftUI 支持收起和调整列宽。Pica 可保留原生检查器，顶部显示选中线和差值，中间滚动比较各线，底部微调端点。[访达的状态栏](https://developer.apple.com/design/human-interface-guidelines/windows#macOS)只展示少量上下文信息。Pica 底栏可显示图像尺寸、比例和缩放，切换集合与校准也应能从主菜单进入。
+
+## 读数、颜色和材质
+
+- **先读数，再读解释。** [Apple 字体指南](https://developer.apple.com/design/human-interface-guidelines/typography)给出的 macOS 字号建议为默认 13 pt、最小 10 pt。突出 **16.5 pt**，把原图的 33 px 降为次要文字，下一行写清“比 A 多 0.5 pt”。数值列右对齐，用 [monospacedDigit](https://developer.apple.com/documentation/swiftui/font/monospaceddigit%28%29)让数字等宽，单位与数值基线对齐。
+- **用对齐和留白分组。** [Mac 的指针操作](https://developer.apple.com/videos/play/wwdc2021/10062/)适合较紧凑的布局。[系统布局指南](https://developer.apple.com/design/human-interface-guidelines/layout)建议沿用系统边距并适应窗口变化。[macOS Tahoe 的控件](https://developer.apple.com/videos/play/wwdc2025/323/?time=843)普遍略高，宜让系统决定按钮高度。让标题、表头和端点共用左边界，组内间距小于组间间距。窄列先给次要内容换行，保住正负号、数字和单位。
+- **颜色只辅助判断。** [Apple 配色指南](https://developer.apple.com/design/human-interface-guidelines/color)建议使用动态系统色，同一颜色保持一致的含义。工具栏图标以单色为主。画布用蓝色和端点手柄标出当前线，用橙色配合吸附标记或图钉指明参照。差值用正文色和正负号，避免把长短误读成对错。
+- **玻璃留给操作层。** [Apple 材质指南](https://developer.apple.com/design/human-interface-guidelines/materials)区分控制层与内容层。[macOS Tahoe 的检查器](https://developer.apple.com/videos/play/wwdc2025/310/?time=83)贴着内容边缘展开。工具栏与检查器沿用系统外观。自绘浮条在 macOS 26 使用常规 Liquid Glass，macOS 15 保留系统材质。原图、放大镜像素和测量标签保持清晰。
+
+## 验收时实际操作
+
+1. 收窄窗口，打开长文件名和高精度读数。在[主菜单](../Pica/App/PicaApp.swift)里找得到测量、切图和校准。用 ⌥⌘I 切换检查器，⌘C 在画布复制读数，在文本框复制选中文字。[菜单栏指南](https://developer.apple.com/design/human-interface-guidelines/the-menu-bar)与[标准键盘快捷键](https://developer.apple.com/design/human-interface-guidelines/keyboards)
+2. 在浅色和深色外观下打开明暗不一的截图，分别启用[显示设置](https://support.apple.com/zh-cn/guide/mac-help/unac089/mac)里的“提高对比度”“减少透明度”和“无需用颜色区分”。核对线、端点、图钉和切换按钮的状态。按[辅助功能指南](https://developer.apple.com/design/human-interface-guidelines/accessibility)检查普通小字与背景的对比度，目标至少为 4.5∶1。
+3. 仅用键盘录入端点、微调并复制。用 VoiceOver 核对每条线的名称、长度、单位、参照和差值，确保图钉按钮可单独操作。[WWDC25 的 Mac 辅助功能示范](https://developer.apple.com/videos/play/wwdc2025/229/)
+
+离屏渲染适合检查对齐和截断。原生工具栏、透明材质与窗口失焦时的选中状态要在实际 Mac 窗口里检查。

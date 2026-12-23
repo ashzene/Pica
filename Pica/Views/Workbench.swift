@@ -6,6 +6,10 @@ struct Workbench: View {
     @State private var confirmClose = false
     @State private var confirmCloseSet = false
     @State private var confirmForget = false
+    private enum ToolbarSize: Equatable {
+        case compact, regular, wide
+    }
+    @State private var toolbarSize = ToolbarSize.wide
 
     var board: Board { model.board }
 
@@ -26,10 +30,13 @@ struct Workbench: View {
             Inspector(model: model)
                 .inspectorColumnWidth(min: 282, ideal: 302, max: 400)
         }
-        .toolbar { toolbar }
-        .navigationTitle("Pica")
-        .navigationSubtitle(model.sets.count > 1 && !model.isPractice
-                            ? board.title + " · " + board.current.name : board.current.name)
+        .onGeometryChange(for: ToolbarSize.self) { proxy in
+            let width = proxy.size.width
+            return width < 900 ? .compact : (width < 1020 ? .regular : .wide)
+        } action: { toolbarSize = $0 }
+        .toolbar(id: "measurement") { toolbar }
+        .navigationTitle(model.isPractice ? "Spacing Study" : board.current.name)
+        .navigationSubtitle(model.sets.count > 1 && !model.isPractice ? board.title : "")
         .onOpenURL { url in model.load(files: [url]) }
         .onAppear {
             model.revealMain = { openWindow(id: "workspace") }
@@ -92,62 +99,75 @@ struct Workbench: View {
     }
 
     @ToolbarContentBuilder
-    private var toolbar: some ToolbarContent {
-        ToolbarItemGroup(placement: .navigation) {
+    private var toolbar: some CustomizableToolbarContent {
+        ToolbarItem(id: "open") {
             Button { model.openImage() } label: { Label("Open", systemImage: "folder") }
                 .help("Open images or measurement sets (⌘O). You can also drop or paste screenshots.")
                 .disabled(!model.ready)
+        }
+        ToolbarItem(id: "screen") {
             Menu {
                 Button("Measure Screen") { model.capture.begin() }
                 Button("Choose Window or Display…") { model.capture.choose() }
                 Divider()
-                Picker("Delay", selection: $model.delay) {
-                    Text("No Delay").tag(0)
-                    Text("3 Seconds").tag(3)
-                    Text("5 Seconds").tag(5)
-                }
+                CaptureDelay(selection: $model.delay)
             } label: {
-                Label(model.delay > 0 ? "Screen · \(model.delay)s" : "Measure Screen", systemImage: "viewfinder")
-                    .labelStyle(.titleAndIcon)
+                let title = model.delay > 0 ? "Measure in \(model.delay)s" : "Measure Screen"
+                let icon = model.delay > 0 ? "timer" : "viewfinder"
+                if toolbarSize == .wide {
+                    Label(title, systemImage: icon).labelStyle(.titleAndIcon)
+                } else { Label(title, systemImage: icon) }
             } primaryAction: { model.capture.begin() }
-            .help("Freeze the display under the pointer" + (model.shortcutRegistered ? " (⌃⌥M)" : ""))
+            .help("Measure Screen" + (model.delay > 0 ? " in \(model.delay) seconds" : "") +
+                  (model.shortcutRegistered ? " (⌃⌥M)" : " (⇧⌘M)"))
             .disabled(!model.ready)
         }
-        ToolbarItem(placement: .principal) {
+        .keepVisible()
+        ToolbarItem(id: "unit", placement: .principal) {
             HStack(spacing: 5) {
-                Picker("Unit", selection: Binding(get: { model.unit }, set: { model.selectUnit($0) })) {
-                    ForEach([RulerUnit.point, .pixel, .css]) { unit in Text(unit.rawValue).tag(unit) }
-                    if ![RulerUnit.point, .pixel, .css].contains(model.unit) { Text(model.unit.rawValue).tag(model.unit) }
+                if toolbarSize != .compact {
+                    Picker("Unit", selection: Binding(get: { model.unit }, set: { model.selectUnit($0) })) {
+                        ForEach([RulerUnit.point, .pixel, .css]) { unit in Text(unit.rawValue).tag(unit) }
+                        if ![RulerUnit.point, .pixel, .css].contains(model.unit) { Text(model.unit.rawValue).tag(model.unit) }
+                    }
+                    .pickerStyle(.segmented).labelsHidden().fixedSize()
+                    .help("Points, original pixels or CSS pixels (U)")
                 }
-                .pickerStyle(.segmented).labelsHidden().fixedSize()
-                .help("Points, original pixels or CSS pixels (U)")
                 Menu {
-                    unitMenu
+                    UnitPicker(model: model)
                     Divider()
                     Button("Image Scale…") { model.sheet = .calibration }
-                } label: { Image(systemName: "chevron.down").font(.caption.bold()) }
+                } label: {
+                    HStack(spacing: 4) {
+                        if toolbarSize == .compact { Text(model.unit.rawValue).fontWeight(.medium) }
+                        Image(systemName: "chevron.down").font(.caption.bold())
+                    }
+                }
                 .menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize()
-                .help("More units and calibration").accessibilityLabel("More units")
+                .help("More units and calibration").accessibilityLabel("Unit").accessibilityValue(model.unit.rawValue)
             }
         }
-        ToolbarItemGroup(placement: .automatic) {
+        .keepVisible()
+        ToolbarItem(id: "snap") {
             Toggle(isOn: $model.snap) { Label("Snap", systemImage: "scope") }
                 .help("Snap to edges and midpoints (S). Hold Option to pause or G to measure a gap.")
+        }
+        ToolbarItem(id: "loupe") {
             Toggle(isOn: $model.loupe) { Label("Loupe", systemImage: "plus.magnifyingglass") }
                 .help("Show the pixel loupe (L)")
+        }
+        ToolbarItem(id: "expand") {
             Button { model.capture.expandCurrent() } label: {
                 Label("Expand", systemImage: "arrow.up.left.and.arrow.down.right")
             }.help("Measure this image full screen (⇧⌘F)").disabled(!model.ready)
+        }
+        if #available(macOS 26, *) { ToolbarSpacer(.fixed) }
+        ToolbarItem(id: "inspector") {
             Button { model.inspector.toggle() } label: {
                 Label("Inspector", systemImage: "sidebar.right")
             }.help("Show or hide measurements (⌥⌘I)")
         }
-    }
-
-    var unitMenu: some View {
-        Picker("Unit", selection: Binding(get: { model.unit }, set: { model.selectUnit($0) })) {
-            ForEach(RulerUnit.allCases) { unit in Text(unit.label + " (" + unit.rawValue + ")").tag(unit) }
-        }.pickerStyle(.inline)
+        .keepVisible()
     }
 
     private var studyBar: some View {
@@ -258,5 +278,39 @@ struct Workbench: View {
         .font(.callout)
         .foregroundStyle(.secondary)
         .padding(.horizontal, 15).frame(height: 36)
+    }
+}
+
+private extension CustomizableToolbarContent {
+    @ToolbarContentBuilder
+    func keepVisible() -> some CustomizableToolbarContent {
+        if #available(macOS 26.1, *) { visibilityPriority(.high) }
+        else { self }
+    }
+}
+
+struct UnitPicker: View {
+    let model: RulerModel
+
+    var body: some View {
+        Picker("Unit", selection: Binding(get: { model.unit }, set: { model.selectUnit($0) })) {
+            ForEach(RulerUnit.allCases) { unit in
+                if !model.inOverlay || !unit.isPhysical || model.board.current.calibration.pixelsPerInch != nil {
+                    Text(unit.label + " (" + unit.rawValue + ")").tag(unit)
+                }
+            }
+        }.pickerStyle(.inline)
+    }
+}
+
+struct CaptureDelay: View {
+    @Binding var selection: Int
+
+    var body: some View {
+        Picker("Capture Delay", selection: $selection) {
+            Text("No Delay").tag(0)
+            Text("3 Seconds").tag(3)
+            Text("5 Seconds").tag(5)
+        }
     }
 }
