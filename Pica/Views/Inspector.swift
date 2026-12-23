@@ -354,8 +354,8 @@ struct Inspector: View {
                                 .foregroundStyle(board.activeEnd == end ? Color.accentColor : .secondary)
                             Text(end.rawValue)
                             Spacer()
-                            Text("x " + model.number(point.x)).frame(minWidth: 58, alignment: .trailing)
-                            Text("y " + model.number(point.y)).frame(minWidth: 58, alignment: .trailing)
+                            Text("x " + model.coordinate(point.x)).frame(minWidth: 58, alignment: .trailing)
+                            Text("y " + model.coordinate(point.y)).frame(minWidth: 58, alignment: .trailing)
                         }
                         .lineLimit(1).minimumScaleFactor(0.8)
                         .monospacedDigit().contentShape(Rectangle())

@@ -122,7 +122,7 @@ struct QuickGuide: View {
                         note("Why a page can measure 17.2 CSS px", "At 2× and 125% zoom, 17 CSS px would span 42.5 image pixels. A browser may draw 43. Pica reports the visible 43 ÷ 2.5 = 17.2 CSS px. A screenshot cannot recover the original style rule.")
                         note("Calibrate a real length", "Measure a known distance, open Image Scale, enter its length and click Done. Physical units require a calibration for each source.")
                         note("Visible edges", "The detector looks for local color changes, including ink and shadows. Faint or softened edges can be ambiguous. Check the loupe and nudge the endpoint. The color is the sRGB cell below and right of the crosshair, clamped at the border.")
-                        note("Precision", "Choose Measure → Precision for decimal places and the arrow key step. ≈ marks a rounded length. Pica keeps small nonzero differences visible and compares original values. Extra digits don’t add detail to the source.")
+                        note("Precision", "Choose Measure → Precision for decimal places and the arrow key step. ≈ marks a rounded length. Endpoint coordinates keep fractional steps visible. Comparisons use original values. Extra digits don’t add detail to the image.")
                         note("Coordinates", "The origin is at the top left. Angles are clockwise from the right. Length is the square root of Δx² + Δy². A midpoint can lie between pixels.")
                     } else {
                         ForEach(Self.keys, id: \.0) { key, action in

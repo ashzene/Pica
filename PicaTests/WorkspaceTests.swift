@@ -35,6 +35,27 @@ final class WorkspaceTests: XCTestCase {
         XCTAssertTrue(model.detail(selected).contains("+3.125000%"))
     }
 
+    func testRoundedLengthKeepsQuarterPixelNudgesVisibleAndCopiesExactEndpoints() async throws {
+        let model = RulerModel()
+        model.precision = 0
+        model.showStudyDifference()
+        model.board.nudge(dx: 0.25, dy: 0)
+        let selected = try XCTUnwrap(model.board.selected)
+        XCTAssertEqual(model.number(model.board.length(selected, in: .point)), "17")
+        XCTAssertEqual(model.coordinate(selected.line.end.x), "329.25")
+        XCTAssertEqual(model.coordinate(340), "340")
+        XCTAssertEqual(model.coordinate(15.75), "15.75")
+        XCTAssertTrue(model.detail(selected).contains("(296, 480) → (329.25, 480) px"))
+        let other = Segment(start: CGPoint(x: 1.123456789, y: 12), end: CGPoint(x: 41.5, y: 12))
+        model.board.add(other)
+        XCTAssertEqual(model.coordinate(other.start.x), "≈1.123457")
+        XCTAssertTrue(model.detail(try XCTUnwrap(model.board.selected)).contains("1.123456789"))
+        model.precision = 4
+        model.trailingZeros = true
+        XCTAssertEqual(model.coordinate(329.25), "329.2500")
+        XCTAssertEqual(model.coordinate(480), "480.0000")
+    }
+
     func testArrowPrecisionAlwaysUsesOriginalPixels() async throws {
         let model = RulerModel()
         model.selectUnit(.css)

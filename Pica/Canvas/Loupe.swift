@@ -93,7 +93,7 @@ extension RulerCanvas {
                                    width: 570, height: model.barAtTop ? 114 : 96))
         }
         let small = NSFont.monospacedDigitSystemFont(ofSize: 11, weight: .medium)
-        let coords = model.number(hit.point.x) + ", " + model.number(hit.point.y) + " px"
+        let coords = model.coordinate(hit.point.x) + ", " + model.coordinate(hit.point.y) + " px"
         let source = Ink.text(coords, font: small, color: .white)
         let muted = NSColor.white.withAlphaComponent(0.82)
         let color = Ink.text(picture.raster.hex(at: hit.point),

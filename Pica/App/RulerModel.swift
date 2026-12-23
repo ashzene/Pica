@@ -130,6 +130,15 @@ final class RulerModel {
         Readout.number(value, digits: precision, signed: signed, padded: trailingZeros)
     }
 
+    /// A rounded length is a display preference. Keep fractional positions
+    /// visible so a quarter-pixel nudge never looks like a missed keypress.
+    func coordinate(_ value: CGFloat) -> String {
+        let formatted = number(value)
+        if Double(formatted) == Double(value) { return formatted }
+        let detailed = Readout.number(value, digits: 6)
+        return Double(detailed) == Double(value) ? detailed : "≈" + detailed
+    }
+
     func display(_ value: CGFloat?, in alternate: RulerUnit? = nil, signed: Bool = false) -> String {
         Readout.length(value, unit: alternate ?? unit, digits: precision, signed: signed, padded: trailingZeros)
     }

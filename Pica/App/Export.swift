@@ -37,7 +37,7 @@ extension RulerModel {
         guard let source = board.picture(reading.source) else { return "" }
         let line = reading.line
         let cal = source.calibration
-        func point(_ p: CGPoint) -> String { "(" + number(p.x) + ", " + number(p.y) + ")" }
+        func point(_ p: CGPoint) -> String { "(" + Input.exact(p.x) + ", " + Input.exact(p.y) + ")" }
         var result = reading.tag + " · " + reading.title + " — " + display(board.length(reading, in: unit))
         result += "\n" + source.name + " · " + source.sizeLabel + " · " + source.densityLabel
         if source.needsScaleCheck { result += " (unverified)" }

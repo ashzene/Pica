@@ -184,7 +184,7 @@ private struct EndpointLens: NSViewRepresentable {
         view.setAccessibilityElement(true)
         view.setAccessibilityRole(.group)
         view.setAccessibilityLabel(label + " pixel grid")
-        if let point { view.setAccessibilityValue("X " + Readout.number(point.x) + ", Y " + Readout.number(point.y)) }
+        if let point { view.setAccessibilityValue("X " + Input.exact(point.x) + ", Y " + Input.exact(point.y)) }
         view.needsDisplay = true
     }
 
