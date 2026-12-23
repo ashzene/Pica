@@ -161,9 +161,8 @@ extension RulerModel {
         guard ready else { return }
         do {
             let snapshot = try MeasurementSet(board, unit: unit, including: images, lines: lines)
-            isSaving = true
-            Task { @MainActor in
-                defer { isSaving = false }
+            pendingSave = Task { @MainActor in
+                defer { pendingSave = nil }
                 do {
                     try await Task.detached(priority: .userInitiated) {
                         let scoped = url.startAccessingSecurityScopedResource()
@@ -171,8 +170,10 @@ extension RulerModel {
                         try snapshot.encode().write(to: url, options: .atomic)
                     }.value
                     announce("Saved " + url.lastPathComponent)
+                    return true
                 } catch {
                     notice = Notice(title: "Couldn’t save this set", message: error.localizedDescription)
+                    return false
                 }
             }
         } catch { notice = Notice(title: "Couldn’t save this set", message: error.localizedDescription) }

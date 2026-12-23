@@ -32,7 +32,8 @@ final class RulerModel {
     var notice: Notice?
     var toast: String?
     var isReading = false
-    var isSaving = false
+    var pendingSave: Task<Bool, Never>?
+    var isSaving: Bool { pendingSave != nil }
     var isCapturing = false
     var waitingForTimer = false
     var inOverlay = false

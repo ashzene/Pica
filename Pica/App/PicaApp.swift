@@ -2,11 +2,13 @@ import SwiftUI
 
 @main
 struct PicaApp: App {
+    @NSApplicationDelegateAdaptor(SaveLifecycle.self) private var saveLifecycle
     @State private var model = RulerModel()
 
     var body: some Scene {
         Window("Pica", id: "workspace") {
             Workbench(model: model)
+                .onAppear { saveLifecycle.model = model }
         }
         .windowResizability(.contentMinSize)
         .defaultSize(width: 1080, height: 666)

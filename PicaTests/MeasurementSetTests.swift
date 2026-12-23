@@ -248,6 +248,54 @@ final class MeasurementSetTests: XCTestCase {
         XCTAssertTrue(FileManager.default.fileExists(atPath: url.path))
     }
 
+    func testQuitGuardWaitsOnlyForTheExplicitSaveAndKeepsFailedWork() async throws {
+        let model = RulerModel()
+        model.showStudyDifference()
+        let before = model.board.journal
+        let lifecycle = SaveLifecycle()
+        lifecycle.model = model
+        XCTAssertNil(model.pendingSave)
+        XCTAssertEqual(lifecycle.applicationShouldTerminate(.shared), .terminateNow)
+
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let destination = folder.appendingPathComponent("Explicit.picaset")
+        let images: Set = [model.board.currentID]
+        model.saveMeasurementSet(to: destination, including: images, lines: [2])
+        let failing = try XCTUnwrap(model.pendingSave)
+        var quits = 0
+        XCTAssertEqual(lifecycle.handleQuit { quits += 1 }, .terminateCancel)
+        let firstAttempt = try XCTUnwrap(lifecycle.quitAfterSaving)
+        let didSave = await failing.value
+        await firstAttempt.value
+        XCTAssertEqual(quits, 0)
+        XCTAssertNil(lifecycle.quitAfterSaving)
+        XCTAssertFalse(didSave)
+        XCTAssertFalse(model.isSaving)
+        XCTAssertNotNil(model.notice)
+        XCTAssertEqual(model.board.journal, before)
+        XCTAssertFalse(FileManager.default.fileExists(atPath: destination.path))
+
+        model.notice = nil
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: false)
+        model.saveMeasurementSet(to: destination, including: images, lines: [2])
+        let writing = try XCTUnwrap(model.pendingSave)
+        XCTAssertEqual(lifecycle.handleQuit { quits += 1 }, .terminateCancel)
+        let retry = try XCTUnwrap(lifecycle.quitAfterSaving)
+        XCTAssertEqual(lifecycle.handleQuit { quits += 5 }, .terminateCancel)
+        XCTAssertEqual(lifecycle.quitAfterSaving, retry)
+        let complete = await writing.value
+        await retry.value
+        XCTAssertEqual(quits, 1)
+        XCTAssertNil(lifecycle.quitAfterSaving)
+        XCTAssertTrue(complete)
+        XCTAssertNil(model.pendingSave)
+        XCTAssertEqual(lifecycle.applicationShouldTerminate(.shared), .terminateNow)
+        let saved = try MeasurementSet(url: destination, remaining: Board.imageBudget)
+        XCTAssertEqual(saved.journal.readings.map(\.id), [2])
+        XCTAssertEqual(model.board.journal, before)
+    }
+
     func testFailedOpenRetainsTheActiveSet() async throws {
         let invalid = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString + ".picaset")
         try Data("not a document".utf8).write(to: invalid)
