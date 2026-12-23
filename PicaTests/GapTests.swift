@@ -68,6 +68,91 @@ final class GapTests: XCTestCase {
         XCTAssertEqual(GapFinder.resolve(gap.line.midpoint, raster: image, zoom: 1), gap)
     }
 
+    func testOnePixelStemKeepsItsNearEdgeEvenWhenTheFarSideIsSharper() throws {
+        // Antialiasing puts a little ink in the previous cell. The step
+        // out of this one-pixel stroke is stronger than the step into it.
+        for reverse in [false, true] {
+            for vertical in [false, true] {
+                let image = try Raster(width: 80, height: 80) { ctx in
+                    ctx.translateBy(x: 0, y: 80)
+                    ctx.scaleBy(x: 1, y: -1)
+                    ctx.setFillColor(gray: 0, alpha: 1)
+                    ctx.fill(CGRect(x: 0, y: 0, width: 80, height: 80))
+                    for (x, value): (Int, CGFloat) in [(20, 31), (21, 245), (28, 245)] {
+                        ctx.setFillColor(gray: value / 255, alpha: 1)
+                        let offset = reverse ? 79 - x : x
+                        ctx.fill(vertical ? CGRect(x: 26, y: offset, width: 13, height: 1)
+                                          : CGRect(x: offset, y: 26, width: 1, height: 13))
+                    }
+                }
+                let offset = reverse ? 70 : 10
+                let p = vertical ? CGPoint(x: 33, y: offset) : CGPoint(x: offset, y: 33)
+                let gap = try XCTUnwrap(GapFinder.resolve(p, raster: image, zoom: 1))
+                XCTAssertEqual(gap.horizontal, !vertical)
+                XCTAssertEqual(gap.line.length, 21)
+                XCTAssertEqual(GapFinder.resolve(gap.line.midpoint, raster: image, zoom: 1), gap)
+            }
+        }
+    }
+
+    func testAWeakTipCanFinishOnTheStrongerNeighboringRow() throws {
+        let image = try Raster(width: 112, height: 72) { ctx in
+            ctx.translateBy(x: 0, y: 72)
+            ctx.scaleBy(x: 1, y: -1)
+            ctx.setFillColor(gray: 0, alpha: 1)
+            ctx.fill(CGRect(x: 0, y: 0, width: 112, height: 72))
+            ctx.setFillColor(gray: 1, alpha: 1)
+            ctx.fill(CGRect(x: 24, y: 24, width: 2, height: 21))
+            ctx.fill(CGRect(x: 21, y: 36, width: 3, height: 1))
+            ctx.setFillColor(gray: 0.4, alpha: 1)
+            ctx.fill(CGRect(x: 20, y: 35, width: 2, height: 1))
+        }
+        let gap = try XCTUnwrap(GapFinder.resolve(CGPoint(x: 10, y: 35), raster: image, zoom: 1))
+        XCTAssertEqual(gap.line.end, CGPoint(x: 21, y: 36))
+        XCTAssertEqual(GapFinder.resolve(gap.line.midpoint, raster: image, zoom: 1), gap)
+    }
+
+    func testSmallRoundMarkRepeatsAtItsWidestRowWithoutJumpingToTheNextMark() throws {
+        let image = try Raster(width: 80, height: 60) { ctx in
+            ctx.translateBy(x: 0, y: 60)
+            ctx.scaleBy(x: 1, y: -1)
+            ctx.setFillColor(gray: 1, alpha: 1)
+            ctx.fill(CGRect(x: 0, y: 0, width: 80, height: 60))
+            ctx.setFillColor(gray: 0, alpha: 1)
+            ctx.fill(CGRect(x: 22, y: 22, width: 2, height: 3))
+            ctx.fill(CGRect(x: 21, y: 23, width: 4, height: 1))
+            ctx.fill(CGRect(x: 19, y: 33, width: 4, height: 3))
+        }
+        let gap = try XCTUnwrap(GapFinder.resolve(CGPoint(x: 11, y: 26), raster: image, zoom: 1))
+        XCTAssertEqual(gap.line.end, CGPoint(x: 21, y: 23))
+        XCTAssertEqual(GapFinder.resolve(gap.line.midpoint, raster: image, zoom: 1), gap)
+        XCTAssertNil(GapFinder.resolve(CGPoint(x: 11, y: 29), raster: image, zoom: 1))
+    }
+
+    func testDisconnectedGlyphNeedsEvidenceOfTheSameTextLine() throws {
+        // The lower part projects further toward the wall. A second glyph
+        // connects the rows of text, but it must not bridge a large gap.
+        for (space, continuation, expected) in [(2, true, 19), (2, false, 27), (7, true, 27)] {
+            let image = try Raster(width: 156, height: 110) { ctx in
+                ctx.translateBy(x: 0, y: 110)
+                ctx.scaleBy(x: 1, y: -1)
+                ctx.setFillColor(gray: 1, alpha: 1)
+                ctx.fill(CGRect(x: 0, y: 0, width: 156, height: 110))
+                ctx.setFillColor(gray: 0, alpha: 1)
+                ctx.fill(CGRect(x: 27, y: 24, width: 29, height: 22))
+                ctx.fill(CGRect(x: 19, y: 46 + space, width: 46, height: 17))
+                if continuation { ctx.fill(CGRect(x: 89, y: 24, width: 4, height: 47)) }
+            }
+            let p = CGPoint(x: 10, y: 37)
+            let gap = try XCTUnwrap(GapFinder.resolve(p, raster: image, zoom: 0.5))
+            XCTAssertEqual(gap.line.length, CGFloat(expected))
+            XCTAssertEqual(GapFinder.resolve(gap.line.midpoint, raster: image, zoom: 0.5), gap)
+            let direct = EdgeFinder.resolve(CGPoint(x: 26, y: 37), raster: image, zoom: 0.5,
+                                            anchor: CGPoint(x: 0, y: 37), lockAxis: true)
+            XCTAssertEqual(direct.point, CGPoint(x: 27, y: 37))
+        }
+    }
+
     func testGapMustKeepItsAnchorAndNeverJumpAcrossThePointer() throws {
         let image = try Raster(width: 120, height: 90) { ctx in
             ctx.translateBy(x: 0, y: 90)

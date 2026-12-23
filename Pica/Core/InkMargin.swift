@@ -25,18 +25,21 @@ extension Gap {
             let room = fromStart ? length - a : b
             guard room > width else { return nil }
             let span = min(room, width + 38)
+            let continuation = min(room, width + 96)
             let background = row * stride + start * step
             func fixed(_ r: Int) -> Bool {
                 wall == 0 || wall == length ||
                     plane.edgeStrength(at: r * stride + wall * step, position: wall, limit: length, step: step) != nil
             }
 
-            // Require plain background on both sides of the band of ink.
-            // Never search beyond a blank row into a different line of text.
+            // Some characters have disconnected parts. Bridge a short break
+            // only if adjacent ink continues across every intermediate row.
+            // Distant ink cannot set the threshold or become an endpoint.
             var rows = [Int]()
             var strongest = 0
             for direction in [-1, 1] {
                 var r = row + (direction > 0 ? 1 : 0)
+                var breakLength = 0
                 while true {
                     guard r >= 0, r < cross, abs(r - row) <= 56, fixed(r) else { return nil }
                     let base = r * stride + start * step
@@ -45,20 +48,30 @@ extension Gap {
                     for n in 1..<span {
                         peak = max(peak, plane.contrast(background, base + n * advance))
                     }
-                    if peak < 12 { break }
-                    strongest = max(strongest, peak)
-                    rows.append(r)
+                    if peak < 12 {
+                        guard breakLength < 3, (span..<continuation).contains(where: {
+                            plane.contrast(background, base + $0 * advance) >= 12
+                        }) else { break }
+                        breakLength += 1
+                    } else {
+                        breakLength = 0
+                        strongest = max(strongest, peak)
+                        rows.append(r)
+                    }
                     r += direction
                 }
             }
-            guard (5...82).contains(rows.count), strongest >= 28, rows.contains(row) else { return nil }
+            // Two rows can already describe a rounded tip. A single row
+            // has no neighboring stroke to confirm or refine its boundary.
+            guard (2...82).contains(rows.count), strongest >= 28, rows.contains(row) else { return nil }
 
-            // Use the half-contrast boundary, rejecting antialiasing shoulders
-            // and any row whose first sharp edge doesn't support that boundary.
+            // Stop at the first half-contrast cell. A one-pixel stem may
+            // have a sharper exit than entry. Requiring a local maximum
+            // here would pick its far edge. Reject gradual transitions and
+            // never look through a separate weak stroke for a stronger one.
             let pointerRow = horizontal ? point.y : point.x
             var edge = width + 2
             var best = row
-            var canRefine = false
             for r in rows {
                 let base = r * stride + start * step
                 for n in 1...min(width + 1, room - 1, edge) {
@@ -66,28 +79,23 @@ extension Gap {
                     let position = wall + (fromStart ? n : -n)
                     let contrast = plane.contrast(background, index)
                     guard contrast >= 4 else { continue }
-                    if plane.edgeStrength(at: r * stride + position * step, position: position,
-                                          limit: length, step: step) != nil {
-                        // On a small antialiased stroke the strongest step
-                        // can land one pixel before the half-contrast cell.
-                        var distance = n
-                        if 2 * contrast < strongest {
-                            guard n + 1 < room, 2 * plane.contrast(background, index + advance) >= strongest
-                            else { break }
-                            distance += 1
-                            if r == row && n == width { canRefine = true }
+                    if 2 * contrast < strongest {
+                        if plane.edgeStrength(at: r * stride + position * step, position: position,
+                                              limit: length, step: step) != nil,
+                           n + 1 < room, 2 * plane.contrast(background, index + advance) < strongest {
+                            break
                         }
-                        if distance < edge || (distance == edge &&
-                            abs(CGFloat(r) - pointerRow) < abs(CGFloat(best) - pointerRow)) {
-                            edge = distance
-                            best = r
-                        }
-                        break
+                        continue
                     }
-                    if 2 * contrast >= strongest { break }
+                    let closer = abs(CGFloat(r) - pointerRow) < abs(CGFloat(best) - pointerRow)
+                    if plane.contrast(index, index - advance) >= 12, n < edge || closer {
+                        edge = n
+                        best = r
+                    }
+                    break
                 }
             }
-            guard edge > 1, edge <= width || (edge == width + 1 && canRefine) else { return nil }
+            guard edge > 1, edge <= width + 1 else { return nil }
             let left = fromStart ? wall : wall - edge
             let right = fromStart ? wall + edge : wall
             guard CGFloat(left) <= axis, axis < CGFloat(right) else { return nil }
