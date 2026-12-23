@@ -391,13 +391,16 @@ footer .wrap { min-height:86px }
         </figcaption>
       </figure>
       <p class="note">放大网页或用 1× 屏幕时，网页上的间隙会经过缩放。想排除缩放影响或免去录屏授权，可以下载原图，按 <kbd>⌘O</kbd> 在 Pica 里打开。按 <kbd>⌘I</kbd> 确认图像比例为 2×。在静态图上直接拖动就能加线，点列表的图钉换基准。</p>
+      <h3>找出变宽的那一次</h3>
+      <p>用 <kbd>⌘O</kbd> 打开 <a href="../Deliverables/Pica-Window-Study.picaset">五条线的单窗示例</a>。这是用 Pica 从同一个测试窗口量到的三张图。最初量了 A、B、C。窗口里的空隙变宽后，在 B 的位置量了 D。恢复原状后又量了 E。</p>
+      <p>在列表里把 B 设为基准。点 D 再点 E，看看哪个读数回到了原来的位置。按 <kbd>U</kbd> 换成 px，D 比 B 多 3 px，E 和 B 一样长。再次按 <kbd>U</kbd>，用示例预设的 125% 网页缩放换算，这 3 px 相当于 1.2 CSS px。</p>
       <h3>拿自己的窗口试试</h3>
       <p>用 <kbd>⌘O</kbd> 打开 <a href="../Deliverables/Toss%20230%20%E4%B8%AD%E6%96%87.picaset">Toss 230 中文测量集</a>。四张图分别是浅色和深色的 1×、2× 截图。点列表里的上、下、左、右边距，核对上下各 26 pt、左右各 20 pt。检查图像时，切换单位能看出同一段间距在两种倍率下各有多少像素。</p>
       <p>按 <kbd>⌘O</kbd> 选一张或多张截图，也可以拖进窗口或粘贴。用 <kbd>⌘[</kbd> 和 <kbd>⌘]</kbd> 翻图。选中列表里的一条线，就会回到它所在的图片。只核对一个已知尺寸时，用 <kbd>⇧⌘T</kbd> 设目标，水平和垂直也能各有一个目标值。</p>
       <p>想定格一个菜单，把指针移到目标屏幕，按 <kbd>⌃⌥M</kbd>。若快捷键被占用，从菜单栏的尺子进入。只需要一张静态图，也可以在「实时测量」菜单里选「选择窗口或显示器…」。点「完成」回到小窗。</p>
       <details>
         <summary>怎样吸附字边、两条线的中点或空隙？</summary>
-        <p>从空白处靠近笔画，按住 <kbd>Z</kbd> 看<a href="../Deliverables/Checks/pointer-type.png">放大的字边</a>。在直边与较小的文字之间按住 <kbd>G</kbd>，Pica 会尝试找到向外伸得最远的笔画，把整条线移到那一行。看过预览再点一下确认。只想量某一行就沿那一行拖动。按住 <kbd>⌥</kbd> 暂停吸附，拖动中按住 <kbd>Control</kbd> 锁方向。静态图上用 Shift 锁方向。</p>
+        <p>从空白处靠近笔画，按住 <kbd>Z</kbd> 看<a href="../Deliverables/Checks/pointer-type.png">放大的字边</a>。在直边与较小的文字之间按住 <kbd>G</kbd>，Pica 会尝试找到向外伸得最远的笔画，把整条线移到那一行。看过预览再点一下确认。指针正对冒号中间的空白时，试着往一个点靠近些。只想量某一行就沿那一行拖动。按住 <kbd>⌥</kbd> 暂停吸附，拖动中按住 <kbd>Control</kbd> 锁方向。静态图上用 Shift 锁方向。</p>
         <p>把指针放在两道平行线之间。看到橙色虚线和中点标记时，测到的是两道线各自中心的正中。按住 <kbd>G</kbd> 测的是靠近彼此的两条边之间的空白。要换方向，按住 <kbd>G</kbd> 再加 <kbd>⌥</kbd>，静态图上用 <kbd>G</kbd> 加 <kbd>Shift</kbd>。若要在静态图上从已画线段的中点开始，先选中它，按 <kbd>M</kbd>。</p>
         <svg class="midpoint" viewBox="0 0 324 142" role="img" aria-labelledby="midpointTitle">
           <title id="midpointTitle">一道 2 px 和一道 1 px 的平行线，中心分别在 11 和 20.5。橙色菱形标出两条中心线的中点 15.75。</title>
