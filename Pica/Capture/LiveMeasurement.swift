@@ -169,6 +169,7 @@ final class LiveMeasurement {
 
     private var pointerLens: LiveLens?
     private var adjustment: (id: Int, pointer: CGPoint)?
+    private var lastDrop: (id: Int, pointer: CGPoint)?
 
     /// Use the captured image while nudging, even if the underlying view animates.
     /// Reading the line from the journal also keeps the loupe in sync with Undo.
@@ -191,6 +192,7 @@ final class LiveMeasurement {
               let board = workingBoard, board.journal.reading(id) != nil else { return false }
         board.select(id, end: end)
         adjustment = (id, pointer)
+        lastDrop = nil
         highlighted = id
         outside = false
         return true
@@ -257,6 +259,7 @@ final class LiveMeasurement {
               let board = workingBoard, board.journal.reading(id) != nil else { return false }
         board.remove(id)
         if adjustment?.id == id { adjustment = nil }
+        lastDrop = nil
         highlighted = nil
         return true
     }
@@ -264,6 +267,7 @@ final class LiveMeasurement {
     func clearInk() {
         guard !dragging else { return }
         adjustment = nil
+        lastDrop = nil
         marks.removeAll()
         highlighted = nil
     }
@@ -340,6 +344,18 @@ final class LiveMeasurement {
                            comparison: journal.comparison(for: reading, unit: model.unit, scale: scale))
     }
 
+    func updateHighlight(at point: CGPoint, on screen: LiveScreen, label: Int? = nil) {
+        // The raw pointer can land on an older stroke when the new end
+        // snaps a pixel away. Keep the result stable through a little jitter.
+        if let lastDrop, !gapHeld, lastDrop.pointer.distance(to: point) <= 2,
+           workingBoard?.selected?.id == lastDrop.id, visibleScreen(for: lastDrop.id) == screen {
+            highlighted = lastDrop.id
+            return
+        }
+        lastDrop = nil
+        highlighted = adjustedLine?.id ?? label ?? line(at: point, on: screen)?.id
+    }
+
     func line(at position: CGPoint, on screen: LiveScreen) -> Reading? {
         let point = screen.source(position)
         let nearest = ink(on: screen).reversed().min { $0.line.distance(to: point) < $1.line.distance(to: point) }
@@ -359,6 +375,7 @@ final class LiveMeasurement {
         guard !dragging else { return }
         guard incoming.size == screen.pixels, screen.contains(position) else { throw PictureError.differentScale }
         let raster = stillImage(on: screen) ?? incoming
+        lastDrop = nil
         adjustment = nil
         outside = false
         let raw = screen.source(position)
@@ -442,6 +459,7 @@ final class LiveMeasurement {
         if let id = model.board.selected?.id {
             let mark = Mark(screen: completed.screen, group: keepGroup ?? id)
             marks[model.board.journal.sequenceID, default: [:]][id] = mark
+            lastDrop = (id, position)
         }
     }
 }

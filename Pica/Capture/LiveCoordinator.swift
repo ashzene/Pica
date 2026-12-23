@@ -239,9 +239,7 @@ final class LiveCoordinator: NSObject {
                 let adjusting = session.adjustedLine != nil
                 if let frame { try session.hover(at: position, frame: frame, flags: flags) }
                 else { session.hoverStudy(at: position, flags: flags) }
-                session.highlighted = session.adjustedLine?.id
-                    ?? panel.hitLabel(at: position)
-                    ?? session.line(at: position, on: panel.source)?.id
+                session.updateHighlight(at: position, on: panel.source, label: panel.hitLabel(at: position))
                 let next = session.lens?.source
                 let markerMoved = (prior?.hasSnap == true || next?.hasSnap == true) && prior != next
                 if old != session.highlighted || markerMoved || session.hoveringGap || adjusting != (session.adjustedLine != nil) { draw() }

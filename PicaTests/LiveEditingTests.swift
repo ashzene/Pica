@@ -232,6 +232,36 @@ final class LiveEditingTests: XCTestCase {
         XCTAssertEqual(model.board.selected?.line.length, 61.25)
     }
 
+    func testASnappedReleaseBesideAnOlderLineKeepsTheNewResultUntilThePointerMoves() async throws {
+        let model = RulerModel()
+        let set = try Measurements(model)
+        try set.drag(row: 0, width: 28)
+        model.snap = true
+        let source = try Raster(width: 320, height: 200) { context in
+            context.setFillColor(gray: 1, alpha: 1)
+            context.fill(CGRect(x: 0, y: 0, width: 320, height: 200))
+            context.setFillColor(gray: 0, alpha: 1)
+            context.fill(CGRect(x: 40, y: 0, width: 53, height: 200))
+        }
+        let end = CGPoint(x: 48, y: 80)
+        try set.session.press(at: CGPoint(x: 20, y: 80), on: set.screen, raster: source, flags: .shift)
+        set.session.release(at: end)
+        XCTAssertEqual(set.session.readout?.length, 26.5)
+        XCTAssertEqual(set.session.line(at: end, on: set.screen)?.tag, "A")
+        set.session.updateHighlight(at: end, on: set.screen)
+        XCTAssertEqual(set.session.readout?.reading.tag, "B")
+        XCTAssertEqual(set.session.readout?.comparison?.difference, -1.5)
+        set.session.updateHighlight(at: CGPoint(x: 48, y: 81), on: set.screen, label: 1)
+        XCTAssertEqual(set.session.actionLine?.tag, "B")
+        set.session.updateHighlight(at: CGPoint(x: 70, y: 80), on: set.screen, label: 1)
+        XCTAssertEqual(set.session.actionLine?.tag, "A")
+        set.session.updateHighlight(at: end, on: set.screen)
+        XCTAssertEqual(set.session.readout?.reading.tag, "A")
+        try set.session.press(at: end, on: set.screen, raster: source)
+        set.session.release(at: end)
+        XCTAssertEqual(model.board.journal.fixed?.tag, "A")
+    }
+
     func testUndoAfterReusingLineALeavesEachLineOnItsOriginalDisplay() async throws {
         let model = RulerModel()
         let set = try Measurements(model)
