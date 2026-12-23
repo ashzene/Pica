@@ -3,6 +3,90 @@ import CoreGraphics
 @testable import Pica
 
 final class GapTests: XCTestCase {
+    func testGapToACharacterUsesItsProjectingStrokeAndDoesNotCrossTheNextRow() throws {
+        // A T-shaped glyph. At the pointer height the stem begins at 28,
+        // but the top bar begins at 20. Another label above begins at 14.
+        for vertical in [false, true] {
+            for reverse in [false, true] {
+                for dark in [false, true] {
+                    for scale in [1, 2] {
+                        let size = 100 * scale
+                        let side = CGFloat(scale)
+                        func point(_ x: CGFloat, _ y: CGFloat) -> CGPoint {
+                            let along = (reverse ? 100 - x : x) * side
+                            return vertical ? CGPoint(x: y * side, y: along) : CGPoint(x: along, y: y * side)
+                        }
+                        let image = try Raster(width: size, height: size) { ctx in
+                            ctx.translateBy(x: 0, y: CGFloat(size))
+                            ctx.scaleBy(x: 1, y: -1)
+                            ctx.setFillColor(gray: dark ? 0 : 1, alpha: 1)
+                            ctx.fill(CGRect(x: 0, y: 0, width: size, height: size))
+                            ctx.setFillColor(gray: dark ? 1 : 0, alpha: 1)
+                            for (x, y, width, height): (CGFloat, CGFloat, CGFloat, CGFloat) in [
+                                (14, 18, 20, 6), (20, 30, 19, 4), (28, 34, 3, 20)
+                            ] {
+                                let a = point(x, y), b = point(x + width, y + height)
+                                ctx.fill(CGRect(x: min(a.x, b.x), y: min(a.y, b.y),
+                                                width: abs(a.x - b.x), height: abs(a.y - b.y)))
+                            }
+                        }
+                        let pointer = point(9, 44)
+                        let gap = try XCTUnwrap(GapFinder.resolve(pointer, raster: image, zoom: 1 / side))
+                        XCTAssertEqual(gap.horizontal, !vertical)
+                        XCTAssertEqual(gap.line.length, 20 * side)
+                        let cross = vertical ? gap.line.start.x : gap.line.start.y
+                        XCTAssertTrue((30 * side..<34 * side).contains(cross))
+                        XCTAssertEqual(GapFinder.resolve(gap.line.midpoint, raster: image, zoom: 1 / side)?.line, gap.line)
+                        // An ordinary drag may intentionally measure to the stem.
+                        let manual = EdgeFinder.resolve(point(27, 44), raster: image, zoom: 1 / side,
+                                                        anchor: point(0, 44), lockAxis: true)
+                        XCTAssertEqual(manual.point.distance(to: point(0, 44)), 28 * side)
+                    }
+                }
+            }
+        }
+    }
+
+    func testGapAntialiasedShoulderDoesNotCountAsASolidBar() throws {
+        // The largest color step is at x=20 but the bar doesn't reach half
+        // of the full stroke contrast until x=21. Aim first at its stem.
+        let image = try Raster(width: 92, height: 100) { ctx in
+            ctx.translateBy(x: 0, y: 100)
+            ctx.scaleBy(x: 1, y: -1)
+            ctx.setFillColor(gray: 0, alpha: 1)
+            ctx.fill(CGRect(x: 0, y: 0, width: 92, height: 100))
+            for (x, value): (Int, CGFloat) in [(20, 93), (21, 159), (22, 245)] {
+                ctx.setFillColor(gray: value / 255, alpha: 1)
+                ctx.fill(CGRect(x: x, y: 20, width: 40 - x, height: 3))
+            }
+            ctx.fill(CGRect(x: 28, y: 23, width: 4, height: 19))
+        }
+        let gap = try XCTUnwrap(GapFinder.resolve(CGPoint(x: 10, y: 36), raster: image, zoom: 1))
+        XCTAssertTrue(gap.horizontal)
+        XCTAssertEqual(gap.line.end.x, 21)
+        XCTAssertTrue((20..<23).contains(gap.line.end.y))
+        XCTAssertEqual(GapFinder.resolve(gap.line.midpoint, raster: image, zoom: 1), gap)
+    }
+
+    func testGapMustKeepItsAnchorAndNeverJumpAcrossThePointer() throws {
+        let image = try Raster(width: 120, height: 90) { ctx in
+            ctx.translateBy(x: 0, y: 90)
+            ctx.scaleBy(x: 1, y: -1)
+            ctx.setFillColor(gray: 1, alpha: 1)
+            ctx.fill(CGRect(x: 0, y: 0, width: 120, height: 90))
+            ctx.setFillColor(gray: 0, alpha: 1)
+            ctx.fill(CGRect(x: 10, y: 0, width: 8, height: 90))
+            ctx.fill(CGRect(x: 34, y: 20, width: 18, height: 3))
+            ctx.fill(CGRect(x: 44, y: 23, width: 4, height: 20))
+        }
+        let margin = try XCTUnwrap(GapFinder.resolve(CGPoint(x: 25, y: 34), raster: image, zoom: 1))
+        XCTAssertEqual(margin.line.start.x, 18)
+        XCTAssertEqual(margin.line.length, 16)
+        let inside = try XCTUnwrap(GapFinder.resolve(CGPoint(x: 41, y: 34), raster: image, zoom: 1))
+        XCTAssertEqual(inside.line.start.x, 18)
+        XCTAssertEqual(inside.line.length, 26)
+    }
+
     func testVisibleRunAndReverseAxis() throws {
         let raster = try Raster(width: 200, height: 120) { c in
             c.setFillColor(CGColor(gray: 1, alpha: 1))

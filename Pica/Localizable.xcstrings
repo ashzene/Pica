@@ -276,6 +276,17 @@
         }
       }
     },
+    "A straight edge next to compact lettering can pair with the outermost stroke. Check the preview. To measure along a specific row, drag on that row.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "按住 G 时，Pica 会尝试从直边量到邻近文字最靠外的笔画。先看预览。想量指定一行像素，沿那一行直接拖动即可。"
+          }
+        }
+      }
+    },
     "Accuracy": {
       "extractionState": "manual",
       "localizations": {
@@ -6427,6 +6438,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "窗口"
+          }
+        }
+      }
+    },
+    "Window to text": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "从窗口边缘量到文字"
           }
         }
       }

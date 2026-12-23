@@ -29,11 +29,12 @@ enum GapFinder {
         return raster.withPixels { plane in
             let h = candidate(plane, axis: x, cross: y, vertical: false, reach: reach)
             let v = candidate(plane, axis: y, cross: x, vertical: true, reach: reach)
+            let match: Gap?
             if let h, let v {
                 let preferHorizontal = h.cost <= v.cost
-                return preferHorizontal != alternate ? h.gap : v.gap
-            }
-            return alternate ? nil : (h ?? v)?.gap
+                match = preferHorizontal != alternate ? h.gap : v.gap
+            } else { match = alternate ? nil : (h ?? v)?.gap }
+            return match?.visibleMargin(at: CGPoint(x: x, y: y), on: plane)
         }
     }
 
