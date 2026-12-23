@@ -74,6 +74,34 @@ final class SnapTests: XCTestCase {
         XCTAssertEqual(EdgeFinder.resolve(CGPoint(x: -5, y: 185), raster: raster, zoom: 1).point, CGPoint(x: 0, y: 180))
     }
 
+    func testAxisLockSamplesTheIntendedRowInsteadOfAnUnrelatedEdge() throws {
+        for vertical in [false, true] {
+            func point(_ axis: CGFloat, _ cross: CGFloat) -> CGPoint {
+                vertical ? CGPoint(x: cross, y: axis) : CGPoint(x: axis, y: cross)
+            }
+            let raster = try Raster(width: 240, height: 240) { c in
+                c.translateBy(x: 0, y: 240)
+                c.scaleBy(x: 1, y: -1)
+                c.setFillColor(CGColor(gray: 1, alpha: 1))
+                c.fill(CGRect(x: 0, y: 0, width: 240, height: 240))
+                c.setFillColor(CGColor(gray: 0.2, alpha: 1))
+                let size = vertical ? CGSize(width: 1, height: 100) : CGSize(width: 100, height: 1)
+                c.fill(CGRect(origin: point(44, 60), size: size))
+                c.fill(CGRect(origin: point(42, 86), size: size))
+            }
+            for zoom: CGFloat in [0.25, 0.5, 1, 2, 3] {
+                let hit = EdgeFinder.resolve(point(42, 86), raster: raster, zoom: zoom,
+                                             anchor: point(0, 60), lockAxis: true)
+                XCTAssertEqual(hit.point, point(44, 60))
+                XCTAssertTrue(hit.hasEdge)
+                let clear = EdgeFinder.resolve(point(43, 86), raster: raster, zoom: zoom,
+                                               anchor: point(0, 100), lockAxis: true)
+                XCTAssertEqual(clear.point, point(43, 100))
+                XCTAssertFalse(clear.hasEdge)
+            }
+        }
+    }
+
     func testSmallestImageAndOuterEdges() throws {
         for (w, h) in [(1, 1), (2, 1), (1, 50), (50, 1), (51, 62)] {
             let image = try Raster(width: w, height: h) { _ in }

@@ -30,23 +30,9 @@ enum EdgeFinder {
                         straighten: Bool = true, radius: CGFloat = 6, lines: [Segment] = []) -> SnapResult {
         let raw = location.clamped(to: raster.size)
         var result = SnapResult(point: raw.roundedToPixel())
-        if snap {
-            let search = min(18, radius / max(zoom, 0.001))
-            let proximity = min(5, 2.5 / max(zoom, 0.001))
-            raster.withPixels { plane in
-                if let x = edge(plane, axis: raw.x, cross: raw.y, transpose: false,
-                                radius: search, proximity: proximity) {
-                    result.point.x = x
-                    result.verticalEdge = true
-                }
-                if let y = edge(plane, axis: raw.y, cross: raw.x, transpose: true,
-                                radius: search, proximity: proximity) {
-                    result.point.y = y
-                    result.horizontalEdge = true
-                }
-            }
-        }
-
+        // Project onto the chosen axis first. Sampling the pointer's original row
+        // can pick the end of a different separator and report it on this one.
+        var probe = raw
         if let anchor {
             let ax = abs(raw.x - anchor.x)
             let ay = abs(raw.y - anchor.y)
@@ -55,19 +41,34 @@ enum EdgeFinder {
                                     && max(ax, ay) >= 5 * min(ax, ay) && max(ax, ay) * zoom >= 4)
             if align {
                 if ax >= ay {
+                    probe.y = anchor.y
                     result.point.y = anchor.y
-                    result.horizontalEdge = false
                     result.alignment = .horizontal
                 } else {
+                    probe.x = anchor.x
                     result.point.x = anchor.x
-                    result.verticalEdge = false
                     result.alignment = .vertical
                 }
             }
         }
-        if snap {
-            MidpointFinder.apply(&result, at: raw, raster: raster, zoom: zoom, radius: radius, lines: lines)
+        guard snap else { return result }
+        let search = min(18, radius / max(zoom, 0.001))
+        let proximity = min(5, 2.5 / max(zoom, 0.001))
+        raster.withPixels { plane in
+            if result.alignment != .vertical,
+               let x = edge(plane, axis: probe.x, cross: probe.y, transpose: false,
+                            radius: search, proximity: proximity) {
+                result.point.x = x
+                result.verticalEdge = true
+            }
+            if result.alignment != .horizontal,
+               let y = edge(plane, axis: probe.y, cross: probe.x, transpose: true,
+                            radius: search, proximity: proximity) {
+                result.point.y = y
+                result.horizontalEdge = true
+            }
         }
+        MidpointFinder.apply(&result, at: probe, raster: raster, zoom: zoom, radius: radius, lines: lines)
         return result
     }
 
