@@ -8,10 +8,10 @@ final class IntegrationTests: XCTestCase {
     func testOfflineStudyUsesRasterEdges() async throws {
         let model = RulerModel()
         let a = try XCTUnwrap(model.board.selected)
-        XCTAssertEqual(a.line.length, 40)
+        XCTAssertEqual(a.line.length, 32)
         model.showStudyDifference()
         let b = try XCTUnwrap(model.board.selected)
-        XCTAssertEqual(b.line.length, 41)
+        XCTAssertEqual(b.line.length, 33)
         XCTAssertEqual(model.board.comparison(b, in: .point)?.difference, 0.5)
         XCTAssertEqual(model.board.comparison(b, in: .pixel)?.difference, 1)
         XCTAssertEqual(model.studyPair.0, a)
@@ -19,8 +19,8 @@ final class IntegrationTests: XCTestCase {
         model.showStudyDifference()
         XCTAssertEqual(model.board.journal.readings.count, 2)
         let csv = model.table(separator: ",")
-        XCTAssertTrue(csv.contains("B,\"Pin inset\",\"Spacing study\""))
-        XCTAssertTrue(csv.contains(",A,0.5,2.5"))
+        XCTAssertTrue(csv.contains("B,\"Lower inset\",\"Spacing study\""))
+        XCTAssertTrue(csv.contains(",A,0.5,3.125"))
         let marked = try model.markedImage()
         let result = try ImportedImage.decode(marked, name: "Marked.png")
         XCTAssertEqual(result.raster.size, model.board.current.raster.size)
@@ -70,10 +70,10 @@ final class IntegrationTests: XCTestCase {
         let board = model.board
         let item = try XCTUnwrap(board.selected)
         let midpoint = item.line.midpoint
-        XCTAssertEqual(midpoint.x, 672.5)
+        XCTAssertEqual(midpoint.x, 312.5)
         board.activeEnd = .start
         board.nudge(dx: -0.5, dy: 0)
-        XCTAssertEqual(board.selected?.line.length, 41.5)
+        XCTAssertEqual(board.selected?.line.length, 33.5)
         board.nudge(dx: -1000, dy: -1000)
         XCTAssertEqual(board.selected?.line.start, .zero)
         board.undo()
@@ -100,18 +100,27 @@ final class IntegrationTests: XCTestCase {
         }
     }
 
-    func testLabelAvoidsDescriptionInStudy() async throws {
+    func testStudyLabelsKeepCoversAndLettersVisible() async throws {
         let image = SpacingStudy.make().current.raster
-        let v = Viewport.fitted(image.size, inside: CGRect(x: 39, y: 39, width: 728, height: 507), displayScale: 2)
-        let pen = Annotations(viewport: v, bounds: CGRect(x: 21, y: 21, width: 764, height: 535), raster: image)
-        for index in 0...1 {
-            let sample = SpacingStudy.measure(index, on: image)
-            let viewLine = Segment(start: v.view(sample.start), end: v.view(sample.end))
-            let label = pen.place(CGSize(width: 72, height: 22), around: viewLine.midpoint,
-                                  normal: CGPoint(x: 0, y: 1), line: viewLine)
-            let top = v.view(CGPoint(x: sample.end.x, y: 350))
-            let text = CGRect(origin: top, size: CGSize(width: 182, height: 18))
-            XCTAssertFalse(label.intersects(text), "Callout covered the description: \(label) vs \(text)")
+        for width: CGFloat in [452, 602, 728, 932, 1140] {
+            let visible = CGRect(x: 21, y: 21, width: width, height: 535)
+            let v = Viewport.fitted(image.size, inside: visible.insetBy(dx: 18, dy: 18), displayScale: 2)
+            var pen = Annotations(viewport: v, bounds: visible, raster: image)
+            for index in 0...1 {
+                let sample = SpacingStudy.measure(index, on: image)
+                let line = Segment(start: v.view(sample.start), end: v.view(sample.end))
+                let label = pen.place(CGSize(width: 72, height: 22), around: line.midpoint,
+                                      normal: CGPoint(x: 0, y: 1), line: line)
+                XCTAssertTrue(visible.contains(label))
+                for y: CGFloat in [222, 362, 502] {
+                    let start = v.view(CGPoint(x: 328, y: y))
+                    let end = v.view(CGPoint(x: 674, y: y + 96))
+                    let region = CGRect(origin: start, size: CGSize(width: end.x - start.x, height: end.y - start.y))
+                    XCTAssertFalse(label.intersects(region), "At \(width) pt, \(label) obscures \(region)")
+                }
+                XCTAssertFalse(pen.occupied.contains { $0.intersects(label) })
+                pen.occupied.append(label)
+            }
         }
     }
 
@@ -170,21 +179,29 @@ private final class Fixture: NSView {
 }
 
 extension IntegrationTests {
-    func testBothSamplePanelsHaveEqualVisibleVerticalInsets() async throws {
-        let raster = SpacingStudy.make().current.raster
-        let y = Int(SpacingStudy.panelY * 2)
-        for x in SpacingStudy.panelX.map({ Int($0 * 2) }) {
-            let bounds = raster.withPixels { p -> (Int?, Int?) in
-                func red(_ dx: Int, _ dy: Int) -> UInt8 { p.bytes[((y + dy) * p.width + x + dx) * 4] }
-                let first = (0...100).first { row in (32...150).contains { red($0, row) <= 135 } }
-                let last = stride(from: 373, through: 285, by: -1).first { red(100, $0) < 238 }
-                return (first, last)
+    func testStudyVisibleLetterEdgesWithoutLayoutFrames() async throws {
+        let image = SpacingStudy.make().current.raster
+        // Find the first opaque title row directly in the rendered image. Test at
+        // a horizontal run of dark pixels, avoiding the side stroke of a curve.
+        let start = image.withPixels { plane -> CGPoint? in
+            for y in 120..<185 {
+                var width = 0
+                for x in 315..<535 {
+                    let red = plane.bytes[(y * plane.width + x) * 4]
+                    width = red < 128 ? width + 1 : 0
+                    if width == 5 { return CGPoint(x: x - 2, y: y) }
+                }
             }
-            XCTAssertEqual(try XCTUnwrap(bounds.0), 52)
-            XCTAssertEqual(373 - (try XCTUnwrap(bounds.1)), 52)
-            let limit = EdgeFinder.resolve(CGPoint(x: x + 100, y: y + 324), raster: raster, zoom: 0.5)
-            XCTAssertEqual(limit.point.y, CGFloat(y + 322))
+            return nil
         }
+        let ink = try XCTUnwrap(start)
+        let panel = EdgeFinder.resolve(CGPoint(x: ink.x, y: 106), raster: image, zoom: 0.5)
+        XCTAssertEqual(panel.point.y, 104)
+        let letter = EdgeFinder.resolve(CGPoint(x: ink.x, y: ink.y - 1), raster: image,
+                                        zoom: 0.5, anchor: panel.point, lockAxis: true)
+        XCTAssertTrue(letter.horizontalEdge)
+        XCTAssertEqual(letter.point.y, ink.y)
+        XCTAssertEqual(letter.point.x, panel.point.x)
     }
 }
 
@@ -201,7 +218,8 @@ extension IntegrationTests {
         }
         let horizontal = board.visible[2]
         XCTAssertEqual(board.comparison(horizontal, in: .point)?.difference, -6)
-        board.setTarget(.insets)
+        let goal = try XCTUnwrap(TargetLength(20, unit: .point, vertical: 26))
+        board.setTarget(goal)
         for (index, item) in board.visible.enumerated() {
             let result = try XCTUnwrap(board.comparison(item, in: .pixel))
             XCTAssertEqual(result.value, index < 2 ? 52 : 40)
@@ -218,7 +236,7 @@ extension IntegrationTests {
         XCTAssertNil(board.comparison(diagonal, in: .point))
         XCTAssertEqual(board.length(diagonal, in: .pixel), 5)
         board.clear()
-        XCTAssertEqual(board.journal.target, .insets)
+        XCTAssertEqual(board.journal.target, goal)
         board.undo()
         board.setReference(horizontal.id)
         XCTAssertEqual(board.comparison(diagonal, in: .pixel)?.difference, -35)

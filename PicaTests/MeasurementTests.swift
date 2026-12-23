@@ -119,8 +119,8 @@ final class MeasurementTests: XCTestCase {
         XCTAssertEqual(Readout.tag(26), "Z")
         XCTAssertEqual(Readout.tag(27), "AA")
         XCTAssertEqual(ImportedImage.inferScale(name: "Pin@2x.png", dpi: 72).scale, 2)
-        XCTAssertEqual(ImportedImage.inferScale(name: "Toss.PNG", dpi: 144.002).scale, 2)
-        XCTAssertEqual(ImportedImage.inferScale(name: "Toss.PNG", dpi: 300).scale, 1)
+        XCTAssertEqual(ImportedImage.inferScale(name: "Preview.PNG", dpi: 144.002).scale, 2)
+        XCTAssertEqual(ImportedImage.inferScale(name: "Preview.PNG", dpi: 300).scale, 1)
         XCTAssertThrowsError(try Raster.checkSize(width: Int.max, height: 20))
     }
 
@@ -162,7 +162,7 @@ extension MeasurementTests {
     }
 
     func testNearestDesignTargetCannotAlterSourceMeasurements() throws {
-        let target = try XCTUnwrap(TargetLength(LayoutGuide.verticalInset.rawValue, unit: .point))
+        let target = try XCTUnwrap(TargetLength(26, unit: .point))
         XCTAssertEqual(target.title, "26 pt")
         var journal = Journal()
         journal.useTarget(target)

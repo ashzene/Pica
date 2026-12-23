@@ -3,7 +3,7 @@ import Observation
 import UniformTypeIdentifiers
 
 enum Sheet: String, Identifiable {
-    case calibration, endpoints, help, screenAccess, rename, preferences, target
+    case calibration, endpoints, help, screenAccess, rename, target
     var id: String { rawValue }
 }
 
@@ -134,8 +134,8 @@ final class RulerModel {
     func showStudyDifference() {
         let (a, b) = studyPair
         let raster = practice.current.raster
-        if a == nil { practice.add(SpacingStudy.measure(0, on: raster), name: "Toss inset") }
-        if b == nil { practice.add(SpacingStudy.measure(1, on: raster), name: "Pin inset") }
+        if a == nil { practice.add(SpacingStudy.measure(0, on: raster), name: SpacingStudy.names[0]) }
+        if b == nil { practice.add(SpacingStudy.measure(1, on: raster), name: SpacingStudy.names[1]) }
         let pair = studyPair
         if let reference = pair.0, let other = pair.1 {
             if practice.journal.target == nil, practice.journal.reference(for: other.id)?.id != reference.id {

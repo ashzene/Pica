@@ -9,24 +9,22 @@ struct Workbench: View {
     var board: Board { model.board }
 
     var body: some View {
-        HStack(spacing: 0) {
-            VStack(spacing: 0) {
-                CanvasHost(model: model)
-                    .frame(minWidth: 440, maxWidth: .infinity, minHeight: 315, maxHeight: .infinity)
-                    .overlay(alignment: .bottom) { notification }
-                if model.isPractice && model.showingTips {
-                    Divider()
-                    studyBar
-                }
+        VStack(spacing: 0) {
+            CanvasHost(model: model)
+                .frame(minWidth: 440, maxWidth: .infinity, minHeight: 315, maxHeight: .infinity)
+                .overlay(alignment: .bottom) { notification }
+            if model.isPractice && model.showingTips {
                 Divider()
-                footer
+                studyBar
             }
-            if model.inspector {
-                Divider()
-                Inspector(model: model).frame(width: 294)
-            }
+            Divider()
+            footer
         }
-        .frame(minWidth: 874, minHeight: 570)
+        .frame(minWidth: 510, minHeight: 540)
+        .inspector(isPresented: $model.inspector) {
+            Inspector(model: model)
+                .inspectorColumnWidth(min: 282, ideal: 302, max: 400)
+        }
         .toolbar { toolbar }
         .navigationTitle("Pica")
         .navigationSubtitle(board.current.name)
@@ -48,7 +46,6 @@ struct Workbench: View {
             case .rename: RenameEditor(model: model)
             case .target: TargetEditor(model: model)
             case .help: QuickGuide(model: model)
-            case .preferences: Preferences(model: model)
             case .screenAccess: ScreenAccess(model: model)
             }
         }
@@ -151,18 +148,18 @@ struct Workbench: View {
         let pair = model.studyPair
         let progress = pair.0 != nil && pair.1 != nil
         let studyScale = board.current.calibration
-        let hint = "The Pin sample adds 1 px. At " + board.current.densityLabel + ", that’s "
+        let hint = "The lower inset is 1 px wider. At " + board.current.densityLabel + ", that’s "
             + Readout.length(studyScale.convert(1, to: .point), unit: .point) + "."
         return HStack(spacing: 13) {
             Image(systemName: progress ? "checkmark.circle.fill" : "ruler")
                 .font(.system(size: 21, weight: .medium)).foregroundStyle(progress ? .green : Color.accentColor)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 4) {
-                Text(progress ? "One pixel apart" : (pair.0 == nil ? "Compare two insets" : "Can you spot the difference?"))
+                Text(progress ? "One pixel apart" : (pair.0 == nil ? "Measure the two insets" : "Measure the lower inset"))
                     .font(.headline)
                 Text(progress ? hint
-                     : (pair.0 == nil ? "Measure from each panel’s left edge to the start of its divider."
-                        : "Drag to Pin’s lower divider, or hold G in the gap and click."))
+                     : (pair.0 == nil ? "Drag from the album list’s left edge to each divider."
+                        : "Drag between the orange marks, or hold G there and click."))
                     .font(.callout).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }

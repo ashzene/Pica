@@ -15,8 +15,7 @@ struct Inspector: View {
             Divider()
             endpoints.padding(.horizontal, 16).padding(.vertical, 13)
         }
-        .frame(minWidth: 278, idealWidth: 296, maxWidth: 306, maxHeight: .infinity, alignment: .topLeading)
-        .background(.background)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Inspector")
     }
@@ -133,15 +132,11 @@ struct Inspector: View {
                     board.journal.target != nil ? -2 : (board.journal.fixedID ?? 0)
                 }, set: { choice in
                     if choice == -1 { model.sheet = .target }
-                    if choice == -3 { board.setTarget(.insets) }
                     if choice >= 0 { board.setReference(choice == 0 ? nil : choice) }
                 })) {
                     Text("Previous line").tag(0)
                     if let target = board.journal.target { Text(target.title).tag(-2) }
                     Text(board.journal.target != nil ? "Edit Target…" : "Set Target…").tag(-1)
-                    if board.journal.target != .insets {
-                        Text("Toss insets · " + TargetLength.insets.title).tag(-3)
-                    }
                     if !board.journal.readings.isEmpty { Divider() }
                     ForEach(board.journal.readings) { line in
                         Text(line.name.isEmpty ? line.title : line.tag + " · " + line.name).tag(line.id)

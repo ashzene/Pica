@@ -57,7 +57,7 @@ final class CanvasTests: XCTestCase {
         XCTAssertNotEqual(before.hex(at: edge), "Clear")
         canvas.editing = (old.id, .end)
         canvas.anchor = old.line.start
-        canvas.updateTarget(at: v.view(CGPoint(x: 711, y: 475)), flags: [.option])
+        canvas.updateTarget(at: v.view(CGPoint(x: 536, y: 612)), flags: [.option])
         let changing = try marks()
         XCTAssertEqual(canvas.markings.labels.count, 1)
         XCTAssertEqual(changing.hex(at: edge), "Clear")
@@ -67,7 +67,7 @@ final class CanvasTests: XCTestCase {
         XCTAssertNotEqual(moving.hex(at: v.view(draft.midpoint)), "Clear")
         canvas.commitDraft()
         canvas.refresh()
-        XCTAssertEqual(model.board.selected?.line.end, CGPoint(x: 711, y: 475))
+        XCTAssertEqual(model.board.selected?.line.end, CGPoint(x: 536, y: 612))
         let after = try marks()
         XCTAssertEqual(canvas.markings.labels.count, 2)
         XCTAssertEqual(after.hex(at: edge), "Clear")
@@ -90,7 +90,7 @@ final class CanvasTests: XCTestCase {
         canvas.frame = CGRect(x: 0, y: 0, width: 800, height: 600)
         canvas.refresh()
         canvas.beginAtMidpoint()
-        XCTAssertEqual(canvas.anchor?.x, 672.5)
+        XCTAssertEqual(canvas.anchor?.x, 312.5)
         canvas.cancelDraft()
         for scale: CGFloat in [0.25, 0.5, 1, 4, 32] {
             canvas.zoom(to: scale)

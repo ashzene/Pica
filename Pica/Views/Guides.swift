@@ -49,49 +49,40 @@ struct ScreenAccess: View {
 
 struct Preferences: View {
     @Bindable var model: RulerModel
-    @Environment(\.dismiss) private var dismiss
-
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Text("Pica Settings").font(.title2.bold()).padding(.horizontal, 20).padding(.top, 20)
-            Form {
-                Section("Measurement") {
-                    Toggle("Snap to edges and midpoints", isOn: $model.snap)
-                    LabeledContent("Snap distance") {
-                        Slider(value: $model.snapRadius, in: 2...12, step: 1).frame(width: 120)
-                        Text(Readout.number(model.snapRadius) + " pt").monospacedDigit().frame(width: 45)
-                    }
-                    Toggle("Straighten nearly horizontal or vertical lines", isOn: $model.straighten)
-                    Toggle("Show measurement labels", isOn: $model.showLabels)
-                    Toggle("Show coordinate rulers", isOn: $model.rulers)
-                    Picker("Maximum decimal places", selection: $model.precision) {
-                        ForEach(1...6, id: \.self) { n in Text(String(n)).tag(n) }
-                    }
-                    Text("Only displayed values are rounded. CSV retains the full calculation.")
-                        .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+        Form {
+            Section("Measurement") {
+                Toggle("Snap to edges and midpoints", isOn: $model.snap)
+                LabeledContent("Snap distance") {
+                    Slider(value: $model.snapRadius, in: 2...12, step: 1).frame(width: 120)
+                    Text(Readout.number(model.snapRadius) + " pt").monospacedDigit().frame(width: 45)
                 }
-                Section("Magnification") {
-                    Toggle("Show pixel loupe", isOn: $model.loupe)
-                    Picker("Minimum zoom", selection: $model.lensPower) {
-                        ForEach([6, 12, 20, 32], id: \.self) { n in Text(String(n) + "×").tag(n) }
-                    }.pickerStyle(.segmented)
+                Toggle("Straighten nearly horizontal or vertical lines", isOn: $model.straighten)
+                Toggle("Show measurement labels", isOn: $model.showLabels)
+                Toggle("Show coordinate rulers", isOn: $model.rulers)
+                Picker("Maximum decimal places", selection: $model.precision) {
+                    ForEach(1...6, id: \.self) { n in Text(String(n)).tag(n) }
                 }
-            }.formStyle(.grouped)
-            Divider()
-            HStack {
-                VStack(alignment: .leading, spacing: 4) {
-                    Toggle("Measure from any app with ⌃⌥M", isOn: $model.globalShortcut)
-                        .onChange(of: model.globalShortcut) { model.updateShortcut() }
-                    if model.globalShortcut && !model.shortcutRegistered {
-                        Text("Shortcut busy. Use the menu bar ruler.")
-                            .font(.callout).foregroundStyle(.secondary)
-                    }
+                Text("Only displayed values are rounded. CSV retains the full calculation.")
+                    .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            }
+            Section("Magnification") {
+                Toggle("Show pixel loupe", isOn: $model.loupe)
+                Picker("Minimum zoom", selection: $model.lensPower) {
+                    ForEach([6, 12, 20, 32], id: \.self) { n in Text(String(n) + "×").tag(n) }
+                }.pickerStyle(.segmented)
+            }
+            Section("Keyboard Shortcut") {
+                Toggle("Measure from any app with ⌃⌥M", isOn: $model.globalShortcut)
+                    .onChange(of: model.globalShortcut) { model.updateShortcut() }
+                if model.globalShortcut && !model.shortcutRegistered {
+                    Text("Shortcut unavailable. Use the menu bar ruler.")
+                        .font(.callout).foregroundStyle(.secondary)
                 }
-                Spacer()
-                Button("Done") { dismiss() }.keyboardShortcut(.defaultAction)
-            }.padding(.horizontal, 20).padding(.vertical, 16)
+            }
         }
-        .frame(width: 456, height: 588)
+        .formStyle(.grouped)
+        .frame(width: 466, height: 570)
     }
 }
 
@@ -111,7 +102,7 @@ struct QuickGuide: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
                     if page == 0 {
-                        note("Try the spacing study", "Drag from each panel’s left edge to the start of its lower divider. The Pin sample has an intentional one-pixel difference.")
+                        note("Try the spacing study", "Measure from the left edge of the album list to each divider. The lower divider starts one pixel farther in.")
                         note("Measure your own work", "Open, drop or paste one or more screenshots. Measure Screen can freeze a display or a window. Choose a delay to capture a menu. Only the selected image is measured.")
                         note("Place the endpoints", "Drag from a flat window edge to a letter’s visible ink, or click the two points. Hold Shift to lock an axis or Option to ignore snapping.")
                         note("Find the middle", "Move halfway between parallel dividers or two lines you drew. An orange diamond marks the midpoint between their centers. Press M to start at the midpoint of a single selected line.")

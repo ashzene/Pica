@@ -13,6 +13,9 @@ struct PicaApp: App {
         .windowToolbarStyle(.unified)
         .commands { PicaCommands(model: model) }
 
+        Settings {
+            Preferences(model: model)
+        }
         MenuBarExtra("Pica", systemImage: "ruler") {
             MenuBarControls(model: model)
         }
@@ -38,7 +41,7 @@ struct MenuBarControls: View {
             Divider()
             Button("Show Pica") { openWindow(id: "workspace"); model.showMain() }
             Button("Open Image…") { model.openImage() }.disabled(!model.ready)
-            Button("Settings…") { model.show(.preferences) }.disabled(!model.ready)
+            SettingsLink().disabled(!model.ready)
         }
         Divider()
         Button("Quit Pica") { NSApp.terminate(nil) }
@@ -50,10 +53,6 @@ struct PicaCommands: Commands {
     var board: Board { model.board }
 
     var body: some Commands {
-        CommandGroup(replacing: .appSettings) {
-            Button("Settings…") { model.show(.preferences) }
-                .keyboardShortcut(",").disabled(!model.ready)
-        }
         CommandGroup(replacing: .newItem) {
             Button("New Measurement…") { board.select(nil); model.show(.endpoints) }
                 .keyboardShortcut("n").disabled(!model.ready)

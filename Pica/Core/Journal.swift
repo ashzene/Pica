@@ -24,9 +24,6 @@ struct TargetLength: Equatable, Sendable {
         self.vertical = vertical
     }
 
-    static let insets = TargetLength(LayoutGuide.horizontalInset.rawValue, unit: .point,
-                                     vertical: LayoutGuide.verticalInset.rawValue)!
-
     var title: String {
         if let vertical {
             return Readout.number(amount, digits: 6) + " × " + Readout.length(vertical, unit: unit, digits: 6)

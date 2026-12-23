@@ -120,7 +120,7 @@ struct Annotations {
                     || candidate.insetBy(dx: -4, dy: -4).contains(line.end) { cost += 1000 }
                 guard cost < lowest else { continue }
                 // Prefer quiet areas over letters, button outlines or other detailed pixels.
-                cost += clutter(inside: candidate)
+                cost += clutter(inside: candidate.insetBy(dx: -4, dy: -4))
                 if cost < lowest { best = candidate; lowest = cost }
                 if lowest < 4 { return best }
             }

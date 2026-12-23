@@ -398,8 +398,8 @@ final class RulerCanvas: NSView {
         var name = ""
         if model.isPractice {
             let test = Reading(id: 0, source: picture.id, line: draft)
-            if model.studyPair.1 == nil && SpacingStudy.matches(test, inset: 1) { name = "Pin inset" }
-            if model.studyPair.0 == nil && SpacingStudy.matches(test, inset: 0) { name = "Toss inset" }
+            if model.studyPair.1 == nil && SpacingStudy.matches(test, inset: 1) { name = SpacingStudy.names[1] }
+            if model.studyPair.0 == nil && SpacingStudy.matches(test, inset: 0) { name = SpacingStudy.names[0] }
         }
         board.add(draft, name: name)
     }

@@ -91,17 +91,17 @@ final class MidpointTests: XCTestCase {
     @MainActor
     func testStudyCenterInBothDirections() async throws {
         let r = SpacingStudy.make().current.raster
-        for x in [480, 1060] {
-            let top = EdgeFinder.resolve(CGPoint(x: x, y: 193), raster: r, zoom: 0.5)
-            XCTAssertEqual(top.point.y, 192)
-            let center = EdgeFinder.resolve(CGPoint(x: x, y: 353), raster: r, zoom: 0.5, anchor: top.point)
-            XCTAssertEqual(center.point, CGPoint(x: x, y: 356))
+        for x in [780, 860] {
+            let top = EdgeFinder.resolve(CGPoint(x: x, y: 105), raster: r, zoom: 0.5)
+            XCTAssertEqual(top.point.y, 104)
+            let center = EdgeFinder.resolve(CGPoint(x: x, y: 408), raster: r, zoom: 0.5, anchor: top.point)
+            XCTAssertEqual(center.point, CGPoint(x: x, y: 411))
             let guide = try XCTUnwrap(center.midpoint)
-            XCTAssertEqual(guide.first, 303)
-            XCTAssertEqual(guide.last, 409)
-            XCTAssertEqual(guide.ends(through: center.point).length / 2, 53)
-            XCTAssertEqual((center.point.y - top.point.y) / 2, 82)
-            let reverse = EdgeFinder.resolve(CGPoint(x: x, y: 359), raster: r, zoom: 0.5)
+            XCTAssertEqual(guide.first, 341)
+            XCTAssertEqual(guide.last, 481)
+            XCTAssertEqual(guide.ends(through: center.point).length / 2, 70)
+            XCTAssertEqual((center.point.y - top.point.y) / 2, 153.5)
+            let reverse = EdgeFinder.resolve(CGPoint(x: x, y: 414), raster: r, zoom: 0.5)
             XCTAssertEqual(center.point, reverse.point)
         }
     }

@@ -53,7 +53,7 @@ enum InspectToss {
                     let snapped = horizontal ? hit.horizontalEdge : hit.verticalEdge
                     let match = snapped && value == CGFloat(expected)
                     let inset = abs(CGFloat(origin) - value) / input.scale
-                    let target = horizontal ? LayoutGuide.verticalInset.rawValue : LayoutGuide.horizontalInset.rawValue
+                    let target: CGFloat = horizontal ? 26 : 20
                     let difference = Readout.delta(inset, target)
                     let midpoint = CGFloat(origin + expected) / 2
                     let center = horizontal ? CGPoint(x: CGFloat(x), y: midpoint) : CGPoint(x: midpoint, y: CGFloat(y))

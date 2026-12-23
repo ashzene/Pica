@@ -12,7 +12,9 @@ The product is a native macOS application for macOS 15 and later. Swift 6, Swift
 - The ruler needs to work on an image of a window or website even when reading its source is impractical.
 - Keep free dragging. Snap to the visible edge of a glyph and to the middle between two parallel lines. Hold a key for an explicit gap preview.
 - Compare a new line with the previous one. Keep the whole set and allow the user to change the reference.
-- In a Toss menu panel, measure from the flat edges of the body. Aim for 20 pt to each separator endpoint and 26 pt to title ink and the lower pill. Keep any measured deviation visible.
+- Follow Apple’s native Mac utility conventions. Keep other apps’ measurements out of the defaults, demonstration and interface.
+
+The separate Toss 230 audit checks 20 pt to the separator endpoints and 26 pt to the title ink and bottom control. These are test expectations for that build only.
 
 ## Interaction and evidence
 

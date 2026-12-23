@@ -243,25 +243,14 @@ struct TargetEditor: View {
                     ForEach(RulerUnit.allCases) { Text($0.rawValue).tag($0) }
                 }.labelsHidden().frame(width: 92)
             }.controlSize(.large)
-            HStack(spacing: 7) {
-                Text("Toss").font(.callout).foregroundStyle(.secondary)
-                if byAxis {
-                    Button("Use " + TargetLength.insets.title + " insets") {
-                        unit = .point
-                        entry = Input.exact(LayoutGuide.horizontalInset.rawValue)
-                        vertical = Input.exact(LayoutGuide.verticalInset.rawValue)
-                    }.controlSize(.small)
-                } else {
-                    ForEach(LayoutGuide.allCases) { guide in
-                        Button(guide.title) {
-                            unit = .point
-                            entry = Input.exact(guide.rawValue)
-                        }
-                        .controlSize(.small)
-                        .help(guide.label)
-                        .accessibilityLabel(guide.label + ", " + guide.title)
-                    }
+            if let selected = model.board.selected, let value = model.board.length(selected, in: unit) {
+                Button("Use Line " + selected.tag + "  ·  " + Readout.length(value, unit: unit, digits: model.precision)) {
+                    if byAxis && selected.line.dx == 0 { vertical = Input.exact(value) }
+                    else { entry = Input.exact(value) }
                 }
+                .controlSize(.small)
+                .disabled(byAxis && selected.line.dx != 0 && selected.line.dy != 0)
+                .help("Fill the target with the full unrounded length")
             }
             if unit.isPhysical && model.board.current.calibration.pixelsPerInch == nil {
                 Text("Calibrate each image in Image Scale before comparing physical lengths.")
