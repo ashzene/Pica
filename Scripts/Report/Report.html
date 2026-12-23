@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Toss 230 · Pica 尺寸复核</title>
+<style>
+:root{--paper:#faf9f6;--ink:#191916;--muted:#62625e;--hair:#dcdad2;--fill:#eae9e4;--active:white;--blue:#005ac6;--orange:#aa3f00;--plate:#dedfdf;--shade:#2637502b;color-scheme:light dark;font:16px/1.62 -apple-system,BlinkMacSystemFont,"PingFang SC",system-ui,sans-serif;background:var(--paper);color:var(--ink);font-variant-numeric:tabular-nums}
+@media(prefers-color-scheme:dark){:root{--paper:#171717;--ink:#f5f5f2;--muted:#b7b7b3;--hair:#44443f;--fill:#333330;--active:#555552;--blue:#79b9ff;--orange:#ff995f;--plate:#292a2b;--shade:#0005}}
+*{box-sizing:border-box}body{margin:0 auto;padding:0 4.5vw 4rem;max-width:1240px}h1,h2,h3,p,figure{margin:0}h1{font-size:2.55rem;letter-spacing:-.03em;line-height:1.18}h1 span{font-family:"New York",ui-serif,Georgia,serif;font-weight:600}h2{font-size:1.35rem;line-height:1.38}h3{font-size:1rem}p{max-width:46rem;text-wrap:pretty}a{color:var(--blue);text-underline-offset:3px}button,input,select{font:inherit;color:inherit;accent-color:var(--blue)}button,label,select,input{cursor:pointer}:focus-visible{outline:3px solid var(--blue);outline-offset:3px}button{appearance:none;border:none;background:none;padding:0}button:active{opacity:.7}small,.meta,.notes,figcaption{color:var(--muted);font-size:.84rem}header,nav,.line,figcaption,.option,.switches,.identify{display:flex;align-items:center;justify-content:space-between;gap:.75rem;flex-wrap:wrap}.identify{font-weight:640;gap:.6rem}.identify svg{color:var(--blue)}header{height:70px;border-bottom:1px solid var(--hair)}.title{padding:2.65rem 0 2rem}.title p{margin-top:.85rem;font-size:1.02rem;color:var(--muted);line-height:1.76}.title b{white-space:nowrap;font-weight:610;color:var(--ink)}.segment{display:inline-flex;border-radius:9px;background:var(--fill);padding:3px;gap:2px;max-width:100%}.segment button{padding:5px 14px;border-radius:7px;font-size:.89rem;line-height:1.42;white-space:nowrap}.segment [aria-pressed=true]{box-shadow:0 1px 3px #0002,0 0 0 .5px #0001;background:var(--active);font-weight:580}.segment button:hover:not([aria-pressed=true]){background:var(--hair)}.switches{font-size:.84rem;gap:1rem}.switches select{max-width:100%;background:transparent;border:1px solid var(--hair);padding:.28rem .38rem;border-radius:6px}.switches label{display:flex;align-items:center;gap:.27rem}.switches input{margin:0}.board{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(288px,1fr);gap:2.2rem;margin-top:1.1rem;align-items:start}.stage{background-color:var(--plate);display:grid;align-items:center;justify-items:center;min-height:350px;padding:2rem 7%;border-radius:13px}.plate{position:relative;width:100%;max-width:530px;box-shadow:0 8px 24px var(--shade);overflow:hidden;border-radius:14px}.tall .plate{max-width:394px;border-radius:12px}.tall .stage{padding:20px}.plate img,.plate svg{display:block;width:100%;height:auto}.plate svg{position:absolute;inset:0;pointer-events:none}.plate line,.plate path,.plate circle{vector-effect:non-scaling-stroke}.caption{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;margin-top:10px}.caption a{white-space:nowrap}.info{margin-top:.2rem}.info p{font-size:.92rem}.info p + p{margin-top:.6rem}#choices{margin:1rem 0}.row{display:flex;align-items:center;justify-content:space-between;text-align:left;gap:.6rem;width:100%;border-top:1px solid var(--hair);padding:.73rem 0;font-size:.91rem}.row:last-child{border-bottom:1px solid var(--hair)}.row strong{font-size:1.05rem;font-weight:580;white-space:nowrap}.row[aria-pressed=true]{color:var(--blue);font-weight:600}.row[aria-pressed=true] span:before{content:"◆";display:inline-block;color:var(--orange);font-size:.69rem;margin-right:.4rem;vertical-align:2px}.row:hover{color:var(--blue)}.notes{margin-top:1rem}input[type=range]{width:100%;margin:.75rem 0;padding:0}output{font-weight:650;color:var(--blue);font-variant-numeric:tabular-nums}.reading{margin:1rem 0;font-size:1.22rem;font-weight:600;letter-spacing:-.01em}.reading.warn{color:var(--orange)}.scale{font-size:.8rem;color:var(--muted)}[hidden]{display:none!important}
+section.summary{border-top:1px solid var(--hair);margin-top:2.4rem;padding-top:2rem;display:grid;grid-template-columns:1fr 1fr;gap:2.6rem}section.summary p,details p{color:var(--muted);font-size:.93rem;line-height:1.8;margin-top:.55rem}details{margin-top:2rem;border-block:1px solid var(--hair);padding:1rem 0}summary{cursor:pointer;font-weight:590}details[open]{padding-bottom:1.4rem}.downloads{display:flex;flex-wrap:wrap;gap:1rem;font-size:.85rem;margin-top:.8rem}.end{margin:1.4rem 0 0;font-size:.82rem;color:var(--muted)}
+@media(max-width:850px){body{padding:0 1.5rem 3rem}.board{gap:1.4rem;grid-template-columns:minmax(0,1.25fr) minmax(245px,1fr)}.title{padding:1.85rem 0 1.25rem}h1{font-size:2rem}.switches{gap:.55rem}.stage{min-height:275px}.segment button{padding:6px 10px}}
+@media(max-width:710px){body{padding:0 1.2rem 2rem}header{height:60px;gap:.38rem}.board,section.summary{grid-template-columns:1fr;gap:1.4rem}.stage{min-height:210px;padding:1.8rem .9rem}.tall .stage{padding:14px}.tall .plate{max-width:320px}.caption{font-size:.78rem;gap:8px}.title p{font-size:.94rem;margin-top:.6rem}.segment{width:100%}.segment button{flex:1;padding:.4rem}.switches{width:100%}.switches select{padding:.28rem .2rem}.identify{font-size:.89rem}.meta{font-size:.75rem}h1{font-size:1.9rem}.tall .info{margin:0}#choices{margin:.8rem 0}.row{padding:.62rem 0}}
+@media print{:root{--ink:#161616;--paper:white;--muted:#555;--blue:#005ac6;--orange:#aa3f00;--hair:#dcdad2;--fill:#eee;--active:#fff;color-scheme:light}nav,.downloads,.caption a,.end a{display:none}body{padding:1rem;background:#fff;color:#161616}.stage{min-height:0}.row{font-size:11pt}.board{break-inside:avoid}.title{padding:1rem 0}}
+</style>
+</head>
+<body>
+<header>
+<div class="identify"><svg aria-hidden="true" width="28" height="22" viewBox="0 0 28 22" fill="none" stroke="currentColor" stroke-width="1.65"><path d="M3 3v16m22-16v16M3 11h22M9 7v8m10-8v8m-5-5v2"/></svg>Pica <span class="meta">尺寸复核</span></div>
+<div class="meta">Build 230　·　2026.12.23</div>
+</header>
+<main>
+<div class="title">
+<h1><span>Toss 230</span> 的四条边</h1>
+<p>菜单栏弹窗的上下留白都是 <b>26 pt</b>，左右都是 <b>20 pt</b>。深色样本原先的半点偏差已消失。<br>有一处值得留意，设置窗口在小屏上可能放不下最底部的操作。</p>
+</div>
+<nav aria-label="查看测量结果">
+<div class="segment" role="group" aria-label="检查项目"><button id="menu" aria-pressed="true">弹窗</button><button id="settings" aria-pressed="false">设置窗口</button><button id="height" aria-pressed="false">小屏检查</button></div>
+<div class="switches">
+<select id="lang" aria-label="样本语言"><option value="en">English</option><option value="zh">简体中文</option></select>
+<select id="paired" aria-label="配对状态"><option value="paired">已配对</option><option value="unpaired">未配对</option></select>
+<label><input type="checkbox" id="dark">深色</label>
+<label><input type="checkbox" id="lines" checked>标线</label>
+</div>
+</nav>
+<div class="board" id="board">
+<figure>
+<div class="stage"><div class="plate">
+<img id="photo" src="__INITIAL_IMAGE__" alt="Toss 弹窗原图">
+<svg id="marks" aria-hidden="true" preserveAspectRatio="xMidYMid meet"></svg>
+</div></div>
+<figcaption class="caption"><span id="spec"></span><a id="original" download>保存 2× 原图</a></figcaption>
+</figure>
+<div class="info" aria-live="polite">
+<h2 id="what">从平直边缘起量</h2>
+<div id="choices" role="group" aria-label="选取标线"></div>
+<div id="screen" hidden>
+<div class="line"><label for="visible">可用高度</label><output id="work" for="visible">800 pt</output></div>
+<input id="visible" type="range" min="640" max="1080" step="1" value="800">
+<div class="line scale"><span>640 pt</span><span>1080 pt</span></div>
+<div class="line" style="margin:1rem 0"><button id="mine" style="color:var(--blue)">使用这台 Mac 的可用高度</button></div>
+<div id="short" class="reading"></div>
+</div>
+<p id="note"></p><div class="notes" id="method"></div>
+</div>
+</div>
+<section class="summary">
+<div><h2>哪些差异值得改</h2><p>在可用高度只有 800 pt 的桌面上，已配对设置页底部的卸载项会超出工作区。未配对时，连「设置引导」那排按钮都从第 809 pt 才开始。建议先让设置页适应小屏，保留现有行距，并给过高的内容加滚动。</p></div>
+<div><h2>哪些差异来自字形</h2><p>分隔线位置相同，英文 Setup 字顶离上条线下缘 34.5 pt，中文「常规」是 32.5 pt。已配对时，Toss 字底到状态文字是 22.5 和 20.5 pt。手册把英文浅色作为实测基线。中文字形更高，单凭这 2 pt 不能认定约束有误。</p></div>
+</section>
+<details>
+<summary>样本、测量方法和原始数据</summary>
+<p>检查对象为 Toss for iPhone+iPad 的 <a href="https://github.com/ashzene/Toss/blob/737ee0807da563d54aa1be822980b0db8ab1a3e8/Sources/MenuBarStatus.swift">Build 230 源码</a>，提交号 737ee08。尺寸依据是<a href="https://github.com/ashzene/Toss/blob/733399326fc6e02d28fd4bb4704994793a514f61/docs/ui-guidelines.md#L81">《Toss 规范手册》</a>和<a href="https://github.com/ashzene/Toss/blob/733399326fc6e02d28fd4bb4704994793a514f61/docs/ui-guidelines.md#L135">英文浅色实测基线</a>。用原有 AppKit 视图和模拟数据离屏绘制。没有替换已安装的 Toss，也没有改变显示器设置。</p>
+<p>11 种语言、两种外观。各测未配对的空闲弹窗，以及 1 台和 2 台设备下的 7 个传输状态，共 330 个弹窗布局。另测 44 个设置布局。330 个弹窗分别按 1× 和 2× 绘制，共 660 张图。设置页像素复核另取中英文、两种外观和两种配对状态，共 8 张 2× 原图。窗控取自原生窗口按钮的布局数据，未包含在设置内容截图中。</p>
+<p>独立扫描按字形半强度附近的阈值和可见控件轮廓取边界。分隔线按两侧边界的平均值取中心。Pica 在固定探针上完成 15,840 次边缘、15,840 次净空与 5,280 次弹窗中点校验。设置页另有 576 次中点与 288 次净空校验。全部与独立扫描相符。探针位于可辨识的直边或空白处，结果只覆盖本次样本。柔化边缘和字重变化仍可能改变读数。</p>
+<div class="downloads" id="csv"></div>
+</details>
+<p class="end">本页在本地运行，所有截图和测量数据均已内嵌。只有手动打开来源链接时才需要联网。</p>
+</main>
+<script>
+'use strict';
+const payload=__EVIDENCE__;
+const byID=id=>document.getElementById(id);
+const modes=['menu','settings','height'];
+let mode='menu',current=0;
+const svg=byID('marks');
+function draw(name,attrs){
+ const el=document.createElementNS('http://www.w3.org/2000/svg',name);
+ for(const [key,value] of Object.entries(attrs))el.setAttribute(key,value);
+ svg.append(el);
+}
+function render(){
+ const lang=byID('lang').value, zh=lang==='zh',paired=byID('paired').value==='paired',dark=byID('dark').checked;
+ const pop=mode==='menu', screen=mode==='height', key=[pop?'menu':'settings',lang,dark?'dark':'light',paired?'paired':'unpaired'].join('-');
+ const {file,src,data}=payload.figures[key], b=byID('board');
+ const w=+data['Width pt'], h=+data['Height pt'], mid=+data['Midpoint y pt'], cx=+data['Test x px']/2;
+ const blue=dark?'#70c5ff':'#0069d3',orange=dark?'#ffb477':'#ba4a00';
+ function line(x1,y1,x2,y2,stroke=blue,attrs={}){draw('line',{x1,y1,x2,y2,stroke,'stroke-width':1.6,...attrs})}
+ function dim(x1,y1,x2,y2){
+  const dx=y1===y2?0:5,dy=x1===x2?0:5;
+  line(x1,y1,x2,y2);for(const [x,y]of [[x1,y1],[x2,y2]])line(x-dx,y-dy,x+dx,y+dy);
+ }
+ function center(x,y){
+  draw('path',{d:'M'+x+','+(y-5)+'l5 5 -5 5 -5 -5Z',fill:orange,stroke:dark?'#191919':'white','stroke-width':1});
+ }
+ const v=(x,y1,y2)=>dim(x,y1,x,y2),u=(y,x1,x2)=>dim(x1,y,x2,y);
+ const items=pop?[
+  ['顶边到字顶','26 pt','从窗口上边到 T 的第一行可见笔画。不计箭头和外阴影。',()=>v(26.5,0,+data['Top pt'])],
+  ['按钮到下边','26 pt','从胶囊按钮平直的下缘量到窗口底边。深色用填充轮廓，浅色用描边外缘。',()=>v(50,h-data['Bottom pt'],h)],
+  ['左右到线端','各 20 pt','上下两条分隔线分别从左、右边缘量到端点。四段长度相同。',()=>{for(const y of [mid-21.5,mid+21.5]){u(y,0,20);u(y,w-20,w)}}],
+  ['两条线的中点','y = '+mid+' pt','先找每条线的中心，再把两个中心坐标相加除以二。橙色菱形就是 Pica 的吸附点。',()=>{v(cx,mid-21.5,mid+21.5);center(cx,mid)}],
+  ['两线之间的净空','42 pt','按住 G 测到的是两条分隔线内侧之间的距离。各 1 pt 粗的两条线，中心相隔 43 pt。',()=>v(cx,mid-21,mid+21)]
+ ]:[
+  ['标题字形中点',data['Title vertical midpoint pt']+' pt','顶部到字顶 56 pt，字底在 79.5 pt。两者取平均，保留到 67.75 pt。',()=>{v(130,0,67.75);for(const y of [56,79.5])line(35,y,136,y,orange,{'stroke-dasharray':'3 3'});center(130,67.75)}],
+  ['字形左边','36.5 pt','T 的可见字边比 36 pt 内容列往右 0.5 pt。字形与分隔线的左边缘是两个不同的量点。',()=>u(58,0,36.5)],
+  ['左右到分隔线','各 36 pt','共 11 条 1 pt 分隔线，左端 x = 36，右端 x = 604。',()=>{for(const y of [179.5,371.5,h-138.5]){u(y,0,36);u(y,604,640)}}],
+  ['线底到'+(zh?'常规':'Setup'),Number(data['Last shortcut rule to setup ink pt'])+' pt','切换样本语言即可对照。分隔线下缘都是 y = 310 pt。',()=>v(zh?44.5:41,310,310+Number(data['Last shortcut rule to setup ink pt']))],
+  ['相邻两行中点距',paired?'53 pt':'65 pt','取设备行、辅助功能行各自上下两条线的正中。未配对时说明文字增加，行高也随之增加。',()=>{const d=paired?53:65,y=371.5+d/2;v(390,y,y+d);center(390,y);center(390,y+d)}],
+  ['页脚按钮间隔','8 pt','两处胶囊间距均为 8 pt。按钮的可见高度是 27 pt。',()=>{for(const x of (zh?[112,196]:[128,227]))u(h-94.5,x,x+8)}],
+  ['下划线到底边','43.5 pt','沿用手册正文更新的 43.5 pt。早期图中标的 43 pt 是历史值。',()=>v(65,h-43.5,h)]
+ ];
+ b.classList.toggle('tall',!pop);
+ modes.forEach(m=>byID(m).setAttribute('aria-pressed',String(m===mode)));
+ const img=byID('photo');
+ if(img.dataset.key!==key){img.dataset.key=key;img.src=src;byID('original').href=src;byID('original').download=file}
+ img.alt='Toss 230 '+(zh?'简体中文':'英文')+(dark?'深色':'浅色')+(paired?'已配对':'未配对')+(pop?'弹窗':'设置窗口');
+ byID('spec').textContent=w+' × '+h+' pt　·　'+w*2+' × '+h*2+' px';
+ svg.replaceChildren();svg.setAttribute('viewBox','0 0 '+w+' '+h);
+ svg.style.display=byID('lines').checked?'block':'none';
+ byID('what').textContent=pop?'从弹窗平直边缘起量':screen?'设置页能全部放下吗？':'按可见字形和线条复核';
+ byID('choices').hidden=screen;byID('screen').hidden=!screen;
+ if(screen){
+  const usable=Number(byID('visible').value), clipping=h-usable;
+  byID('work').value=usable+' pt';
+  byID('short').classList.toggle('warn',clipping>0);
+  byID('short').textContent=clipping>0?'窗口超出 '+clipping+' pt':'窗口能放下，余 '+(-clipping)+' pt';
+  if(clipping>0){draw('rect',{x:0,y:usable,width:w,height:clipping,fill:orange,opacity:'.22'});line(0,usable,w,usable,orange,{'stroke-dasharray':'5 3'})}
+  const first=h-108,last=h-37;
+  byID('note').textContent='窗口高 '+h+' pt。'+(usable<=first?'页脚按钮起点在第 '+first+' pt，已在工作区之外。':usable<first+27?'页脚按钮下半部会被截掉。':usable<last?'页脚按钮能看到，卸载项无法完整显示。':clipping>0?'所有操作都能看到，底部留白不完整。':'底部操作和留白可以同时显示。');
+  byID('method').textContent='模拟窗口顶边与工作区对齐。橙色区域为超出范围的部分。实际滚动和窗口定位取决于系统。日语未配对样本高 937 pt。';
+ }else{
+  const rows=byID('choices');const focus=rows.contains(document.activeElement);
+  rows.replaceChildren();
+  items.forEach(([title,value],index)=>{
+   const button=document.createElement('button');button.className='row';button.setAttribute('aria-pressed',String(index===current));
+   const text=document.createElement('span'),number=document.createElement('strong');text.textContent=title;number.textContent=value;button.append(text,number);
+   button.onclick=()=>{current=index;byID('lines').checked=true;render()};rows.append(button);
+  });
+  if(focus)rows.children[current].focus({preventScroll:true});
+  byID('note').textContent=items[current][2];items[current][3]();
+  byID('method').textContent=pop?'点选读数切换标线。图中为含状态摘要的空闲弹窗。':'点选读数切换标线。原图保留 2× 像素，标题栏按钮由系统另行绘制。';
+ }
+}
+modes.forEach(m=>byID(m).onclick=()=>{mode=m;current=0;byID('lines').checked=true;render()});
+for(const k of ['paired','lang','dark','lines','visible'])byID(k).oninput=render;
+byID('mine').onclick=()=>{byID('visible').value=payload.workHeight;render()};
+for(const [label,file]of Object.entries(payload.csv)){
+ const a=document.createElement('a');a.href='data:text/csv;charset=utf-8;base64,'+file.src;a.download=file.name;a.textContent=label+' CSV';byID('csv').append(a)
+}
+render();
+</script>
+</body>
+</html>

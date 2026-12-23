@@ -1,0 +1,21 @@
+# Product
+<!-- impeccable:product-schema 1 -->
+
+Pica is a Mac ruler for a student designer checking spacing in Toss, Pin and web layouts. The goal is to put a number to a difference the eye suspects, using the visible screen as evidence. A designer should be able to point at both endpoints, compare several readings and show a teammate exactly what was measured.
+
+## Platform and implementation
+
+The product is a native macOS application for macOS 15 and later. Swift 6, SwiftUI, AppKit, Core Graphics, Image I/O and ScreenCaptureKit are supplied by the system. The app works offline. The Chinese companion and measurement report are local HTML documents for the student. They stay outside the English Xcode review project.
+
+## Design decisions from the student
+
+- The ruler needs to work on an image of a window or website even when reading its source is impractical.
+- Keep free dragging. Snap to the visible edge of a glyph and to the middle between two parallel lines. Hold a key for an explicit gap preview.
+- Compare a new line with the previous one. Keep the whole set and allow the user to change the reference.
+- In a Toss menu panel, measure from the flat edges of the body. Aim for 20 pt to each separator endpoint and 26 pt to title ink and the lower pill. Keep any measured deviation visible.
+
+## Interaction and evidence
+
+The first task is a one-pixel comparison on a local sample. New measurements stay in the original image coordinates. Inspect the cursor with a pixel grid, nudge a selected endpoint or enter exact values by keyboard. Raw images stay in memory. A marked export is a separate copy.
+
+Use native controls, system typography, tabular measurements and window materials. Blue identifies the current measurement, orange identifies a snapped feature or fixed reference. Give every color cue a shape or a label. Keep the source visible, respect light and dark appearance, and let users hide guidance.

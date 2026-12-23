@@ -70,9 +70,9 @@ final class Raster: @unchecked Sendable {
         image = result
     }
 
-    func withPixels<T>(_ body: (PixelPlane) -> T) -> T {
-        withExtendedLifetime(storage) {
-            body(PixelPlane(width: width, height: height, bytes: CFDataGetBytePtr(storage)!))
+    func withPixels<T>(_ body: (PixelPlane) throws -> T) rethrows -> T {
+        try withExtendedLifetime(storage) {
+            try body(PixelPlane(width: width, height: height, bytes: CFDataGetBytePtr(storage)!))
         }
     }
 
