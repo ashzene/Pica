@@ -4,6 +4,67 @@ import XCTest
 
 @MainActor
 final class LiveEditingTests: XCTestCase {
+    func testSaveOnlyThisGroupAfterEscapeOmitsOtherLinesAndDoesNotReviveHiddenReferences() async throws {
+        let model = RulerModel()
+        let set = try Measurements(model)
+        try set.drag(row: 0, width: 26)
+        model.board.setReference(1)
+        try set.drag(row: 1, width: 26.5)
+        try set.drag(row: 2, width: 20, adding: true)
+        model.liveControl.finish()
+        let before = model.board.journal
+        let selection = try XCTUnwrap(model.prepareSaveSelection())
+        XCTAssertEqual(selection.selectedLines, [1, 2, 3])
+        XCTAssertTrue(selection.canChooseGroup)
+        selection.chooseGroup()
+        XCTAssertEqual(selection.selectedLines, [2, 3])
+        XCTAssertEqual(selection.included.count, 1)
+        XCTAssertTrue(selection.message.contains(model.resolvedLanguage == .simplifiedChinese ? "未包含" : "excluded"))
+        let snapshot = try MeasurementSet(model.board, unit: .point, including: selection.included,
+                                          lines: selection.selectedLines)
+        let reopened = try MeasurementSet(data: snapshot.encode())
+        XCTAssertEqual(reopened.journal.readings.map(\.id), [2, 3])
+        XCTAssertNil(reopened.journal.fixed)
+        XCTAssertEqual(model.board.journal, before)
+        XCTAssertFalse(SaveSelection(Board(reopened, title: "Copy")).canChooseGroup)
+        // An unrelated new line can reuse the same ID after Undo.
+        model.board.undo()
+        model.board.add(Segment(start: .zero, end: CGPoint(x: 3, y: 3)))
+        XCTAssertFalse(SaveSelection(model.board).canChooseGroup)
+    }
+
+    func testGroupSaveOnlyAddsChangedScreenshotsAfterAnExplicitChoice() async throws {
+        let model = RulerModel()
+        let set = try Measurements(model)
+        try set.drag(row: 0, width: 26)
+        for (i, distance) in [26.5, 20.0].enumerated() {
+            let frame = try Raster(width: 320, height: 200) { context in
+                context.setFillColor(CGColor(gray: CGFloat(i), alpha: 1))
+                context.fill(CGRect(x: 1, y: 1, width: 2, height: 2))
+            }
+            try set.session.press(at: CGPoint(x: 20, y: 30), on: set.screen, raster: frame, flags: i == 0 ? [] : .shift)
+            set.session.release(at: CGPoint(x: 20 + distance, y: 30))
+        }
+        model.board.setReference(2)
+        let selection = try XCTUnwrap(model.prepareSaveSelection())
+        let pictures = selection.board.pictures
+        XCTAssertEqual(pictures.count, 3)
+        XCTAssertEqual(selection.included, [pictures[2].id])
+        XCTAssertEqual(selection.selectedLines, [3])
+        XCTAssertTrue(selection.canChooseGroup)
+        selection.chooseGroup()
+        XCTAssertEqual(selection.included, [pictures[1].id, pictures[2].id])
+        XCTAssertEqual(selection.selectedLines, [2, 3])
+        let snapshot = try MeasurementSet(model.board, unit: .point, including: selection.included,
+                                          lines: selection.selectedLines)
+        let reopened = try MeasurementSet(data: snapshot.encode())
+        XCTAssertEqual(reopened.pictures.count, 2)
+        XCTAssertEqual(reopened.journal.readings.map(\.id), [2, 3])
+        XCTAssertEqual(reopened.journal.fixedID, 2)
+        XCTAssertEqual(reopened.journal.readings.map { $0.line.length }, [53, 40])
+        XCTAssertNil(model.pendingSave)
+    }
+
     func testPracticeOffersRealLiveGesturesWithoutDesktopAccess() async throws {
         let action = "Try Live Measure on the Sample"
         XCTAssertNotEqual(AppText.chinese(action), AppText.english(action))

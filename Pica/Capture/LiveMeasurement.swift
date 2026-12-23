@@ -214,6 +214,11 @@ final class LiveMeasurement {
     }
 
     func end() {
+        if hasMeasurements, let board = workingBoard {
+            board.lastLiveGroup = Set(board.journal.readings.compactMap {
+                visibleScreen(for: $0.id) == nil ? nil : $0.id
+            })
+        }
         pointerLens = nil
         gesture = nil
         gapHeld = false

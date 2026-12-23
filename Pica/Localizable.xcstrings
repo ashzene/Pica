@@ -2900,6 +2900,17 @@
         }
       }
     },
+    "Last Group": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "刚量的组"
+          }
+        }
+      }
+    },
     "Length": {
       "extractionState": "manual",
       "localizations": {
@@ -4766,6 +4777,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "请至少选择一张要保存的图像。"
+          }
+        }
+      }
+    },
+    "Select the last group of live lines and the full images they use.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "只选中上次实时测量结束时屏幕上的线段，以及这些线段所在的完整图像。"
           }
         }
       }

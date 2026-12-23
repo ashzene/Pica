@@ -62,6 +62,8 @@ final class Board: Identifiable {
     private(set) var currentID: UUID
     private(set) var journal = Journal()
     private(set) var history = History()
+    /// An in-memory selection shortcut only. No picture, extra journal or file metadata.
+    var lastLiveGroup: Set<Int> = []
     var activeEnd: Segment.End = .end
     var highlightedID: Int?
     var selected: Reading? { journal.selection }
@@ -208,6 +210,8 @@ final class Board: Identifiable {
         edit(&next)
         guard next != journal else { return }
         history.record(.lines(journal))
+        // A new edit after Undo can reuse a line number from the previous group.
+        if next.nextID != journal.nextID { lastLiveGroup.removeAll() }
         journal = next
     }
 

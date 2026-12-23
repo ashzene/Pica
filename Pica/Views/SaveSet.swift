@@ -11,6 +11,8 @@ final class SaveSelection {
     var included: Set<UUID>
     var lines: Set<Int>
     var choosingLines: Bool
+    private let groupImages: Set<UUID>
+    private let groupLines: Set<Int>
 
     init(_ board: Board, text: AppText = .english) {
         self.board = board
@@ -18,6 +20,22 @@ final class SaveSelection {
         included = [board.currentID]
         lines = Set(board.journal.readings.map(\.id))
         choosingLines = board.pictures.count == 1
+        let group = board.journal.readings.filter { board.lastLiveGroup.contains($0.id) }
+        groupImages = Set(group.map(\.source))
+        groupLines = Set(group.map(\.id))
+    }
+
+    /// Keep the one-image default. Only a deliberate click can bring in
+    /// other full screenshots used by the last visible group.
+    var canChooseGroup: Bool {
+        groupImages.contains(board.currentID) &&
+            (groupImages.count > 1 || groupLines.count != board.visible.count)
+    }
+
+    func chooseGroup() {
+        guard canChooseGroup else { return }
+        included = groupImages
+        lines = groupLines
     }
 
     var available: [Reading] {
@@ -72,6 +90,10 @@ struct SaveSetOptions: View {
                 Button("Current") { choice.chooseCurrent() }
                     .disabled(!choice.canChooseCurrent)
                     .help(choice.text(choice.choosingLines ? "Only the active line on the selected images" : "Only the current image"))
+                if choice.canChooseGroup {
+                    Button("Last Group") { choice.chooseGroup() }
+                        .help("Select the last group of live lines and the full images they use.")
+                }
                 Button("All") { choice.chooseAll() }
                     .help(choice.text(choice.choosingLines ? "All lines on the selected images" : "All images in this set"))
             }.controlSize(.small)
