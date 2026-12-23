@@ -31,6 +31,7 @@ final class RulerModel {
     private var calibrationPurpose: CalibrationPurpose?
     var notice: Notice?
     var toast: String?
+    private(set) var toastSymbol = "checkmark"
     var isReading = false
     var pendingSave: Task<Bool, Never>?
     var isSaving: Bool { pendingSave != nil }
@@ -70,7 +71,8 @@ final class RulerModel {
                 practice.visible.first { SpacingStudy.matches($0, inset: 1) })
     }
 
-    var ready: Bool { !isReading && !isSaving && !isCapturing && !inOverlay && sheet == nil && notice == nil }
+    var canRequestSave: Bool { !isReading && !isSaving && !isCapturing && sheet == nil && notice == nil }
+    var ready: Bool { canRequestSave && !inOverlay }
 
     func start() {
         guard !started else { return }
@@ -240,8 +242,9 @@ final class RulerModel {
         sheet = newSheet
     }
 
-    func announce(_ message: String) {
+    func announce(_ message: String, symbol: String = "checkmark") {
         toastTask?.cancel()
+        toastSymbol = symbol
         toast = message
         toastTask = Task { @MainActor [weak self] in
             do { try await Task.sleep(for: .seconds(1.7)) } catch { return }

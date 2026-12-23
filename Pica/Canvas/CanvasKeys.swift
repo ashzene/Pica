@@ -12,6 +12,8 @@ extension RulerCanvas {
             case "z":
                 cancelDraft()
                 if flags.contains(.shift) { board.redo() } else { board.undo() }
+            case "s" where fullScreen && flags.isDisjoint(with: [.option, .control, .shift]):
+                if !event.isARepeat { model.saveMeasurementSet() }
             case "w" where fullScreen: model.capture.finish()
             default: return false
             }

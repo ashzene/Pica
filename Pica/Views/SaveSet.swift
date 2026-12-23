@@ -137,10 +137,26 @@ struct SaveSetOptions: View {
 }
 
 extension RulerModel {
+    /// Leave a completed overlay before presenting a system panel, which
+    /// would otherwise sit underneath it. Never accept or drop a draft here.
+    func prepareSaveSelection() -> SaveSelection? {
+        guard canRequestSave else { return nil }
+        if canvas?.anchor != nil {
+            announce("Finish the line or press Esc before saving.", symbol: "info.circle")
+            return nil
+        }
+        if canvas?.gapHeld == true {
+            announce("Click to keep a gap. Release G before saving.", symbol: "info.circle")
+            return nil
+        }
+        if inOverlay { capture.finish() }
+        guard ready else { return nil }
+        return SaveSelection(board)
+    }
+
     func saveMeasurementSet() {
-        guard ready else { return }
+        guard let options = prepareSaveSelection() else { return }
         showMain()
-        let options = SaveSelection(board)
         let panel = NSSavePanel()
         panel.allowedContentTypes = [.picaSet]
         panel.nameFieldStringValue = (board.title == "Untitled" ? "Measurements" : board.title) +

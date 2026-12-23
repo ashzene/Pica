@@ -62,7 +62,7 @@ struct PicaCommands: Commands {
             CaptureDelay(selection: $model.delay).disabled(!model.ready)
             Divider()
             Button("Save Measurement Set…") { model.saveMeasurementSet() }
-                .keyboardShortcut("s").disabled(!model.ready)
+                .keyboardShortcut("s").disabled(!model.canRequestSave)
             Button("Export Marked Image…") { model.save(csv: false) }
                 .keyboardShortcut("s", modifiers: [.command, .shift])
                 .disabled(!model.ready || board.visible.isEmpty)

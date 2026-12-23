@@ -87,7 +87,7 @@ struct Workbench: View {
                         Button("Cancel") { model.capture.cancelPending() }.controlSize(.small)
                     }
                 } else if let toast = model.toast {
-                    Image(systemName: "checkmark")
+                    Image(systemName: model.toastSymbol)
                     Text(toast).lineLimit(2)
                 }
             }

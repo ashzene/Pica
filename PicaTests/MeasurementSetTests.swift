@@ -296,6 +296,45 @@ final class MeasurementSetTests: XCTestCase {
         XCTAssertEqual(model.board.journal, before)
     }
 
+    func testSaveNeverCommitsOrLosesAnUnfinishedGesture() async throws {
+        let model = RulerModel()
+        let canvas = RulerCanvas(model: model, backdrop: CanvasBackdrop(), fullScreen: false)
+        let full = RulerCanvas(model: model, backdrop: CanvasBackdrop(), fullScreen: true)
+        model.workCanvas = canvas
+        model.fullCanvas = full
+        let before = model.board.journal
+        for view in [canvas, full] {
+            model.inOverlay = view.fullScreen
+            view.frame = CGRect(x: 0, y: 0, width: 800, height: 500)
+            view.refresh()
+            XCTAssertTrue(model.canRequestSave)
+            XCTAssertEqual(model.ready, !view.fullScreen)
+            view.beginAtMidpoint()
+            let start = try XCTUnwrap(view.anchor)
+            XCTAssertNil(model.prepareSaveSelection())
+            XCTAssertEqual(view.anchor, start)
+            XCTAssertEqual(model.inOverlay, view.fullScreen)
+            XCTAssertEqual(model.toastSymbol, "info.circle")
+            XCTAssertTrue(view.cancelInteraction())
+            let gap = try XCTUnwrap(view.viewport).view(CGPoint(x: 312, y: 480))
+            view.setGapHeld(true, at: gap)
+            XCTAssertEqual(view.gap?.line.length, 33)
+            XCTAssertNil(model.prepareSaveSelection())
+            XCTAssertTrue(view.gapHeld)
+            XCTAssertEqual(model.inOverlay, view.fullScreen)
+            view.setGapHeld(false)
+            XCTAssertNil(model.pendingSave)
+            XCTAssertEqual(model.board.journal, before)
+        }
+        model.inOverlay = false
+        let options = try XCTUnwrap(model.prepareSaveSelection())
+        XCTAssertEqual(options.selectedLines, [1])
+        XCTAssertNil(model.pendingSave)
+        model.isReading = true
+        XCTAssertFalse(model.canRequestSave)
+        XCTAssertNil(model.prepareSaveSelection())
+    }
+
     func testFailedOpenRetainsTheActiveSet() async throws {
         let invalid = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString + ".picaset")
         try Data("not a document".utf8).write(to: invalid)

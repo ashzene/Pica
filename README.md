@@ -28,7 +28,7 @@ Open `Pica.xcodeproj` in Xcode 27 or later, select **Pica** and **My Mac**, and 
 | Adjust the result | Drag a handle or use ⌘E. ⌘N enters a new line by coordinates. M starts at the selected line’s midpoint. S, L and H toggle snapping, the loupe and labels. Space-drag pans a zoomed image. |
 | Compare a group | New lines compare with their predecessors across images. Pin a row or press R for a shared reference. ⇧⌘T sets a target, optionally one per axis. Paired targets skip diagonals. With three or more lines and a target or pinned reference, click the largest difference to find its line. |
 | Choose precision | **Measure → Precision** sets 0–6 decimal places, trailing zeros and a ¼, ½, 1 or 10 px arrow step. Shift-arrow moves by 10 px and Option-arrow by ½ px. |
-| Keep work | ⌘S saves a local copy. ⌘O opens a saved copy in a separate set. Switch sets in **View → Measurement Sets**. |
+| Keep work | ⌘S saves a local copy, including from full screen. ⌘O opens a saved copy in a separate set. Switch sets in **View → Measurement Sets**. |
 | Copy or export | ⌘C copies the readout, ⇧⌘C copies details, ⌥⌘C copies the table. ⇧⌘E exports all lines as CSV. ⇧⌘S exports the entire current image with marks as PNG. |
 
 ## What a number means
@@ -43,7 +43,7 @@ Open `Pica.xcodeproj` in Xcode 27 or later, select **Pica** and **My Mac**, and 
 
 Pica measures a single frozen frame or an imported image. It does not run a continuous recording or upload images. Measurement sets stay in memory until closed or the app quits. The app remembers control preferences. It does not automatically save a measurement set.
 
-Command-S opens a save panel with the current picture selected. Choose **Images** and **Lines** to include just what you need. With a single image the panel lists its lines directly. Each included image is saved **in full**, including any sensitive content underneath omitted marks. Choose a local destination if you do not want a synced copy. A `.picaset` contains normalized sRGB PNG images, names, scales, line geometry, unit and comparison settings. Original file paths and undo history are omitted. Excluding a pinned line makes the copy compare with the previous line. Reopening a copy leaves the original set untouched.
+Command-S opens a save panel with the current picture selected. In full screen, this brings the image back to the window for review. Finish a line or cancel it with Esc before saving. Choose **Images** and **Lines** to include just what you need. With a single image the panel lists its lines directly. Each included image is saved **in full**, including any sensitive content underneath omitted marks. Choose a local destination if you do not want a synced copy. A `.picaset` contains normalized sRGB PNG images, names, scales, line geometry, unit and comparison settings. Original file paths and undo history are omitted. Excluding a pinned line makes the copy compare with the previous line. Reopening a copy leaves the original set untouched. If you quit during a confirmed save, Pica waits for that file to finish writing. If the save fails, Pica stays open so you can try again.
 
 The workspace allows 384 MiB of decoded personal image buffers and up to 40 megapixels per image. Images exceeding those limits are declined. For an exceptionally long screenshot, use a crop saved without resizing.
 
