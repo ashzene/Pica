@@ -209,7 +209,7 @@ struct Workbench: View {
             .menuStyle(.borderlessButton).fixedSize().help("Switch images in this session")
             Button { model.sheet = .calibration } label: {
                 HStack(spacing: 4) {
-                    Text("Scale " + board.current.densityLabel)
+                    Text((board.current.needsScaleCheck ? "Verify " : "Scale ") + board.current.densityLabel)
                     if model.unit.isWeb {
                         Text("· " + Readout.number(board.current.calibration.browserZoom * 100, digits: 2) + "%")
                     }

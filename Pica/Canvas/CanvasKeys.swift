@@ -111,6 +111,9 @@ extension RulerCanvas {
         return menu
     }
 
+    @objc func copy(_ sender: Any?) { model.copy(.value) }
+    @objc func paste(_ sender: Any?) { model.paste() }
+
     @objc private func copyValue() { model.copy(.value) }
     @objc private func copyDetails() { model.copy(.detail) }
     @objc private func pinLine() { if let line = board.selected { board.toggleReference(line.id) } }

@@ -76,21 +76,22 @@ struct Preferences: View {
                         ForEach([6, 12, 20, 32], id: \.self) { n in Text(String(n) + "×").tag(n) }
                     }.pickerStyle(.segmented)
                 }
-                Section("Quick Capture") {
+            }.formStyle(.grouped)
+            Divider()
+            HStack {
+                VStack(alignment: .leading, spacing: 4) {
                     Toggle("Measure from any app with ⌃⌥M", isOn: $model.globalShortcut)
                         .onChange(of: model.globalShortcut) { model.updateShortcut() }
                     if model.globalShortcut && !model.shortcutRegistered {
-                        Text("The shortcut is unavailable. Use the menu bar ruler instead.")
+                        Text("Shortcut busy. Use the menu bar ruler.")
                             .font(.callout).foregroundStyle(.secondary)
                     }
                 }
-            }.formStyle(.grouped)
-            HStack {
                 Spacer()
                 Button("Done") { dismiss() }.keyboardShortcut(.defaultAction)
-            }.padding(.trailing, 20).padding(.bottom, 16)
+            }.padding(.horizontal, 20).padding(.vertical, 16)
         }
-        .frame(width: 448, height: 565)
+        .frame(width: 456, height: 588)
         .onDisappear { model.savePreferences() }
     }
 }
@@ -114,12 +115,12 @@ struct QuickGuide: View {
                         note("Try the spacing study", "Two sample panels share a design rule. Compare the distance from the left edge to each divider. The Pin sample has an intentional one-pixel difference.")
                         note("Measure your own work", "Open, drop or paste a screenshot. Measure Screen can freeze a display or a window. Choose a delay to capture a menu. Only the selected image is measured.")
                         note("Place the endpoints", "Drag or click twice. The loupe magnifies the original pixels. Orange guides mark nearby edges. Hold Shift to lock an axis or Option to ignore nearby edges.")
-                        note("Compare a whole set", "Every new line compares with the previous line, even on a different image. Pin any row to compare all lines with it. To check a design rule, choose Set Target in Compare with.")
+                        note("Compare a whole set", "Every new line compares with the previous line, even on a different image. Pin any row to compare all lines with it. Choose Set Target for a fixed length or a different gap on each axis.")
                         note("Keep what you need", "Copy a length, save a marked image or export the table. Images stay in memory until closed or until you quit. The study has its own measurements.")
                     } else if page == 1 {
                         note("Points and pixels", "Pica measures the distance between boundaries. A span from x = 10 to x = 50 is 40 image pixels. At 2× it measures 20 macOS points. A backing pixel may differ from a physical screen pixel.")
                         note("Web units", "At 100% page zoom, Pica assumes one CSS pixel per point. Enter the actual zoom or effective pixel ratio in Image Scale. One CSS pica equals 16 CSS pixels. One rem uses the root font size.")
-                        note("Calibrate a real length", "Measure a known distance, open Image Scale, enter its length and apply. Physical units require a calibration for each source.")
+                        note("Calibrate a real length", "Measure a known distance, open Image Scale, enter its length and click Done. Physical units require a calibration for each source.")
                         note("Visible edges", "The detector looks for local color changes, including ink and shadows. Faint or softened edges can be ambiguous. Check the loupe and nudge the endpoint. The color is the sRGB cell below and right of the crosshair, clamped at the border.")
                         note("Precision", "Coordinates start at the top left. Angles are clockwise from the right. Length is the square root of Δx² + Δy². Differences use unrounded lengths. A midpoint can lie between pixels.")
                     } else {

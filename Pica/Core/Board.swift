@@ -9,6 +9,8 @@ struct Picture: Identifiable, Sendable {
     let kind: Kind
     var calibration: Calibration
     var scaleHint: String
+    var verified = false
+    var needsScaleCheck: Bool { kind == .file && !verified }
 
     var sizeLabel: String { "\(raster.width) × \(raster.height) px" }
     var densityLabel: String { Readout.number(calibration.pixelsPerPoint) + "×" }
@@ -44,6 +46,7 @@ final class Board {
             pictures[index].scaleHint = "Set manually"
         }
         pictures[index].calibration = calibration
+        pictures[index].verified = true
     }
 
     func append(_ picture: Picture) {

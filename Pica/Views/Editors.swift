@@ -19,140 +19,151 @@ enum Input {
     }
 }
 
-struct CalibrationEditor: View {
-    let model: RulerModel
-    @Environment(\.dismiss) private var dismiss
-    @State private var density: String
-    @State private var zoom: String
-    @State private var font: String
-    @State private var ppi: String
-    @State private var known = ""
-    @State private var knownUnit: RulerUnit
-    @State private var knownError = false
-    @State private var useRatio = false
-    @State private var applied = false
+/// Validates the whole sheet, including an optional calibration line, before any values are committed.
+struct ScaleEntry: Equatable {
+    var density: String
+    var zoom: String
+    var font: String
+    var ppi: String
+    var ratio = false
+    var known = ""
+    var knownUnit: RulerUnit
 
-    init(model: RulerModel) {
-        self.model = model
-        let scale = model.board.current.calibration
-        _density = State(initialValue: Input.exact(scale.pixelsPerPoint))
-        _zoom = State(initialValue: Input.exact(scale.browserZoom * 100))
-        _font = State(initialValue: Input.exact(scale.rootFont))
-        _ppi = State(initialValue: scale.pixelsPerInch.map(Input.exact) ?? "")
-        _knownUnit = State(initialValue: model.unit.isPhysical ? model.unit : (model.unit.isWeb ? .css : .point))
+    init(_ current: Calibration, unit: RulerUnit) {
+        density = Input.exact(current.pixelsPerPoint)
+        zoom = Input.exact(current.browserZoom * 100)
+        font = Input.exact(current.rootFont)
+        ppi = current.pixelsPerInch.map(Input.exact) ?? ""
+        knownUnit = unit.isPhysical ? unit : (unit.isWeb ? .css : .point)
     }
 
-    var scale: Calibration? {
+    var base: Calibration? {
         guard let d = Input.positive(density, within: 0.01...100),
-              let z = Input.positive(zoom, within: 0.01...10000),
-              let f = Input.positive(font, within: 0.01...10000) else { return nil }
+              let z = Input.positive(zoom, within: 0.0001...10_000),
+              let f = Input.positive(font, within: 0.01...10_000) else { return nil }
         let p = Input.positive(ppi, within: 0.001...1_000_000)
         if !ppi.isEmpty && p == nil { return nil }
-        let browserZoom = useRatio ? z / d : z / 100
+        let browserZoom = ratio ? z / d : z / 100
         guard (0.01...100).contains(browserZoom) else { return nil }
         return Calibration(pixelsPerPoint: d, browserZoom: browserZoom, rootFont: f, pixelsPerInch: p)
     }
 
+    mutating func setRatio(_ newValue: Bool) {
+        if let base { zoom = Input.exact(newValue ? base.pixelsPerCSSPixel : base.browserZoom * 100) }
+        ratio = newValue
+    }
+
+    func calibrated(with pixelLength: CGFloat?) -> Calibration? {
+        guard var scale = base else { return nil }
+        guard !known.isEmpty else { return scale }
+        guard let pixelLength, let value = Input.number(known),
+              scale.calibrate(pixels: pixelLength, length: value, unit: knownUnit) else { return nil }
+        // In ratio mode the user supplied an independent CSS scale. Keep it fixed
+        // when correcting the image density from a known macOS point distance.
+        if ratio && knownUnit == .point, let previous = base {
+            let equivalent = previous.pixelsPerCSSPixel / scale.pixelsPerPoint
+            guard (0.01...100).contains(equivalent) else { return nil }
+            scale.browserZoom = equivalent
+        }
+        return scale
+    }
+}
+
+struct CalibrationEditor: View {
+    let model: RulerModel
+    @Environment(\.dismiss) private var dismiss
+    @State private var entry: ScaleEntry
+
+    init(model: RulerModel) {
+        self.model = model
+        _entry = State(initialValue: ScaleEntry(model.board.current.calibration, unit: model.unit))
+    }
+
+    var scale: Calibration? { entry.calibrated(with: model.board.selected?.line.length) }
+    var missingLength: Bool { model.unit.isPhysical && scale?.pixelsPerInch == nil }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text("Image Scale").font(.title2.bold()).padding(.horizontal, 20).padding(.top, 20)
-            Text(model.board.current.name + "  ·  " + model.board.current.sizeLabel)
-                .font(.callout).foregroundStyle(.secondary).lineLimit(1).padding(.horizontal, 20).padding(.top, 4)
+            VStack(alignment: .leading, spacing: 4) {
+                Text("Image Scale").font(.title2.bold())
+                Text(model.board.current.name + "  ·  " + model.board.current.sizeLabel)
+                    .font(.callout).foregroundStyle(.secondary).lineLimit(1)
+            }.padding(.horizontal, 20).padding(.top, 20)
             Form {
                 Section {
                     HStack {
                         Text("Pixels per point")
                         Spacer()
                         ForEach(1...3, id: \.self) { n in
-                            Button(String(n) + "×") { density = String(n) }
+                            Button(String(n) + "×") { entry.density = String(n) }
                         }
-                        TextField("Scale", text: $density).labelsHidden().frame(width: 70).multilineTextAlignment(.trailing)
+                        field("Scale", $entry.density, width: 64)
                     }
-                    Text(model.board.current.scaleHint + ". A 2× screenshot has two pixels per macOS point on each axis.")
-                        .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                    Text(model.board.current.scaleHint + ". A 2× image has two pixels per point.")
+                        .font(.callout).foregroundStyle(.secondary)
                 }
                 Section("Web") {
                     HStack {
-                        Picker("Input", selection: Binding(get: { useRatio }, set: { ratio in
-                            if let scale {
-                                zoom = Input.exact(ratio ? scale.pixelsPerCSSPixel : scale.browserZoom * 100)
-                            }
-                            useRatio = ratio
-                        })) {
+                        Picker("Input", selection: Binding(get: { entry.ratio }, set: { entry.setRatio($0) })) {
                             Text("Page zoom (%)").tag(false)
                             Text("Pixels per CSS px").tag(true)
                         }.labelsHidden().frame(width: 174)
                         Spacer()
-                        TextField("Page scale", text: $zoom).labelsHidden().frame(width: 90).multilineTextAlignment(.trailing)
+                        field("Page scale", $entry.zoom)
                     }
-                    LabeledContent("Root font (CSS px)") {
-                        TextField("Root font", text: $font).labelsHidden().frame(width: 90).multilineTextAlignment(.trailing)
-                    }
-                    Text("1 CSS px = " + Readout.number(scale?.pixelsPerCSSPixel, digits: 5) + " image px. Use the effective ratio or a known width for resized or pinch-zoomed pages.")
-                        .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                    LabeledContent("Root font (CSS px)") { field("Root font", $entry.font) }
+                    Text("1 CSS px = " + Readout.number(scale?.pixelsPerCSSPixel, digits: 6)
+                         + " image px. Verify on resized pages.")
+                        .font(.callout).foregroundStyle(.secondary)
                 }
                 Section("Physical length") {
-                    LabeledContent("Image pixels per inch") {
-                        TextField("Uncalibrated", text: $ppi).labelsHidden().frame(width: 126).multilineTextAlignment(.trailing)
-                    }
-                    Text("Use a known distance in this image. Screen scaling can make panel PPI inaccurate.")
-                        .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                    LabeledContent("Image pixels per inch") { field("Uncalibrated", $entry.ppi, width: 126) }
+                    Text("Use a known length if the image was scaled.")
+                        .font(.callout).foregroundStyle(.secondary)
                 }
-                if let item = model.board.selected {
-                    Section("Calibrate using line " + item.tag) {
-                        HStack {
-                            Text(Readout.number(item.line.length) + " px =")
-                            TextField("Known length", text: $known).multilineTextAlignment(.trailing)
-                                .onChange(of: known) { _, value in
-                                    if !value.isEmpty { knownError = false; applied = false }
-                                }
-                            Picker("Unit", selection: $knownUnit) {
-                                ForEach([RulerUnit.point, .css, .millimeter, .centimeter, .inch]) { unit in
-                                    Text(unit.rawValue).tag(unit)
-                                }
-                            }.labelsHidden().frame(width: 80)
-                            Button("Apply") { setDistance(item) }
-                                .disabled(known.isEmpty)
-                        }
-                        if knownError {
-                            Text("Enter a positive, finite length within range.").foregroundStyle(.red).font(.callout)
-                        } else if applied {
-                            Text("Updated the scale above. Choose Done to save it.").font(.callout).foregroundStyle(.secondary)
-                        }
+            }.formStyle(.grouped)
+            if let item = model.board.selected {
+                Divider()
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("Calibrate using line " + item.tag).font(.headline)
+                    HStack {
+                        Text(Readout.number(item.line.length, digits: 6) + " px =").monospacedDigit().lineLimit(1)
+                        TextField("Known length (optional)", text: $entry.known)
+                            .multilineTextAlignment(.trailing)
+                        Picker("Unit", selection: $entry.knownUnit) {
+                            ForEach([RulerUnit.point, .css, .millimeter, .centimeter, .inch]) { u in
+                                Text(u.rawValue).tag(u)
+                            }
+                        }.labelsHidden().frame(width: 84)
                     }
-                }
+                }.padding(.horizontal, 20).padding(.vertical, 13)
             }
-            .formStyle(.grouped)
-            HStack {
-                if scale == nil { Text("Check the scale values.").foregroundStyle(.red).font(.callout) }
+            HStack(spacing: 8) {
+                if scale == nil {
+                    Text("Check the length and scale values.").foregroundStyle(.red)
+                } else if missingLength {
+                    Text("Enter a known length or image PPI.").foregroundStyle(.secondary)
+                } else if !entry.known.isEmpty, let scale, let factor = scale.pixelsPerUnit(entry.knownUnit) {
+                    Text("Result   " + Readout.number(factor, digits: 6) + " px per " + entry.knownUnit.rawValue)
+                        .monospacedDigit().foregroundStyle(.secondary)
+                }
                 Spacer()
                 Button("Cancel") { dismiss() }.keyboardShortcut(.cancelAction)
-                Button(known.isEmpty ? "Done" : "Apply & Save") {
-                    if !known.isEmpty, let item = model.board.selected {
-                        setDistance(item)
-                        if knownError { return }
-                    }
+                Button("Done") {
                     guard let scale else { return }
                     model.board.updateScale(scale)
                     dismiss()
-                }.keyboardShortcut(.defaultAction).disabled(scale == nil)
-            }.padding(.horizontal, 20).padding(.bottom, 17)
+                }.keyboardShortcut(.defaultAction).disabled(scale == nil || missingLength)
+            }
+            .padding(.horizontal, 20).padding(.bottom, 17).padding(.top, 4)
         }
-        .frame(width: 480, height: model.board.selected == nil ? 546 : 635)
+        .frame(width: 496, height: model.board.selected == nil ? 528 : 613)
     }
 
-    func setDistance(_ item: Reading) {
-        guard let value = Input.number(known), var cal = scale,
-              cal.calibrate(pixels: item.line.length, length: value, unit: knownUnit) else {
-            knownError = true
-            return
-        }
-        density = Input.exact(cal.pixelsPerPoint)
-        zoom = Input.exact(useRatio ? cal.pixelsPerCSSPixel : cal.browserZoom * 100)
-        ppi = cal.pixelsPerInch.map(Input.exact) ?? ""
-        knownError = scale == nil
-        applied = !knownError
-        if applied { known = "" }
+    private func field(_ name: String, _ value: Binding<String>, width: CGFloat = 95) -> some View {
+        TextField(name, text: value, prompt: Text(name))
+            .labelsHidden().textFieldStyle(.roundedBorder)
+            .frame(width: width).multilineTextAlignment(.trailing)
     }
 }
 

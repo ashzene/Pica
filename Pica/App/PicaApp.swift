@@ -78,14 +78,9 @@ struct PicaCommands: Commands {
                 if !sendToEditor(Selector(("redo:"))) { model.canvas?.cancelDraft(); board.redo() }
             }.keyboardShortcut("z", modifiers: [.command, .shift]).disabled(!board.canRedo && model.sheet == nil)
         }
-        CommandGroup(replacing: .pasteboard) {
-            Button("Cut") { _ = sendToEditor(#selector(NSText.cut(_:))) }.keyboardShortcut("x").disabled(model.sheet == nil)
-            Button("Copy") { if !sendToEditor(#selector(NSText.copy(_:))) { model.copy(.value) } }
-                .keyboardShortcut("c").disabled(board.selected == nil && model.sheet == nil)
-            Button("Paste") { if !sendToEditor(#selector(NSText.paste(_:))) { model.paste() } }
-                .keyboardShortcut("v")
-            Button("Select All") { _ = sendToEditor(#selector(NSText.selectAll(_:))) }
-                .keyboardShortcut("a").disabled(model.sheet == nil)
+        // Leave standard editing actions on the AppKit responder chain, including
+        // native open/save panels, text fields and their field editors.
+        CommandGroup(after: .pasteboard) {
             Divider()
             Button("Copy Details") { model.copy(.detail) }.keyboardShortcut("c", modifiers: [.command, .shift])
                 .disabled(board.selected == nil || model.sheet != nil)
