@@ -135,6 +135,9 @@ struct ImportedImage: Sendable {
             image = CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary)
         }
         guard let image else { throw PictureError.invalid }
+        let swapsAxes = (5...8).contains(orientation)
+        guard image.width == (swapsAxes ? height : width),
+              image.height == (swapsAxes ? width : height) else { throw PictureError.invalid }
         let hint = inferScale(name: name, dpi: properties[kCGImagePropertyDPIWidth] as? Double)
         return ImportedImage(raster: try Raster(image), scale: hint.scale, scaleHint: hint.reason)
     }

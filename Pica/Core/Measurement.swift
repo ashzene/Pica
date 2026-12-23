@@ -2,7 +2,7 @@ import Foundation
 
 /// Every endpoint is in the *original* image's coordinate system, y increasing downward.
 /// The boundaries of a single pixel are 0 and 1. No inclusive-pixel correction is needed.
-struct Segment: Equatable, Sendable {
+struct Segment: Equatable, Sendable, Codable {
     var start: CGPoint
     var end: CGPoint
 
@@ -12,7 +12,7 @@ struct Segment: Equatable, Sendable {
     var angle: CGFloat { atan2(dy, dx) * 180 / .pi }
     var midpoint: CGPoint { CGPoint(x: (start.x + end.x) / 2, y: (start.y + end.y) / 2) }
 
-    enum End: String, CaseIterable, Sendable {
+    enum End: String, CaseIterable, Sendable, Codable {
         case start = "Start"
         case end = "End"
         var other: Self { self == .start ? .end : .start }
@@ -43,7 +43,7 @@ extension CGPoint {
     func roundedToPixel() -> Self { CGPoint(x: x.rounded(), y: y.rounded()) }
 }
 
-enum RulerUnit: String, CaseIterable, Identifiable, Sendable {
+enum RulerUnit: String, CaseIterable, Identifiable, Sendable, Codable {
     case point = "pt"
     case pixel = "px"
     case css = "CSS px"
@@ -80,10 +80,10 @@ enum RulerUnit: String, CaseIterable, Identifiable, Sendable {
 
 /// Captured screen scale, browser scale and physical calibration are independent.
 /// Zooming the canvas never changes any of them.
-struct Calibration: Equatable, Sendable {
+struct Calibration: Equatable, Sendable, Codable {
     /// A measured web scale is independent of the Mac point scale. A page
     /// zoom percentage, in contrast, is relative to that point scale.
-    enum WebScale: Equatable, Sendable {
+    enum WebScale: Equatable, Sendable, Codable {
         case pageZoom(CGFloat)
         case imagePixelsPerCSSPixel(CGFloat)
     }
@@ -119,6 +119,12 @@ struct Calibration: Equatable, Sendable {
         case .pageZoom(let factor): Readout.number(factor * 100, digits: 2) + "%"
         case .imagePixelsPerCSSPixel(let ratio): Readout.number(ratio, digits: 4) + " px/CSS px"
         }
+    }
+
+    var isValid: Bool {
+        (0.01...100).contains(pixelsPerPoint) && (0.01...100).contains(browserZoom)
+            && (0.01...10_000).contains(rootFont)
+            && (pixelsPerInch.map { (0.001...1_000_000).contains($0) } ?? true)
     }
 
     func pixelsPerUnit(_ unit: RulerUnit) -> CGFloat? {

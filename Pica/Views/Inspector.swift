@@ -126,6 +126,7 @@ struct Inspector: View {
                 .buttonStyle(.borderless).help("Enter a new line by coordinates (⌘N)")
                 .accessibilityLabel("Add by coordinates")
                 Menu {
+                    Button("Save Measurement Set…") { model.saveMeasurementSet() }.disabled(!model.ready)
                     Button("Copy Table") { model.copy(.table) }
                     Button("Export CSV…") { model.save(csv: true) }
                     Button("Export Marked Image…") { model.save(csv: false) }.disabled(board.visible.isEmpty)

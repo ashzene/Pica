@@ -18,7 +18,10 @@ struct Picture: Identifiable, Sendable {
 
 @Observable
 @MainActor
-final class Board {
+final class Board: Identifiable {
+    let id = UUID()
+    var title = "Untitled"
+    var savedUnit = RulerUnit.point
     nonisolated static let imageBudget = 384 * 1024 * 1024
     var pictureIndex: Int { pictures.firstIndex { $0.id == currentID } ?? 0 }
 
@@ -44,6 +47,15 @@ final class Board {
     init(_ first: Picture) {
         pictures = [first]
         currentID = first.id
+    }
+
+    init(_ set: MeasurementSet, title: String) {
+        self.title = title
+        pictures = set.pictures
+        currentID = set.currentID
+        journal = set.journal
+        activeEnd = set.activeEnd
+        savedUnit = set.unit
     }
 
     func picture(_ id: UUID) -> Picture? { pictures.first { $0.id == id } }

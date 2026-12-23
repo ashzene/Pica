@@ -4,6 +4,7 @@ struct Workbench: View {
     @Bindable var model: RulerModel
     @Environment(\.openWindow) private var openWindow
     @State private var confirmClose = false
+    @State private var confirmCloseSet = false
     @State private var confirmForget = false
 
     var board: Board { model.board }
@@ -27,7 +28,8 @@ struct Workbench: View {
         }
         .toolbar { toolbar }
         .navigationTitle("Pica")
-        .navigationSubtitle(board.current.name)
+        .navigationSubtitle(model.sets.count > 1 && !model.isPractice
+                            ? board.title + " · " + board.current.name : board.current.name)
         .onOpenURL { url in model.load(files: [url]) }
         .onAppear {
             model.revealMain = { openWindow(id: "workspace") }
@@ -56,6 +58,10 @@ struct Workbench: View {
             Button("Cancel", role: .cancel) {}
             Button("Close Image", role: .destructive) { model.closePicture() }
         } message: { Text("This removes the image and its lines from Pica. Your original file stays untouched.") }
+        .alert("Close this measurement set?", isPresented: $confirmCloseSet) {
+            Button("Cancel", role: .cancel) {}
+            Button("Close Set", role: .destructive) { model.closeSet() }
+        } message: { Text("This releases the images in this set. Any changes since your last save will be lost.") }
         .alert("Forget all images and lines?", isPresented: $confirmForget) {
             Button("Cancel", role: .cancel) {}
             Button("Forget All", role: .destructive) { model.forgetPersonal() }
@@ -64,11 +70,11 @@ struct Workbench: View {
 
     @ViewBuilder
     var notification: some View {
-        if model.isReading || model.isCapturing || model.toast != nil {
+        if model.isReading || model.isSaving || model.isCapturing || model.toast != nil {
             HStack(spacing: 8) {
-                if model.isReading || model.isCapturing {
+                if model.isReading || model.isSaving || model.isCapturing {
                     ProgressView().controlSize(.small)
-                    Text(model.isReading ? "Opening image…" : "Waiting for capture…")
+                    Text(model.isReading ? "Opening files…" : (model.isSaving ? "Saving set…" : "Waiting for capture…"))
                     if model.waitingForTimer {
                         Button("Cancel") { model.capture.cancelPending() }.controlSize(.small)
                     }
@@ -88,8 +94,8 @@ struct Workbench: View {
     @ToolbarContentBuilder
     private var toolbar: some ToolbarContent {
         ToolbarItemGroup(placement: .navigation) {
-            Button { model.openImage() } label: { Label("Open Image", systemImage: "folder") }
-                .help("Open images (⌘O). You can also drop or paste screenshots.")
+            Button { model.openImage() } label: { Label("Open", systemImage: "folder") }
+                .help("Open images or measurement sets (⌘O). You can also drop or paste screenshots.")
                 .disabled(!model.ready)
             Menu {
                 Button("Measure Screen") { model.capture.begin() }
@@ -180,11 +186,25 @@ struct Workbench: View {
     private var footer: some View {
         HStack(spacing: 12) {
             Menu {
-                Button("Spacing Study") { model.isPractice = true; model.showingTips = true }
+                Button("Spacing Study") { model.showStudy() }
                 if let personal = model.personal {
                     Divider()
+                    if model.sets.count > 1 {
+                        Menu("Measurement Sets") {
+                            ForEach(model.sets.reversed()) { set in
+                                Button { model.activate(set) } label: {
+                                    if set === board { Label(set.title, systemImage: "checkmark") }
+                                    else { Text(set.title) }
+                                }
+                            }
+                        }
+                        Divider()
+                    }
                     ForEach(personal.pictures) { picture in
-                        Button { model.isPractice = false; personal.show(picture.id) } label: {
+                        Button {
+                            if model.isPractice { model.activate(personal) }
+                            personal.show(picture.id)
+                        } label: {
                             if picture.id == board.currentID { Label(picture.name, systemImage: "checkmark") }
                             else { Text(picture.name) }
                         }
@@ -193,6 +213,9 @@ struct Workbench: View {
                     if !model.isPractice {
                         Button("Close Image…") {
                             if board.visible.isEmpty { model.closePicture() } else { confirmClose = true }
+                        }
+                        if model.sets.count > 1 && board.pictures.count > 1 {
+                            Button("Close Measurement Set…") { confirmCloseSet = true }
                         }
                     }
                     Button("Forget All Images…") { confirmForget = true }
@@ -204,6 +227,7 @@ struct Workbench: View {
                     .monospacedDigit().lineLimit(1)
             }
             .menuStyle(.borderlessButton).fixedSize().help(board.current.sizeLabel + " · Switch images (⌘[ and ⌘])")
+            .disabled(!model.ready)
             Button { model.sheet = .calibration } label: {
                 HStack(spacing: 4) {
                     Text((board.current.needsScaleCheck ? "Verify " : "Scale ") + board.current.densityLabel)

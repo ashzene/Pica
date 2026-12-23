@@ -11,7 +11,7 @@ struct Reading: Identifiable, Equatable, Sendable {
 
 /// A design requirement such as 20 pt. Evaluate it in the source image's scale
 /// even when the current readout has been switched to a different unit.
-struct TargetLength: Equatable, Sendable {
+struct TargetLength: Equatable, Sendable, Codable {
     let amount: CGFloat
     let unit: RulerUnit
     let vertical: CGFloat?
@@ -66,6 +66,29 @@ struct Journal: Equatable, Sendable {
     private(set) var selectedID: Int?
     private(set) var fixedID: Int?
     private(set) var target: TargetLength?
+
+    init() {}
+
+    /// Reconstruct the current measurements only. Deleted lines and undo history
+    /// must not reappear in a saved document.
+    init?(restoring items: [Reading], selectedID: Int?, fixedID: Int?, target: TargetLength?) {
+        var previous = 0
+        for item in items {
+            guard item.id > previous, item.id < Int.max / 2, item.name.count <= 64 else { return nil }
+            previous = item.id
+        }
+        guard selectedID == nil || items.contains(where: { $0.id == selectedID }),
+              fixedID == nil || items.contains(where: { $0.id == fixedID }) else { return nil }
+        if let target {
+            guard fixedID == nil, TargetLength(target.amount, unit: target.unit, vertical: target.vertical) != nil
+            else { return nil }
+        }
+        readings = items
+        nextID = previous + 1
+        self.selectedID = selectedID
+        self.fixedID = fixedID
+        self.target = target
+    }
 
     var selection: Reading? { reading(selectedID) }
     var fixed: Reading? { reading(fixedID) }

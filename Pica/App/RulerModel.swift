@@ -17,7 +17,9 @@ struct Notice: Identifiable {
 @MainActor
 final class RulerModel {
     var practice = SpacingStudy.make()
-    var personal: Board?
+    private(set) var sets: [Board] = []
+    var personal: Board? { sets.last }
+    var usedBytes: Int { sets.reduce(0) { $0 + $1.bytes } }
     var isPractice = true
     var board: Board { isPractice ? practice : (personal ?? practice) }
     var showingTips = true
@@ -30,6 +32,7 @@ final class RulerModel {
     var notice: Notice?
     var toast: String?
     var isReading = false
+    var isSaving = false
     var isCapturing = false
     var waitingForTimer = false
     var inOverlay = false
@@ -64,7 +67,7 @@ final class RulerModel {
                 practice.visible.first { SpacingStudy.matches($0, inset: 1) })
     }
 
-    var ready: Bool { !isReading && !isCapturing && !inOverlay && sheet == nil && notice == nil }
+    var ready: Bool { !isReading && !isSaving && !isCapturing && !inOverlay && sheet == nil && notice == nil }
 
     func start() {
         guard !started else { return }
@@ -166,6 +169,7 @@ final class RulerModel {
     }
 
     func resetStudy() {
+        if !isPractice { personal?.savedUnit = unit }
         practice = SpacingStudy.make()
         isPractice = true
         showingTips = true
@@ -216,7 +220,7 @@ final class RulerModel {
     @discardableResult
     func accept(_ picture: Picture) -> Bool {
         // Keep pixels available for revisiting old lines, but put a bound on peak memory.
-        if let personal, personal.bytes + picture.raster.byteCount > Board.imageBudget {
+        if usedBytes + picture.raster.byteCount > Board.imageBudget {
             showMain()
             notice = Notice(title: "Close an image first",
                             message: "The open images are using the 384 MB workspace budget. Close an old image from the source menu, then try again.")
@@ -235,7 +239,7 @@ final class RulerModel {
         } else {
             let newBoard = Board(unique)
             if let goal = practice.journal.target { newBoard.setTarget(goal) }
-            personal = newBoard
+            sets.append(newBoard)
         }
         isPractice = false
         if unit.isPhysical && unique.calibration.pixelsPerInch == nil { unit = .point }
@@ -244,13 +248,45 @@ final class RulerModel {
 
     func closePicture() {
         guard !isPractice, let personal else { return }
-        if personal.pictures.count == 1 { forgetPersonal() }
+        if personal.pictures.count == 1 { closeSet() }
         else { personal.closeCurrent() }
+    }
+
+    func showStudy() {
+        if !isPractice { personal?.savedUnit = unit }
+        isPractice = true
+        showingTips = true
+        unit = practice.savedUnit
+    }
+
+    func activate(_ next: Board) {
+        board.savedUnit = unit
+        sets.removeAll { $0 === next }
+        sets.append(next)
+        unit = next.savedUnit
+        isPractice = false
+    }
+
+    func restore(_ file: MeasurementSet, title: String) {
+        let next = Board(file, title: title)
+        var count = 1
+        while sets.contains(where: { $0.title == next.title }) {
+            count += 1
+            next.title = title + " " + String(count)
+        }
+        activate(next)
+    }
+
+    func closeSet() {
+        guard !isPractice, !sets.isEmpty else { return }
+        sets.removeLast()
+        if let personal { unit = personal.savedUnit }
+        else { forgetPersonal() }
     }
 
     func forgetPersonal() {
         isPractice = true
-        personal = nil
+        sets.removeAll()
         unit = .point
     }
 }

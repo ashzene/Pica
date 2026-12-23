@@ -1,4 +1,6 @@
 import AppKit
+import ImageIO
+import UniformTypeIdentifiers
 import XCTest
 @testable import Pica
 
@@ -64,7 +66,7 @@ import XCTest
         model.enqueue(input)
         try await finish(model)
         XCTAssertEqual(model.personal?.pictures.count, 3)
-        XCTAssertEqual(model.notice?.title, "Opened 3 of 4 images")
+        XCTAssertEqual(model.notice?.title, "Opened 3 of 4 files")
         XCTAssertEqual(model.board.pictureIndex, 0)
     }
 
@@ -80,5 +82,35 @@ import XCTest
         XCTAssertEqual(model.board.current.name, "Clipboard")
         XCTAssertTrue(model.board.current.needsScaleCheck)
         XCTAssertNil(model.notice)
+    }
+}
+
+extension ImportTests {
+    func testTIFFOrientationPreservesDimensionsAndCornerOrder() async throws {
+        let r = try Raster(width: 40, height: 30) { c in
+            for (i, color) in [NSColor.red, .green, .blue, .black].enumerated() {
+                c.setFillColor(color.cgColor)
+                c.fill(CGRect(x: i % 2 * 20, y: (1 - i / 2) * 15, width: 20, height: 15))
+            }
+        }
+        func corners(_ image: Raster) -> [String] {
+            let maxX = CGFloat(image.width - 1)
+            let maxY = CGFloat(image.height - 1)
+            return [CGPoint.zero, CGPoint(x: maxX, y: 0), CGPoint(x: 0, y: maxY),
+                    CGPoint(x: maxX, y: maxY)].map { image.hex(at: $0) }
+        }
+        let expected = corners(r)
+        let order = [[0, 1, 2, 3], [1, 0, 3, 2], [3, 2, 1, 0], [2, 3, 0, 1],
+                     [0, 2, 1, 3], [2, 0, 3, 1], [3, 1, 2, 0], [1, 3, 0, 2]]
+        for orientation in 1...8 {
+            let data = NSMutableData()
+            let out = try XCTUnwrap(CGImageDestinationCreateWithData(data, UTType.tiff.identifier as CFString, 1, nil))
+            let metadata = [kCGImagePropertyOrientation: orientation] as CFDictionary
+            CGImageDestinationAddImage(out, r.image, metadata)
+            XCTAssertTrue(CGImageDestinationFinalize(out))
+            let image = try ImportedImage.decode(data as Data, name: "Document.tiff").raster
+            XCTAssertEqual(image.size, orientation < 5 ? r.size : CGSize(width: 30, height: 40))
+            XCTAssertEqual(corners(image), order[orientation - 1].map { expected[$0] }, "Orientation \(orientation)")
+        }
     }
 }

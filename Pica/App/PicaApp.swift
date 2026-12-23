@@ -40,7 +40,7 @@ struct MenuBarControls: View {
             }
             Divider()
             Button("Show Pica") { openWindow(id: "workspace"); model.showMain() }
-            Button("Open Image…") { model.openImage() }.disabled(!model.ready)
+            Button("Open…") { model.openImage() }.disabled(!model.ready)
             SettingsLink().disabled(!model.ready)
         }
         Divider()
@@ -56,12 +56,14 @@ struct PicaCommands: Commands {
         CommandGroup(replacing: .newItem) {
             Button("New Measurement…") { board.select(nil); model.show(.endpoints) }
                 .keyboardShortcut("n").disabled(!model.ready)
-            Button("Open Image…") { model.openImage() }
+            Button("Open…") { model.openImage() }
                 .keyboardShortcut("o").disabled(!model.ready)
             Button("Measure Screen") { model.capture.begin() }
                 .keyboardShortcut("m", modifiers: [.command, .shift]).disabled(!model.ready)
             Button("Choose Window or Display…") { model.capture.choose() }.disabled(!model.ready)
             Divider()
+            Button("Save Measurement Set…") { model.saveMeasurementSet() }
+                .keyboardShortcut("s").disabled(!model.ready)
             Button("Export Marked Image…") { model.save(csv: false) }
                 .keyboardShortcut("s", modifiers: [.command, .shift])
                 .disabled(!model.ready || board.visible.isEmpty)

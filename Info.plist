@@ -6,6 +6,16 @@
     <array>
         <dict>
             <key>CFBundleTypeName</key>
+            <string>Pica Measurement Set</string>
+            <key>CFBundleTypeRole</key>
+            <string>Editor</string>
+            <key>LSHandlerRank</key>
+            <string>Owner</string>
+            <key>LSItemContentTypes</key>
+            <array><string>studio.ashzene.pica.measurement-set</string></array>
+        </dict>
+        <dict>
+            <key>CFBundleTypeName</key>
             <string>Image</string>
             <key>CFBundleTypeRole</key>
             <string>Viewer</string>
@@ -15,7 +25,26 @@
             <array><string>public.image</string></array>
         </dict>
     </array>
+    <key>UTExportedTypeDeclarations</key>
+    <array>
+        <dict>
+            <key>UTTypeIdentifier</key>
+            <string>studio.ashzene.pica.measurement-set</string>
+            <key>UTTypeDescription</key>
+            <string>Pica Measurement Set</string>
+            <key>UTTypeConformsTo</key>
+            <array>
+                <string>public.data</string>
+                <string>public.content</string>
+            </array>
+            <key>UTTypeTagSpecification</key>
+            <dict>
+                <key>public.filename-extension</key>
+                <array><string>picaset</string></array>
+            </dict>
+        </dict>
+    </array>
     <key>NSScreenCaptureUsageDescription</key>
-    <string>Pica freezes one display to measure its pixels. The image stays in memory unless you export it.</string>
+    <string>Pica freezes one display to measure its pixels. The image stays in memory unless you save or export it.</string>
 </dict>
 </plist>

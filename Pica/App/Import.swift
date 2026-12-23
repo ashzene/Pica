@@ -1,6 +1,10 @@
 import AppKit
 import UniformTypeIdentifiers
 
+extension UTType {
+    static let picaSet = UTType(exportedAs: "studio.ashzene.pica.measurement-set", conformingTo: .data)
+}
+
 enum ImageRequest: Sendable {
     case file(URL)
     case clipboard(Data)
@@ -32,12 +36,19 @@ enum ImageRequest: Sendable {
 /// Read sequentially to cap the number of full-size allocations. Never downsample to make an image fit.
 struct ImageBatch: Sendable {
     var pictures: [Picture] = []
+    var sets: [(MeasurementSet, String)] = []
     var failures: [String] = []
 
     init(_ requests: [ImageRequest], remaining: Int) {
         var limit = remaining
         for request in requests {
             do {
+                if case .file(let url) = request, url.pathExtension.lowercased() == MeasurementSet.fileExtension {
+                    let set = try autoreleasepool { try MeasurementSet(url: url, remaining: limit) }
+                    sets.append((set, url.deletingPathExtension().lastPathComponent))
+                    limit -= set.byteCount
+                    continue
+                }
                 let picture = try autoreleasepool { try request.read(remaining: limit) }
                 pictures.append(picture)
                 limit -= picture.raster.byteCount
@@ -53,10 +64,10 @@ extension RulerModel {
         guard ready else { return }
         showMain()
         let panel = NSOpenPanel()
-        panel.allowedContentTypes = [.image]
+        panel.allowedContentTypes = [.image, .picaSet]
         panel.allowsMultipleSelection = true
         panel.canChooseDirectories = false
-        panel.message = "Choose one or more images at their original resolution."
+        panel.message = "Choose original images or Pica measurement sets."
         if panel.runModal() == .OK { load(files: panel.urls) }
     }
 
@@ -85,8 +96,9 @@ extension RulerModel {
         Task { @MainActor in
             defer { isReading = false }
             var pictures: [Picture] = []
+            var documents: [(MeasurementSet, String)] = []
             var failures: [String] = []
-            var remaining = Board.imageBudget - (personal?.bytes ?? 0)
+            var remaining = Board.imageBudget - usedBytes
             while !incoming.isEmpty {
                 let batch = incoming
                 incoming.removeAll()
@@ -94,13 +106,21 @@ extension RulerModel {
                     ImageBatch(batch, remaining: remaining)
                 }.value
                 pictures += response.pictures
+                documents += response.sets
                 failures += response.failures
                 remaining -= response.pictures.reduce(0) { $0 + $1.raster.byteCount }
+                remaining -= response.sets.reduce(0) { $0 + $1.0.byteCount }
             }
             // Release the large batch before leaving this task. The board keeps only accepted pictures.
             let added = pictures.filter { accept($0) }
-            if let first = added.first {
-                if added.count > 1 { personal?.show(first.id) }
+            if added.count > 1, let first = added.first { personal?.show(first.id) }
+            for (set, title) in documents { restore(set, title: title) }
+            if !documents.isEmpty {
+                showMain()
+                let count = board.journal.readings.count
+                let summary = count == 1 ? "1 measurement" : "\(count) measurements"
+                announce("Opened " + board.title + "  ·  " + summary)
+            } else if let first = added.first {
                 showMain()
                 if failures.isEmpty {
                     announce(added.count > 1 ? "Opened \(added.count) images  ·  Switch with ⌘[ and ⌘]"
@@ -110,7 +130,8 @@ extension RulerModel {
             if !failures.isEmpty {
                 let summary = failures.prefix(3).joined(separator: "\n\n")
                 let more = failures.count > 3 ? "\n\nAnd \(failures.count - 3) more." : ""
-                let title = added.isEmpty ? "Couldn’t open images" : "Opened \(added.count) of \(added.count + failures.count) images"
+                let count = added.count + documents.count
+                let title = count == 0 ? "Couldn’t open files" : "Opened \(count) of \(count + failures.count) files"
                 notice = Notice(title: title, message: summary + more)
             }
         }
