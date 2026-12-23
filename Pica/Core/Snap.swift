@@ -5,10 +5,15 @@ struct SnapResult: Equatable {
     var verticalEdge = false
     var horizontalEdge = false
     var alignment: Alignment?
+    var midpoint: MidpointGuide?
     enum Alignment { case horizontal, vertical }
 
     var hasEdge: Bool { verticalEdge || horizontalEdge }
+    var hasSnap: Bool { hasEdge || midpoint != nil }
+    var guidesX: Bool { verticalEdge || midpoint?.axis == .horizontal }
+    var guidesY: Bool { horizontalEdge || midpoint?.axis == .vertical }
     var hint: String {
+        if midpoint != nil { return "Midpoint" }
         if alignment == .horizontal { return verticalEdge ? "Edge · Horizontal" : "Horizontal" }
         if alignment == .vertical { return horizontalEdge ? "Edge · Vertical" : "Vertical" }
         if verticalEdge && horizontalEdge { return "Corner" }
@@ -22,7 +27,7 @@ struct SnapResult: Equatable {
 enum EdgeFinder {
     static func resolve(_ location: CGPoint, raster: Raster, zoom: CGFloat,
                         anchor: CGPoint? = nil, snap: Bool = true, lockAxis: Bool = false,
-                        straighten: Bool = true, radius: CGFloat = 6) -> SnapResult {
+                        straighten: Bool = true, radius: CGFloat = 6, lines: [Segment] = []) -> SnapResult {
         let raw = location.clamped(to: raster.size)
         var result = SnapResult(point: raw.roundedToPixel())
         if snap {
@@ -59,6 +64,9 @@ enum EdgeFinder {
                     result.alignment = .vertical
                 }
             }
+        }
+        if snap {
+            MidpointFinder.apply(&result, at: raw, raster: raster, zoom: zoom, radius: radius, lines: lines)
         }
         return result
     }

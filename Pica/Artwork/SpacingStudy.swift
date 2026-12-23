@@ -7,6 +7,7 @@ enum SpacingStudy {
     static let panelX: [CGFloat] = [36, 326]
     static let panelY: CGFloat = 96
     static let dividerY: CGFloat = 204
+    static let upperDividerY = dividerY - 53
     static let size = CGSize(width: 620, height: 380)
     static let density: CGFloat = 2
 
@@ -39,8 +40,12 @@ enum SpacingStudy {
         return Segment(start: start, end: end)
     }
 
-    static func matches(_ reading: Reading, inset index: Int, on raster: Raster) -> Bool {
-        let target = measure(index, on: raster)
+    static func matches(_ reading: Reading, inset index: Int) -> Bool {
+        // Compare against the geometry used to draw the fixture, independently of the detector.
+        let x = panelX[index] * density
+        let y = dividerY * density
+        let target = Segment(start: CGPoint(x: x, y: y),
+                             end: CGPoint(x: x + LayoutGuide.horizontalInset.rawValue * density + CGFloat(index), y: y))
         let line = reading.line
         return min(abs(line.start.x - target.start.x) + abs(line.end.x - target.end.x),
                    abs(line.end.x - target.start.x) + abs(line.start.x - target.end.x)) < 0.25
@@ -130,13 +135,14 @@ enum SpacingStudy {
         }
         drawTitle(title, font: titleFont, leading: x + margin, in: ctx)
         color(0x2E9E5B).setFill()
-        NSBezierPath(ovalIn: CGRect(x: x + margin, y: panelY + 58, width: 7, height: 7)).fill()
-        text(index == 0 ? "Connected" : "Ready", CGPoint(x: x + 35, y: panelY + 53),
+        NSBezierPath(ovalIn: CGRect(x: x + margin, y: panelY + 63, width: 7, height: 7)).fill()
+        text(index == 0 ? "Connected" : "Ready", CGPoint(x: x + 35, y: panelY + 58),
              .systemFont(ofSize: 13.5, weight: .medium), ink)
         text(index == 0 ? "Send a screenshot to your Mac." : "Keep a window in front.",
-             CGPoint(x: x + margin, y: panelY + 76), .systemFont(ofSize: 12.5), sub)
+             CGPoint(x: x + margin, y: panelY + 79), .systemFont(ofSize: 12.5), sub)
 
         color(0xDCDAD2).setFill()
+        CGRect(x: x + margin, y: upperDividerY, width: rect.width - 2 * margin, height: 1).fill()
         CGRect(x: x + inset, y: dividerY, width: rect.width - inset - margin, height: 1).fill()
         let pill = CGRect(x: x + margin, y: rect.maxY - LayoutGuide.verticalInset.rawValue - 27, width: 80, height: 27)
         color(0xD8D3C8).setStroke()

@@ -279,7 +279,8 @@ final class RulerCanvas: NSView {
         let resolved = EdgeFinder.resolve(v.source(location), raster: picture.raster, zoom: v.scale,
                                           anchor: anchor, snap: model.snap && !flags.contains(.option),
                                           lockAxis: flags.contains(.shift), straighten: model.straighten,
-                                          radius: model.snapRadius)
+                                          radius: model.snapRadius,
+                                          lines: board.visible.compactMap { $0.id == editing?.id ? nil : $0.line })
         target = resolved
         if let anchor {
             draft = editing?.end == .start
@@ -397,8 +398,8 @@ final class RulerCanvas: NSView {
         var name = ""
         if model.isPractice {
             let test = Reading(id: 0, source: picture.id, line: draft)
-            if model.studyPair.1 == nil && SpacingStudy.matches(test, inset: 1, on: picture.raster) { name = "Pin inset" }
-            if model.studyPair.0 == nil && SpacingStudy.matches(test, inset: 0, on: picture.raster) { name = "Toss inset" }
+            if model.studyPair.1 == nil && SpacingStudy.matches(test, inset: 1) { name = "Pin inset" }
+            if model.studyPair.0 == nil && SpacingStudy.matches(test, inset: 0) { name = "Toss inset" }
         }
         board.add(draft, name: name)
     }
@@ -422,6 +423,7 @@ final class RulerCanvas: NSView {
     func beginAtMidpoint() {
         guard let selected = board.selected else { return }
         window?.makeFirstResponder(self)
+        setGapHeld(false)
         cancelDraft()
         let point = selected.line.midpoint
         anchor = point

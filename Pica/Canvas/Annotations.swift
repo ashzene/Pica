@@ -221,10 +221,47 @@ extension RulerCanvas {
         if let target, !spaceDown {
             let at = v.view(target.point)
             if safe.insetBy(dx: -2, dy: -2).contains(at) {
-                drawReticle(at: at, hit: target)
+                if let guide = target.midpoint {
+                    drawMidpoint(guide, through: target.point, in: v)
+                } else {
+                    drawReticle(at: at, hit: target)
+                }
                 if model.loupe { drawLoupe(v, hit: target, avoiding: pen.occupied, in: safe) }
+                else if target.midpoint != nil || (gapHeld && gap == nil) {
+                    let text = target.midpoint == nil ? "No edge pair" : "Midpoint"
+                    let label = Ink.text(text, font: .systemFont(ofSize: 11, weight: .medium), color: .white)
+                    let frame = LoupePlacement.frame(near: at, size: CGSize(width: ceil(label.size().width) + 16, height: 21),
+                                                     avoiding: pen.occupied, inside: safe)
+                    Ink.chip(label, rect: frame, fill: target.midpoint == nil ? Ink.graphite : Ink.orange)
+                }
             }
         }
+    }
+
+    private func drawMidpoint(_ guide: MidpointGuide, through point: CGPoint, in v: Viewport) {
+        let span = guide.ends(through: point)
+        let a = v.view(span.start), b = v.view(span.end)
+        let x: CGFloat = guide.axis == .vertical ? 7 : 0
+        let y: CGFloat = guide.axis == .vertical ? 0 : 7
+        for (color, width) in [(Ink.halo, CGFloat(2.5)), (Ink.orange, 1)] {
+            Ink.path(a, b, color, width: width, dash: [3, 3])
+            for end in [a, b] {
+                Ink.path(CGPoint(x: end.x - x, y: end.y - y), CGPoint(x: end.x + x, y: end.y + y),
+                         color, width: width)
+            }
+        }
+        let p = v.view(point)
+        let diamond = NSBezierPath()
+        diamond.move(to: CGPoint(x: p.x - 5, y: p.y))
+        diamond.line(to: CGPoint(x: p.x, y: p.y - 5))
+        diamond.line(to: CGPoint(x: p.x + 5, y: p.y))
+        diamond.line(to: CGPoint(x: p.x, y: p.y + 5))
+        diamond.close()
+        Ink.orange.setFill()
+        diamond.fill()
+        Ink.halo.setStroke()
+        diamond.lineWidth = 1.35
+        diamond.stroke()
     }
 
     private func drawReticle(at p: CGPoint, hit: SnapResult) {

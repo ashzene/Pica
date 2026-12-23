@@ -66,7 +66,7 @@ extension RulerCanvas {
         let muted = NSColor.white.withAlphaComponent(0.79)
         let info = gapHeld ? (gap == nil ? "No edge pair" : "Click to keep")
             : (keyboardTarget ? (anchor == nil ? board.activeEnd.rawValue : "Endpoint") : hit.hint)
-        let status = Ink.text(info, font: font, color: hit.hasEdge ? .systemOrange : foreground)
+        let status = Ink.text(info, font: font, color: hit.hasSnap ? .systemOrange : foreground)
         status.draw(at: CGPoint(x: panel.minX + 10, y: aperture.maxY + 5))
         let zoom = Ink.text("\(power)×", font: font, color: muted)
         zoom.draw(at: CGPoint(x: panel.maxX - 10 - zoom.size().width, y: aperture.maxY + 5))
@@ -118,7 +118,7 @@ extension RulerCanvas {
         for vertical in [true, false] {
             let a = vertical ? CGPoint(x: aperture.midX, y: aperture.minY) : CGPoint(x: aperture.minX, y: aperture.midY)
             let b = vertical ? CGPoint(x: aperture.midX, y: aperture.maxY) : CGPoint(x: aperture.maxX, y: aperture.midY)
-            let snapped = vertical ? hit.verticalEdge : hit.horizontalEdge
+            let snapped = vertical ? hit.guidesX : hit.guidesY
             Ink.path(a, b, NSColor.white.withAlphaComponent(0.86), width: 3 / backing)
             Ink.path(a, b, snapped ? Ink.orange : Ink.blue, width: 1.5 / backing)
         }

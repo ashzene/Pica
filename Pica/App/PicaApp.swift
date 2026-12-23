@@ -103,7 +103,7 @@ struct PicaCommands: Commands {
             Button("Compare with Previous") { board.setReference(nil) }
                 .disabled(board.journal.fixedID == nil && board.journal.target == nil)
             Divider()
-            Toggle("Snap to Edges", isOn: $model.snap)
+            Toggle("Snap to Edges and Midpoints", isOn: $model.snap)
             Toggle("Show Loupe", isOn: $model.loupe)
             Picker("Loupe Zoom", selection: $model.lensPower) {
                 ForEach([6, 12, 20, 32], id: \.self) { power in Text(String(power) + "×").tag(power) }

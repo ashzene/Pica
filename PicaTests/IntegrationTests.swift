@@ -109,7 +109,7 @@ final class IntegrationTests: XCTestCase {
             let viewLine = Segment(start: v.view(sample.start), end: v.view(sample.end))
             let label = pen.place(CGSize(width: 72, height: 22), around: viewLine.midpoint,
                                   normal: CGPoint(x: 0, y: 1), line: viewLine)
-            let top = v.view(CGPoint(x: sample.end.x, y: 343))
+            let top = v.view(CGPoint(x: sample.end.x, y: 350))
             let text = CGRect(origin: top, size: CGSize(width: 182, height: 18))
             XCTAssertFalse(label.intersects(text), "Callout covered the description: \(label) vs \(text)")
         }

@@ -129,7 +129,7 @@ struct Workbench: View {
         }
         ToolbarItemGroup(placement: .automatic) {
             Toggle(isOn: $model.snap) { Label("Snap", systemImage: "scope") }
-                .help("Snap to visible edges (S). Hold Option to pause or G to measure a gap.")
+                .help("Snap to edges and midpoints (S). Hold Option to pause or G to measure a gap.")
             Toggle(isOn: $model.loupe) { Label("Loupe", systemImage: "plus.magnifyingglass") }
                 .help("Show the pixel loupe (L)")
             Button { model.capture.expandCurrent() } label: {
@@ -162,7 +162,7 @@ struct Workbench: View {
                     .font(.headline)
                 Text(progress ? hint
                      : (pair.0 == nil ? "Measure from each panel’s left edge to the start of its divider."
-                        : "Drag to Pin’s divider, or hold G over the gap and click."))
+                        : "Drag to Pin’s lower divider, or hold G in the gap and click."))
                     .font(.callout).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }

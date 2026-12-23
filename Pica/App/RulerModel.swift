@@ -55,9 +55,8 @@ final class RulerModel {
     var canvas: RulerCanvas? { inOverlay ? fullCanvas : workCanvas }
 
     var studyPair: (Reading?, Reading?) {
-        let raster = practice.current.raster
-        return (practice.visible.first { SpacingStudy.matches($0, inset: 0, on: raster) },
-                practice.visible.first { SpacingStudy.matches($0, inset: 1, on: raster) })
+        return (practice.visible.first { SpacingStudy.matches($0, inset: 0) },
+                practice.visible.first { SpacingStudy.matches($0, inset: 1) })
     }
 
     var ready: Bool { !isReading && !isCapturing && !inOverlay && sheet == nil && notice == nil }

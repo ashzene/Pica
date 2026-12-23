@@ -56,7 +56,7 @@ struct Preferences: View {
             Text("Pica Settings").font(.title2.bold()).padding(.horizontal, 20).padding(.top, 20)
             Form {
                 Section("Measurement") {
-                    Toggle("Snap to visible edges", isOn: $model.snap)
+                    Toggle("Snap to edges and midpoints", isOn: $model.snap)
                     LabeledContent("Snap distance") {
                         Slider(value: $model.snapRadius, in: 2...12, step: 1).frame(width: 120)
                         Text(Readout.number(model.snapRadius) + " pt").monospacedDigit().frame(width: 45)
@@ -111,9 +111,10 @@ struct QuickGuide: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
                     if page == 0 {
-                        note("Try the spacing study", "Two sample panels share a design rule. Compare the distance from the left edge to each divider. The Pin sample has an intentional one-pixel difference.")
+                        note("Try the spacing study", "Drag from each panel’s left edge to the start of its lower divider. The Pin sample has an intentional one-pixel difference.")
                         note("Measure your own work", "Open, drop or paste a screenshot. Measure Screen can freeze a display or a window. Choose a delay to capture a menu. Only the selected image is measured.")
-                        note("Place the endpoints", "Drag or click twice. The loupe magnifies the original pixels. Orange guides mark nearby edges. Hold Shift to lock an axis or Option to ignore nearby edges.")
+                        note("Place the endpoints", "Drag from a flat window edge to a letter’s visible ink, or click the two points. Hold Shift to lock an axis or Option to ignore snapping.")
+                        note("Find the middle", "Move halfway between parallel dividers or two lines you drew. An orange diamond marks the midpoint between their centers. Press M to start at the midpoint of a single selected line.")
                         note("Find a gap", "Hold G between edges. The shorter gap appears first. Hold Shift for the other axis, click to keep the line, then release G.")
                         note("Compare a whole set", "Every new line compares with the previous line, even on a different image. Pin any row to compare all lines with it. Choose Set Target for a fixed length or a different gap on each axis.")
                         note("Keep what you need", "Copy a length, save a marked image or export the table. Images stay in memory until closed or until you quit. The study has its own measurements.")
