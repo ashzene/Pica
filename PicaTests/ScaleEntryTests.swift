@@ -51,6 +51,28 @@ final class ScaleEntryTests: XCTestCase {
         XCTAssertEqual(second.base?.convert(400, to: .css), 320)
     }
 
+    func testUnrelatedEditsDoNotConfirmAPointEstimate() throws {
+        let original = Calibration(pixelsPerPoint: 2)
+        for unit in RulerUnit.allCases {
+            var entry = ScaleEntry(original, unit: unit)
+            XCTAssertTrue(entry.confirmsPointScale(original), "Confirm Scale with no edits")
+            entry.zoom = "125"
+            XCTAssertFalse(entry.confirmsPointScale(original))
+            entry.setRatio(true)
+            XCTAssertFalse(entry.confirmsPointScale(original))
+            entry.density = "2"
+            XCTAssertTrue(entry.confirmsPointScale(original), "Explicit 2× button")
+        }
+        var entry = ScaleEntry(original, unit: .millimeter)
+        entry.ppi = "254"
+        XCTAssertFalse(entry.confirmsPointScale(original))
+        entry.known = "20"
+        for unit in [RulerUnit.millimeter, .inch, .centimeter, .css, .point] {
+            entry.knownUnit = unit
+            XCTAssertEqual(entry.confirmsPointScale(original), unit == .point)
+        }
+    }
+
     func testPhysicalLengthRequiresSoundInput() throws {
         var entry = ScaleEntry(Calibration(pixelsPerPoint: 2), unit: .millimeter)
         XCTAssertNil(entry.calibrated(with: 254)?.pixelsPerInch)

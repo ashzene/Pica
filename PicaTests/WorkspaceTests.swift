@@ -108,7 +108,7 @@ final class WorkspaceTests: XCTestCase {
         XCTAssertNil(model.board.current.calibration.pixelsPerInch)
         XCTAssertEqual(model.calibrationUnit, .css)
         model.selectUnit(.inch)
-        model.applyCalibration(Calibration(pixelsPerPoint: 2, pixelsPerInch: 160))
+        model.applyCalibration(Calibration(pixelsPerPoint: 2, pixelsPerInch: 160), confirmingPoints: true)
         model.sheet = nil
         XCTAssertEqual(model.unit, .inch)
         let a = try XCTUnwrap(model.board.selected)
@@ -132,7 +132,7 @@ final class WorkspaceTests: XCTestCase {
         XCTAssertEqual(model.calibrationPicture.id, first.id)
         XCTAssertEqual(model.calibrationReading, a)
         XCTAssertEqual(model.board.selected, b)
-        model.applyCalibration(Calibration(pixelsPerPoint: 2, pixelsPerInch: 127))
+        model.applyCalibration(Calibration(pixelsPerPoint: 2, pixelsPerInch: 127), confirmingPoints: true)
         model.sheet = nil
         XCTAssertEqual(model.board.current.id, second.id)
         XCTAssertEqual(model.board.selected, b)
@@ -182,7 +182,7 @@ final class WorkspaceTests: XCTestCase {
         XCTAssertNil(model.board.comparison(selected, in: .pixel))
         model.calibrateToCompare(selected)
         XCTAssertEqual(model.calibrationUnit, .millimeter)
-        model.applyCalibration(Calibration(pixelsPerPoint: 2, pixelsPerInch: 254))
+        model.applyCalibration(Calibration(pixelsPerPoint: 2, pixelsPerInch: 254), confirmingPoints: true)
         model.sheet = nil
         XCTAssertEqual(model.unit, .pixel)
         XCTAssertEqual(model.board.comparison(selected, in: .pixel)?.difference, 0)
@@ -213,7 +213,7 @@ final class WorkspaceTests: XCTestCase {
         XCTAssertTrue(model.table(separator: ",").contains("Unverified"))
         var scale = Calibration(pixelsPerPoint: 2)
         scale.webScale = .imagePixelsPerCSSPixel(2.5)
-        model.applyCalibration(scale)
+        model.applyCalibration(scale, confirmingPoints: true)
         model.selectUnit(.css)
         let exact = segment.length / 2
         model.board.setTarget(try XCTUnwrap(TargetLength(exact, unit: .point)))

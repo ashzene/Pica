@@ -24,12 +24,16 @@ struct ScreenRuler: View {
                     if let selected = model.board.selected {
                         let comparison = model.board.comparison(selected, in: model.unit)
                         let value = model.board.length(selected, in: model.unit)
+                        let estimated = model.board.scaleToVerify(for: selected, in: model.unit)
                         VStack(alignment: .leading, spacing: 1) {
                             Text(selected.tag + "   " + model.caption(value))
                                 .font(.system(size: 14, weight: .semibold)).monospacedDigit()
                             if let comparison {
-                                Text("vs " + comparison.reference + "   " + model.display(comparison.difference, signed: true))
+                                let note = estimated == nil ? "" : "  ·  estimate"
+                                Text("vs " + comparison.reference + "   " + model.display(comparison.difference, signed: true) + note)
                                     .font(.callout).monospacedDigit().foregroundStyle(.secondary)
+                            } else if estimated != nil {
+                                Text("Estimated scale").font(.caption).foregroundStyle(.secondary)
                             } else if model.board.journal.fixedID == selected.id {
                                 Text("Reference").font(.caption).foregroundStyle(.secondary)
                             }

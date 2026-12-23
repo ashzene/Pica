@@ -21,7 +21,8 @@ enum Input {
 
 /// Validates the whole sheet, including an optional calibration line, before any values are committed.
 struct ScaleEntry: Equatable {
-    var density: String
+    var density: String { didSet { choseDensity = true } }
+    private(set) var choseDensity = false
     var zoom: String
     var font: String
     var ppi: String
@@ -40,6 +41,13 @@ struct ScaleEntry: Equatable {
         font = Input.exact(current.rootFont)
         ppi = current.pixelsPerInch.map(Input.exact) ?? ""
         knownUnit = unit.isPhysical ? unit : (unit.isWeb ? .css : .point)
+    }
+
+    /// The unchanged sheet has a dedicated "Confirm Scale" action. Editing
+    /// only web or physical units must leave the point estimate unconfirmed.
+    func confirmsPointScale(_ original: Calibration) -> Bool {
+        choseDensity || (!known.isEmpty && knownUnit == .point)
+            || (known.isEmpty && self == ScaleEntry(original, unit: knownUnit))
     }
 
     var base: Calibration? {
@@ -81,6 +89,8 @@ struct CalibrationEditor: View {
 
     var scale: Calibration? { entry.calibrated(with: model.calibrationReading?.line.length) }
     var missingLength: Bool { model.calibrationUnit.isPhysical && scale?.pixelsPerInch == nil }
+    var confirmsPoints: Bool { entry.confirmsPointScale(model.calibrationPicture.calibration) }
+    var confirmingEstimate: Bool { model.calibrationPicture.needsScaleCheck && confirmsPoints }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -99,8 +109,13 @@ struct CalibrationEditor: View {
                         }
                         field("Scale", $entry.density, width: 64)
                     }
-                    Text(model.calibrationPicture.scaleHint + ". A 2× image has two pixels per point.")
-                        .font(.callout).foregroundStyle(.secondary)
+                    if model.calibrationPicture.needsScaleCheck && !confirmsPoints {
+                        Text("Point scale is still estimated. Select a scale above to confirm it.")
+                            .font(.callout).foregroundStyle(.secondary)
+                    } else {
+                        Text(model.calibrationPicture.scaleHint + ". A 2× image has two pixels per point.")
+                            .font(.callout).foregroundStyle(.secondary)
+                    }
                 }
                 Section("Web") {
                     HStack {
@@ -150,9 +165,9 @@ struct CalibrationEditor: View {
                 }
                 Spacer()
                 Button("Cancel") { dismiss() }.keyboardShortcut(.cancelAction)
-                Button("Done") {
+                Button(confirmingEstimate ? "Confirm Scale" : "Done") {
                     guard let scale else { return }
-                    model.applyCalibration(scale)
+                    model.applyCalibration(scale, confirmingPoints: confirmsPoints)
                     dismiss()
                 }.keyboardShortcut(.defaultAction).disabled(scale == nil || missingLength)
             }

@@ -33,7 +33,15 @@ struct Inspector: View {
                         Image(systemName: "pin.fill").accessibilityLabel("Fixed reference").help("Fixed reference")
                     }
                 } else { Text("Length").font(.headline) }
-                Spacer()
+                Spacer(minLength: 4)
+                if let item, let estimated = board.scaleToVerify(for: item, in: model.unit) {
+                    Button(estimated.source == item.source ? "Verify Scale…" : "Verify " + estimated.tag + "…") {
+                        model.verifyScale(for: estimated)
+                    }
+                    .buttonStyle(.link).font(.callout).fixedSize()
+                    .help("This result uses an estimated image scale for line " + estimated.tag + ".")
+                    .accessibilityLabel("Verify image scale for line " + estimated.tag)
+                }
                 Button { model.copy(.value) } label: { Image(systemName: "doc.on.doc") }
                     .buttonStyle(.borderless)
                     .help("Copy length (⌘C)").accessibilityLabel("Copy length")
@@ -77,9 +85,11 @@ struct Inspector: View {
     private var length: some View {
         let value = item.flatMap { board.length($0, in: model.unit) }
         let rounded = Readout.isRounded(value, digits: model.precision)
+        let estimated = board.current.estimatesScale(for: model.unit)
         let measure = HStack(alignment: .firstTextBaseline, spacing: 6) {
-            if rounded {
-                Text("≈").font(.title2).foregroundStyle(.secondary).help("Rounded to the selected precision")
+            if rounded || estimated {
+                Text("≈").font(.title2).foregroundStyle(.secondary)
+                    .help(estimated ? "Based on an estimated image scale" : "Rounded to the selected precision")
             }
             Text(model.number(value))
                 .font(.system(size: 36, weight: .medium)).monospacedDigit()
@@ -309,7 +319,8 @@ struct Inspector: View {
             Text("Longest − shortest").foregroundStyle(.secondary)
             Spacer()
             if let high = lengths.max(), let low = lengths.min(), lengths.count == board.journal.readings.count {
-                Text(model.caption(Readout.delta(high, low))).monospacedDigit().lineLimit(1)
+                let estimate = board.journal.readings.contains { board.picture($0.source)?.estimatesScale(for: model.unit) == true }
+                Text(model.caption(Readout.delta(high, low), estimated: estimate)).monospacedDigit().lineLimit(1)
             } else { Text("—") }
         }
     }
@@ -318,7 +329,8 @@ struct Inspector: View {
         let fixed = line.id == board.journal.fixedID
         let comparison = board.comparison(line, in: model.unit)
         let source = board.picture(line.source)
-        let length = model.number(board.length(line, in: model.unit))
+        let estimate = source?.estimatesScale(for: model.unit) == true
+        let length = (estimate ? "≈" : "") + model.number(board.length(line, in: model.unit))
         let difference = comparison.map { model.number($0.difference, signed: true) } ?? (fixed ? "Base" : "—")
         let compact = max(length.count, difference.count) <= (model.precision > 3 ? 11 : 9)
         let caption = board.pictures.count > 1 ? source?.name : nil

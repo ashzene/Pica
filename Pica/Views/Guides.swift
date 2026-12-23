@@ -118,11 +118,12 @@ struct QuickGuide: View {
                         note("Share measurements", "Export a marked image for the current picture or a CSV for all lines in this set. A marked image includes the original content. The spacing study stays separate.")
                     } else if page == 1 {
                         note("Points and pixels", "Pica measures the distance between boundaries. A span from x = 10 to x = 50 is 40 image pixels. At 2× it measures 20 macOS points. A backing pixel may differ from a physical screen pixel.")
+                        note("Check an estimate", "A file name or image metadata can suggest a scale. Check it with Command-I. Editing only web or physical units leaves the point scale unconfirmed. Click Verify A to check a reference on another image.")
                         note("Web units", "At 100% page zoom, Pica assumes one CSS pixel per point. Enter the page zoom or calibrate with a known width. A measured ratio stays fixed when you change pixels per point. One CSS pica equals 16 CSS pixels. One rem uses the root font size.")
                         note("Why a page can measure 17.2 CSS px", "At 2× and 125% zoom, 17 CSS px would span 42.5 image pixels. A browser may draw 43. Pica reports the visible 43 ÷ 2.5 = 17.2 CSS px. A screenshot cannot recover the original style rule.")
                         note("Calibrate a real length", "Measure a known distance, open Image Scale, enter its length and click Done. Physical units require a calibration for each source.")
                         note("Visible edges", "The detector looks for local color changes, including ink and shadows. Faint or softened edges can be ambiguous. Check the loupe and nudge the endpoint. The color is the sRGB cell below and right of the crosshair, clamped at the border.")
-                        note("Precision", "Choose Measure → Precision for decimal places and the arrow key step. ≈ marks a rounded length. Endpoint coordinates keep fractional steps visible. Comparisons use original values. Extra digits don’t add detail to the image.")
+                        note("Precision", "Choose Measure → Precision for decimal places and the arrow key step. ≈ marks rounding or an estimated scale. Endpoint coordinates keep fractional steps visible. Comparisons use original values. Extra digits don’t add detail to the image.")
                         note("Coordinates", "The origin is at the top left. Angles are clockwise from the right. Length is the square root of Δx² + Δy². A midpoint can lie between pixels.")
                     } else {
                         ForEach(Self.keys, id: \.0) { key, action in

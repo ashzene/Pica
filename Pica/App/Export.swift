@@ -49,6 +49,9 @@ extension RulerModel {
         if let delta = board.comparison(reading, in: unit) {
             result += "\nvs " + delta.reference + "   " + display(delta.difference, signed: true)
             if let percentage = delta.percentage { result += " (" + number(percentage, signed: true) + "%)" }
+            if let source = board.scaleToVerify(for: reading, in: unit) {
+                result += " · Estimated scale for " + source.tag
+            }
         }
         return result
     }

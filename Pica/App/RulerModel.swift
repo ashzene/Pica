@@ -142,8 +142,10 @@ final class RulerModel {
         return Double(detailed) == Double(value) ? detailed : "≈" + detailed
     }
 
-    func caption(_ value: CGFloat?) -> String {
-        let marker = Readout.isRounded(value, digits: precision) ? "≈ " : ""
+    func caption(_ value: CGFloat?, estimated: Bool? = nil) -> String {
+        guard value != nil else { return display(nil) }
+        let needsScale = estimated ?? board.current.estimatesScale(for: unit)
+        let marker = needsScale || Readout.isRounded(value, digits: precision) ? "≈ " : ""
         return marker + display(value)
     }
 
@@ -195,8 +197,8 @@ final class RulerModel {
         sheet = .calibration
     }
 
-    func applyCalibration(_ scale: Calibration) {
-        board.updateScale(scale, for: calibrationPicture.id)
+    func applyCalibration(_ scale: Calibration, confirmingPoints: Bool) {
+        board.updateScale(scale, for: calibrationPicture.id, confirmingPoints: confirmingPoints)
         if case .switchUnit(let choice) = calibrationPurpose, scale.pixelsPerUnit(choice) != nil {
             unit = choice
         }

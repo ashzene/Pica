@@ -70,13 +70,16 @@ final class Board: Identifiable {
     func picture(_ id: UUID) -> Picture? { pictures.first { $0.id == id } }
     func scale(_ id: UUID) -> Calibration? { picture(id)?.calibration }
 
-    func updateScale(_ calibration: Calibration, for source: UUID? = nil) {
+    func updateScale(_ calibration: Calibration, for source: UUID? = nil, confirmingPoints: Bool = true) {
         guard let index = pictures.firstIndex(where: { $0.id == (source ?? currentID) }) else { return }
         if calibration.pixelsPerPoint != pictures[index].calibration.pixelsPerPoint {
             pictures[index].scaleHint = "Set manually"
+            pictures[index].verified = true
+        } else if confirmingPoints && pictures[index].needsScaleCheck {
+            pictures[index].scaleHint = "Confirmed in Pica"
+            pictures[index].verified = true
         }
         pictures[index].calibration = calibration
-        pictures[index].verified = true
     }
 
     func append(_ picture: Picture) {
@@ -115,6 +118,19 @@ final class Board: Identifiable {
 
     func comparison(_ reading: Reading, in unit: RulerUnit) -> Comparison? {
         journal.comparison(for: reading, unit: unit, scale: scale)
+    }
+
+    /// The reference can belong to another screenshot. Its estimated point
+    /// scale still matters when the displayed image is from a known display.
+    func scaleToVerify(for reading: Reading, in unit: RulerUnit) -> Reading? {
+        if let picture = picture(reading.source) {
+            if picture.estimatesScale(for: unit) { return reading }
+            if let goal = journal.target, goal.amount(for: reading.line) != nil,
+               picture.estimatesScale(for: goal.unit) { return reading }
+        }
+        if let reference = journal.reference(for: reading.id),
+           picture(reference.source)?.estimatesScale(for: unit) == true { return reference }
+        return nil
     }
 
     struct DifferenceSummary {
