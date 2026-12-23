@@ -15,8 +15,9 @@ struct ScreenRuler: View {
                 }
                 HStack(spacing: 12) {
                     Button { model.capture.dismiss() } label: {
-                        Image(systemName: "xmark")
+                        symbol("xmark")
                     }
+                    .accessibilityLabel("Return to Previous App")
                     .help("Return to the previous app (Esc)")
                     Divider()
                     if let selected = model.board.selected {
@@ -32,11 +33,15 @@ struct ScreenRuler: View {
                             }
                         }
                         .lineLimit(1)
-                        .frame(minWidth: 80, alignment: .leading)
+                        .minimumScaleFactor(0.75)
+                        .frame(minWidth: 80, idealWidth: 143, maxWidth: 196, alignment: .leading)
                         Button { model.board.toggleReference(selected.id) } label: {
-                            Image(systemName: model.board.journal.fixedID == selected.id ? "pin.fill" : "pin")
-                        }.help("Use as reference (R)")
-                        Button { model.copy(.value) } label: { Image(systemName: "doc.on.doc") }
+                            symbol(model.board.journal.fixedID == selected.id ? "pin.fill" : "pin")
+                        }
+                        .accessibilityLabel(model.board.journal.fixedID == selected.id ? "Unpin Reference" : "Pin Reference")
+                        .help("Use as reference (R)")
+                        Button { model.copy(.value) } label: { symbol("doc.on.doc") }
+                            .accessibilityLabel("Copy Length")
                             .help("Copy length (⌘C)")
                     } else {
                         Text("Drag or hold G for gaps").fontWeight(.medium)
@@ -48,13 +53,15 @@ struct ScreenRuler: View {
                         }
                     }.menuStyle(.borderlessButton).fixedSize()
                     Button { model.snap.toggle() } label: {
-                        Image(systemName: "scope").foregroundStyle(model.snap ? Color.accentColor : .secondary)
-                    }.accessibilityLabel("Snap to edges").help("Snap to edges (S). Hold Option to measure freely.")
+                        symbol("scope").foregroundStyle(model.snap ? Color.accentColor : .secondary)
+                    }
+                    .accessibilityLabel("Snap to edges and midpoints").accessibilityValue(model.snap ? "On" : "Off")
+                    .help("Snap to edges and midpoints (S). Hold Option to measure freely.")
                     Button { model.loupe.toggle() } label: {
-                        Image(systemName: "magnifyingglass").foregroundStyle(model.loupe ? Color.accentColor : .secondary)
-                    }.accessibilityLabel("Loupe").help("Show loupe (L)")
+                        symbol("plus.magnifyingglass").foregroundStyle(model.loupe ? Color.accentColor : .secondary)
+                    }.accessibilityLabel("Loupe").accessibilityValue(model.loupe ? "On" : "Off").help("Show loupe (L)")
                     Button { model.barAtTop.toggle() } label: {
-                        Image(systemName: model.barAtTop ? "arrow.down.to.line" : "arrow.up.to.line")
+                        symbol(model.barAtTop ? "arrow.down.to.line" : "arrow.up.to.line")
                     }.accessibilityLabel("Move toolbar").help("Move toolbar (T)")
                     Button("Done") { model.capture.finish() }
                         .buttonStyle(.borderedProminent).controlSize(.regular)
@@ -64,12 +71,29 @@ struct ScreenRuler: View {
                 .imageScale(.large)
                 .frame(height: 34)
                 .padding(.horizontal, 17).padding(.vertical, 9)
-                .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
-                .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).stroke(.separator, lineWidth: 0.5))
-                .shadow(color: .black.opacity(0.2), radius: 12, y: 2)
+                .modifier(FloatingControls())
             }
             .padding(.vertical, model.barAtTop ? 42 : 24)
         }
         .ignoresSafeArea()
+    }
+
+    private func symbol(_ name: String) -> some View {
+        Image(systemName: name).frame(width: 24, height: 26).contentShape(Rectangle())
+    }
+}
+
+/// Only the controls receive a material. The image and its loupe draw from
+/// the immutable raster, including when a toolbar moves across a measurement.
+private struct FloatingControls: ViewModifier {
+    @ViewBuilder
+    func body(content: Content) -> some View {
+        if #available(macOS 26.0, *) {
+            content.glassEffect(.regular, in: .capsule)
+        } else {
+            content.background(.regularMaterial, in: Capsule())
+                .overlay(Capsule().stroke(.separator, lineWidth: 0.5))
+                .shadow(color: .black.opacity(0.2), radius: 12, y: 2)
+        }
     }
 }

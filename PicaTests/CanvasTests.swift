@@ -105,3 +105,47 @@ final class CanvasTests: XCTestCase {
         }
     }
 }
+
+extension CanvasTests {
+    func testFullScreenFreezeMapsEveryBoundaryToNativeBackingPixels() async throws {
+        for density: CGFloat in [1, 2] {
+            let model = RulerModel()
+            let image = try Raster(width: Int(1024 * density), height: Int(682 * density)) { context in
+                context.setFillColor(CGColor(gray: 1, alpha: 1))
+                context.fill(CGRect(x: 0, y: 0, width: 1024 * density, height: 682 * density))
+                context.setFillColor(CGColor(gray: 0, alpha: 1))
+                context.fill(CGRect(x: 110 * density, y: 20 * density, width: 1, height: 640 * density))
+            }
+            XCTAssertTrue(model.accept(Picture(name: "Display", raster: image, kind: .capture,
+                                               calibration: Calibration(pixelsPerPoint: density), scaleHint: "Known")))
+            let canvas = RulerCanvas(model: model, backdrop: CanvasBackdrop(), fullScreen: true)
+            canvas.frame = CGRect(x: 0, y: 0, width: 1024, height: 682)
+            canvas.refresh()
+            let v = try XCTUnwrap(canvas.viewport)
+            XCTAssertEqual(v.imageRect, canvas.bounds)
+            XCTAssertEqual(v.scale, 1 / density)
+            XCTAssertFalse(canvas.hasRulers)
+            let edge = CGPoint(x: 110 * density, y: 280 * density)
+            XCTAssertEqual(image.hex(at: edge), "#000000")
+            for top in [true, false] {
+                model.barAtTop = top
+                canvas.refresh()
+                canvas.zoom(factor: 10)
+                XCTAssertEqual(canvas.viewport, v)
+                let mark = CGPoint(x: 110, y: 280)
+                canvas.updateTarget(at: mark, flags: [])
+                XCTAssertEqual(canvas.target?.point, edge)
+                canvas.anchor = edge
+                canvas.updateTarget(at: CGPoint(x: mark.x + 1 / density, y: mark.y), flags: [.option])
+                let pixels = try draw(width: 1024, height: 682) { _ in canvas.drawScene(in: v) }
+                XCTAssertNotEqual(pixels.hex(at: mark), "Clear")
+                canvas.commitDraft()
+                let line = try XCTUnwrap(model.board.selected)
+                XCTAssertEqual(line.line.length, 1)
+                XCTAssertEqual(model.board.length(line, in: .point), 1 / density)
+                XCTAssertEqual(image.hex(at: edge), "#000000")
+                XCTAssertEqual(image.hex(at: line.line.end), "#FFFFFF")
+            }
+        }
+    }
+}

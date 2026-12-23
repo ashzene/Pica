@@ -100,7 +100,8 @@ final class CanvasBackdrop: NSView {
             rect.fill()
             NSShadow().set()
         }
-        NSGraphicsContext.current?.imageInterpolation = viewport.scale >= 1 ? .none : .high
+        let backing = window?.backingScaleFactor ?? 1
+        NSGraphicsContext.current?.imageInterpolation = viewport.scale * backing >= 1 ? .none : .high
         nsImage.draw(in: rect, from: .zero, operation: .sourceOver, fraction: 1, respectFlipped: true, hints: nil)
     }
 }

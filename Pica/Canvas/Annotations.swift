@@ -183,7 +183,8 @@ extension RulerCanvas {
         if model.isPractice && model.showingTips && !gapHeld && draft == nil && board.journal.readings.count == 1 {
             let pair = model.studyPair
             if pair.0 != nil && pair.1 == nil {
-                pen.line(SpacingStudy.measure(1, on: picture.raster), tag: "", caption: "Drag here",
+                pen.line(SpacingStudy.measure(1, on: picture.raster), tag: "",
+                         caption: model.showLabels ? "Drag here" : nil,
                          color: Ink.orange, hint: true)
             }
         }
