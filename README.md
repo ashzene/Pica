@@ -2,11 +2,13 @@
 
 A Mac ruler for checking the spaces between things you can see. Follow the pointer, drag between two edges and compare the result with other lines or a target. A built-in album list lets you try it offline.
 
-**Local bilingual edition · Build 10.** Press **⌘,** and choose **语言 / Language** to switch between Simplified Chinese, English and Follow System. The same menu is available in the Pica menu and in the compact meter’s Live Measure menu. The choice is remembered on this Mac. System dialogs and standard menu headings follow macOS.
+**Local bilingual edition · Build 11.** Press **⌘,** and choose **语言 / Language** to switch between Simplified Chinese, English and Follow System. The Pica menu and the menu next to Live Measure also have this option. The choice is remembered on this Mac. System dialogs and standard menu headings follow macOS.
 
-**直接在屏幕上量**　点「实时测量」或按 **⇧⌘L**。按住左键拖动，松手留线。**Shift 拖动**继续加线，默认比较上一条。点一条线或它的数字就能换基准，再点一次恢复。按住 **Z** 临时放大，**⌘+ / ⌘−** 逐档调整。按 **T** 移开小窗，按 **Esc** 退出。按 **⌘,** 可设置放大镜倍率和小窗置顶。首次读取其他 App 画面需要你在 macOS 授权。
+**第一次试量**　点「实时测量」旁的小箭头，选「在示例图上试量」。A 已经量好。按住 **Shift**，从白色面板左边缘拖到下方分隔线的起点。B 应为 **16.5 pt**，比 A 多 **0.5 pt**。按 **U** 切换到原图像素，差值是 **1 px**。按 **←** 把 B 的终点往左移 1 px，差值变为零。按 **⌘Z** 复原。这一步无需录屏权限。
 
-**切换语言**　按 **⌘,** 打开设置，第一项选 **语言 / Language → 简体中文**。小窗点「比较缩进」量第二条线，再按 **⌘2** 展开，按 **⌘1** 回到小窗。切换语言会保留截图、线段、基准和显示精度。需要保存时按 **⌘S**，自己选择图片和线段。
+**量自己的窗口**　从同一菜单选「只量一个窗口…」。也可以点「实时测量」量整个桌面，这需要 macOS 授权。左键拖动，松手留线。**Shift 拖动**追加，默认比较上一条。点线或数字换基准，再点一次恢复。按住 **Z** 在指针旁放大，松开恢复。**L** 常驻或隐藏指针旁的放大镜，**⌘+ / ⌘−** 调倍率。**F** 定格或恢复画面，**Esc** 结束共享。**⌘2** 展开比较，**⌘1** 回小窗。
+
+**设置和保存**　按 **⌘,** 换语言、选倍率、设置小窗置顶和读数精度。按 **⌘S** 选择要保留的截图和线段。点小眼睛预览，勾选的图像会整张保存。需要跨图保留刚才的多条测量时，选「刚量的组」并检查数量。
 
 This local project includes two languages. The English Build 8 review project is archived separately. The student defined the problem and key interactions. OpenAI Codex wrote the Swift implementation and tests. Read [Authorship and AI use](AI-Usage.md) before considering a Swift Student Challenge application. The extent of assistance presents a significant eligibility risk.
 
@@ -27,13 +29,23 @@ Pica opens as a small floating meter. Adjust magnification below the image, sele
 
 ## Live Measure
 
-Choose **Live Measure** in the window or menu bar, or press **⇧⌘L** in Pica. Allow screen access if you want to measure other apps. Until the first frame arrives, the ruler leaves your mouse clicks alone. Keep the pointer outside the meter to see what is under it.
+Choose how much to share before measuring.
 
-1. **Drag with the left button.** The measurement uses the display’s backing pixels at button-down for both endpoints. Release to commit a nonzero line. A drag ending on another display is canceled. Separate lines can come from different displays.
-2. **Hold Shift when starting each additional drag.** Compare with the preceding line by default. Hover to inspect a difference. Click a line or its number to compare the group with that line. Click the reference again to return to the previous-line comparison. A plain drag starts a fresh group on the screen. Earlier measurements remain in the set.
-3. **Look closer.** Use the magnifier buttons, slider, zoom menu or **⌘+ / ⌘−**. Pick 4× through 64× in **Settings**. Hold **Z** to double the current magnification temporarily, up to 64×. The zoom ratio changes only the preview. **T** moves the meter. It stays above the live marks and returns to your preferred floating level afterwards.
-4. **Place an endpoint.** Hold Option for free movement, press Control during a drag to lock an axis, or press S between drags to toggle snapping. Hold G in a gap and click to keep it. Add Option to preview the other axis. Add Shift to keep the group.
-5. **Finish.** Space clears the screen marks. Esc or Done stops the streams and returns ordinary clicks, keeping completed measurements in memory. Switching apps, changing Spaces, sleep and display reconfiguration also end the session. **⌘2** opens the comparison workspace. Use **⌘I** there to calibrate physical units or page zoom. Live web readings assume 100% page zoom.
+- **Try Live Measure on the Sample** in the Live Measure menu uses the built-in image. Shift-drag to the lower divider to make B. Use the left arrow at its end to remove that extra pixel and **⌘Z** to restore it.
+- **Measure One Window…** uses the macOS picker. Pica temporarily moves the meter out of the way and shows the chosen window on its original pixel grid. Drag within that surface. Reselect a window after resizing it. A window that cannot fit at its original scale can be measured as a still.
+- **Live Measure** or **⇧⌘L** reads the desktop after macOS screen access is granted. Use **⌃⌥L** from another app while Pica is running. Settings controls this global shortcut and the independent **⌃⌥M** screen freeze shortcut. They pause for VoiceOver and modal panels. If a shortcut is unavailable, use the menu bar ruler. Local builds can require fresh permission after an update.
+
+| In Live Measure | Action |
+| --- | --- |
+| Make a line | Drag with the left button. Both ends use the frame at button-down. Release to keep a nonzero line. Moving across displays cancels that drag. Measure separate lines on different displays to compare them. |
+| Keep several | Shift-drag to add. Each line compares with its predecessor by default. Hover for its difference. Click a line or number to use it as the reference. Click it again to restore comparisons with the previous line. A plain drag starts a new group. **⌘Z** brings the last group back. |
+| See the edge | Use the buttons, slider, **⌘+ / ⌘−** or Settings for 4× to 64×. Hold **Z** to double the zoom up to 64× and see pixels near the pointer. **L** keeps the second loupe visible where it fits. **T** moves the meter. |
+| Measure a moving image | **F** or Pause holds the current source for several measurements. Press again to resume. Sharing stays active until you end the session. |
+| Measure a gap | Hold **G** in the space and click. Add Option for the other axis, Shift to keep the group. Near text and a straight edge, the preview can follow the outer stroke onto a nearby row. Drag directly for a specific row. |
+| Correct an endpoint | Hover over the line or number. Arrows move the end in original pixels. **Tab** switches ends. A right-click offers both ends, reference, copy and deletion. **Delete** removes a line. **⌘Z** undoes an edit. |
+| Control the guides | **S** toggles snapping. Option temporarily bypasses it. During a drag, Control locks an axis. **H** toggles labels. Space clears the onscreen marks and keeps the readings. |
+| Switch units | **U** cycles pt, px and CSS px. For CSS px, rem and pc, set **Page** to match browser zoom. The default is 100%. Changes apply to this session’s captures together. Undo with **⌘Z**. |
+| Finish | **Esc** or Done stops sharing. Switching apps, changing Spaces, sleep or display reconfiguration also ends the session. Use **⌘2** for the comparison workspace and **⌘I** for custom calibration. |
 
 ## Measure a still image
 
@@ -51,7 +63,7 @@ Choose **Live Measure** in the window or menu bar, or press **⇧⌘L** in Pica.
 
 ## What a number means
 
-- **Geometry.** The top-left image boundary is (0, 0). Moving right increases x and moving down increases y. A span from x = 10 to x = 50 is 40 px. Straight-line distance is √(Δx² + Δy²). Angles increase clockwise from the right. Pica stores original image coordinates and converts each line with its own calibration before subtracting. Zooming the canvas only changes the view.
+- **Geometry.** The top-left image boundary is (0, 0). Moving right increases x and moving down increases y. A span from x = 10 to x = 50 is 40 px. Straight-line distance is √(Δx² + Δy²). Angles increase clockwise from the right. Pica stores original image coordinates. With matching scales, it takes the difference in source pixels before converting. Across images, each line uses its own calibration. Zooming the canvas only changes the view.
 - **Points and pixels.** A point is a macOS layout unit. At 2×, 1 pt spans 2 image pixels along either axis. Pica checks captured pixel dimensions against the reported scale. A scaled display can have a different physical panel resolution. For an imported image, a filename suffix or DPI offers a starting estimate. Verify it with **⌘I**. Use **Confirm Scale** if the suggestion is correct, or set the actual ratio. Editing only web or physical units keeps the point scale unverified. A comparison can also depend on an estimated scale on a different image. In that case, click **Verify A…** in the inspector to check line A without leaving your current line. A resized image may need a custom ratio. Undo a scale change with **⌘Z**. The original coordinates stay intact.
 - **Web.** The default estimate assumes 1 CSS px per point at 100% page zoom. Enter a zoom percentage, an image-pixel ratio or the known CSS width of a line. An explicit ratio stays fixed when the point scale changes. Set the root font for rem. One CSS pica is 16 CSS px. At 2× and 125% zoom, a 17 CSS px width may be drawn as 43 image pixels and measure 17.2 CSS px. The original stylesheet cannot be reconstructed from a screenshot.
 - **Real lengths.** Calibrate mm, cm or inches from a known line or enter image pixels per inch. Recheck calibration after resizing or changing displays. All conversions assume square pixels and uniform scaling. Foreshortened photographs require correction before measurement.
@@ -59,9 +71,11 @@ Choose **Live Measure** in the window or menu bar, or press **⇧⌘L** in Pica.
 
 ## Files and privacy
 
-Live Measure reads the connected displays in memory while it is active. The streams exclude Pica’s windows, the pointer, audio and microphone. A hover reads a small crop for the loupe. A completed measurement retains its **entire display image** in memory for later inspection. Identical consecutive images on the same display can share storage. Freeze Screen takes one still frame. Pica does not upload images or save them automatically. It remembers control preferences. Use Forget All to release personal images and measurements from the workspace, or quit Pica.
+The desktop mode reads the connected displays and excludes Pica’s windows. Single-window mode receives the filter for the one window chosen in macOS. Neither stream includes the cursor, microphone or audio. Hovering alone adds no pictures to your set. A finished measurement keeps the **entire window or display image** in memory for inspection. Consecutive identical frames from one source can share storage. Freeze Screen takes one still frame. Pica remembers control preferences. Personal images stay in memory until you save or export a copy. Choose Forget All to release them, or quit Pica.
 
-Command-S opens a save panel with the current picture selected. In full screen, this brings the image back to the window for review. Finish a line or cancel it with Esc before saving. Choose **Images** and **Lines** to include just what you need. With a single image the panel lists its lines directly. Each included image is saved **in full**, including any sensitive content underneath omitted marks. Choose a local destination if you do not want a synced copy. A `.picaset` contains normalized sRGB PNG images, names, scales, line geometry, unit and comparison settings. Original file paths and undo history are omitted. Excluding a pinned line makes the copy compare with the previous line. Reopening a copy leaves the original set untouched. If you quit during a confirmed save, Pica waits for that file to finish writing. If the save fails, Pica stays open so you can try again.
+Press **⌘S** after finishing a line. This ends live sharing and opens the save panel with the current picture selected. If **Last Group** is available, it selects the most recent onscreen group and all images those lines need. Use **Images** and **Lines** for individual choices. The eye beside a row previews the original image without changing the selection. Escape closes the preview. A selected image is saved **in full**. Removing a line cannot conceal the content beneath it.
+
+Choose a local destination to avoid a synced copy. A `.picaset` contains normalized sRGB PNG images, names, scales, line geometry, unit and comparison settings. Original file paths and undo history are omitted. Excluding a pinned line makes the copy compare with the previous line. Reopening the file creates a separate set. Pica finishes a confirmed save before quitting. If the save fails, it stays open so you can try again.
 
 The workspace allows 384 MiB of decoded personal image buffers and up to 40 megapixels per image. Images exceeding those limits are declined. For an exceptionally long screenshot, use a crop saved without resizing.
 
@@ -72,12 +86,13 @@ With the Pica scheme, press **⌘U** to run the tests. The window capture test u
 | Question | Start here |
 | --- | --- |
 | How does the live ruler work? | [Display sessions](Pica/Capture/LiveCoordinator.swift), [pointer and comparison logic](Pica/Capture/LiveMeasurement.swift), [precision tests](PicaTests/LiveTests.swift) and [native window tests](PicaTests/LiveStreamTests.swift) |
+| How can I check the loupe? | [Pointer loupe](Pica/Views/LivePointerLoupe.swift) and [pixel tests](PicaTests/LivePointerLoupeTests.swift) |
 | Where can I edit the translations? | [String catalog](Pica/Localizable.xcstrings), [language choice](Pica/App/Language.swift) and [switching tests](PicaTests/LanguageTests.swift) |
 | How does the meter stay in sync with the canvas? | [Meter state](Pica/App/MeterState.swift), [compact view](Pica/Views/Meter.swift) and [tests](PicaTests/MeterTests.swift) |
 | Why does the lower divider measure 16.5 pt? | [Study](Pica/Artwork/SpacingStudy.swift) and [unit conversions](Pica/Core/Measurement.swift) |
-| What makes the pointer snap? | [Edges](Pica/Core/Snap.swift), [midpoints](Pica/Core/Midpoint.swift) and [gaps](Pica/Core/Gap.swift) |
+| What makes the pointer snap? | [Edges](Pica/Core/Snap.swift), [midpoints](Pica/Core/Midpoint.swift), [gaps](Pica/Core/Gap.swift) and [visible type margins](Pica/Core/InkMargin.swift) |
 | How are lines compared across screenshots? | [Journal](Pica/Core/Journal.swift) and [board](Pica/Core/Board.swift) |
 | How does capture handle display scale? | [Capture coordinator](Pica/Capture/CaptureCoordinator.swift) and [viewport](Pica/Core/Viewport.swift) |
-| What is saved? | [Save selection](Pica/Views/SaveSet.swift) and [file format](Pica/Core/MeasurementSet.swift) |
+| What is saved? | [Save selection](Pica/Views/SaveSet.swift), [read-only preview](Pica/Views/SavePreview.swift) and [file format](Pica/Core/MeasurementSet.swift) |
 
 Optional reading includes Apple’s [backing scale](https://developer.apple.com/documentation/appkit/nsscreen/backingscalefactor) and [point-to-pixel ratio](https://developer.apple.com/documentation/screencapturekit/sccontentfilter/pointpixelscale), [CSS absolute lengths](https://www.w3.org/TR/css-values-4/#absolute-lengths) and [browser pixel ratios](https://developer.mozilla.org/en-US/docs/Web/API/Window/devicePixelRatio). The app works offline.

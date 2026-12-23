@@ -27,6 +27,7 @@ OpenAI Codex, including a separate Codex research pass on Apple design guidance,
 - Wrote tests and local verification tools. Built the project, exercised interactions, ran native window and image checks, analyzed rendered Toss fixtures, corrected bugs and packaged the review copy.
 - For the local Build 9 branch, implemented the language picker, translated the interface and practice artwork, and checked the effect of switching languages on editing, calibration, file contents and measurement results. The English Build 8 archive is separate.
 - For Build 10, implemented the screen streams, transparent measurement panels, floating-window behavior, live zoom and comparison controls, permission handling and tests. Codex chose the specific zoom stops and key bindings for magnification, the grouping behavior of a plain drag and the click tolerances.
+- For Build 11, Codex chose and implemented the single-window picker, live sample, optional global shortcut, frame hold, keyboard adjustments, pointer loupe, dense label layout, page zoom, visible-stroke detection, save previews and group selection. Codex also built the test windows, generated the synthetic samples and conducted the local pointer and keyboard trials. The student confirmed screen access on their Mac.
 - Drafted the app copy, help, documentation, companion exercises, design notes, project background based on the student's description and this disclosure. No application essay is included.
 
 The macOS app performs its calculations locally. It does not call an AI model or remote service at runtime.
