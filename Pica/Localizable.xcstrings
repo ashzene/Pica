@@ -507,6 +507,17 @@
         }
       }
     },
+    "Applies to all images from this live session.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "应用到本次实时测量的所有图像。"
+          }
+        }
+      }
+    },
     "Arrow Key Step": {
       "extractionState": "manual",
       "localizations": {
@@ -569,17 +580,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "估算值 · 请核对比例"
-          }
-        }
-      }
-    },
-    "Assumes 100% page zoom. Use ⌘I after measuring to calibrate.": {
-      "extractionState": "manual",
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "按网页缩放 100% 计算。退出实时测量后可按 ⌘I 校准。"
           }
         }
       }
@@ -657,6 +657,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "从所选线段的精确中点开始测量（M）"
+          }
+        }
+      }
+    },
+    "Browser zoom": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "浏览器缩放"
           }
         }
       }
@@ -756,6 +767,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "用线段 %@ 校准"
+          }
+        }
+      }
+    },
+    "Calibrated": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已校准"
           }
         }
       }
@@ -888,6 +910,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "请检查长度与比例。"
+          }
+        }
+      }
+    },
+    "Choose CSS px, rem or pc and set Page to your browser’s zoom. The setting applies to images measured in this live session. ⌘Z reverses a change. For a custom ratio, press ⌘I after measuring.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "选择 CSS px、rem 或 pc，把「网页」调到浏览器显示的缩放比例。本次测量的图像会一起更新。修改后可按 ⌘Z 撤销。自定义比例请在测量结束后按 ⌘I 校准。"
           }
         }
       }
@@ -2372,6 +2405,17 @@
         }
       }
     },
+    "For other ratios, press ⌘I after measuring.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "其他比例请在测量结束后按 ⌘I 校准。"
+          }
+        }
+      }
+    },
     "Forget All": {
       "extractionState": "manual",
       "localizations": {
@@ -3182,6 +3226,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "放大的像素"
+          }
+        }
+      }
+    },
+    "Match the zoom shown in your browser.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请与浏览器显示的网页缩放比例保持一致。"
+          }
+        }
+      }
+    },
+    "Match the zoom shown in your browser. This changes web units for this session only.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请与浏览器的网页缩放比例保持一致。只影响本次测量中的网页单位。"
           }
         }
       }
@@ -4073,6 +4139,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "太平洋沿岸"
+          }
+        }
+      }
+    },
+    "Page %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "网页 %@"
           }
         }
       }

@@ -45,6 +45,7 @@ struct LiveMeter: View {
             .onChange(of: model.trailingZeros) { model.liveControl.draw() }
             .onChange(of: model.resolvedLanguage) { model.liveControl.refresh() }
             .onChange(of: live.workingBoard?.journal) { model.liveControl.refresh() }
+            .onChange(of: live.pageZoom) { model.liveControl.refresh() }
     }
 
     private var zoom: some View {

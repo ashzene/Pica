@@ -33,6 +33,7 @@ struct LiveValues: View {
                     Text(status(sample)).font(.headline).lineLimit(1).minimumScaleFactor(0.8)
                 }
                 Spacer(minLength: 0)
+                if model.unit.isWeb { pageZoom }
                 Button { model.copy(.value) } label: { Image(systemName: "doc.on.doc") }
                     .buttonStyle(.borderless).accessibilityLabel("Copy length").help("Copy length (⌘C)")
                     .disabled(sample == nil || live.previewing)
@@ -54,6 +55,29 @@ struct LiveValues: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .frame(height: 163)
+    }
+
+    private var pageZoom: some View {
+        Menu {
+            Section(model.text("Page zoom")) {
+                ForEach(LiveMeasurement.pageZoomChoices, id: \.self) { percent in
+                    let title = String(percent) + "%"
+                    Button { live.setPageZoom(percent: percent) } label: {
+                        if live.pageZoomLabel == title { Label(title, systemImage: "checkmark") }
+                        else { Text(verbatim: title) }
+                    }
+                }
+            }
+            Divider()
+            Text("Applies to all images from this live session.")
+            Text("For other ratios, press ⌘I after measuring.")
+        } label: {
+            Text(model.text("Page %@", live.pageZoomLabel)).font(.callout).monospacedDigit()
+        }
+        .menuStyle(.borderlessButton).fixedSize()
+        .disabled(live.previewing || live.isStarting)
+        .accessibilityLabel("Page zoom").accessibilityValue(live.pageZoomLabel)
+        .help("Match the zoom shown in your browser. This changes web units for this session only.")
     }
 
     private func editMenu(_ line: Reading) -> some View {
@@ -98,13 +122,13 @@ struct LiveValues: View {
             Menu {
                 UnitPicker(model: model)
                 if model.unit.isWeb {
-                    Text("Assumes 100% page zoom. Use ⌘I after measuring to calibrate.")
+                    Text("Match the zoom shown in your browser.")
                 }
                 Divider()
                 Menu("Precision") { PrecisionMenu(model: model) }
             } label: { Text(model.unit.rawValue).font(.title3.weight(.medium)) }
                 .menuStyle(.borderlessButton).fixedSize()
-                .help(model.unit.isWeb ? model.text("Assumes 100% page zoom. Use ⌘I after measuring to calibrate.") : model.text("Unit and precision"))
+                .help(model.unit.isWeb ? model.text("Match the zoom shown in your browser.") : model.text("Unit and precision"))
                 .accessibilityLabel("Unit and precision").accessibilityValue(model.unit.rawValue)
             Spacer(minLength: 0)
             if let sample, model.unit != .pixel, model.coordinate(sample.reading.line.length).count <= 7,

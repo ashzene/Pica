@@ -111,8 +111,24 @@ final class Board: Identifiable {
             after.verified = true
         }
         guard before != after else { return }
-        history.record(.scale(pictures[index].id, restore: before, replace: after))
+        history.record(.scales([History.ScaleChange(source: pictures[index].id, restore: before, replace: after)]))
         pictures[index].scaleState = after
+    }
+
+    /// Apply the same browser setting to the captures from one live session.
+    /// One undo reverses the whole choice without touching any pixel positions.
+    func setPageZoom(_ factor: CGFloat, for sources: Set<UUID>) {
+        guard (0.01...100).contains(factor) else { return }
+        var changes: [History.ScaleChange] = []
+        for index in pictures.indices where sources.contains(pictures[index].id) {
+            let before = pictures[index].scaleState
+            var after = before
+            after.calibration.webScale = .pageZoom(factor)
+            guard before != after else { continue }
+            changes.append(History.ScaleChange(source: pictures[index].id, restore: before, replace: after))
+            pictures[index].scaleState = after
+        }
+        if !changes.isEmpty { history.record(.scales(changes)) }
     }
 
     func append(_ picture: Picture) {
@@ -254,9 +270,12 @@ final class Board: Identifiable {
         case .lines(let previous):
             journal = previous
             if let selected { currentID = selected.source }
-        case .scale(let source, let restored, _):
-            guard let index = pictures.firstIndex(where: { $0.id == source }) else { return }
-            pictures[index].scaleState = restored
+        case .scales(let changes):
+            for change in changes {
+                if let index = pictures.firstIndex(where: { $0.id == change.source }) {
+                    pictures[index].scaleState = change.restore
+                }
+            }
         case nil: break
         }
     }

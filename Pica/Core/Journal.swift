@@ -178,19 +178,27 @@ struct Journal: Equatable, Sendable {
 /// Undo stores only values. A scale correction can affect measurements on
 /// other images, but undoing it must not change the current line or image.
 struct History {
+    struct ScaleChange {
+        let source: UUID
+        let restore: Picture.Scale
+        let replace: Picture.Scale
+
+        var inverse: ScaleChange { ScaleChange(source: source, restore: replace, replace: restore) }
+    }
+
     enum Edit {
         case lines(Journal)
-        case scale(UUID, restore: Picture.Scale, replace: Picture.Scale)
+        case scales([ScaleChange])
 
         func inverse(current: Journal) -> Edit {
             switch self {
             case .lines: .lines(current)
-            case .scale(let id, let original, let applied): .scale(id, restore: applied, replace: original)
+            case .scales(let changes): .scales(changes.map(\.inverse))
             }
         }
 
         var isScale: Bool {
-            if case .scale = self { return true }
+            if case .scales = self { return true }
             return false
         }
     }
@@ -210,8 +218,9 @@ struct History {
             var latest = current
             for edit in entries.reversed() {
                 switch edit {
-                case .scale(let source, _, _):
-                    if source != id { result.append(edit) }
+                case .scales(let changes):
+                    let remaining = changes.filter { $0.source != id }
+                    if !remaining.isEmpty { result.append(.scales(remaining)) }
                 case .lines(var entry):
                     entry.removeSource(id)
                     if !entry.hasSameMeasurements(as: latest) {

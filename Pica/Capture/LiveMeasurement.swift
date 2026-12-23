@@ -52,6 +52,7 @@ final class LiveMeasurement {
         studyScreen = screen
         let study = model.practice
         sources[screen.id] = study.currentID
+        sessionImages = [study.currentID]
         // Seed the existing inset and preserve any edits the learner has made.
         for line in study.visible {
             marks[line.id] = Mark(screen: screen, group: 0)
@@ -93,6 +94,29 @@ final class LiveMeasurement {
     }
 
     private var sources: [CGDirectDisplayID: UUID] = [:]
+    // The first image is the anchor for Undo and Redo. Unlike the latest
+    // frame on a display, it does not change if the page animates.
+    private var sessionImages: [UUID] = []
+    private var initialPageZoom: CGFloat = 1
+    static let pageZoomChoices = [50, 75, 80, 90, 100, 110, 115, 120, 125, 150, 175, 200, 250, 300, 400, 500]
+
+    private var sessionScale: Calibration? {
+        sessionImages.first.flatMap { workingBoard?.scale($0) }
+    }
+
+    var pageZoom: CGFloat { sessionScale?.browserZoom ?? initialPageZoom }
+    var pageZoomLabel: String {
+        if case .imagePixelsPerCSSPixel = sessionScale?.webScale { return model.text("Calibrated") }
+        return Readout.number(pageZoom * 100, digits: 2) + "%"
+    }
+
+    func setPageZoom(percent: Int) {
+        guard !isStarting, !previewing, Self.pageZoomChoices.contains(percent) else { return }
+        let zoom = CGFloat(percent) / 100
+        if sessionImages.isEmpty { initialPageZoom = zoom }
+        else { workingBoard?.setPageZoom(zoom, for: Set(sessionImages)) }
+    }
+
     private(set) var outside = false
     var dragging: Bool { gesture != nil }
     var isStarting = true
@@ -228,6 +252,7 @@ final class LiveMeasurement {
         inspecting = false
         clearInk()
         sources.removeAll()
+        sessionImages.removeAll()
         outside = false
     }
 
@@ -276,7 +301,8 @@ final class LiveMeasurement {
         if workingBoard == nil, let target = model.practice.journal.target { journal.useTarget(target) }
         func scale(_ id: UUID) -> Calibration? {
             if id == previewID, let lens {
-                return studyScreen == nil ? Calibration(pixelsPerPoint: lens.screen.scale) : model.practice.current.calibration
+                return studyScreen == nil ? Calibration(pixelsPerPoint: lens.screen.scale, browserZoom: pageZoom)
+                    : model.practice.current.calibration
             }
             if let gesture, id == gesture.picture.id { return gesture.picture.calibration }
             return workingBoard?.scale(id)
@@ -321,11 +347,13 @@ final class LiveMeasurement {
             guard screen == studyScreen, raster === model.practice.current.raster else { throw PictureError.differentScale }
             picture = model.practice.current
         } else if let id = sources[screen.id], let previous = workingBoard?.picture(id),
-           previous.calibration.pixelsPerPoint == screen.scale, previous.raster.matches(raster) {
+           previous.calibration.pixelsPerPoint == screen.scale, previous.calibration.browserZoom == pageZoom,
+           previous.raster.matches(raster) {
             picture = previous
         } else {
             picture = Picture(name: screen.isWindow ? "Window" : "Display", raster: raster, kind: .capture,
-                              calibration: Calibration(pixelsPerPoint: screen.scale), scaleHint: "From ScreenCaptureKit")
+                              calibration: Calibration(pixelsPerPoint: screen.scale, browserZoom: pageZoom),
+                              scaleHint: "From ScreenCaptureKit")
         }
         pointerLens = LiveLens(raster: picture.raster, source: end, local: end, screen: screen)
         highlighted = nil
@@ -369,6 +397,7 @@ final class LiveMeasurement {
         } else {
             guard studyScreen == nil, model.accept(completed.picture) else { return }
             sources[completed.screen.id] = completed.picture.id
+            sessionImages.append(completed.picture.id)
         }
         let keepGroup = completed.keep ? group : nil
         if completed.gap { keptGap = true }

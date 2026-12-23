@@ -172,6 +172,7 @@ struct QuickGuide: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
                     if page == 0 {
+                        note("Browser zoom", "Choose CSS px, rem or pc and set Page to your browser’s zoom. The setting applies to images measured in this live session. ⌘Z reverses a change. For a custom ratio, press ⌘I after measuring.")
                         note("Measure one window", "Open the menu beside Live Measure and choose Measure One Window. Select a window in macOS. Pica shows its pixels at their original scale. Drag inside that window and press Esc to end sharing.")
                         note("Measure under the pointer", "Choose Live Measure. Hold the left mouse button, drag and release. Shift-drag to keep adding lines. Each line compares with the one before it. Click a line or its label to set the reference. Click again to return to the previous-line comparison.")
                         note("Fine-tune a live line", "Move to a line and use the arrows to adjust its end. Tab switches ends. You can also right-click a line or its number and choose Adjust Start or Adjust End. The loupe uses the original pixels until you move the pointer. Use Delete for one line or Command-Z to undo.")
