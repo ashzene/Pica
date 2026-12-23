@@ -73,7 +73,7 @@ extension RulerModel {
             let fields = [item.tag, escape(item.name), escape(source.name), raw(line.start.x), raw(line.start.y),
                           raw(line.end.x), raw(line.end.y), raw(line.length), raw(c.pixelsPerPoint), raw(c.pixelsPerCSSPixel),
                           raw(c.rootFont), raw(c.pixelsPerInch), unit.rawValue, raw(board.length(item, in: unit)),
-                          raw(line.angle), board.journal.target?.title ?? board.journal.reference(for: item.id)?.tag ?? "", raw(d?.difference), raw(d?.percentage)]
+                          raw(line.angle), board.journal.target?.label(for: line) ?? board.journal.reference(for: item.id)?.tag ?? "", raw(d?.difference), raw(d?.percentage)]
             rows.append(fields.joined(separator: separator))
         }
         return rows.joined(separator: "\n")

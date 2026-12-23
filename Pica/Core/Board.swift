@@ -113,7 +113,13 @@ final class Board {
         if selected?.source != currentID { journal.select(visible.last?.id) }
     }
 
-    func clear() { change { $0 = Journal() } }
+    func clear() {
+        change { journal in
+            let target = journal.target
+            journal = Journal()
+            if let target { journal.useTarget(target) }
+        }
+    }
 
     func undo() {
         journal = history.undo(journal)

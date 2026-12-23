@@ -187,3 +187,43 @@ extension IntegrationTests {
         }
     }
 }
+
+extension IntegrationTests {
+    func testAxisTargetsCoverFourSidesWithoutChangingPreviousMode() async throws {
+        let model = RulerModel()
+        let board = model.board
+        board.clear()
+        let sides = [CGPoint(x: 0, y: 52), CGPoint(x: 0, y: -52),
+                     CGPoint(x: 40, y: 0), CGPoint(x: -40, y: 0)]
+        let origin = CGPoint(x: 240, y: 240)
+        for point in sides {
+            board.add(Segment(start: origin, end: CGPoint(x: origin.x+point.x, y: origin.y+point.y)))
+        }
+        let horizontal = board.visible[2]
+        XCTAssertEqual(board.comparison(horizontal, in: .point)?.difference, -6)
+        board.setTarget(.insets)
+        for (index, item) in board.visible.enumerated() {
+            let result = try XCTUnwrap(board.comparison(item, in: .pixel))
+            XCTAssertEqual(result.value, index < 2 ? 52 : 40)
+            XCTAssertEqual(result.difference, 0)
+            XCTAssertEqual(result.reference, index < 2 ? "26 pt" : "20 pt")
+        }
+        board.nudge(dx: -1, dy: 0)
+        let off = try XCTUnwrap(board.selected)
+        XCTAssertEqual(board.comparison(off, in: .pixel)?.difference, 1)
+        XCTAssertEqual(board.comparison(off, in: .point)?.difference, 0.5)
+        XCTAssertTrue(model.table(separator: ",").contains(",20 pt,0.5,2.5"))
+        board.add(Segment(start: .zero, end: CGPoint(x: 3, y: 4)))
+        let diagonal = try XCTUnwrap(board.selected)
+        XCTAssertNil(board.comparison(diagonal, in: .point))
+        XCTAssertEqual(board.length(diagonal, in: .pixel), 5)
+        board.clear()
+        XCTAssertEqual(board.journal.target, .insets)
+        board.undo()
+        board.setReference(horizontal.id)
+        XCTAssertEqual(board.comparison(diagonal, in: .pixel)?.difference, -35)
+        board.setReference(nil)
+        XCTAssertEqual(board.comparison(horizontal, in: .point)?.difference, -6)
+        XCTAssertNil(TargetLength(20, unit: .point, vertical: .nan))
+    }
+}

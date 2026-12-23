@@ -137,7 +137,7 @@ final class RulerModel {
         if b == nil { practice.add(SpacingStudy.measure(1, on: raster), name: "Pin inset") }
         let pair = studyPair
         if let reference = pair.0, let other = pair.1 {
-            if practice.journal.reference(for: other.id)?.id != reference.id {
+            if practice.journal.target == nil, practice.journal.reference(for: other.id)?.id != reference.id {
                 practice.setReference(reference.id)
             }
             practice.select(other.id)

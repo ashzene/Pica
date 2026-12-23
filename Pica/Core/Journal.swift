@@ -14,19 +14,43 @@ struct Reading: Identifiable, Equatable, Sendable {
 struct TargetLength: Equatable, Sendable {
     let amount: CGFloat
     let unit: RulerUnit
+    let vertical: CGFloat?
 
-    init?(_ amount: CGFloat, unit: RulerUnit) {
-        guard amount.isFinite, (0.000001...1_000_000).contains(amount) else { return nil }
+    init?(_ amount: CGFloat, unit: RulerUnit, vertical: CGFloat? = nil) {
+        let allowed: ClosedRange<CGFloat> = 0.000001...1_000_000
+        guard allowed.contains(amount), vertical.map(allowed.contains) ?? true else { return nil }
         self.amount = amount
         self.unit = unit
+        self.vertical = vertical
     }
 
-    var title: String { Readout.length(amount, unit: unit, digits: 6) }
+    static let insets = TargetLength(LayoutGuide.horizontalInset.rawValue, unit: .point,
+                                     vertical: LayoutGuide.verticalInset.rawValue)!
 
-    func value(in displayUnit: RulerUnit, scale: Calibration) -> CGFloat? {
-        guard let pixels = scale.pixelsPerUnit(unit) else { return nil }
-        if unit == displayUnit { return amount }
-        return scale.convert(amount * pixels, to: displayUnit)
+    var title: String {
+        if let vertical {
+            return Readout.number(amount, digits: 6) + " × " + Readout.length(vertical, unit: unit, digits: 6)
+        }
+        return Readout.length(amount, unit: unit, digits: 6)
+    }
+
+    /// With two targets, direction is meaningful only on an exact axis. A diagonal
+    /// still has a length, but it must not quietly inherit an unrelated design rule.
+    func amount(for line: Segment) -> CGFloat? {
+        guard let vertical else { return amount }
+        if line.dx == 0 { return vertical }
+        if line.dy == 0 { return amount }
+        return nil
+    }
+
+    func label(for line: Segment) -> String? {
+        amount(for: line).map { Readout.length($0, unit: unit, digits: 6) }
+    }
+
+    func value(for line: Segment, in displayUnit: RulerUnit, scale: Calibration) -> CGFloat? {
+        guard let pixels = scale.pixelsPerUnit(unit), let length = amount(for: line) else { return nil }
+        if unit == displayUnit { return length }
+        return scale.convert(length * pixels, to: displayUnit)
     }
 }
 
@@ -65,8 +89,9 @@ struct Journal: Equatable, Sendable {
         guard let calibration = scale(reading.source),
               let measured = calibration.convert(reading.line.length, to: unit) else { return nil }
         if let target {
-            guard let value = target.value(in: unit, scale: calibration) else { return nil }
-            return Comparison(reference: target.title, value: value, difference: Readout.delta(measured, value))
+            guard let value = target.value(for: reading.line, in: unit, scale: calibration),
+                  let caption = target.label(for: reading.line) else { return nil }
+            return Comparison(reference: caption, value: value, difference: Readout.delta(measured, value))
         }
         guard let reference = reference(for: reading.id),
               let value = scale(reference.source)?.convert(reference.line.length, to: unit) else { return nil }

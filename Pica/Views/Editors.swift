@@ -184,6 +184,8 @@ struct TargetEditor: View {
     let model: RulerModel
     @Environment(\.dismiss) private var dismiss
     @State private var entry: String
+    @State private var vertical: String
+    @State private var byAxis: Bool
     @State private var unit: RulerUnit
     @FocusState private var editing: Bool
 
@@ -191,45 +193,75 @@ struct TargetEditor: View {
         self.model = model
         let target = model.board.journal.target
         _entry = State(initialValue: target.map { Input.exact($0.amount) } ?? "")
+        _vertical = State(initialValue: target?.vertical.map(Input.exact) ?? "")
+        _byAxis = State(initialValue: target?.vertical != nil)
         _unit = State(initialValue: target?.unit ?? model.unit)
     }
 
     private var target: TargetLength? {
         guard let amount = Input.number(entry) else { return nil }
+        if byAxis {
+            guard let y = Input.number(vertical) else { return nil }
+            return TargetLength(amount, unit: unit, vertical: y)
+        }
         return TargetLength(amount, unit: unit)
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
+        VStack(alignment: .leading, spacing: 15) {
             Text("Target Length").font(.title2.bold())
-            Text("Compare every line with a design requirement. The target keeps its own unit when you change the readout.")
+            Picker("Target type", selection: $byAxis) {
+                Text("One length").tag(false)
+                Text("By axis").tag(true)
+            }.pickerStyle(.segmented).labelsHidden()
+            Text(byAxis ? "Compare horizontal and vertical gaps separately. Diagonals keep their length without a target."
+                 : "Compare every line with a fixed length, even when you change the display unit.")
                 .foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
-            HStack {
-                TextField("Length", text: $entry).focused($editing)
+            HStack(alignment: .bottom, spacing: 10) {
+                VStack(alignment: .leading, spacing: 5) {
+                    if byAxis { Label("Horizontal", systemImage: "arrow.left.and.right").font(.callout) }
+                    TextField(byAxis ? "Width" : "Length", text: $entry).focused($editing)
+                }
+                if byAxis {
+                    VStack(alignment: .leading, spacing: 5) {
+                        Label("Vertical", systemImage: "arrow.up.and.down").font(.callout)
+                        TextField("Height", text: $vertical)
+                    }
+                }
                 Picker("Unit", selection: $unit) {
                     ForEach(RulerUnit.allCases) { Text($0.rawValue).tag($0) }
                 }.labelsHidden().frame(width: 92)
             }.controlSize(.large)
             HStack(spacing: 7) {
                 Text("Toss").font(.callout).foregroundStyle(.secondary)
-                ForEach(LayoutGuide.allCases) { guide in
-                    Button(guide.title) {
+                if byAxis {
+                    Button("Use " + TargetLength.insets.title + " insets") {
                         unit = .point
-                        entry = Input.exact(guide.rawValue)
+                        entry = Input.exact(LayoutGuide.horizontalInset.rawValue)
+                        vertical = Input.exact(LayoutGuide.verticalInset.rawValue)
+                    }.controlSize(.small)
+                } else {
+                    ForEach(LayoutGuide.allCases) { guide in
+                        Button(guide.title) {
+                            unit = .point
+                            entry = Input.exact(guide.rawValue)
+                        }
+                        .controlSize(.small)
+                        .help(guide.label)
+                        .accessibilityLabel(guide.label + ", " + guide.title)
                     }
-                    .controlSize(.small)
-                    .help(guide.label)
-                    .accessibilityLabel(guide.label + ", " + guide.title)
                 }
             }
             if unit.isPhysical && model.board.current.calibration.pixelsPerInch == nil {
                 Text("Calibrate each image in Image Scale before comparing physical lengths.")
                     .font(.callout).foregroundStyle(.secondary)
-            } else if let target, let line = model.board.selected,
+            } else if let target, let line = model.board.selected, let amount = target.amount(for: line.line),
                       let value = model.board.current.calibration.convert(line.line.length, to: unit) {
-                Text(line.tag + " is " + Readout.length(Readout.delta(value, target.amount), unit: unit, digits: model.precision, signed: true) + " from the target.")
+                let delta = Readout.delta(value, amount)
+                Text(delta == 0 ? line.tag + " matches the target." :
+                     line.tag + " is " + Readout.length(delta, unit: unit, digits: model.precision, signed: true) + " from the target.")
                     .font(.callout).monospacedDigit()
-            } else if !entry.isEmpty && target == nil {
+            } else if !entry.isEmpty && (!byAxis || !vertical.isEmpty) && target == nil {
                 Text("Use a positive value from 0.000001 to 1,000,000.").font(.callout).foregroundStyle(.red)
             }
             HStack {
@@ -240,6 +272,6 @@ struct TargetEditor: View {
                     dismiss()
                 }.keyboardShortcut(.defaultAction).disabled(target == nil)
             }
-        }.padding(22).frame(width: 386).onAppear { editing = true }
+        }.padding(22).frame(width: 396).onAppear { editing = true }
     }
 }
