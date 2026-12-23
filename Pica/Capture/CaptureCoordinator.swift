@@ -92,6 +92,7 @@ final class CaptureCoordinator: NSObject, SCContentSharingPickerObserver {
     private var observedScale: CGFloat = 1
     private enum PickerState { case still, liveWindow, sharingWindow }
     private var pickerState: PickerState?
+    private weak var windowBehindPicker: NSWindow?
     private var captureTask: Task<Void, Never>?
 
     init(model: RulerModel) {
@@ -162,6 +163,13 @@ final class CaptureCoordinator: NSObject, SCContentSharingPickerObserver {
         let picker = SCContentSharingPicker.shared
         var options = SCContentSharingPickerConfiguration()
         if state == .liveWindow {
+            // Even an excluded floating window can cover the macOS Share
+            // button. Order it out until the picker finishes or is canceled.
+            if let window = model.mainWindow, window.isVisible, !window.isMiniaturized,
+               !window.styleMask.contains(.fullScreen) {
+                windowBehindPicker = window
+                window.orderOut(nil)
+            }
             options.allowedPickerModes = [.singleWindow]
             if let id = Bundle.main.bundleIdentifier { options.excludedBundleIDs = [id] }
         } else {
@@ -184,6 +192,8 @@ final class CaptureCoordinator: NSObject, SCContentSharingPickerObserver {
         pickerState = nil
         SCContentSharingPicker.shared.remove(self)
         SCContentSharingPicker.shared.isActive = false
+        windowBehindPicker?.orderFront(nil)
+        windowBehindPicker = nil
     }
 
     nonisolated func contentSharingPicker(_ picker: SCContentSharingPicker, didCancelFor stream: SCStream?) {
@@ -210,6 +220,7 @@ final class CaptureCoordinator: NSObject, SCContentSharingPickerObserver {
                     self.pickerState = .sharingWindow
                     self.model.isCapturing = false
                     try self.model.liveControl.beginWindow(filter)
+                    self.windowBehindPicker = nil  // beginWindow brought the meter back.
                     return
                 }
                 var displayID: CGDirectDisplayID?
