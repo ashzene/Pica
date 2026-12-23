@@ -19,6 +19,15 @@ struct Picture: Identifiable, Sendable {
 @Observable
 @MainActor
 final class Board {
+    nonisolated static let imageBudget = 384 * 1024 * 1024
+    var pictureIndex: Int { pictures.firstIndex { $0.id == currentID } ?? 0 }
+
+    func moveImage(by offset: Int) {
+        let index = pictureIndex + offset
+        guard pictures.indices.contains(index) else { return }
+        show(pictures[index].id)
+    }
+
     private(set) var pictures: [Picture]
     private(set) var currentID: UUID
     private(set) var journal = Journal()

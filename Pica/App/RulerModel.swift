@@ -44,6 +44,7 @@ final class RulerModel {
     var snapRadius: CGFloat = 6 { didSet { savePreferences() } }
     var delay: Int = 0
     var globalShortcut = true { didSet { savePreferences() } }
+    @ObservationIgnored var incoming: [ImageRequest] = []
     @ObservationIgnored weak var mainWindow: NSWindow?
     @ObservationIgnored weak var workCanvas: RulerCanvas?
     @ObservationIgnored weak var fullCanvas: RulerCanvas?
@@ -173,7 +174,7 @@ final class RulerModel {
     @discardableResult
     func accept(_ picture: Picture) -> Bool {
         // Keep pixels available for revisiting old lines, but put a bound on peak memory.
-        if let personal, personal.bytes + picture.raster.byteCount > 384 * 1024 * 1024 {
+        if let personal, personal.bytes + picture.raster.byteCount > Board.imageBudget {
             showMain()
             notice = Notice(title: "Close an image first",
                             message: "The open images are using the 384 MB workspace budget. Close an old image from the source menu, then try again.")
@@ -209,56 +210,5 @@ final class RulerModel {
         isPractice = true
         personal = nil
         unit = .point
-    }
-
-    func openImage() {
-        guard ready else { return }
-        showMain()
-        let panel = NSOpenPanel()
-        panel.allowedContentTypes = [.image]
-        panel.allowsMultipleSelection = false
-        panel.canChooseDirectories = false
-        panel.message = "Choose an image at its original resolution."
-        if panel.runModal() == .OK, let url = panel.url { load(file: url) }
-    }
-
-    func load(file url: URL) {
-        guard ready, url.isFileURL else { return }
-        let scope = url.startAccessingSecurityScopedResource()
-        let name = url.lastPathComponent
-        importImage(name: name) {
-            defer { if scope { url.stopAccessingSecurityScopedResource() } }
-            let data = try Data(contentsOf: url, options: [.mappedIfSafe])
-            return try ImportedImage.decode(data, name: name)
-        }
-    }
-
-    func paste(_ pasteboard: NSPasteboard = .general) {
-        guard ready else { return }
-        if let urls = pasteboard.readObjects(forClasses: [NSURL.self], options: [.urlReadingFileURLsOnly: true]) as? [URL],
-           let first = urls.first {
-            load(file: first)
-        } else if let data = pasteboard.data(forType: .png) ?? pasteboard.data(forType: .tiff) {
-            importImage(name: "Clipboard") { try ImportedImage.decode(data, name: "Clipboard") }
-        } else {
-            notice = Notice(title: "No image found", message: "Copy a screenshot or an image file, then paste it here.")
-        }
-    }
-
-    private func importImage(name: String, decode: @escaping @Sendable () throws -> ImportedImage) {
-        isReading = true
-        Task { @MainActor in
-            defer { isReading = false }
-            do {
-                let imported = try await Task.detached(priority: .userInitiated, operation: decode).value
-                let picture = Picture(name: name, raster: imported.raster, kind: .file,
-                                      calibration: Calibration(pixelsPerPoint: imported.scale),
-                                      scaleHint: imported.scaleHint)
-                if accept(picture) {
-                    showMain()
-                    announce("Image scale " + picture.densityLabel + " · Change in Scale")
-                }
-            } catch { notice = Notice(title: "Couldn’t open image", message: error.localizedDescription) }
-        }
     }
 }

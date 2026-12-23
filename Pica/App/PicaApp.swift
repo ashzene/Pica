@@ -117,6 +117,11 @@ struct PicaCommands: Commands {
         CommandGroup(after: .toolbar) {
             Button(model.inspector ? "Hide Inspector" : "Show Inspector") { model.inspector.toggle() }
                 .keyboardShortcut("i", modifiers: [.option, .command])
+            Button("Previous Image") { board.moveImage(by: -1) }
+                .keyboardShortcut("[").disabled(!model.ready || board.pictureIndex == 0)
+            Button("Next Image") { board.moveImage(by: 1) }
+                .keyboardShortcut("]").disabled(!model.ready || board.pictureIndex + 1 >= board.pictures.count)
+            Divider()
             Button("Zoom In") { model.canvas?.zoom(factor: 1.25) }.keyboardShortcut("=")
             Button("Zoom Out") { model.canvas?.zoom(factor: 0.8) }.keyboardShortcut("-")
             Button("Fit to Window") { model.canvas?.fit() }.keyboardShortcut("0")

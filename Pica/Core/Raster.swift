@@ -6,12 +6,14 @@ enum PictureError: LocalizedError {
     case invalid
     case tooLarge
     case allocation
+    case outOfSpace
     case differentScale
 
     var errorDescription: String? {
         switch self {
         case .invalid: "This image could not be read. Try a PNG, JPEG, TIFF or HEIC file."
         case .tooLarge: "The image exceeds 40 megapixels. Crop it before importing to keep the original pixels intact."
+        case .outOfSpace: "Close an image to make space in the 384 MB workspace."
         case .allocation: "There is not enough memory for this image. Close another image and try again."
         case .differentScale: "The display changed size during capture. Capture it again so Pica can verify its scale."
         }
@@ -113,12 +115,13 @@ struct ImportedImage: Sendable {
     let scale: CGFloat
     let scaleHint: String
 
-    static func decode(_ data: Data, name: String) throws -> Self {
+    static func decode(_ data: Data, name: String, remaining: Int = .max) throws -> Self {
         guard let source = CGImageSourceCreateWithData(data as CFData, nil),
               let properties = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any],
               let width = properties[kCGImagePropertyPixelWidth] as? Int,
               let height = properties[kCGImagePropertyPixelHeight] as? Int else { throw PictureError.invalid }
         try Raster.checkSize(width: width, height: height)
+        guard width * height * 4 <= remaining else { throw PictureError.outOfSpace }
         let orientation = properties[kCGImagePropertyOrientation] as? Int ?? 1
         let image: CGImage?
         if orientation == 1 {

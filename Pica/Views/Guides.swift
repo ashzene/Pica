@@ -112,7 +112,7 @@ struct QuickGuide: View {
                 VStack(alignment: .leading, spacing: 14) {
                     if page == 0 {
                         note("Try the spacing study", "Drag from each panel’s left edge to the start of its lower divider. The Pin sample has an intentional one-pixel difference.")
-                        note("Measure your own work", "Open, drop or paste a screenshot. Measure Screen can freeze a display or a window. Choose a delay to capture a menu. Only the selected image is measured.")
+                        note("Measure your own work", "Open, drop or paste one or more screenshots. Measure Screen can freeze a display or a window. Choose a delay to capture a menu. Only the selected image is measured.")
                         note("Place the endpoints", "Drag from a flat window edge to a letter’s visible ink, or click the two points. Hold Shift to lock an axis or Option to ignore snapping.")
                         note("Find the middle", "Move halfway between parallel dividers or two lines you drew. An orange diamond marks the midpoint between their centers. Press M to start at the midpoint of a single selected line.")
                         note("Find a gap", "Hold G between edges. The shorter gap appears first. Hold Shift for the other axis, click to keep the line, then release G.")
@@ -156,6 +156,7 @@ struct QuickGuide: View {
         ("⌘O / ⌘V", "Open or paste a screenshot"),
         ("⌘N", "Add a line using exact coordinates"),
         ("⇧⌘T", "Compare all lines with a target length"),
+        ("⌘[ / ⌘]", "Move between open images"),
         ("Hold G", "Preview a gap. Click or press Return to keep it"),
         ("G + Shift", "Preview the other axis"),
         ("Shift", "Lock to the nearer axis"),

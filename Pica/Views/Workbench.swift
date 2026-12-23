@@ -30,7 +30,7 @@ struct Workbench: View {
         .toolbar { toolbar }
         .navigationTitle("Pica")
         .navigationSubtitle(board.current.name)
-        .onOpenURL { url in model.load(file: url) }
+        .onOpenURL { url in model.load(files: [url]) }
         .onAppear {
             model.revealMain = { openWindow(id: "workspace") }
             model.start()
@@ -92,7 +92,7 @@ struct Workbench: View {
     private var toolbar: some ToolbarContent {
         ToolbarItemGroup(placement: .navigation) {
             Button { model.openImage() } label: { Label("Open Image", systemImage: "folder") }
-                .help("Open an image (⌘O). You can also drop or paste a screenshot.")
+                .help("Open images (⌘O). You can also drop or paste screenshots.")
                 .disabled(!model.ready)
             Menu {
                 Button("Measure Screen") { model.capture.begin() }
@@ -201,10 +201,12 @@ struct Workbench: View {
                     Button("Forget All Images…") { confirmForget = true }
                 }
             } label: {
-                Label(board.current.sizeLabel, systemImage: model.isPractice ? "photo" : "photo.stack")
+                let count = board.pictures.count
+                let title = count > 1 ? "Image \(board.pictureIndex + 1) of \(count)" : board.current.sizeLabel
+                Label(title, systemImage: model.isPractice ? "photo" : "photo.stack")
                     .monospacedDigit().lineLimit(1)
             }
-            .menuStyle(.borderlessButton).fixedSize().help("Switch images in this session")
+            .menuStyle(.borderlessButton).fixedSize().help(board.current.sizeLabel + " · Switch images (⌘[ and ⌘])")
             Button { model.sheet = .calibration } label: {
                 HStack(spacing: 4) {
                     Text((board.current.needsScaleCheck ? "Verify " : "Scale ") + board.current.densityLabel)
