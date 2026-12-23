@@ -8,6 +8,14 @@ struct Workbench: View {
     @State private var confirmForget = false
     var board: Board { model.board }
 
+    private var windowTitle: String {
+        if let live = model.live {
+            if live.windowOnly { return model.text("Live Window") }
+            return model.text(live.studyScreen == nil ? "Live" : "Live Practice")
+        }
+        return model.meter.compact ? "Pica" : model.text.pictureName(board.current)
+    }
+
     private var workspace: some View {
         VStack(spacing: 0) {
             CanvasHost(model: model)
@@ -71,8 +79,7 @@ struct Workbench: View {
                 model.meter.present(in: window, restore: false)
             }
         }
-        .navigationTitle(model.live != nil ? model.text(model.live?.studyScreen == nil ? "Live" : "Live Practice") :
-                            (model.meter.compact ? "Pica" : model.text.pictureName(board.current)))
+        .navigationTitle(windowTitle)
         .navigationSubtitle(model.sets.count > 1 && !model.isPractice && !model.meter.compact ? model.setName(board) : "")
         .onOpenURL { url in model.load(files: [url]) }
         .onAppear {
@@ -171,6 +178,9 @@ struct Workbench: View {
         Menu {
             if model.meter.compact {
                 Button { model.liveControl.begin() } label: { Label("Live Measure", systemImage: "ruler") }
+            }
+            Button { model.capture.chooseLiveWindow() } label: {
+                Label("Measure One Window…", systemImage: "macwindow")
             }
             Button { model.liveControl.tryStudy() } label: {
                 Label("Try Live Measure on the Sample", systemImage: "cursorarrow.rays")

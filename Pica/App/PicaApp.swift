@@ -60,6 +60,7 @@ struct MenuBarControls: View {
         } else {
             Button(model.text("Live Measure") + (model.liveShortcutRegistered ? "     ⌃⌥L" : "")) { model.liveControl.begin() }
                 .disabled(!model.ready)
+            Button(model.text("Measure One Window…")) { model.capture.chooseLiveWindow() }.disabled(!model.ready)
             Button(model.text("Freeze Screen") + (model.shortcutRegistered ? "     ⌃⌥M" : "")) { model.capture.begin() }
                 .disabled(!model.ready)
             Button(model.text("Choose Window or Display…")) { model.capture.choose() }.disabled(!model.ready)
@@ -90,6 +91,7 @@ struct PicaCommands: Commands {
                 .keyboardShortcut("o").disabled(!model.ready)
             Button(model.text(model.live == nil ? "Live Measure" : "End Live Measure")) { model.liveControl.toggle() }
                 .keyboardShortcut("l", modifiers: [.command, .shift]).disabled(!model.ready && model.live == nil)
+            Button(model.text("Measure One Window…")) { model.capture.chooseLiveWindow() }.disabled(!model.ready)
             Button(model.text("Freeze Screen")) { model.capture.begin() }
                 .keyboardShortcut("m", modifiers: [.command, .shift]).disabled(!model.ready)
             Button(model.text("Choose Window or Display…")) { model.capture.choose() }.disabled(!model.ready)

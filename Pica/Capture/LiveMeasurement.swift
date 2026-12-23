@@ -8,12 +8,14 @@ struct LiveScreen: Equatable, Sendable {
     let frame: CGRect
     let scale: CGFloat
     let pixels: CGSize
+    let isWindow: Bool
 
-    init(id: CGDirectDisplayID, frame: CGRect, scale: CGFloat) throws {
+    init(id: CGDirectDisplayID, frame: CGRect, scale: CGFloat, isWindow: Bool = false) throws {
         let size = try ScreenImage.dimensions(points: frame.size, scale: scale)
         self.id = id
         self.frame = frame
         self.scale = scale
+        self.isWindow = isWindow
         pixels = CGSize(width: size.width, height: size.height)
     }
 
@@ -94,6 +96,7 @@ final class LiveMeasurement {
     private(set) var outside = false
     var dragging: Bool { gesture != nil }
     var isStarting = true
+    var windowOnly = false
     var inspecting = false
     var power: Int { inspecting ? min(64, model.lensPower * 2) : model.lensPower }
     var keepsPrevious: Bool { gesture?.keep ?? true }
@@ -321,7 +324,7 @@ final class LiveMeasurement {
            previous.calibration.pixelsPerPoint == screen.scale, previous.raster.matches(raster) {
             picture = previous
         } else {
-            picture = Picture(name: "Display", raster: raster, kind: .capture,
+            picture = Picture(name: screen.isWindow ? "Window" : "Display", raster: raster, kind: .capture,
                               calibration: Calibration(pixelsPerPoint: screen.scale), scaleHint: "From ScreenCaptureKit")
         }
         pointerLens = LiveLens(raster: picture.raster, source: end, local: end, screen: screen)

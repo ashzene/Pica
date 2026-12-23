@@ -13,7 +13,7 @@ final class LiveCoordinator: NSObject {
     private var timer: Timer?
     private var keys: Any?
     private var savedUnit: RulerUnit?
-    private var studyPlacement: (before: CGRect, automatic: CGRect)?
+    private var temporaryPlacement: (before: CGRect, automatic: CGRect)?
     private var lastPoint: CGPoint?
     private weak var lastFrame: LiveFrame?
     private var lastFlags: NSEvent.ModifierFlags = []
@@ -76,6 +76,18 @@ final class LiveCoordinator: NSObject {
                 return try LiveFeed(filter: filter, screen: grid)
             }
         }
+    }
+
+    /// Use only the exact one-window filter supplied by macOS. Never
+    /// enumerate applications or request access to the entire desktop here.
+    func beginWindow(_ filter: SCContentFilter) throws {
+        guard mayBegin() else { throw CaptureError.windowUnavailable }
+        let grid = try WindowPlacement.grid(for: filter)
+        let feed = try LiveFeed(filter: filter, screen: grid)
+        model.showMeter(true)
+        model.showMain()
+        start { [feed] }
+        model.live?.windowOnly = true
     }
 
     func requestAccess() {
@@ -160,7 +172,7 @@ final class LiveCoordinator: NSObject {
         guard grid.pixels == model.practice.current.raster.size else { throw PictureError.differentScale }
         let original = meter.frame
         meter.setFrame(layout.meter, display: true)
-        studyPlacement = (original, meter.frame)
+        temporaryPlacement = (original, meter.frame)
         session.useStudy(on: grid)
         if model.unit.isPhysical { model.unit = .point }
         // Start the loupe on the lower inset. The first pointer move takes over.
@@ -173,6 +185,14 @@ final class LiveCoordinator: NSObject {
     private func present(_ session: LiveMeasurement) {
         guard model.live === session, let window = model.mainWindow else { return }
         model.meter.setFloatingLevel(in: window, measuring: true)
+        if let target = feeds.first?.screen, target.isWindow, let area = window.screen?.visibleFrame {
+            let original = window.frame
+            let next = WindowPlacement.avoiding(target.frame, meter: original, within: area)
+            if next != original {
+                window.setFrame(next, display: true)
+                temporaryPlacement = (original, window.frame)
+            }
+        }
         if let preferencesWindow { attachSettings(preferencesWindow) }
         let panelScreen = NSScreen.underPointer?.screenID
         if let study = session.studyScreen {
@@ -203,6 +223,7 @@ final class LiveCoordinator: NSObject {
             let flags = NSEvent.modifierFlags.intersection([.option, .control, .shift])
             for panel in panels {
                 let frame = try panel.feed?.latest()
+                if let frame, panel.source.isWindow { try panel.updateWindowImage(frame) }
                 guard frame != nil || session.studyScreen != nil, !session.dragging,
                       NSMouseInRect(position, panel.source.frame, false) else { continue }
                 guard lastPoint != position || lastFrame !== frame || lastFlags != flags else { continue }
@@ -247,6 +268,8 @@ final class LiveCoordinator: NSObject {
     func failed(_ error: Error) {
         guard model.live != nil else { return }
         finish()
+        let cause = error as NSError
+        if cause.domain == SCStreamErrorDomain, cause.code == SCStreamError.Code.userStopped.rawValue { return }
         model.showMain()
         model.notice = Notice(title: model.text("Live measurement stopped"), message: model.text.errorMessage(error))
     }
@@ -270,13 +293,14 @@ final class LiveCoordinator: NSObject {
         panels.removeAll()
         for feed in feeds { feed.stop() }
         feeds.removeAll()
+        if session.windowOnly { model.capture.endLiveWindow() }
         lastPoint = nil
         lastFrame = nil
-        if let pair = studyPlacement, let window = model.mainWindow, window.frame == pair.automatic,
+        if let pair = temporaryPlacement, let window = model.mainWindow, window.frame == pair.automatic,
            NSScreen.screens.contains(where: { $0.visibleFrame.contains(pair.before) }) {
             window.setFrame(pair.before, display: true)
         }
-        studyPlacement = nil
+        temporaryPlacement = nil
         if let savedUnit, !session.hasMeasurements, model.unit == .point { model.unit = savedUnit }
         savedUnit = nil
         preferencesWindow?.level = .normal

@@ -36,13 +36,21 @@ final class LivePanel: NSPanel {
         animationBehavior = .none
         isOpaque = false
         backgroundColor = .clear
-        hasShadow = false
+        hasShadow = source.isWindow
+        if source.isWindow { title = session.model.text("Live Window") }
         isMovable = false
         hidesOnDeactivate = false
         ignoresMouseEvents = false
         acceptsMouseMovedEvents = true
         contentView = LiveSurface(feed: feed, source: source, session: session, owner: owner)
         setFrame(rect, display: true)
+    }
+
+    var windowRaster: Raster? { (contentView as? LiveSurface)?.windowRaster }
+
+    func updateWindowImage(_ frame: LiveFrame) throws {
+        guard source.isWindow, frame.screen == source, let surface = contentView as? LiveSurface else { return }
+        try surface.updateWindowImage(frame)
     }
 
     override var canBecomeKey: Bool { true }
@@ -63,6 +71,15 @@ private final class LiveSurface: NSView {
     let session: LiveMeasurement
     weak var owner: LiveCoordinator?
     private var labels = [(rect: CGRect, id: Int)]()
+    private weak var shown: LiveFrame?
+    private(set) var windowRaster: Raster?
+
+    func updateWindowImage(_ frame: LiveFrame) throws {
+        guard shown !== frame, !session.dragging else { return }
+        windowRaster = try frame.snapshot()
+        shown = frame
+        needsDisplay = true
+    }
     override var isFlipped: Bool { true }
     override var acceptsFirstResponder: Bool { true }
     override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
@@ -140,7 +157,10 @@ private final class LiveSurface: NSView {
         guard let window, !session.dragging else { return }
         do {
             let raster: Raster
-            if let feed {
+            if source.isWindow {
+                guard let windowRaster else { return }
+                raster = windowRaster
+            } else if let feed {
                 guard let frame = try feed.latest() else { return }
                 raster = try frame.snapshot()
             } else {
@@ -173,6 +193,16 @@ private final class LiveSurface: NSView {
 
     override func draw(_ dirtyRect: NSRect) {
         NSGraphicsContext.current?.cgContext.clear(dirtyRect)
+        if source.isWindow, let windowRaster, let context = NSGraphicsContext.current?.cgContext {
+            context.saveGState()
+            NSColor.windowBackgroundColor.setFill()
+            bounds.fill()
+            context.translateBy(x: 0, y: bounds.height)
+            context.scaleBy(x: 1, y: -1)
+            context.interpolationQuality = .none
+            context.draw(windowRaster.image, in: bounds)
+            context.restoreGState()
+        }
         if feed == nil {
             let border = NSBezierPath(roundedRect: bounds, xRadius: 18, yRadius: 18)
             border.addClip()

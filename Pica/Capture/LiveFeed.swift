@@ -46,6 +46,18 @@ private final class LiveOutput: NSObject, SCStreamOutput, SCStreamDelegate, @unc
                    abs(CGFloat(factor.doubleValue) - screen.scale) > 0.001 { throw PictureError.differentScale }
                 if let content = info[.contentScale] as? NSNumber,
                    abs(content.doubleValue - 1) > 0.001 { throw PictureError.differentScale }
+                if screen.isWindow {
+                    // ScreenCaptureKit can keep the original buffer width after a
+                    // resize and pad it. Pixel-buffer dimensions alone are insufficient.
+                    guard let raw = info[.contentRect] as? [String: Any],
+                          let content = CGRect(dictionaryRepresentation: raw as CFDictionary),
+                          content == CGRect(origin: .zero, size: screen.frame.size) else {
+                        throw CaptureError.windowSizeChanged
+                    }
+                    if let raw = info[.screenRect] as? [String: Any],
+                       let bounds = CGRect(dictionaryRepresentation: raw as CFDictionary),
+                       bounds.size != screen.frame.size { throw CaptureError.windowSizeChanged }
+                }
                 let next = try LiveFrame(buffer, on: screen)
                 lock.withLock { if !closed { frame = next } }
             } catch { close(error) }

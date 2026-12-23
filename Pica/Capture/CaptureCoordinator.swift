@@ -14,9 +14,15 @@ extension NSScreen {
 enum CaptureError: LocalizedError {
     case displayUnavailable
     case badScale
+    case windowUnavailable
+    case windowTooLarge
+    case windowSizeChanged
     var errorDescription: String? {
         switch self {
         case .displayUnavailable: "The selected display is no longer available."
+        case .windowUnavailable: "Select one window to measure it live."
+        case .windowSizeChanged: "The window changed size. Select it again to measure on the new pixel grid."
+        case .windowTooLarge: "The window must fit on a display at its original scale. Make it smaller or use Freeze Screen."
         case .badScale: "macOS did not provide a reliable scale for this image. Try another capture or import a screenshot."
         }
     }
@@ -84,7 +90,8 @@ final class CaptureCoordinator: NSObject, SCContentSharingPickerObserver {
     private var observedScreenID: CGDirectDisplayID?
     private var observedFrame: CGRect = .zero
     private var observedScale: CGFloat = 1
-    private var activePicker = false
+    private enum PickerState { case still, liveWindow, sharingWindow }
+    private var pickerState: PickerState?
     private var captureTask: Task<Void, Never>?
 
     init(model: RulerModel) {
@@ -144,55 +151,79 @@ final class CaptureCoordinator: NSObject, SCContentSharingPickerObserver {
         }
     }
 
-    func choose() {
-        guard !activePicker, !model.inOverlay, model.live == nil else { return }
-        rememberContext()
-        activePicker = true
+    func choose() { presentPicker(.still) }
+    func chooseLiveWindow() { presentPicker(.liveWindow) }
+
+    private func presentPicker(_ state: PickerState) {
+        guard pickerState == nil, model.ready else { return }
+        if state == .still { rememberContext() }
+        pickerState = state
         model.isCapturing = true
         let picker = SCContentSharingPicker.shared
         var options = SCContentSharingPickerConfiguration()
-        options.allowedPickerModes = [.singleWindow, .singleDisplay]
+        if state == .liveWindow {
+            options.allowedPickerModes = [.singleWindow]
+            if let id = Bundle.main.bundleIdentifier { options.excludedBundleIDs = [id] }
+        } else {
+            options.allowedPickerModes = [.singleWindow, .singleDisplay]
+        }
         options.allowsChangingSelectedContent = false
         picker.defaultConfiguration = options
         picker.add(self)
         picker.isActive = true
-        picker.present()
+        if state == .liveWindow { picker.present(using: .window) }
+        else { picker.present() }
+    }
+
+    func endLiveWindow() {
+        if pickerState == .sharingWindow { endPicker() }
     }
 
     private func endPicker() {
-        guard activePicker else { return }
-        activePicker = false
+        guard pickerState != nil else { return }
+        pickerState = nil
         SCContentSharingPicker.shared.remove(self)
         SCContentSharingPicker.shared.isActive = false
     }
 
     nonisolated func contentSharingPicker(_ picker: SCContentSharingPicker, didCancelFor stream: SCStream?) {
         Task { @MainActor [weak self] in
-            self?.endPicker()
-            self?.model.isCapturing = false
+            guard let self, self.pickerState != nil, self.pickerState != .sharingWindow else { return }
+            self.endPicker()
+            self.model.isCapturing = false
         }
     }
 
     nonisolated func contentSharingPickerStartDidFailWithError(_ error: Error) {
-        Task { @MainActor [weak self] in self?.failed(error) }
+        Task { @MainActor [weak self] in
+            guard let self, self.pickerState != nil, self.pickerState != .sharingWindow else { return }
+            self.failed(error)
+        }
     }
 
     nonisolated func contentSharingPicker(_ picker: SCContentSharingPicker, didUpdateWith filter: SCContentFilter,
                                           for stream: SCStream?) {
-        Task { [weak self] in
+        Task { @MainActor [weak self] in
+            guard let self, let state = self.pickerState, state != .sharingWindow else { return }
             do {
+                if state == .liveWindow {
+                    self.pickerState = .sharingWindow
+                    self.model.isCapturing = false
+                    try self.model.liveControl.beginWindow(filter)
+                    return
+                }
                 var displayID: CGDirectDisplayID?
                 if #available(macOS 15.2, *), filter.style == .display {
                     displayID = filter.includedDisplays.first?.displayID
                 }
                 let capture = try await ScreenImage.take(filter)
-                await self?.fromPicker(capture, id: displayID)
-            } catch { await self?.failed(error) }
+                self.fromPicker(capture, id: displayID)
+            } catch { self.failed(error) }
         }
     }
 
     private func fromPicker(_ picture: Picture, id: CGDirectDisplayID?) {
-        guard activePicker else { return }
+        guard pickerState == .still else { return }
         endPicker()
         let matching = NSScreen.screens.first { screen in
             guard let id, screen.screenID == id else { return false }

@@ -80,7 +80,10 @@ struct LiveValues: View {
     }
 
     private func status(_ sample: LiveReadout?) -> String {
-        if live.outside { return model.text(live.studyScreen == nil ? "Stay on one display" : "Stay inside the sample") }
+        if live.outside {
+            if live.windowOnly { return model.text("Stay inside the window") }
+            return model.text(live.studyScreen == nil ? "Stay on one display" : "Stay inside the sample")
+        }
         if live.isStarting { return model.text("Starting live preview…") }
         if live.hoveringGap { return model.text(sample == nil ? "No edge pair" : "Click to keep") }
         if let line = sample?.reading { return model.text("Measuring %@", line.tag) }
@@ -116,7 +119,7 @@ struct LiveValues: View {
 
     @ViewBuilder private func comparison(_ sample: LiveReadout?) -> some View {
         if live.outside {
-            Text(model.text(live.studyScreen == nil ? "Cross-display line canceled" : "Line canceled")).foregroundStyle(.secondary)
+            Text(model.text(live.studyScreen == nil && !live.windowOnly ? "Cross-display line canceled" : "Line canceled")).foregroundStyle(.secondary)
         } else if let sample, let result = sample.comparison {
             let difference = model.differenceText(result.difference, for: sample.reading)
             let label = model.text("%@ vs %@", difference, result.reference)
@@ -180,7 +183,8 @@ private struct LivePosition: View {
             .monospacedDigit().lineLimit(1).minimumScaleFactor(0.72)
             .accessibilityElement(children: .combine)
         } else {
-            Text(model.text(live.studyScreen == nil ? "Move the pointer outside Pica" : "Move the pointer over the sample"))
+            Text(model.text(live.windowOnly ? "Move the pointer over the window" :
+                            (live.studyScreen == nil ? "Move the pointer outside Pica" : "Move the pointer over the sample")))
                 .foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.8)
         }
     }

@@ -452,6 +452,17 @@
         }
       }
     },
+    "Allow Desktop Access…": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "允许测量整个桌面…"
+          }
+        }
+      }
+    },
     "Allow Pica in System Settings → Privacy & Security → Screen & System Audio Recording. Reopen Pica if macOS asks. You can also use Choose Window or Display.": {
       "extractionState": "manual",
       "localizations": {
@@ -463,24 +474,13 @@
         }
       }
     },
-    "Allow Screen Access…": {
+    "Allow Screen Recording to follow the pointer across all displays while Live Measure is on.": {
       "extractionState": "manual",
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "允许读取屏幕…"
-          }
-        }
-      }
-    },
-    "Allow screen recording to see a magnified view under your pointer. Drag to measure, then Shift-drag to add more lines.": {
-      "extractionState": "manual",
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "允许屏幕录制后，小窗就会实时放大指针下的区域。按住鼠标左键拖动即可测量，按住 Shift 再拖动可添加更多线段。"
+            "value": "允许录屏后，实时测量可以在所有显示器上跟随指针。"
           }
         }
       }
@@ -1772,6 +1772,17 @@
         }
       }
     },
+    "Drag to measure. Shift-drag to add a line. Press Esc to stop sharing.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "拖动测量，按住 Shift 再拖动可加线。按 Esc 结束共享。"
+          }
+        }
+      }
+    },
     "Draw another line to compare.": {
       "extractionState": "manual",
       "localizations": {
@@ -3032,6 +3043,17 @@
         }
       }
     },
+    "Live Window": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "单窗测量"
+          }
+        }
+      }
+    },
     "Live measurement stopped": {
       "extractionState": "manual",
       "localizations": {
@@ -3186,6 +3208,17 @@
         }
       }
     },
+    "Measure One Window…": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "只量一个窗口…"
+          }
+        }
+      }
+    },
     "Measure Screen": {
       "extractionState": "manual",
       "localizations": {
@@ -3226,6 +3259,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@ 秒后测量"
+          }
+        }
+      }
+    },
+    "Measure one window": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "只量一个窗口"
           }
         }
       }
@@ -3582,6 +3626,17 @@
         }
       }
     },
+    "Move the pointer over the window": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "将指针移到所选窗口上"
+          }
+        }
+      }
+    },
     "Move the pointer to inspect": {
       "extractionState": "manual",
       "localizations": {
@@ -3677,6 +3732,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "暂无测量记录"
+          }
+        }
+      }
+    },
+    "No audio is captured. Images stay in memory unless you save or export them.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "不采集声音。除非你主动保存或导出，图像只留在内存中。"
           }
         }
       }
@@ -3912,6 +3978,17 @@
         }
       }
     },
+    "Open the menu beside Live Measure and choose Measure One Window. Select a window in macOS. Pica shows its pixels at their original scale. Drag inside that window and press Esc to end sharing.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在「实时测量」旁的菜单中点「只量一个窗口」，再从 macOS 中选择窗口。Pica 会按原比例显示。只在窗口内拖动，按 Esc 结束共享。"
+          }
+        }
+      }
+    },
     "Open the menu next to Live Measure to freeze the screen, choose a window or set a delay. Open, drop or paste an image to measure it on the canvas.": {
       "extractionState": "manual",
       "localizations": {
@@ -4128,17 +4205,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Pica 计算的是边界之间的距离。从 x = 10 到 x = 50，长度是 40 个图像像素。在 2× 的图像上，这等于 20 pt。用于绘制画面的像素和显示面板的物理像素可能不同。"
-          }
-        }
-      }
-    },
-    "Pica reads your displays only while Live Measure is on. Esc stops the preview. No audio is captured. Images stay in memory unless you save or export them.": {
-      "extractionState": "manual",
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "实时测量时，Pica 会读取各个屏幕的画面。按 Esc 即停止预览。全程不采集声音。除非你主动保存或导出，图像只留在内存中。"
           }
         }
       }
@@ -4781,6 +4847,17 @@
         }
       }
     },
+    "Select one window to measure it live.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请只选择一个窗口进行实时测量。"
+          }
+        }
+      }
+    },
     "Select the last group of live lines and the full images they use.": {
       "extractionState": "manual",
       "localizations": {
@@ -5342,6 +5419,17 @@
         }
       }
     },
+    "Stay inside the window": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请在所选窗口内测量"
+          }
+        }
+      }
+    },
     "Stay on one display": {
       "extractionState": "manual",
       "localizations": {
@@ -5514,6 +5602,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "所选图像上暂无线段。"
+          }
+        }
+      }
+    },
+    "The window changed size. Select it again to measure on the new pixel grid.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "窗口大小发生了变化。请重新选择，按新的像素尺寸测量。"
+          }
+        }
+      }
+    },
+    "The window must fit on a display at its original scale. Make it smaller or use Freeze Screen.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "窗口按原比例显示时需要放得进一块屏幕。请缩小窗口，或使用「定格屏幕」。"
           }
         }
       }
@@ -5965,6 +6075,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "使用 macOS 选择器指定本次要共享的内容。"
+          }
+        }
+      }
+    },
+    "Use the macOS picker to share just one window for this session.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在 macOS 里选择一个窗口，仅在本次测量时共享。"
           }
         }
       }

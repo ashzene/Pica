@@ -8,26 +8,33 @@ struct LiveAccess: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 15) {
             Label("Live Measure", systemImage: "ruler").font(.title2.bold())
-            Text("Allow screen recording to see a magnified view under your pointer. Drag to measure, then Shift-drag to add more lines.")
-            Text("Pica reads your displays only while Live Measure is on. Esc stops the preview. No audio is captured. Images stay in memory unless you save or export them.")
-                .foregroundStyle(.secondary)
-            Button("Open System Settings…") {
-                dismiss()
-                if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture") {
-                    NSWorkspace.shared.open(url)
-                }
-            }.buttonStyle(.link)
-            Divider()
-            VStack(alignment: .leading, spacing: 5) {
-                Button("Try Live Measure on the Sample") { proceed { model.liveControl.tryStudy() } }
-                Text("Practice with the built-in image. No screen access needed.")
-                    .font(.callout).foregroundStyle(.secondary)
-            }
-            HStack {
-                Button("Cancel") { dismiss() }.keyboardShortcut(.cancelAction)
-                Spacer()
-                Button("Allow Screen Access…") { proceed { model.liveControl.requestAccess() } }
+            Text("Drag to measure. Shift-drag to add a line. Press Esc to stop sharing.")
+                .fixedSize(horizontal: false, vertical: true)
+            VStack(alignment: .leading, spacing: 6) {
+                Button("Measure One Window…") { proceed { model.capture.chooseLiveWindow() } }
                     .keyboardShortcut(.defaultAction)
+                Text("Use the macOS picker to share just one window for this session.")
+                    .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            }
+            VStack(alignment: .leading, spacing: 6) {
+                Button("Allow Desktop Access…") { proceed { model.liveControl.requestAccess() } }
+                Text("Allow Screen Recording to follow the pointer across all displays while Live Measure is on.")
+                    .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                Button("Open System Settings…") {
+                    dismiss()
+                    if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture") {
+                        NSWorkspace.shared.open(url)
+                    }
+                }.buttonStyle(.link).font(.callout)
+            }
+            Divider()
+            Text("No audio is captured. Images stay in memory unless you save or export them.")
+                .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            HStack {
+                Button("Try Live Measure on the Sample") { proceed { model.liveControl.tryStudy() } }
+                    .help("Practice with the built-in image. No screen access needed.")
+                Spacer()
+                Button("Cancel") { dismiss() }.keyboardShortcut(.cancelAction)
             }
         }.fixedSize(horizontal: false, vertical: true).padding(23).frame(width: 435)
     }
@@ -165,6 +172,7 @@ struct QuickGuide: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
                     if page == 0 {
+                        note("Measure one window", "Open the menu beside Live Measure and choose Measure One Window. Select a window in macOS. Pica shows its pixels at their original scale. Drag inside that window and press Esc to end sharing.")
                         note("Measure under the pointer", "Choose Live Measure. Hold the left mouse button, drag and release. Shift-drag to keep adding lines. Each line compares with the one before it. Click a line or its label to set the reference. Click again to return to the previous-line comparison.")
                         note("Fine-tune a live line", "Move to a line and use the arrows to adjust its end. Tab switches ends. You can also right-click a line or its number and choose Adjust Start or Adjust End. The loupe uses the original pixels until you move the pointer. Use Delete for one line or Command-Z to undo.")
                         note("Look closer", "Press Command-Plus or Command-Minus to change the loupe zoom, or choose a value in Settings. Hold Z for a closer look, even during a drag. T moves the meter out of the way.")
