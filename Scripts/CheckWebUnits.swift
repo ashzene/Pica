@@ -66,6 +66,52 @@ enum CheckWebUnits {
             print("WebKit \(density)× at \(Int(zoom * 100))%: \(fixed), \(relative), \(typography) px",
                   "· 17 CSS px rasterized as \(observed) px (\(Readout.number(css, digits: 6)) CSS px)")
         }
+        try await checkPracticeImage()
+    }
+
+    /// Read the actual download from the offline guide, including its scale hint.
+    /// A one-pixel regression should be visible even at a very small canvas zoom.
+    private static func checkPracticeImage() async throws {
+        let html = try String(contentsOfFile: "Notes/Pica-Guide.html", encoding: .utf8)
+        let config = WKWebViewConfiguration()
+        config.websiteDataStore = .nonPersistent()
+        let page = WKWebView(frame: CGRect(x: 0, y: 0, width: 912, height: 640), configuration: config)
+        let delegate = LoadObserver()
+        page.navigationDelegate = delegate
+        defer { page.navigationDelegate = nil; withExtendedLifetime(delegate) {} }
+        try await delegate.load(page, html: html)
+        let file = try await page.evaluateJavaScript("""
+            (() => {
+                const link = document.getElementById('gap-file')
+                return {name: link.download, payload: link.href.split(',')[1]}
+            })()
+            """) as? [String: String]
+        let payload = try require(file?["payload"])
+        let image = try ImportedImage.decode(require(Data(base64Encoded: payload)), name: require(file?["name"]))
+        try check(image.scale, 2)
+        try check(image.raster.size, CGSize(width: 512, height: 456))
+        let scale = Calibration(pixelsPerPoint: image.scale)
+        let source = UUID()
+        for zoom: CGFloat in [0.125, 0.25, 0.5, 1, 2, 4, 8, 16, 32, 64] {
+            var journal = Journal()
+            for (index, pixels) in [52, 53, 40].enumerated() {
+                let cursor = CGPoint(x: 280, y: 88 + index * 140)
+                let gap = try require(GapFinder.resolve(cursor, raster: image.raster, zoom: zoom))
+                try check(gap.horizontal, true)
+                try check(gap.line.start.x, 260)
+                try check(gap.line.length, CGFloat(pixels))
+                try check(scale.convert(gap.line.length, to: .point), CGFloat(pixels) / 2)
+                journal.add(gap.line, source: source)
+            }
+            func difference(_ index: Int, in lines: Journal) -> CGFloat? {
+                lines.comparison(for: lines.readings[index], unit: .pixel, scale: { _ in scale })?.difference
+            }
+            try check(difference(1, in: journal), 1)
+            try check(difference(2, in: journal), -13)
+            journal.useReference(journal.readings[0].id)
+            try check(difference(2, in: journal), -12)
+        }
+        print("Guide PNG at 2× · 52, 53 and 40 px · previous and pinned comparisons passed at 10 scales")
     }
 }
 

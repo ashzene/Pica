@@ -102,6 +102,16 @@ code { font-family:ui-monospace,"SFMono-Regular",monospace; font-size:.88em }
 .note,footer { color:var(--muted) }
 .note { margin-top:12px }
 .body > .note:first-child { margin-top:0 }
+.gap-study { display:flex; align-items:center; flex-wrap:wrap; column-gap:32px; row-gap:14px; margin-top:18px }
+.gap-study canvas { display:block; width:min(256px,100%); height:auto; border-radius:12px }
+.gap-study figcaption { flex:1 1 212px; display:block; padding:0; font-size:15px; color:var(--ink) }
+.gap-study table { width:100%; border-spacing:0; font-variant-numeric:tabular-nums }
+.gap-study th,.gap-study td { padding:7px 0; text-align:right; border-bottom:1px solid var(--rule) }
+.gap-study th { font-weight:550 }
+.gap-study th:first-child { text-align:left }
+.gap-study thead { color:var(--muted) }
+.gap-study a { display:inline-block; margin-top:13px; font-weight:500 }
+#target { scroll-margin-top:26px }
 dl { margin-top:18px }
 dl>div { display:grid; grid-template-columns:107px 1fr; gap:12px; padding:11px 0; border-top:1px solid var(--rule) }
 dt { font-weight:600 }
@@ -344,7 +354,7 @@ footer .wrap { min-height:86px }
   <article id="start">
     <h2>第一次量，从两条线开始</h2>
     <div class="body">
-      <p>Build 9 默认跟随系统。点小窗相机旁的箭头，选 <strong>语言 / Language → 简体中文</strong>。也可以按 <kbd>⌘,</kbd> 打开设置。切换会立即生效，原图、线段、比较基准和精度保持不变。下次打开 Pica 会记住你的选择。</p>
+      <p>Build 10 默认跟随系统。点小窗「实时测量」旁的箭头，选 <strong>语言 / Language → 简体中文</strong>。也可以按 <kbd>⌘,</kbd> 打开设置。切换会立即生效，原图、线段、比较基准和精度保持不变。下次打开 Pica 会记住你的选择。</p>
       <ol>
         <li><strong>看小窗。</strong>打开 Pica，小窗左侧是放大的像素，右侧是线段 A 的读数。点「比较缩进」可以直接量出 B，再按 <kbd>⌘2</kbd> 展开看两条线。整个练习可以离线做，无需屏幕权限。</li>
         <li><strong>亲手量 B。</strong>想自己试，先在「帮助」里选「重置间距练习」，点「展开」。找到「在此拖动」，从白色相册窗口的左边缘拖到下方分隔线的左端。也可以把指针停在两者之间，按住 <kbd>G</kbd> 看预览，点一下保留。点「自动测量」会让 Pica 用同一个边缘检测器完成测量。</li>
@@ -352,14 +362,41 @@ footer .wrap { min-height:86px }
         <li><strong>换一次基准。</strong>点 B 旁边的图钉。A 现在比 B 短 1 px。继续画 C、D，它们都和 B 比。再点一次图钉，就恢复每条线和上一条比。</li>
       </ol>
       <p>按 <kbd>⌘1</kbd> 收回小窗。拖左边的滑块调放大倍率，点右边的单位改显示精度。选「起点」或「终点」后，按方向键微调。再按 <kbd>⌘2</kbd> 展开，选中的线、基准和撤销记录都还在。需要普通窗口时，可在「显示」菜单里关闭「小窗置顶」。</p>
+      <h3>直接在屏幕上量</h3>
+      <p>点小窗的「实时测量」，或在 Pica 按 <kbd>⇧⌘L</kbd>。第一次读取其它应用的画面需要你在 macOS 授权。开启后把指针移到要量的位置，左侧的放大镜会跟着更新。此时鼠标左键用来量线，按 <kbd>Esc</kbd> 就能恢复正常点击。</p>
+      <ol>
+        <li><strong>留下一条线。</strong>按住左键拖动，松开。起终点都按你按下鼠标时那一帧的像素计算。一条线的两端要在同一块屏幕上。</li>
+        <li><strong>再量几条。</strong>按住 <kbd>Shift</kbd> 开始下一次拖动。默认 B 和 A 比、C 和 B 比。点 A 或它旁边的数字，B 和 C 就都和 A 比。再点一次 A 恢复默认。<a href="../Deliverables/Checks/group3.png">看三条线的例子</a>。</li>
+        <li><strong>看清边界。</strong>按住 <kbd>Z</kbd> 临时放大，松手还原。也能用小窗左下方的放大镜按钮或 <kbd>⌘+</kbd> 和 <kbd>⌘−</kbd> 调整。按 <kbd>⌘,</kbd> 打开<a href="../Deliverables/Checks/settings.png">设置</a>，选择 4× 至 64× 的倍率。小窗默认置顶，挡住要量的地方时按 <kbd>T</kbd> 移开。</li>
+        <li><strong>换一组或退出。</strong>不按 Shift 直接拖会换一组。按空格清掉屏幕上的标注。按 <kbd>Esc</kbd> 停止读取屏幕，两种操作都会保留量好的数据。按 <kbd>⌘2</kbd> 展开查看记录，按 <kbd>⌘S</kbd> 自选要保存的图片和线。</li>
+      </ol>
+      <p>实时测量只在开启期间读取连接的显示器，不采集声音。切换应用或桌面也会结束实时测量。测量网页时先按页面缩放 100% 计算，退出后按 <kbd>⌘I</kbd> 校准对应的截图。</p>
+      <p class="note">授权后还提示无法读取屏幕？请先保存测量并退出 Pica。在「系统设置 → 隐私与安全性 → 录屏与系统录音」里确认打开了 Pica。列表里找不到时，可点上方列表下的「＋」，选当前工程中 <code>Deliverables</code> 里的 <code>Pica.app</code>。重新打开同一份 Pica。<a href="https://support.apple.com/zh-cn/guide/mac-help/mchld6aa7d23/mac">查看 Apple 的说明</a></p>
+      <h3 id="target">亲手量出 1 px 的差别</h3>
+      <p>在 2× 屏幕上把浏览器缩放调到 100%，在 Pica 里选 px。横着量 A 行两块深色之间的空隙，按住 <kbd>Shift</kbd> 再分别量 B 和 C。B 比 A 多 1 px，C 比 B 少 13 px。点 A 那条线，C 就会显示比 A 少 12 px。按住 <kbd>Z</kbd> 放大，检查读数有没有变。</p>
+      <figure class="gap-study">
+        <canvas id="gaps" width="512" height="456" role="img" aria-label="从上到下为 A、B、C 三行。请测量每行中间留白的宽度。"></canvas>
+        <figcaption>
+          <table aria-label="原图间距及其在两倍图上的点数">
+            <thead><tr><th scope="col">间隙</th><th scope="col">原图</th><th scope="col">按 2× 换算</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">A</th><td>52 px</td><td>26 pt</td></tr>
+              <tr><th scope="row">B</th><td>53 px</td><td>26.5 pt</td></tr>
+              <tr><th scope="row">C</th><td>40 px</td><td>20 pt</td></tr>
+            </tbody>
+          </table>
+          <a id="gap-file" download="Pica-Gaps@2x.png">下载 2× 练习图（PNG）</a>
+        </figcaption>
+      </figure>
+      <p class="note">放大网页或用 1× 屏幕时，网页上的间隙会经过缩放。想排除缩放影响或免去录屏授权，可以下载原图，按 <kbd>⌘O</kbd> 在 Pica 里打开。按 <kbd>⌘I</kbd> 确认图像比例为 2×。在静态图上直接拖动就能加线，点列表的图钉换基准。</p>
       <h3>拿自己的窗口试试</h3>
       <p>用 <kbd>⌘O</kbd> 打开 <a href="../Deliverables/Toss%20230%20%E4%B8%AD%E6%96%87.picaset">Toss 230 中文测量集</a>。四张图分别是浅色和深色的 1×、2× 截图。点列表里的上、下、左、右边距，核对上下各 26 pt、左右各 20 pt。检查图像时，切换单位能看出同一段间距在两种倍率下各有多少像素。</p>
       <p>按 <kbd>⌘O</kbd> 选一张或多张截图，也可以拖进窗口或粘贴。用 <kbd>⌘[</kbd> 和 <kbd>⌘]</kbd> 翻图。选中列表里的一条线，就会回到它所在的图片。只核对一个已知尺寸时，用 <kbd>⇧⌘T</kbd> 设目标，水平和垂直也能各有一个目标值。</p>
-      <p>测量其他应用时，先把指针移到那块屏幕，按 <kbd>⌃⌥M</kbd> 定格。若快捷键被占用，从菜单栏的尺子进入。想限定一个窗口，打开相机旁的菜单，选「选择窗口或显示器…」。小窗模式下，右侧的放大镜会跟着你在定格图上的动作更新。点「完成」回到小窗。系统若要求授权，请按自己的意愿选择。也可以一直使用截图。</p>
+      <p>想定格一个菜单，先把指针移到那块屏幕，按 <kbd>⌃⌥M</kbd>。若快捷键被占用，从菜单栏的尺子进入。想限定一个窗口，打开「实时测量」旁的菜单，选「选择窗口或显示器…」。小窗模式下，右侧的放大镜会跟着你在定格图上的动作更新。点「完成」回到小窗。系统若要求授权，请按自己的意愿选择。也可以一直使用截图。</p>
       <details>
         <summary>怎样吸附字边、两条线的中点或空隙？</summary>
-        <p>从窗口平直的边缘拖到字形最外侧有墨迹的位置。圆角、阴影和文字框的留白会影响你选的起点。按住 <kbd>Shift</kbd> 锁水平或竖直，按住 <kbd>⌥</kbd> 临时停用吸附。</p>
-        <p>把指针放在两道平行线之间。出现橙色菱形时，测到的是两道线各自中心的正中。按住 <kbd>G</kbd> 测的是靠近彼此的两条边之间的空白。按住 <kbd>G</kbd> 再加 <kbd>Shift</kbd> 切到另一个方向。若要从已画线段的中点开始，先选中它，按 <kbd>M</kbd>。</p>
+        <p>从窗口平直的边缘拖到字形最外侧有墨迹的位置。圆角、阴影和文字框的留白会影响你选的起点。要锁定水平或竖直，实时拖动中加按 <kbd>Control</kbd>，静态图上用 <kbd>Shift</kbd>。按住 <kbd>⌥</kbd> 临时停用吸附。</p>
+        <p>把指针放在两道平行线之间。看到橙色虚线和中点标记时，测到的是两道线各自中心的正中。按住 <kbd>G</kbd> 测的是靠近彼此的两条边之间的空白。要换方向，按住 <kbd>G</kbd> 再加 <kbd>⌥</kbd>，静态图上用 <kbd>G</kbd> 加 <kbd>Shift</kbd>。若要在静态图上从已画线段的中点开始，先选中它，按 <kbd>M</kbd>。</p>
         <svg class="midpoint" viewBox="0 0 324 142" role="img" aria-labelledby="midpointTitle">
           <title id="midpointTitle">一道 2 px 和一道 1 px 的平行线，中心分别在 11 和 20.5。橙色菱形标出两条中心线的中点 15.75。</title>
           <g fill="var(--stroke)"><rect x="2" y="15" width="158" height="20"/><rect x="2" y="115" width="158" height="10"/></g>
@@ -372,9 +409,9 @@ footer .wrap { min-height:86px }
         <p>上面两道线分别占 y = 10 到 12 和 20 到 21。线中心在 11 和 20.5，中点在 15.75。净空从 12 到 20，宽 8 px。</p>
       </details>
       <details>
-        <summary>怎样放大、微调和复制？</summary>
+        <summary>在静态图上怎样放大、微调和复制？</summary>
         <dl>
-          <div><dt>L / S / H</dt><dd>依次切换放大镜、吸附和标签。设置里可以调吸附距离，放大镜有 6×、12×、20×、32× 四档。</dd></div>
+          <div><dt>L / S / H</dt><dd>依次切换放大镜、吸附和标签。设置里可以调吸附距离，放大镜可以从 4× 调到 64×。</dd></div>
           <div><dt>⌘E</dt><dd>并排检查两端的像素，点网格或输入精确坐标。Tab 在画布上切换活动端点。</dd></div>
           <div><dt>F / Z</dt><dd>适应窗口或放大选中线段。放大画布不影响测量。按住空格拖动平移。</dd></div>
           <div><dt>⇧⌘F</dt><dd>全屏检查当前图片。按 T 移开浮条，Return 完成线段或回到原窗口，Esc 取消当前操作或退出浮条。</dd></div>
@@ -384,7 +421,7 @@ footer .wrap { min-height:86px }
       </details>
       <details>
         <summary>⌘S 会保存什么？</summary>
-        <p>Pica 不自动保存截图和测量。按 <kbd>⌘S</kbd> 时，默认只勾选当前图。点「图像」选择其他截图，点「线段」选择要保留的线。只有一张图时会直接列出线段。点「当前」可只保留当前项。保存前检查图片和线段的数量。</p>
+        <p>每次实时拖动完成后，用作测量依据的整屏图像暂存在内存中。Pica 不自动保存截图和测量。按 <kbd>⌘S</kbd> 时，默认只勾选当前图。点「图像」选择其他截图，点「线段」选择要保留的线。只有一张图时会直接列出线段。点「当前」可只保留当前项。保存前检查图片和线段的数量。</p>
         <p><strong>选中的每张图都会完整写入。</strong>取消某条线不会遮挡下面的内容。文件还包含图片名称、换算比例、原始坐标、单位和比较设置。没有勾选的图片和线段、原文件路径和撤销记录不会写进 <code>.picaset</code>。如果排除了图钉所指的线，副本恢复和上一条比较。</p>
         <p>用 <kbd>⌘O</kbd> 重新打开文件，它会成为独立的测量集。若要清掉内存中的个人图片，用左下角图片菜单的「移除所有图像…」。磁盘上的副本仍在。另行导出 PNG 也会包含整张图，CSV 包含当前集合的所有线段。</p>
       </details>
@@ -432,9 +469,9 @@ footer .wrap { min-height:86px }
     <h2>准备参加 2027 年挑战</h2>
     <div class="body">
       <p><strong>目前这份工程适合学习与复核，直接提交有较高的资格风险。</strong> Apple 允许在具体任务上使用 AI，要求完整披露。申请人必须独立创作，能说明实质性的个人贡献和技术理解。每一道必答题都要亲自写。是否符合规则由 Apple 判断。</p>
-      <p>Build 9 是日常使用的双语分支。<a href="../Deliverables/Build%208/Pica-SSC-Review.zip">Build 8 英文复核包</a>单独保存。把双语界面切到 English 仍会保留工程中的中文资源。</p>
+      <p>Build 10 是日常使用的双语分支。<a href="../Deliverables/Build%208/Pica-SSC-Review.zip">Build 8 英文复核包</a>单独保存。把双语界面切到 English 仍会保留工程中的中文资源。</p>
       <h3>已经能说明的分工</h3>
-      <p>你提出了核对自己应用和学习网页布局的需求，选择保留自由拖动、按键测空隙、直接找字边和两线中点。你确定了默认和上一条比较、随时更换基准、手动选图选线保存和可调精度。看过第一版后，你决定平时只保留像数码测色计一样的小窗，需要比较时再展开原来的画布。你还选择了从 Build 8 分支制作可以切换语言的版本。</p>
+      <p>你提出了核对自己应用和学习网页布局的需求，选择保留自由拖动、按键测空隙、直接找字边和两线中点。你确定了默认和上一条比较、随时更换基准、手动选图选线保存和可调精度。看过第一版后，你决定平时只保留像数码测色计一样的小窗，需要比较时再展开原来的画布。你还选择了从 Build 8 分支制作可以切换语言的版本。在试用反馈中，你明确了左键拖动、松手留线、Shift 追加、点击换基准和 Esc 退出的操作顺序，也提出了看清细小边缘需要的放大按钮、快捷键、倍率设置和小窗置顶。</p>
       <p>Codex 完成了这一版的 Swift 实现、中英文翻译、图标和示例图绘制、算法调试、自动化测试、资料整理和打包。Toss 的实测也由 Codex 执行。不能把这些工作写成自己独立完成的实现或实验。具体范围见<a href="../AI-Usage.md">项目 AI 使用记录</a>。</p>
       <h3>可以亲自做的一次实验</h3>
       <p>自己挑两张有权使用的截图，先标出你认为应该量的像素，再实际测量。试着找到一处 Pica 吸错边的情况，画出你希望的结果。解释为何应选那一条边，亲自修改或实现对应规则，再换一张图验证。保留你的草图、代码改动和前后记录。仅填写下方记录并不能证明工程是你独立完成的。</p>
@@ -529,6 +566,25 @@ el("reset").addEventListener("click", () => {
   update();
 });
 update();
+
+// Use integer coordinates in the original file, independent of page magnification.
+function drawGaps() {
+  const raster = el("gaps");
+  const ctx = raster.getContext("2d");
+  ctx.fillStyle = "#f0f2f6";
+  ctx.fillRect(0, 0, raster.width, raster.height);
+  ctx.fillStyle = "#182235";
+  ctx.font = '600 34px -apple-system, BlinkMacSystemFont, sans-serif';
+  ctx.textBaseline = "middle";
+  [52, 53, 40].forEach((gap, index) => {
+    const y = 88 + index * 140;
+    ctx.fillText("ABC"[index], 32, y);
+    ctx.fillRect(96, y - 50, 164, 100);
+    ctx.fillRect(260 + gap, y - 50, 212 - gap, 100);
+  });
+  el("gap-file").href = raster.toDataURL("image/png");
+}
+drawGaps();
 
 const fields = [...document.querySelectorAll("#log textarea")];
 const statusText = el("status");

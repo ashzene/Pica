@@ -1,42 +1,53 @@
-# Pica 1.0 · Build 9 双语版验证记录
+# Pica 1.0 · Build 10 实时测量
 
-2026 年 12 月 23 日。Codex 在 Apple 芯片 Mac 上使用 macOS 26.7.3、Xcode 27.3（27C47）和 Swift 6.4.4 完成以下检查。用户提出语言切换并指定从 Build 8 开分支。实现、翻译和验证由 Codex 完成，详见 [AI 使用记录](../AI-Usage.md)。
+2026 年 12 月 24 日，Codex 在 Apple 芯片 Mac 上用 macOS 26.7.3、Xcode 27.3（27C47）、Swift 6.4.4 完成下列本地验证。用户提出交互和精度需求，Swift 实现、测试与这份记录由 Codex 完成。
 
-## 在 Mac 上切换
+## 直接用
 
-1. 打开 [Pica](../Deliverables/Pica.app)。按 ⌘, 打开[设置](../Deliverables/Checks/settings.png)，第一项「语言 / Language」可选「跟随系统」「简体中文」和「English」。也可以点小窗相机旁的箭头，或从 Pica 菜单切换。这个入口始终保留两种文字。
-2. 点「比较缩进」，查看[中文小窗](../Deliverables/Checks/pair.png)。B 长 16.5 pt，即 33 px，比 A 多 0.5 pt。切换[英文](../Deliverables/Checks/pair-en.png)，再切回[中文](../Deliverables/Checks/pair-zh.png)，核对选中项、终点和差值。按 ⌘2 [展开比较](../Deliverables/Checks/expanded.png)，按 ⌘1 回小窗。
-3. 用 ⌘O 打开 [Toss 230 中文测量集](../Deliverables/Toss%20230%20%E4%B8%AD%E6%96%87.picaset)。[四张原图上的 16 条线](../Deliverables/Checks/toss2x.png)都可编辑。上、下边距各 26 pt，左、右边距各 20 pt。按 ⌘S 时自行勾选要存的图和线段。
+打开 [Pica](../Deliverables/Pica.app)，或在 [aSquare](asquare.md) 选 Pica → 本地构建 → Build 10。按 ⌘, 进入[设置](../Deliverables/Checks/settings.png)，可切换中英文、选择放大镜倍率和小窗置顶。
 
-首次运行默认跟随系统。按首选语言顺序识别中文、粤语和英语，前两者显示简体中文。都不匹配时使用英语。可随时手动选择。macOS 提供的菜单栏标准标题、系统文件对话框和权限提示沿用系统语言。用户的文件名、手写的线段名、原图像素及 CSV 表头不会跟着翻译。
+1. 点「实时测量」或在 Pica 按 ⇧⌘L。第一次需要你决定是否[允许读取屏幕](../Deliverables/Checks/access.png)。无需这个权限也能打开自己的图片、测量集或内置练习。
+2. [拖动鼠标左键](../Deliverables/Checks/live-drag.png)，松手留下一条线。按住 Shift 开始下一次拖动。默认每条和上一条比。点线或数字标注可以设为基准，再点一次恢复。图中 [A、B、C 三条线](../Deliverables/Checks/group3.png)以 A 为基准，B 多 0.5 pt，C 少 1 pt。
+3. [小窗](../Deliverables/Checks/live.png)的放大镜按钮、滑块和倍率菜单可以直接调节。⌘+ 和 ⌘− 逐档变化，按住 [Z 临时放大](../Deliverables/Checks/live-z.png)，最高 [64×](../Deliverables/Checks/live-64.png)。放大镜默认 12×。复查静态图时小窗另有独立的图像缩放，初始是 4×。
+4. Option 暂停吸附，拖动中加按 Control 锁定方向。空白处按住 G 看空隙，点一下保留，G 加 Option 切换方向。在静态图上，锁方向用 Shift，换空隙方向用 G 加 Shift。
+5. T 移开挡住目标的小窗。普通拖动会换一组，空格键清掉屏幕标注，先前记录仍可查看。Esc 或「完成」停止读取，撤去标注并交还鼠标。按 ⌘2 [展开比较](../Deliverables/Checks/expanded.png)，⌘1 返回。用 ⌘I 核对网页缩放或校准实物长度。网页默认按 100% 计算。
 
-## 实测与边界
+## 实际检查
 
-| 检查 | 结果 |
+| 项目 | 证据和结果 |
 | --- | --- |
-| 真实窗口 | 在 aSquare 从「打开 Build 9」进入中文小窗，核对设置、菜单和两条练习线。卸载临时构建盘后再次启动最终版。切到英文并重新启动，界面保留英文。从相机菜单恢复跟随系统后即时显示中文。 |
-| 坐标 | 小窗放大后，移到读数区的指针曾会命中不可见的原图像素。新增测试在修复前复现了错误的 (395, 477)。修复后离开放大区恢复所选端点。交付版中英文均实测 B 终点为 (329, 480)，差值均为 +0.5 pt。拖动 1 px 及撤销另有测试。 |
-| 语言与状态 | 编译后的两种语言各有 512 条界面文案和 3 条系统资源。比较所有键和格式参数，并验证系统语言回退、单独记住偏好、练习图重绘、用户自定名称、比较基准、草稿、撤销和原始表格值。[语言测试](../PicaTests/LanguageTests.swift) |
-| 画面与精度 | 用测试进程自己的窗口捕捉 69 个状态，包含 51 个主窗口、11 个浮动窗口和 7 个设置及编辑面板。小窗 452 × 240 pt，放大区 166 × 132 pt。覆盖[深色](../Deliverables/Checks/pair-dark.png)、[浮动放大镜](../Deliverables/Checks/floating-live.png)、[端点](../Deliverables/Checks/endpoints.png)、[图像比例](../Deliverables/Checks/calibration.png)和[精度为零时的非零差值](../Deliverables/Checks/fractional.png)。截图中非活动窗口的标题栏和部分控件会变灰。 |
-| 文件来回读取 | 原样本与中文副本逐字段核对，只有图名和线名不同。Build 9 读取旧文件，重新定位 16 条边距，加入一条偏差为 0.125 pt 的测试线并另存。用原版 Build 8 的源码解码复核，16 条边距和新偏差均保留。交付样本没有这条测试线。早期文件没有自动名称标记，旧名称按原文显示。 |
-| 窗口捕捉 | ScreenCaptureKit 在测试进程自己的 2× 窗口上得到 440 × 240 px。端点 (40, 60) 到 (146, 60) 为 106 px，即 53 pt。未读取其他应用的屏幕内容。 |
-| 手册与版本库 | [中文手册](Pica-Guide.html)用 WebKit 在 13 个窗口宽度各检查 195 种设置组合和导出。aSquare 识别 9 个构建，Build 9 的 6 种预览各有对应的工程文件。[查看和改动翻译](asquare.md) |
+| 正式版 | 从 aSquare 点「打开 Build 10」启动本机应用。点「比较缩进」后 B 为 16.5 pt，即 33 px。相对 A 多 0.5 pt，端点是 (329, 480)。⌘2 展开、⌘1 收回后读数相同。点「实时测量」看到授权说明，取消后保留 B。没有代用户授权。 |
+| 按钮与按键 | 在原生设置窗口逐个选过 4、6、8、12、16、20、24、32、48、64 倍。开关置顶并恢复原设置。发现静态窗口只响应部分加号输入，补测并修正了等号、Shift 加号和数字键盘。正式版小窗实测 4× → 6× → 8× → 12× 并逐档返回，B 始终为 33 px。 |
+| 原生窗口与输入 | [AppKit 测试](../PicaTests/LiveStreamTests.swift)在本进程的实际窗口上用 ScreenCaptureKit 取帧。底色从红变蓝，指针不动时放大镜也更新。以应用内鼠标和键盘事件测三条线、点基准、在拖动时把 12× 临时放到 24× 后恢复，读数保持 51 pt。第四条进行中按 Esc 后只留前三条，透明窗口退出命中测试，帧释放。 |
+| 生命周期 | 快速开启、取消再开，迟到的返回值会被丢弃。修复了测试窗口销毁后的引用问题，连续 5 次复测通过。退出时由重新挂载的画布接收箭头键，连续 3 次将 52 px 微调到 53 px。打开设置修改倍率保留线段。偏好值可跨启动恢复，无图像或线段写入。 |
+| 精度 | [实时测试](../PicaTests/LiveTests.swift)在模拟的 1× 和 2× 屏幕上分别量 26 px 与 53 px，切换单位后差值分别为 0.5 pt 和 27 px。跨屏结束的单条拖动不会入账。带行填充的低对比度测试，修正前预览停在 x = 71，修正后与完整图一致，均为 x = 68。横纵两个方向都检查过。 |
+| 实机像素网格 | 仅允许测试程序自身的一个窗口出现在取样结果中。内建显示器在当前配置下为 1728 × 1117 pt，得到 3456 × 2234 px。预设的红色区域在 (1903, 1008) 读到 #FF0000。没有测物理双屏或 Intel 实机。 |
+| 长组 | 用同尺寸的固定测试帧模拟 180 次指针预览、50 次按下和松开、2250 次拖动更新。50 条记录共用一份 30,882,816 字节的图像。画面发生变化会产生新图，受 384 MiB 工作区限制。 |
+| Toss 230 | 对[四张中文样本](../Deliverables/Toss%20230%20%E4%B8%AD%E6%96%87.picaset)用 G 从空白处重新找两边。浅色和深色 2× 样本在测试进程自有窗口重放取帧，两个 1× 样本用原图像素。每组上下各 26 pt、左右各 20 pt。保存选择默认只有当前图的 4 条线，选全部后编码再解码得到 4 图、16 条。没有更改 Toss。 |
+| 视觉和语言 | 原生测试窗口检查了 22 个实时相关画面和 69 个图片、全屏与编辑状态。涵盖[深色](../Deliverables/Checks/live-dark.png)、[英文](../Deliverables/Checks/live-en.png)、[长读数](../Deliverables/Checks/live-long.png)和[退出后小窗](../Deliverables/Checks/after-esc.png)。每种语言 560 条界面文案、3 条系统资源，编译后的键和占位符一致。 |
+| 中文手册 | [互动练习](Pica-Guide.html)通过 WebKit 检查。13 个宽度，每个宽度检查 195 组像素、倍率和页面缩放组合及导出。 |
+| 1 px 练习 | [三行间隙](Pica-Guide.html#target)在 375、912、1440 pt 宽的离屏 WebKit 窗口中以 2×、100% 显示，[Pica 的算法](../Scripts/CheckWebUnits.swift)读到 52、53、40 px。下载链接生成 512 × 456 px 的 PNG。将它交给应用的图片解码器，在 10 种图像缩放下正向和反向取端点、测空隙都得到相同结果。按上一条比较得 +1、−13 px，以 A 为基准时 C 为 −12 px。 |
+| aSquare | 识别到 10 个构建。已检查 6 种当前预览、对应编辑入口和历史版本号。实际打开「测量」可看到三条线及相对 A 的差值。 |
 
-此次未在 Intel、macOS 15 或两块不同倍率的实体屏幕上实测，未做完整 VoiceOver 流程。Toss 230 的完整尺寸审计及此前的限制分别保留在[早期记录](Verification-Build7.md)和[小窗记录](Verification-Build8.md)。这次复核了四张已保存的样本。
+以上验证覆盖测试进程自有窗口、模拟鼠标事件和本机正式版的练习及权限入口。跨应用屏幕读取需要用户自行授权，未在其他 App 的实时画面上做端到端验证。不同缩放屏幕之间的测试使用构造的像素网格。网页需要按实际缩放校准。放大和增加小数位都不会增加源图细节。
 
-## 包与版本
+## 首次使用实时测量
 
-本地分支为 `build-8/language`，从 `3ecdc0e` 建立，与 Build 8 的应用源码一致。`77cbabd` 引入构建号 9，`d2eca01c8b271bfed24179bf85f9001a9bf563b1` 包含指针移出放大区的修复，是最终打包提交。未合并或推送。
+这份本地应用使用临时签名。换版本时，旧授权记录可能与当前应用不匹配。本机已遇到过一次，系统设置里显示开关已开，应用读取权限检查仍未通过。经用户确认，只重置了 Pica 的录屏许可。请在「系统设置 → 隐私与安全性 → 录屏与系统录音」中选当前 [Pica.app](../Deliverables/Pica.app)，按系统提示操作。步骤见 [Apple 的说明](https://support.apple.com/zh-cn/guide/mac-help/mchld6aa7d23/mac)。如只想练习，下载[三行练习图](Pica-Guide.html#target)或打开 Toss 测量集都无需录屏权限。
 
-- [双语工程](../Deliverables/Pica-Local.zip)含 60 个文件，172,573 字节。运行 `bash Scripts/package.sh` 可重建。解压后逐项比对源文件，使用独立构建目录生成 arm64 和 x86_64 通用 Release，验证本地 ad hoc 签名、强化运行时、应用沙盒及用户选择文件读写权限。最低系统版本 15.0，未经公证。
-- 解压版 Debug 及启用测试支持的 arm64 优化版分别运行 106 项 XCTest，均为零失败、零跳过。优化测试宿主单独关闭强化运行时。交付应用保留强化运行时。
-- [英文复核包](../Deliverables/Build%208/Pica-SSC-Review.zip)通过 `bash Scripts/package.sh --english-review` 从原始提交 `98d6a490e3f67d9c3daacada4f7827ba7cd45505` 重建，与保留的原包逐字节一致。原版不包含 Build 9 的语言功能和指针修复。
+## 隐私和存档
+
+实时测量期间读取所连接的显示器，过滤 Pica 自己的窗口，不录音。拖动期间两个端点都以按下时的同一帧计算。每条已完成的线会关联整屏原图，图像在内存中供复查。换应用、切换桌面、睡眠、显示器配置改变或 Esc 都会结束预览。**按 ⌘S 时，每张勾选的图都会完整保存。** 排除某条标注不会裁掉或遮挡下面的画面。
+
+## 可复核的版本
+
+- 本地分支 `build-9/live-meter` 从 Build 9 的 `64a870a` 开始。引入构建号的提交为 `a9cc5f61417ff5c8f9ca6acadade8c8404799bc3`。最终应用和工程对应包含放大快捷键修复的 `7276d7ef471e52a70ee92d78ee0b16e124c11da3`。
+- [本地双语工程](../Deliverables/Pica-Local.zip)共 68 个文件，204,736 字节。解压后逐个比对文件、检查属性列表、用独立构建目录生成 Release 通用二进制，验证本地签名。最低系统 macOS 15。包含 arm64 和 x86_64，执行测试的机器为 arm64。
+- 解压工程的 Debug 测试与开启优化的本地测试各通过 127 项。运行 `bash Scripts/package.sh` 可重建源码压缩包。测试版和交付版使用独立标识符。
+- [Build 9 的验证记录](Verification-Build9.md)和[归档应用](../Deliverables/Build%209/Pica.app)均已保留。[Build 8 英文复核包](../Deliverables/Build%208/Pica-SSC-Review.zip)保持原样。未推送或向 Apple 提交。请先看[分工记录](../AI-Usage.md)和[独立实践建议](Independent-Work.md)。
 
 | 文件 | SHA-256 |
 | --- | --- |
-| Pica-Local.zip | `da9bc60e40813d6ecc854a892612c13a7593bba4cc94fa0d6da47df8958572c0` |
-| Pica.app/Contents/MacOS/Pica | `7d28c5387b96c6f304814678a02834903c7243d34dcca971d41dbcdf857299a1` |
-| Toss 230 中文.picaset | `b36a43b9c3104ec764da2558f6d74697300640c47d9237f19b4076947ff43a35` |
-| Build 8/Pica-SSC-Review.zip | `442244b6c9a8b169be7bc948004ff7475a3870d0f2d8339eeb03feff6d59fa3a` |
-
-[Apple 2027 年条款](https://developer.apple.com/swift-student-challenge/policy/)要求内容使用英文，完整披露 AI 使用，证明个人实质贡献及技术理解。切换成英文会保留双语工程中的中文资源。当前实现与测试由 Codex 编写，直接参赛有较高资格风险。没有向 Apple 提交任何版本。[个人实验指引](Independent-Work.md)
+| Pica.app/Contents/MacOS/Pica | `3ef8f889c89ce4704f77f30c7a39de902df48c0dfc8514614defbe7ebc62a8c5` |
+| Pica-Local.zip | `c6c02e8b3a5c60763b1311aa03a1b4dd7c89967f807aeb47412ed86d9bdf3b8c` |
+| Pica-SSC-Review.zip | `442244b6c9a8b169be7bc948004ff7475a3870d0f2d8339eeb03feff6d59fa3a` |
