@@ -210,7 +210,7 @@ extension RulerCanvas {
             let reference = editing.map { board.journal.reference(for: $0.id) } ?? board.journal.referenceForNext
             let targetValue = board.journal.target?.value(for: draft, in: model.unit, scale: picture.calibration)
             if let value, let base = targetValue ?? reference.flatMap({ board.length($0, in: model.unit) }) {
-                caption += "   Δ " + Readout.number(Readout.delta(value, base), digits: model.precision, signed: true)
+                caption += "   Δ " + model.number(Readout.delta(value, base), signed: true)
             }
             if let gap {
                 let direction = gap.horizontal ? "Horizontal gap" : "Vertical gap"

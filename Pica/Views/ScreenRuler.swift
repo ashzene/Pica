@@ -13,7 +13,7 @@ struct ScreenRuler: View {
                     Text(toast).font(.callout).padding(.horizontal, 14).padding(.vertical, 6)
                         .background(.regularMaterial, in: Capsule())
                 }
-                HStack(spacing: 12) {
+                HStack(spacing: 9) {
                     Button { model.capture.dismiss() } label: {
                         symbol("xmark")
                     }
@@ -22,19 +22,23 @@ struct ScreenRuler: View {
                     Divider()
                     if let selected = model.board.selected {
                         let comparison = model.board.comparison(selected, in: model.unit)
+                        let value = model.board.length(selected, in: model.unit)
+                        let marker = Readout.isRounded(value, digits: model.precision) ? "≈ " : ""
                         VStack(alignment: .leading, spacing: 1) {
-                            Text(selected.tag + "   " + model.display(model.board.length(selected, in: model.unit)))
+                            Text(selected.tag + "   " + marker + model.display(value))
                                 .font(.system(size: 14, weight: .semibold)).monospacedDigit()
                             if let comparison {
                                 Text("vs " + comparison.reference + "   " + model.display(comparison.difference, signed: true))
-                                    .font(.caption).monospacedDigit().foregroundStyle(.secondary)
+                                    .font(.callout).monospacedDigit().foregroundStyle(.secondary)
                             } else if model.board.journal.fixedID == selected.id {
                                 Text("Reference").font(.caption).foregroundStyle(.secondary)
                             }
                         }
                         .lineLimit(1)
-                        .minimumScaleFactor(0.75)
-                        .frame(minWidth: 80, idealWidth: 143, maxWidth: 196, alignment: .leading)
+                        .minimumScaleFactor(0.86)
+                        .frame(minWidth: 96, alignment: .leading)
+                        .padding(.horizontal, 3)
+                        .accessibilityElement(children: .combine)
                         Button { model.board.toggleReference(selected.id) } label: {
                             symbol(model.board.journal.fixedID == selected.id ? "pin.fill" : "pin")
                         }
@@ -48,18 +52,21 @@ struct ScreenRuler: View {
                     }
                     Divider()
                     Menu(model.unit.rawValue) {
-                        ForEach(RulerUnit.allCases.filter { !$0.isPhysical || model.board.current.calibration.pixelsPerInch != nil }) { unit in
-                            Button(unit.label + " (" + unit.rawValue + ")") { model.selectUnit(unit) }
-                        }
+                        UnitPicker(model: model)
+                        Divider()
+                        Menu("Precision") { PrecisionMenu(model: model) }
                     }.menuStyle(.borderlessButton).fixedSize()
-                    Button { model.snap.toggle() } label: {
-                        symbol("scope").foregroundStyle(model.snap ? Color.accentColor : .secondary)
+                        .help("Change units or precision")
+                    Toggle(isOn: $model.snap) {
+                        Label("Snap to edges and midpoints", systemImage: "scope")
                     }
-                    .accessibilityLabel("Snap to edges and midpoints").accessibilityValue(model.snap ? "On" : "Off")
+                    .toggleStyle(ToolSwitch())
                     .help("Snap to edges and midpoints (S). Hold Option to measure freely.")
-                    Button { model.loupe.toggle() } label: {
-                        symbol("plus.magnifyingglass").foregroundStyle(model.loupe ? Color.accentColor : .secondary)
-                    }.accessibilityLabel("Loupe").accessibilityValue(model.loupe ? "On" : "Off").help("Show loupe (L)")
+                    Toggle(isOn: $model.loupe) {
+                        Label("Loupe", systemImage: "plus.magnifyingglass")
+                    }
+                    .toggleStyle(ToolSwitch())
+                    .help("Show loupe (L)")
                     Button { model.barAtTop.toggle() } label: {
                         symbol(model.barAtTop ? "arrow.down.to.line" : "arrow.up.to.line")
                     }.accessibilityLabel("Move toolbar").help("Move toolbar (T)")
@@ -79,7 +86,31 @@ struct ScreenRuler: View {
     }
 
     private func symbol(_ name: String) -> some View {
-        Image(systemName: name).frame(width: 24, height: 26).contentShape(Rectangle())
+        Image(systemName: name).frame(width: 28, height: 30).contentShape(Rectangle())
+    }
+}
+
+/// A filled circular control remains visibly selected over any image, including
+/// when a display uses a grayscale filter or a non-blue accent color.
+private struct ToolSwitch: ToggleStyle {
+    @Environment(\.colorSchemeContrast) private var contrast
+
+    func makeBody(configuration: Configuration) -> some View {
+        Button { configuration.isOn.toggle() } label: {
+            configuration.label
+                .labelStyle(.iconOnly)
+                .fontWeight(configuration.isOn ? .semibold : .regular)
+                .frame(width: 32, height: 32)
+                .background {
+                    if configuration.isOn {
+                        Circle().fill(.primary.opacity(0.16))
+                            .overlay(Circle().stroke(.primary.opacity(contrast == .increased ? 0.85 : 0.38)))
+                    }
+                }
+                .contentShape(.circle)
+        }
+        .accessibilityValue(configuration.isOn ? "On" : "Off")
+        .accessibilityAddTraits(configuration.isOn ? .isSelected : [])
     }
 }
 

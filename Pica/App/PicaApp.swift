@@ -91,6 +91,7 @@ struct PicaCommands: Commands {
         }
         CommandMenu("Measure") {
             Menu("Unit") { UnitPicker(model: model) }.disabled(model.sheet != nil)
+            Menu("Precision") { PrecisionMenu(model: model) }.disabled(model.sheet != nil)
             Button("Image Scale…") { model.show(.calibration) }.keyboardShortcut("i").disabled(!model.ready)
             Button("Edit Endpoints…") { model.show(.endpoints) }
                 .keyboardShortcut("e").disabled(!model.ready || board.selected == nil)

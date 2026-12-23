@@ -171,6 +171,23 @@ struct Calibration: Equatable, Sendable, Codable {
     }
 }
 
+/// Movement is in the source image, regardless of canvas zoom or display unit.
+/// These steps can be represented exactly as binary fractions.
+enum ArrowStep: Double, CaseIterable, Identifiable {
+    case quarter = 0.25, half = 0.5, pixel = 1, ten = 10
+
+    var id: Double { rawValue }
+    var pixels: CGFloat { CGFloat(rawValue) }
+    var label: String {
+        switch self {
+        case .quarter: "¼ px"
+        case .half: "½ px"
+        case .pixel: "1 px"
+        case .ten: "10 px"
+        }
+    }
+}
+
 enum Readout {
     /// A round-trip through a real-number scale can carry a few bits of floating-point noise.
     /// Suppress only machine rounding error, never a fraction of a screen pixel or a display digit.
@@ -180,7 +197,7 @@ enum Readout {
     }
 
     /// Round only for display. Keep sub-threshold differences visible, including their sign.
-    static func number(_ raw: CGFloat?, digits: Int = 3, signed: Bool = false) -> String {
+    static func number(_ raw: CGFloat?, digits: Int = 3, signed: Bool = false, padded: Bool = false) -> String {
         guard let raw, raw.isFinite else { return "—" }
         let magnitude = abs(raw)
         let minimum = pow(10.0, -Double(digits))
@@ -189,16 +206,24 @@ enum Readout {
             return sign + String(format: "%.3g", Double(magnitude))
         }
         var string = String(format: "%.*f", digits, Double(magnitude))
-        if string.contains(".") {
+        if !padded && string.contains(".") {
             while string.hasSuffix("0") { string.removeLast() }
             if string.hasSuffix(".") { string.removeLast() }
         }
         return sign + string
     }
 
-    static func length(_ value: CGFloat?, unit: RulerUnit, digits: Int = 3, signed: Bool = false) -> String {
+    static func length(_ value: CGFloat?, unit: RulerUnit, digits: Int = 3, signed: Bool = false,
+                       padded: Bool = false) -> String {
         guard let value else { return "—" }
-        return number(value, digits: digits, signed: signed) + " " + unit.rawValue
+        return number(value, digits: digits, signed: signed, padded: padded) + " " + unit.rawValue
+    }
+
+    static func isRounded(_ raw: CGFloat?, digits: Int) -> Bool {
+        guard let raw, raw.isFinite else { return false }
+        let value = number(abs(raw), digits: digits)
+        guard let displayed = Double(value) else { return false }
+        return delta(CGFloat(displayed), abs(raw)) != 0
     }
 
     static func tag(_ index: Int) -> String {

@@ -245,7 +245,7 @@ struct TargetEditor: View {
                 }.labelsHidden().frame(width: 92)
             }.controlSize(.large)
             if let selected = model.board.selected, let value = model.board.length(selected, in: unit) {
-                Button("Use Line " + selected.tag + "  ·  " + Readout.length(value, unit: unit, digits: model.precision)) {
+                Button("Use Line " + selected.tag + "  ·  " + model.display(value, in: unit)) {
                     if byAxis && selected.line.dx == 0 { vertical = Input.exact(value) }
                     else { entry = Input.exact(value) }
                 }
@@ -260,7 +260,7 @@ struct TargetEditor: View {
                       let value = model.board.current.calibration.convert(line.line.length, to: unit) {
                 let delta = Readout.delta(value, amount)
                 Text(delta == 0 ? line.tag + " matches the target." :
-                     line.tag + " is " + Readout.length(delta, unit: unit, digits: model.precision, signed: true) + " from the target.")
+                     line.tag + " is " + model.display(delta, in: unit, signed: true) + " from the target.")
                     .font(.callout).monospacedDigit()
             } else if !entry.isEmpty && (!byAxis || !vertical.isEmpty) && target == nil {
                 Text("Use a positive value from 0.000001 to 1,000,000.").font(.callout).foregroundStyle(.red)

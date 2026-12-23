@@ -60,10 +60,16 @@ struct Preferences: View {
                 Toggle("Straighten nearly horizontal or vertical lines", isOn: $model.straighten)
                 Toggle("Show measurement labels", isOn: $model.showLabels)
                 Toggle("Show coordinate rulers", isOn: $model.rulers)
-                Picker("Maximum decimal places", selection: $model.precision) {
-                    ForEach(1...6, id: \.self) { n in Text(String(n)).tag(n) }
+            }
+            Section("Precision") {
+                Picker("Decimal places", selection: $model.precision) {
+                    ForEach(0...6, id: \.self) { n in Text(String(n)).tag(n) }
+                }.pickerStyle(.segmented).frame(maxWidth: .infinity)
+                Toggle("Show trailing zeros", isOn: $model.trailingZeros).disabled(model.precision == 0)
+                Picker("Arrow key step", selection: $model.arrowStep) {
+                    ForEach(ArrowStep.allCases) { step in Text(step.label).tag(step) }
                 }
-                Text("Only displayed values are rounded. CSV retains the full calculation.")
+                Text("Rounding affects the readout. Tiny differences stay visible. Comparisons and CSV use the original values.")
                     .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             }
             Section("Magnification") {
@@ -82,7 +88,7 @@ struct Preferences: View {
             }
         }
         .formStyle(.grouped)
-        .frame(width: 466, height: 570)
+        .frame(width: 470, height: 600)
     }
 }
 
@@ -116,7 +122,8 @@ struct QuickGuide: View {
                         note("Why a page can measure 17.2 CSS px", "At 2× and 125% zoom, 17 CSS px would span 42.5 image pixels. A browser may draw 43. Pica reports the visible 43 ÷ 2.5 = 17.2 CSS px. A screenshot cannot recover the original style rule.")
                         note("Calibrate a real length", "Measure a known distance, open Image Scale, enter its length and click Done. Physical units require a calibration for each source.")
                         note("Visible edges", "The detector looks for local color changes, including ink and shadows. Faint or softened edges can be ambiguous. Check the loupe and nudge the endpoint. The color is the sRGB cell below and right of the crosshair, clamped at the border.")
-                        note("Precision", "Coordinates start at the top left. Angles are clockwise from the right. Length is the square root of Δx² + Δy². Differences use unrounded lengths. A midpoint can lie between pixels.")
+                        note("Precision", "Choose Measure → Precision for decimal places and the arrow key step. ≈ marks a rounded length. Pica keeps small nonzero differences visible and compares original values. Extra digits don’t add detail to the source.")
+                        note("Coordinates", "The origin is at the top left. Angles are clockwise from the right. Length is the square root of Δx² + Δy². A midpoint can lie between pixels.")
                     } else {
                         ForEach(Self.keys, id: \.0) { key, action in
                             HStack {
@@ -157,7 +164,7 @@ struct QuickGuide: View {
         ("Option", "Temporarily disable snapping"),
         ("⌘ drag", "Start a new line on an existing handle"),
         ("Tab", "Switch the active endpoint"),
-        ("Arrows", "Move by one source pixel"),
+        ("Arrows", "Nudge by the selected step (default 1 px)"),
         ("⇧ / ⌥ arrows", "Move by ten pixels or half a pixel"),
         ("S / L / H", "Toggle snapping, the loupe or labels"),
         ("U / R", "Cycle units or pin the reference"),

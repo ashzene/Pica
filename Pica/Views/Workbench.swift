@@ -25,7 +25,7 @@ struct Workbench: View {
             Divider()
             footer
         }
-        .frame(minWidth: 510, minHeight: 540)
+        .frame(minWidth: 510, minHeight: 465)
         .inspector(isPresented: $model.inspector) {
             Inspector(model: model)
                 .inspectorColumnWidth(min: 282, ideal: 302, max: 400)
@@ -136,6 +136,7 @@ struct Workbench: View {
                 Menu {
                     UnitPicker(model: model)
                     Divider()
+                    Menu("Precision") { PrecisionMenu(model: model) }
                     Button("Image Scale…") { model.sheet = .calibration }
                 } label: {
                     HStack(spacing: 4) {

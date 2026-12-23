@@ -38,7 +38,18 @@ extension RulerCanvas {
             blockers.append(CGRect(x: bounds.midX - 285, y: model.barAtTop ? 0 : bounds.maxY - 96,
                                    width: 570, height: model.barAtTop ? 114 : 96))
         }
-        let panel = LoupePlacement.frame(near: at, size: CGSize(width: 170, height: 174),
+        let small = NSFont.monospacedDigitSystemFont(ofSize: 11, weight: .medium)
+        let coords = model.number(hit.point.x) + ", " + model.number(hit.point.y) + " px"
+        let source = Ink.text(coords, font: small, color: .white)
+        let muted = NSColor.white.withAlphaComponent(0.82)
+        let color = Ink.text(picture.raster.hex(at: hit.point),
+                             font: .monospacedSystemFont(ofSize: 10.5, weight: .medium), color: muted)
+        // Keep the lens still when the cursor crosses, for example, x = 999 → 1000.
+        let digits = max(2, model.precision)
+        let sample = String(repeating: "0", count: 5) + "." + String(repeating: "0", count: digits)
+        let maximum = Ink.text(sample + ", " + sample + " px", font: small, color: .white)
+        let width = 2 * ceil((max(maximum.size().width, source.size().width) + color.size().width + 30) / 2)
+        let panel = LoupePlacement.frame(near: at, size: CGSize(width: width, height: 174),
                                          avoiding: blockers, inside: safeArea)
         let body = NSBezierPath(roundedRect: panel, xRadius: 13, yRadius: 13)
         ctx.saveGState()
@@ -53,30 +64,23 @@ extension RulerCanvas {
         NSColor.white.withAlphaComponent(0.54).setStroke()
         body.lineWidth = 0.8
         body.stroke()
-        let aperture = CGRect(x: panel.minX + 5, y: panel.minY + 5, width: 160, height: 118)
+        let aperture = CGRect(x: panel.minX + 5, y: panel.minY + 5, width: panel.width - 10, height: 118)
         let backing = window?.backingScaleFactor ?? 2
         // This ratio is display backing pixels per source pixel, independent of canvas zoom.
         let power = max(model.lensPower, Int(ceil(viewport.scale * backing)))
         let cell = CGFloat(power) / backing
         Self.drawPixels(of: picture.raster, centeredAt: hit.point, inside: aperture,
                         cell: cell, backing: backing, context: ctx, hit: hit)
-        let small = NSFont.monospacedSystemFont(ofSize: 10.5, weight: .medium)
         let font = NSFont.systemFont(ofSize: 11.5, weight: .semibold)
         let foreground = NSColor.white
-        let muted = NSColor.white.withAlphaComponent(0.79)
         let info = gapHeld ? (gap == nil ? "No edge pair" : "Click to keep")
             : (keyboardTarget ? (anchor == nil ? board.activeEnd.rawValue : "Endpoint") : hit.hint)
         let status = Ink.text(info, font: font, color: hit.hasSnap ? .systemOrange : foreground)
         status.draw(at: CGPoint(x: panel.minX + 10, y: aperture.maxY + 5))
         let zoom = Ink.text("\(power)×", font: font, color: muted)
         zoom.draw(at: CGPoint(x: panel.maxX - 10 - zoom.size().width, y: aperture.maxY + 5))
-        let coords = Readout.number(hit.point.x) + ", " + Readout.number(hit.point.y)
-        let source = Ink.text(coords + " px", font: small, color: foreground)
         source.draw(at: CGPoint(x: panel.minX + 10, y: aperture.maxY + 26))
-        let color = Ink.text(picture.raster.hex(at: hit.point), font: small, color: muted)
-        if source.size().width + color.size().width < panel.width - 24 {
-            color.draw(at: CGPoint(x: panel.maxX - 10 - color.size().width, y: aperture.maxY + 26))
-        }
+        color.draw(at: CGPoint(x: panel.maxX - 10 - color.size().width, y: aperture.maxY + 26))
     }
 
     static func drawPixels(of raster: Raster, centeredAt point: CGPoint, inside aperture: CGRect,

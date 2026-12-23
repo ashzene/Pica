@@ -8,12 +8,13 @@ struct EndpointEditor: View {
     @Environment(\.dismiss) private var dismiss
     @State private var inputs: [String]
     @State private var name: String
-    @State private var step: CGFloat = 1
+    @State private var step: CGFloat
     @FocusState private var focused: Int?
     private let original: Reading?
 
     init(model: RulerModel) {
         self.model = model
+        _step = State(initialValue: model.arrowStep.pixels)
         let selection = model.board.selected
         original = selection
         let line = selection?.line ?? Segment(start: .zero, end: .zero)
@@ -50,10 +51,8 @@ struct EndpointEditor: View {
             HStack {
                 Text("Arrow step").foregroundStyle(.secondary)
                 Picker("Arrow step", selection: $step) {
-                    Text("½ px").tag(CGFloat(0.5))
-                    Text("1 px").tag(CGFloat(1))
-                    Text("10 px").tag(CGFloat(10))
-                }.pickerStyle(.segmented).labelsHidden().frame(width: 181)
+                    ForEach(ArrowStep.allCases) { item in Text(item.label).tag(item.pixels) }
+                }.pickerStyle(.segmented).labelsHidden().frame(width: 206)
                 Spacer()
                 Text("Click a grid to reposition.").foregroundStyle(.secondary).font(.callout)
             }
@@ -148,8 +147,8 @@ struct EndpointEditor: View {
             Spacer(minLength: 12)
             Text(model.display(length)).font(.title2.weight(.medium)).monospacedDigit()
         }
-        .minimumScaleFactor(0.65).lineLimit(1)
-        .frame(height: 50)
+        .minimumScaleFactor(0.85).lineLimit(2)
+        .frame(minHeight: 50)
     }
 
     private func set(_ sample: CGPoint, row: Int) {

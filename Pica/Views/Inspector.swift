@@ -8,12 +8,16 @@ struct Inspector: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            readout.padding(.horizontal, 18).padding(.vertical, 17)
-            Divider()
+            if !board.journal.readings.isEmpty {
+                readout.padding(.horizontal, 16).padding(.vertical, 16)
+                Divider()
+            }
             comparisonHeader.padding(.horizontal, 16).padding(.top, 15).padding(.bottom, 10)
             measurementList
-            Divider()
-            endpoints.padding(.horizontal, 16).padding(.vertical, 13)
+            if !board.journal.readings.isEmpty {
+                Divider()
+                endpoints.padding(.horizontal, 16).padding(.vertical, 13)
+            }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .accessibilityElement(children: .contain)
@@ -26,7 +30,7 @@ struct Inspector: View {
                 if let item {
                     Text(item.title).font(.headline).lineLimit(1).help(item.title)
                     if item.id == board.journal.fixedID {
-                        Image(systemName: "pin.fill").foregroundStyle(.orange).help("Fixed reference")
+                        Image(systemName: "pin.fill").accessibilityLabel("Fixed reference").help("Fixed reference")
                     }
                 } else { Text("Length").font(.headline) }
                 Spacer()
@@ -35,6 +39,8 @@ struct Inspector: View {
                     .help("Copy length (⌘C)").accessibilityLabel("Copy length")
                     .disabled(item == nil || scale.pixelsPerUnit(model.unit) == nil)
                 Menu {
+                    Menu("Precision") { PrecisionMenu(model: model) }
+                    Divider()
                     Button("Copy Details") { model.copy(.detail) }.disabled(item == nil)
                     Button("Rename…") { model.sheet = .rename }.disabled(item == nil)
                     Button("Zoom to Line") { model.canvas?.zoomToSelection() }.disabled(item == nil)
@@ -48,52 +54,84 @@ struct Inspector: View {
                     .controlSize(.large)
                     .frame(minHeight: 42)
             } else {
-                HStack(alignment: .firstTextBaseline, spacing: 7) {
-                    let number = item.flatMap { board.length($0, in: model.unit) }
-                    Text(Readout.number(number, digits: model.precision))
-                        .font(.system(size: 38, weight: .medium)).monospacedDigit()
-                        .minimumScaleFactor(0.45).lineLimit(1)
-                    Text(model.unit.rawValue).font(.system(size: 19, weight: .medium)).foregroundStyle(.secondary)
-                    Spacer(minLength: 0)
-                    if let item, model.unit != .pixel {
-                        ViewThatFits(in: .horizontal) {
-                            Text(Readout.length(item.line.length, unit: .pixel, digits: model.precision))
-                                .monospacedDigit().font(.callout).foregroundStyle(.secondary)
-                                .fixedSize()
-                                .help("Original length. One image pixel spans " +
-                                      Readout.length(scale.convert(1, to: model.unit), unit: model.unit, digits: 6) + ".")
-                            Color.clear.frame(width: 0, height: 0)
-                        }
-                    }
-                }
-                .frame(height: 44, alignment: .leading)
-                .accessibilityElement(children: .combine)
+                length
             }
             if let item, let comparison = board.comparison(item, in: model.unit) {
-                HStack(spacing: 5) {
-                    Text(model.display(comparison.difference, signed: true))
-                        .fontWeight(.semibold).foregroundStyle(deltaColor(comparison.difference))
-                    Text("vs " + comparison.reference).foregroundStyle(.secondary)
-                    if let percent = comparison.percentage {
-                        Text("(" + Readout.number(percent, digits: 2, signed: true) + "%)")
-                            .foregroundStyle(.secondary)
-                    }
-                }
-                .monospacedDigit().lineLimit(1).minimumScaleFactor(0.7)
+                difference(comparison)
             } else if let item, let target = board.journal.target, target.amount(for: item.line) == nil {
                 Text("Axis targets skip diagonals.").foregroundStyle(.secondary)
             } else if let item, board.journal.reference(for: item.id) != nil || board.journal.target != nil {
                 Button("Calibrate to compare…") { model.calibrateToCompare(item) }.buttonStyle(.link)
             } else {
-                Text(summaryHint).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.78)
+                Text(summaryHint).foregroundStyle(.secondary).lineLimit(2)
             }
-            HStack(spacing: 12) {
+            HStack(alignment: .top, spacing: 10) {
                 metric("Δx", item.flatMap { scale.convert($0.line.dx, to: model.unit) })
                 metric("Δy", item.flatMap { scale.convert($0.line.dy, to: model.unit) })
                 metric("Angle", item?.line.angle, suffix: "°")
             }
             .padding(.top, 3)
         }
+    }
+
+    private var length: some View {
+        let value = item.flatMap { board.length($0, in: model.unit) }
+        let rounded = Readout.isRounded(value, digits: model.precision)
+        let measure = HStack(alignment: .firstTextBaseline, spacing: 6) {
+            if rounded {
+                Text("≈").font(.title2).foregroundStyle(.secondary).help("Rounded to the selected precision")
+            }
+            Text(model.number(value))
+                .font(.system(size: 36, weight: .medium)).monospacedDigit()
+                .minimumScaleFactor(0.43).lineLimit(1)
+                .help(Readout.length(value, unit: model.unit, digits: 6))
+            Menu {
+                UnitPicker(model: model)
+                Divider()
+                Menu("Precision") { PrecisionMenu(model: model) }
+            } label: {
+                Text(model.unit.rawValue).font(.title3.weight(.medium))
+            }
+            .menuStyle(.borderlessButton).fixedSize()
+            .accessibilityLabel("Unit and precision").accessibilityValue(model.unit.rawValue)
+            .help("Change units or precision")
+        }
+        return ViewThatFits(in: .horizontal) {
+            if let item, model.unit != .pixel {
+                let source = Text(model.display(item.line.length, in: .pixel))
+                    .monospacedDigit().font(.callout).foregroundStyle(.secondary).fixedSize()
+                    .help("Original length. One image pixel spans " +
+                          Readout.length(scale.convert(1, to: model.unit), unit: model.unit, digits: 6) + ".")
+                HStack(alignment: .firstTextBaseline) { measure.fixedSize(); Spacer(minLength: 8); source }
+                VStack(alignment: .leading, spacing: 2) { measure; source }
+            } else { measure }
+        }
+        .frame(maxWidth: .infinity, minHeight: 42, alignment: .leading)
+        .accessibilityElement(children: .contain)
+    }
+
+    private func difference(_ comparison: Comparison) -> some View {
+        let delta = Text(model.display(comparison.difference, signed: true)).fontWeight(.semibold)
+        let reference = Text("vs " + comparison.reference).foregroundStyle(.secondary)
+        return ViewThatFits(in: .horizontal) {
+            if let percent = comparison.percentage {
+                let proportion = Text("(" + model.number(percent, signed: true) + "%)").foregroundStyle(.secondary)
+                HStack(spacing: 5) { delta; reference; proportion }.fixedSize()
+                VStack(alignment: .leading, spacing: 3) {
+                    HStack(spacing: 5) { delta; reference }
+                    proportion.font(.callout)
+                }.fixedSize()
+                VStack(alignment: .leading, spacing: 2) {
+                    delta
+                    reference.font(.callout)
+                    proportion.font(.callout)
+                }
+            } else {
+                HStack(spacing: 5) { delta; reference }
+            }
+        }
+        .monospacedDigit()
+        .accessibilityElement(children: .combine)
     }
 
     private var summaryHint: String {
@@ -106,8 +144,8 @@ struct Inspector: View {
     private func metric(_ title: String, _ number: CGFloat?, suffix: String = "") -> some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(title).font(.caption).foregroundStyle(.secondary)
-            Text(Readout.number(number, digits: min(model.precision, 3)) + (number == nil ? "" : suffix))
-                .monospacedDigit().fontWeight(.medium).lineLimit(1).minimumScaleFactor(0.65)
+            Text(model.number(number) + (number == nil ? "" : suffix))
+                .monospacedDigit().fontWeight(.medium).lineLimit(2).minimumScaleFactor(0.8)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)
@@ -136,9 +174,8 @@ struct Inspector: View {
                 .menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize()
                 .disabled(board.journal.readings.isEmpty).accessibilityLabel("Measurement actions")
             }
-            HStack {
-                Text("Compare with").foregroundStyle(.secondary)
-                Spacer(minLength: 2)
+            HStack(spacing: 10) {
+                Text("Compare with").foregroundStyle(.secondary).fixedSize()
                 Picker("Compare with", selection: Binding(get: {
                     board.journal.target != nil ? -2 : (board.journal.fixedID ?? 0)
                 }, set: { choice in
@@ -146,41 +183,62 @@ struct Inspector: View {
                     if choice >= 0 { board.setReference(choice == 0 ? nil : choice) }
                 })) {
                     Text("Previous line").tag(0)
-                    if let target = board.journal.target { Text(target.title).tag(-2) }
+                    if let target = board.journal.target {
+                        Text(target.title.count <= 18 ? target.title : (target.vertical == nil ? "Target Length" : "Axis Targets")).tag(-2)
+                    }
                     Text(board.journal.target != nil ? "Edit Target…" : "Set Target…").tag(-1)
                     if !board.journal.readings.isEmpty { Divider() }
                     ForEach(board.journal.readings) { line in
                         Text(line.name.isEmpty ? line.title : line.tag + " · " + line.name).tag(line.id)
                     }
-                }.labelsHidden().frame(width: 136)
+                }.labelsHidden().frame(maxWidth: .infinity, alignment: .trailing)
+                    .help(board.journal.target?.title ?? board.journal.fixed?.title ?? "Previous line")
             }
         }
+    }
+
+    private var numberWidth: CGFloat {
+        65 + CGFloat(max(0, model.precision - 3)) * 6
+    }
+
+    private var selection: Binding<Int?> {
+        Binding(get: { board.journal.selectedID }, set: { id in
+            guard id != board.journal.selectedID else { return }
+            board.select(id)
+            model.canvas?.hideCursorInfo()
+            model.canvas?.window?.makeFirstResponder(model.canvas)
+        })
     }
 
     private var measurementList: some View {
         VStack(spacing: 0) {
             if board.journal.readings.isEmpty {
-                VStack(spacing: 8) {
-                    Image(systemName: "ruler").font(.title2)
-                    Text("No measurements yet").font(.callout)
-                    Text("Hold G over a gap and click.").font(.caption)
-                }.foregroundStyle(.secondary).frame(maxWidth: .infinity, maxHeight: .infinity)
+                ContentUnavailableView {
+                    Label("No Measurements", systemImage: "ruler")
+                } description: {
+                    Text("Drag a line, or hold G over a gap and click to measure it.")
+                } actions: {
+                    Button("Enter Coordinates…") { model.sheet = .endpoints }
+                }
             } else {
                 HStack(spacing: 4) {
                     Text("Line").frame(maxWidth: .infinity, alignment: .leading)
-                    Text("Length").frame(width: 71, alignment: .trailing)
-                    Text(board.journal.target != nil ? "Δ Target" : (board.journal.fixed.map { "Δ vs " + $0.tag } ?? "Δ Prev.")).frame(width: 65, alignment: .trailing)
+                    Text("Length").frame(width: numberWidth, alignment: .trailing)
+                    Text(board.journal.target != nil ? "Δ Target" : (board.journal.fixed.map { "Δ vs " + $0.tag } ?? "Δ Prev.")).frame(width: numberWidth, alignment: .trailing)
                     Color.clear.frame(width: 18, height: 1)
-                }.font(.caption).foregroundStyle(.secondary).padding(.horizontal, 17).padding(.bottom, 5)
+                }.font(.caption).foregroundStyle(.secondary).padding(.horizontal, 16).padding(.bottom, 4)
                 ScrollViewReader { proxy in
-                    ScrollView {
-                        LazyVStack(spacing: 3) {
-                            ForEach(board.journal.readings) { line in
-                                row(line).id(line.id)
-                            }
-                        }.padding(.horizontal, 9).padding(.bottom, 8)
+                    List(selection: selection) {
+                        ForEach(board.journal.readings) { line in
+                            row(line)
+                                .tag(line.id)
+                                .listRowSeparator(.hidden)
+                        }
                     }
-                    .onChange(of: board.journal.selectedID) { _, next in
+                    .listStyle(.inset)
+                    .scrollContentBackground(.hidden)
+                    .environment(\.defaultMinListRowHeight, 27)
+                    .onChange(of: board.journal.selectedID, initial: true) { _, next in
                         if let next { proxy.scrollTo(next) }
                     }
                 }
@@ -198,61 +256,56 @@ struct Inspector: View {
             if let high = lengths.max(), let low = lengths.min(), lengths.count == board.journal.readings.count {
                 Text(model.display(Readout.delta(high, low))).monospacedDigit().lineLimit(1)
             } else { Text("—") }
-        }.font(.caption).padding(.horizontal, 17).padding(.vertical, 8)
+        }.font(.caption).padding(.horizontal, 16).padding(.vertical, 8)
     }
 
     private func row(_ line: Reading) -> some View {
-        let current = line.id == board.journal.selectedID
         let fixed = line.id == board.journal.fixedID
         let comparison = board.comparison(line, in: model.unit)
         let source = board.picture(line.source)
-        let length = board.length(line, in: model.unit)
+        let length = model.number(board.length(line, in: model.unit))
+        let difference = comparison.map { model.number($0.difference, signed: true) } ?? (fixed ? "Base" : "—")
+        let compact = max(length.count, difference.count) <= (model.precision > 3 ? 11 : 9)
+        let caption = board.pictures.count > 1 ? source?.name : nil
+        let detail = model.detail(line)
         return HStack(spacing: 4) {
-            Button {
-                board.select(line.id)
-                model.canvas?.window?.makeFirstResponder(model.canvas)
-                model.canvas?.hideCursorInfo()
-            } label: {
+            VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 4) {
-                    HStack(spacing: 6) {
-                        Text(line.tag)
-                            .font(.system(size: 11.5, weight: .bold, design: .rounded))
-                            .foregroundStyle(fixed ? .orange : (current ? Color.accentColor : .primary))
-                        if !line.name.isEmpty || board.pictures.count > 1 {
-                            Text(line.name.isEmpty ? (source?.name ?? "") : line.name)
-                                .font(.callout).lineLimit(1).truncationMode(.tail)
+                    HStack(spacing: 7) {
+                        Text(line.tag).font(.callout.weight(.semibold)).fixedSize()
+                        if !line.name.isEmpty {
+                            Text(line.name).font(.callout).lineLimit(1)
                         }
                     }.frame(maxWidth: .infinity, alignment: .leading)
-                    Text(Readout.number(length, digits: model.precision))
-                        .frame(width: 71, alignment: .trailing)
-                    if let comparison {
-                        Text(Readout.number(comparison.difference, digits: model.precision, signed: true))
-                            .foregroundStyle(deltaColor(comparison.difference)).frame(width: 65, alignment: .trailing)
-                    } else {
-                        Text(fixed ? "Base" : "—").foregroundStyle(.secondary).frame(width: 65, alignment: .trailing)
+                    if compact {
+                        Text(length).frame(width: numberWidth, alignment: .trailing)
+                        Text(difference).foregroundStyle(comparison == nil ? .secondary : .primary)
+                            .frame(width: numberWidth, alignment: .trailing)
                     }
                 }
-                .lineLimit(1).minimumScaleFactor(0.62).monospacedDigit()
-                .frame(height: 31).contentShape(Rectangle())
+                .lineLimit(1).minimumScaleFactor(0.85)
+                if !compact {
+                    Text("Length  " + length)
+                    Text("Δ  " + difference)
+                }
+                if let caption {
+                    Text(caption).foregroundStyle(.secondary).font(.caption).lineLimit(1).truncationMode(.middle)
+                }
             }
-            .buttonStyle(.plain)
-            .help(model.detail(line))
-            .accessibilityLabel(model.detail(line))
-            .accessibilityAddTraits(current ? .isSelected : [])
+            .monospacedDigit()
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(detail)
+            .help(detail)
             Button { board.toggleReference(line.id) } label: {
-                Image(systemName: fixed ? "pin.fill" : "pin").font(.system(size: 11, weight: .medium))
+                Image(systemName: fixed ? "pin.fill" : "pin").font(.callout.weight(.medium))
                     .frame(width: 18, height: 24)
-                    .foregroundStyle(fixed ? Color.orange : Color.secondary)
+                    .foregroundStyle(fixed ? .primary : .secondary)
             }
             .buttonStyle(.plain)
             .help(fixed ? "Compare each line with the previous one" : "Use " + line.tag + " as reference")
             .accessibilityLabel(fixed ? "Unpin reference" : "Use " + line.tag + " as reference")
         }
-        .padding(.horizontal, 8)
-        .background {
-            RoundedRectangle(cornerRadius: 7)
-                .fill(current ? Color.accentColor.opacity(0.14) : (board.highlightedID == line.id ? Color.secondary.opacity(0.09) : .clear))
-        }
+        .contentShape(Rectangle())
         .onHover { inside in
             if inside { board.highlightedID = line.id }
             else if board.highlightedID == line.id { board.highlightedID = nil }
@@ -289,10 +342,10 @@ struct Inspector: View {
                                 .foregroundStyle(board.activeEnd == end ? Color.accentColor : .secondary)
                             Text(end.rawValue)
                             Spacer()
-                            Text("x " + Readout.number(point.x)).frame(minWidth: 58, alignment: .trailing)
-                            Text("y " + Readout.number(point.y)).frame(minWidth: 58, alignment: .trailing)
+                            Text("x " + model.number(point.x)).frame(minWidth: 58, alignment: .trailing)
+                            Text("y " + model.number(point.y)).frame(minWidth: 58, alignment: .trailing)
                         }
-                        .lineLimit(1).minimumScaleFactor(0.7)
+                        .lineLimit(1).minimumScaleFactor(0.8)
                         .monospacedDigit().contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
@@ -302,16 +355,16 @@ struct Inspector: View {
                     Button("Start at Midpoint") { model.canvas?.beginAtMidpoint() }
                         .controlSize(.small).help("Begin the next line at the exact midpoint (M)")
                     Spacer()
-                    Text("Arrows · 1 px").font(.caption).foregroundStyle(.secondary)
+                    Menu("Arrows · " + model.arrowStep.label) {
+                        Picker("Arrow Key Step", selection: $model.arrowStep) {
+                            ForEach(ArrowStep.allCases) { choice in Text(choice.label).tag(choice) }
+                        }.pickerStyle(.inline)
+                    }.menuStyle(.borderlessButton).fixedSize().font(.callout)
+                        .help("Choose the arrow key step in original pixels")
                 }.padding(.top, 3)
             } else {
                 Text("Select a line to fine-tune either end.").font(.callout).foregroundStyle(.secondary)
             }
         }
-    }
-
-    private func deltaColor(_ delta: CGFloat) -> Color {
-        if delta == 0 { return .green }
-        return delta > 0 ? Color(nsColor: .systemOrange) : Color(nsColor: .systemTeal)
     }
 }

@@ -4,6 +4,69 @@ import XCTest
 
 @MainActor
 final class WorkspaceTests: XCTestCase {
+    func testPrecisionAffectsOnlyReadoutsAndPreservesSmallDifferences() async throws {
+        let model = RulerModel()
+        model.showStudyDifference()
+        let selected = try XCTUnwrap(model.board.selected)
+        let table = model.table(separator: ",")
+        let journal = model.board.journal
+        XCTAssertTrue(model.detail(selected).contains("+3.125%"))
+        for digits in 0...6 {
+            model.precision = digits
+            for pad in [false, true] {
+                model.trailingZeros = pad
+                let suffix = pad && digits > 0 ? "." + String(repeating: "0", count: digits) : ""
+                XCTAssertEqual(model.display(16), "16" + suffix + " pt")
+                XCTAssertEqual(model.number(nil), "—")
+                XCTAssertEqual(model.number(0, signed: true), "0" + suffix)
+                XCTAssertEqual(model.number(0.0000001, signed: true), "+1e-07")
+                XCTAssertEqual(model.number(-0.0000001, signed: true), "−1e-07")
+                XCTAssertEqual(model.table(separator: ","), table)
+                XCTAssertEqual(model.board.comparison(selected, in: .point)?.difference, 0.5)
+                XCTAssertEqual(model.board.journal, journal)
+            }
+        }
+        XCTAssertTrue(Readout.isRounded(16.5, digits: 0))
+        XCTAssertFalse(Readout.isRounded(16.5, digits: 1))
+        XCTAssertFalse(Readout.isRounded(0.1 + 0.2, digits: 2))
+        XCTAssertFalse(Readout.isRounded(nil, digits: 3))
+        XCTAssertTrue(Readout.isRounded(-0.00000012345, digits: 4))
+        XCTAssertEqual(model.display(16.5), "16.500000 pt")
+        XCTAssertTrue(model.detail(selected).contains("+3.125000%"))
+    }
+
+    func testArrowPrecisionAlwaysUsesOriginalPixels() async throws {
+        let model = RulerModel()
+        model.selectUnit(.css)
+        model.precision = 0
+        for expanded in [true, false] {
+            let canvas = RulerCanvas(model: model, backdrop: CanvasBackdrop(), fullScreen: expanded)
+            canvas.frame = CGRect(x: 0, y: 0, width: 620, height: 380)
+            canvas.refresh()
+            if !expanded { canvas.zoom(factor: 3) }
+            func move(_ flags: NSEvent.ModifierFlags, expected: CGFloat) throws {
+                let key = try XCTUnwrap(NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: flags,
+                    timestamp: 0, windowNumber: 0, context: nil, characters: "\u{F703}",
+                    charactersIgnoringModifiers: "\u{F703}", isARepeat: false, keyCode: 124))
+                let before = try XCTUnwrap(model.board.selected).line
+                XCTAssertTrue(canvas.handleKey(key))
+                let after = try XCTUnwrap(model.board.selected).line
+                XCTAssertEqual(after.start, before.start)
+                XCTAssertEqual(after.end.x - before.end.x, expected)
+                XCTAssertEqual(after.end.y, before.end.y)
+                XCTAssertEqual(canvas.target?.point, after.end)
+                model.board.undo()
+                XCTAssertEqual(model.board.selected?.line, before)
+            }
+            for step in ArrowStep.allCases {
+                model.arrowStep = step
+                try move([], expected: step.pixels)
+                try move([.shift], expected: 10)
+                try move([.option], expected: 0.5)
+            }
+        }
+    }
+
     private func picture(_ name: String, ppi: CGFloat? = nil) throws -> Pica.Picture {
         let raster = try Raster(width: 160, height: 100) { _ in }
         return Picture(name: name, raster: raster, kind: .file,

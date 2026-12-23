@@ -48,6 +48,8 @@ final class RulerModel {
     var showLabels = true { didSet { savePreferences() } }
     var lensPower: Int = 12 { didSet { savePreferences() } }
     var precision: Int = 3 { didSet { savePreferences() } }
+    var trailingZeros = false { didSet { savePreferences() } }
+    var arrowStep = ArrowStep.pixel { didSet { savePreferences() } }
     var snapRadius: CGFloat = 6 { didSet { savePreferences() } }
     var delay: Int = 0
     var globalShortcut = true { didSet { savePreferences() } }
@@ -99,7 +101,11 @@ final class RulerModel {
         let p = UserDefaults.standard
         if let settings = p.dictionary(forKey: "RulerPreferences") {
             if let power = settings["power"] as? Int, [6, 12, 20, 32].contains(power) { lensPower = power }
-            if let digits = settings["precision"] as? Int, (1...6).contains(digits) { precision = digits }
+            if let digits = settings["precision"] as? Int, (0...6).contains(digits) { precision = digits }
+            trailingZeros = settings["trailingZeros"] as? Bool ?? false
+            if let step = settings["arrowStep"] as? Double {
+                arrowStep = ArrowStep(rawValue: step) ?? .pixel
+            }
             if let radius = settings["radius"] as? Double, (2...12).contains(radius) { snapRadius = radius }
             globalShortcut = settings["hotKey"] as? Bool ?? true
             straighten = settings["straighten"] as? Bool ?? true
@@ -114,13 +120,18 @@ final class RulerModel {
         guard started, !Self.isTesting else { return }
         UserDefaults.standard.set([
             "power": lensPower, "precision": precision, "radius": Double(snapRadius),
+            "trailingZeros": trailingZeros, "arrowStep": arrowStep.rawValue,
             "hotKey": globalShortcut, "straighten": straighten, "rulers": rulers,
             "labels": showLabels, "snap": snap, "lens": loupe
         ], forKey: "RulerPreferences")
     }
 
-    func display(_ value: CGFloat?, signed: Bool = false) -> String {
-        Readout.length(value, unit: unit, digits: precision, signed: signed)
+    func number(_ value: CGFloat?, signed: Bool = false) -> String {
+        Readout.number(value, digits: precision, signed: signed, padded: trailingZeros)
+    }
+
+    func display(_ value: CGFloat?, in alternate: RulerUnit? = nil, signed: Bool = false) -> String {
+        Readout.length(value, unit: alternate ?? unit, digits: precision, signed: signed, padded: trailingZeros)
     }
 
     func selectUnit(_ newUnit: RulerUnit) {

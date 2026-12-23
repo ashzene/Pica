@@ -37,7 +37,7 @@ extension RulerModel {
         guard let source = board.picture(reading.source) else { return "" }
         let line = reading.line
         let cal = source.calibration
-        func point(_ p: CGPoint) -> String { "(" + Readout.number(p.x, digits: 6) + ", " + Readout.number(p.y, digits: 6) + ")" }
+        func point(_ p: CGPoint) -> String { "(" + number(p.x) + ", " + number(p.y) + ")" }
         var result = reading.tag + " · " + reading.title + " — " + display(board.length(reading, in: unit))
         result += "\n" + source.name + " · " + source.sizeLabel + " · " + source.densityLabel
         if source.needsScaleCheck { result += " (unverified)" }
@@ -45,10 +45,10 @@ extension RulerModel {
         if unit.isPhysical { result += "\n" + Readout.number(cal.pixelsPerInch, digits: 6) + " image px/in" }
         result += "\n" + point(line.start) + " → " + point(line.end) + " px"
         result += "\nΔx " + display(cal.convert(line.dx, to: unit))
-        result += " · Δy " + display(cal.convert(line.dy, to: unit)) + " · " + Readout.number(line.angle) + "°"
+        result += " · Δy " + display(cal.convert(line.dy, to: unit)) + " · " + number(line.angle) + "°"
         if let delta = board.comparison(reading, in: unit) {
             result += "\nvs " + delta.reference + "   " + display(delta.difference, signed: true)
-            result += " (" + Readout.number(delta.percentage, digits: 2, signed: true) + "%)"
+            if let percentage = delta.percentage { result += " (" + number(percentage, signed: true) + "%)" }
         }
         return result
     }

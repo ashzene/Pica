@@ -49,7 +49,7 @@ extension RulerCanvas {
             spaceDown = true
             NSCursor.openHand.set()
         case 123...126:
-            let step: CGFloat = flags.contains(.shift) ? 10 : (flags.contains(.option) ? 0.5 : 1)
+            let step: CGFloat = flags.contains(.shift) ? 10 : (flags.contains(.option) ? 0.5 : model.arrowStep.pixels)
             let x = event.keyCode == 123 ? -step : (event.keyCode == 124 ? step : 0)
             let y = event.keyCode == 126 ? -step : (event.keyCode == 125 ? step : 0)
             if let anchor {
