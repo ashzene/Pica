@@ -123,15 +123,21 @@ struct SaveSetOptions: View {
     }
 
     private func imageRow(_ picture: Picture) -> some View {
-        HStack {
-            Toggle(isOn: Binding(get: { choice.included.contains(picture.id) }, set: { enabled in
+        let name = choice.text.pictureName(picture)
+        let title = Text(name).lineLimit(1).truncationMode(.middle).help(name)
+        let only = choice.included.count == 1 && choice.included.contains(picture.id)
+        return HStack {
+            let check = Toggle(isOn: Binding(get: { choice.included.contains(picture.id) }, set: { enabled in
                 if enabled { choice.included.insert(picture.id) }
                 else if choice.included.count > 1 { choice.included.remove(picture.id) }
-            })) {
-                Text(choice.text.pictureName(picture)).lineLimit(1).truncationMode(.middle).help(choice.text.pictureName(picture))
-            }
-            .toggleStyle(.checkbox)
-            .disabled(choice.included.count == 1 && choice.included.contains(picture.id))
+            })) { title }.toggleStyle(.checkbox)
+            if only {
+                // Lock the last checkmark while keeping the file name legible.
+                HStack(spacing: 5) {
+                    check.labelsHidden().disabled(true).accessibilityLabel(name)
+                    title.accessibilityHidden(true)
+                }
+            } else { check }
             Spacer()
             if let preview = choice.preview(picture) {
                 if !preview.lineTags.isEmpty {

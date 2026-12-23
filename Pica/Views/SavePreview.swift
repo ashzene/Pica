@@ -78,7 +78,10 @@ struct SavePreviewView: View {
                 .frame(width: size.width * scale, height: size.height * scale)
                 .overlay {
                     if showMark, let item = preview.focus {
+                        // Leave room for a handle centered on an image boundary.
+                        let margin: CGFloat = 4
                         Canvas { context, _ in
+                            context.translateBy(x: margin, y: margin)
                             let a = item.line.start, b = item.line.end
                             let start = CGPoint(x: a.x * scale, y: a.y * scale)
                             let end = CGPoint(x: b.x * scale, y: b.y * scale)
@@ -93,6 +96,7 @@ struct SavePreviewView: View {
                                 context.stroke(tip, with: .color(.white), lineWidth: 1)
                             }
                         }
+                        .padding(-margin)
                     }
                 }
                 .frame(maxWidth: .infinity)
