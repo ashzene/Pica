@@ -40,6 +40,9 @@ extension RulerModel {
         func point(_ p: CGPoint) -> String { "(" + Readout.number(p.x, digits: 6) + ", " + Readout.number(p.y, digits: 6) + ")" }
         var result = reading.tag + " · " + reading.title + " — " + display(board.length(reading, in: unit))
         result += "\n" + source.name + " · " + source.sizeLabel + " · " + source.densityLabel
+        if source.needsScaleCheck { result += " (unverified)" }
+        if unit.isWeb { result += "\nWeb · " + cal.webScaleLabel + " · " + Readout.number(cal.rootFont) + " CSS px/rem" }
+        if unit.isPhysical { result += "\n" + Readout.number(cal.pixelsPerInch, digits: 6) + " image px/in" }
         result += "\n" + point(line.start) + " → " + point(line.end) + " px"
         result += "\nΔx " + display(cal.convert(line.dx, to: unit))
         result += " · Δy " + display(cal.convert(line.dy, to: unit)) + " · " + Readout.number(line.angle) + "°"
@@ -64,16 +67,27 @@ extension RulerModel {
         func raw(_ n: CGFloat?) -> String { n.map { String(Double($0)) } ?? "" }
         var rows = [["Line", "Name", "Source", "Start X (px)", "Start Y (px)", "End X (px)", "End Y (px)",
                      "Length (px)", "px/pt", "px/CSS px", "Root font (CSS px)", "PPI", "Unit", "Length",
-                     "Angle (deg)", "Reference", "Delta", "Difference (%)"].joined(separator: separator)]
+                     "Angle (deg)", "Reference", "Delta", "Difference (%)", "Reference length",
+                     "Delta X (px)", "Delta Y (px)", "Scale status", "Web input",
+                     "Target length", "Target unit"].joined(separator: separator)]
         for item in board.journal.readings {
             guard let source = board.picture(item.source) else { continue }
             let c = source.calibration
             let d = board.comparison(item, in: unit)
             let line = item.line
+            let webInput: String
+            switch c.webScale {
+            case .pageZoom: webInput = "Page zoom"
+            case .imagePixelsPerCSSPixel: webInput = "Pixels per CSS px"
+            }
+            let target = board.journal.target
+            let reference = target?.label(for: line) ?? board.journal.reference(for: item.id)?.tag ?? ""
             let fields = [item.tag, escape(item.name), escape(source.name), raw(line.start.x), raw(line.start.y),
                           raw(line.end.x), raw(line.end.y), raw(line.length), raw(c.pixelsPerPoint), raw(c.pixelsPerCSSPixel),
                           raw(c.rootFont), raw(c.pixelsPerInch), unit.rawValue, raw(board.length(item, in: unit)),
-                          raw(line.angle), board.journal.target?.label(for: line) ?? board.journal.reference(for: item.id)?.tag ?? "", raw(d?.difference), raw(d?.percentage)]
+                          raw(line.angle), reference, raw(d?.difference), raw(d?.percentage), raw(d?.value),
+                          raw(line.dx), raw(line.dy), source.needsScaleCheck ? "Unverified" : "Verified", webInput,
+                          raw(target?.amount(for: line)), target?.unit.rawValue ?? ""]
             rows.append(fields.joined(separator: separator))
         }
         return rows.joined(separator: "\n")

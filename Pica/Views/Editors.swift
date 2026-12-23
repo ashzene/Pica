@@ -31,7 +31,12 @@ struct ScaleEntry: Equatable {
 
     init(_ current: Calibration, unit: RulerUnit) {
         density = Input.exact(current.pixelsPerPoint)
-        zoom = Input.exact(current.browserZoom * 100)
+        switch current.webScale {
+        case .pageZoom(let factor): zoom = Input.exact(factor * 100)
+        case .imagePixelsPerCSSPixel(let value):
+            ratio = true
+            zoom = Input.exact(value)
+        }
         font = Input.exact(current.rootFont)
         ppi = current.pixelsPerInch.map(Input.exact) ?? ""
         knownUnit = unit.isPhysical ? unit : (unit.isWeb ? .css : .point)
@@ -45,7 +50,9 @@ struct ScaleEntry: Equatable {
         if !ppi.isEmpty && p == nil { return nil }
         let browserZoom = ratio ? z / d : z / 100
         guard (0.01...100).contains(browserZoom) else { return nil }
-        return Calibration(pixelsPerPoint: d, browserZoom: browserZoom, rootFont: f, pixelsPerInch: p)
+        var value = Calibration(pixelsPerPoint: d, browserZoom: browserZoom, rootFont: f, pixelsPerInch: p)
+        if ratio { value.webScale = .imagePixelsPerCSSPixel(z) }
+        return value
     }
 
     mutating func setRatio(_ newValue: Bool) {
@@ -58,13 +65,6 @@ struct ScaleEntry: Equatable {
         guard !known.isEmpty else { return scale }
         guard let pixelLength, let value = Input.number(known),
               scale.calibrate(pixels: pixelLength, length: value, unit: knownUnit) else { return nil }
-        // In ratio mode the user supplied an independent CSS scale. Keep it fixed
-        // when correcting the image density from a known macOS point distance.
-        if ratio && knownUnit == .point, let previous = base {
-            let equivalent = previous.pixelsPerCSSPixel / scale.pixelsPerPoint
-            guard (0.01...100).contains(equivalent) else { return nil }
-            scale.browserZoom = equivalent
-        }
         return scale
     }
 }
@@ -113,7 +113,8 @@ struct CalibrationEditor: View {
                     }
                     LabeledContent("Root font (CSS px)") { field("Root font", $entry.font) }
                     Text("1 CSS px = " + Readout.number(scale?.pixelsPerCSSPixel, digits: 6)
-                         + " image px. Verify on resized pages.")
+                         + " image px. One image pixel spans "
+                         + Readout.length(scale?.convert(1, to: .css), unit: .css, digits: 6) + ".")
                         .font(.callout).foregroundStyle(.secondary)
                 }
                 Section("Physical length") {

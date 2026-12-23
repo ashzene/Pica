@@ -8,7 +8,8 @@ final class ScaleEntryTests: XCTestCase {
         XCTAssertEqual(entry.zoom, "125")
         entry.setRatio(true)
         XCTAssertEqual(entry.zoom, "2.5")
-        XCTAssertEqual(entry.calibrated(with: nil), original)
+        XCTAssertEqual(entry.calibrated(with: nil)?.pixelsPerCSSPixel, original.pixelsPerCSSPixel)
+        XCTAssertEqual(entry.calibrated(with: nil)?.webScale, .imagePixelsPerCSSPixel(2.5))
         entry.setRatio(false)
         XCTAssertEqual(entry.calibrated(with: nil), original)
         entry.known = "48"
@@ -28,6 +29,26 @@ final class ScaleEntryTests: XCTestCase {
             XCTAssertEqual(final.pixelsPerPoint, 2)
             XCTAssertEqual(final.pixelsPerCSSPixel, ratio ? 1.25 : 2.5)
         }
+    }
+
+    func testReopeningScaleDoesNotTurnKnownCSSRatioIntoPageZoom() throws {
+        let original = Calibration(pixelsPerPoint: 1)
+        var first = ScaleEntry(original, unit: .css)
+        first.known = "160"
+        let known = try XCTUnwrap(first.calibrated(with: 400))
+        XCTAssertEqual(known.webScale, .imagePixelsPerCSSPixel(2.5))
+        var second = ScaleEntry(known, unit: .point)
+        XCTAssertTrue(second.ratio)
+        XCTAssertEqual(second.zoom, "2.5")
+        second.density = "2"
+        let verified = try XCTUnwrap(second.base)
+        XCTAssertEqual(verified.convert(400, to: .point), 200)
+        XCTAssertEqual(verified.convert(400, to: .css), 160)
+        XCTAssertEqual(verified.convert(43, to: .css), 17.2)
+        second.setRatio(false)
+        XCTAssertEqual(second.zoom, "125")
+        second.density = "1"
+        XCTAssertEqual(second.base?.convert(400, to: .css), 320)
     }
 
     func testPhysicalLengthRequiresSoundInput() throws {

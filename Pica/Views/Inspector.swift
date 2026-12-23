@@ -55,6 +55,16 @@ struct Inspector: View {
                         .minimumScaleFactor(0.45).lineLimit(1)
                     Text(model.unit.rawValue).font(.system(size: 19, weight: .medium)).foregroundStyle(.secondary)
                     Spacer(minLength: 0)
+                    if let item, model.unit != .pixel {
+                        ViewThatFits(in: .horizontal) {
+                            Text(Readout.length(item.line.length, unit: .pixel, digits: model.precision))
+                                .monospacedDigit().font(.callout).foregroundStyle(.secondary)
+                                .fixedSize()
+                                .help("Original length. One image pixel spans " +
+                                      Readout.length(scale.convert(1, to: model.unit), unit: model.unit, digits: 6) + ".")
+                            Color.clear.frame(width: 0, height: 0)
+                        }
+                    }
                 }
                 .frame(height: 44, alignment: .leading)
                 .accessibilityElement(children: .combine)

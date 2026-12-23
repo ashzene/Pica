@@ -119,4 +119,31 @@ final class WorkspaceTests: XCTestCase {
         XCTAssertFalse(canvas.cancelInteraction())
         XCTAssertEqual(model.board.journal.readings.count, 1)
     }
+
+    func testTableCarriesExactScaleTargetAndDirection() async throws {
+        let model = RulerModel()
+        XCTAssertTrue(model.accept(try picture("Screenshot")))
+        let segment = Segment(start: CGPoint(x: 39.75, y: 90), end: CGPoint(x: 14.5, y: 19.125))
+        model.board.add(segment, name: "A\trow\nlabel")
+        XCTAssertTrue(model.table(separator: ",").contains("Unverified"))
+        var scale = Calibration(pixelsPerPoint: 2)
+        scale.webScale = .imagePixelsPerCSSPixel(2.5)
+        model.applyCalibration(scale)
+        model.selectUnit(.css)
+        let exact = segment.length / 2
+        model.board.setTarget(try XCTUnwrap(TargetLength(exact, unit: .point)))
+        model.precision = 1
+        let lines = model.table(separator: "\t").split(separator: "\n")
+        XCTAssertEqual(lines.count, 2)
+        let header = lines[0].components(separatedBy: "\t")
+        let row = lines[1].components(separatedBy: "\t")
+        XCTAssertEqual(header.count, row.count)
+        let fields = Dictionary(uniqueKeysWithValues: zip(header, row))
+        XCTAssertEqual(fields["Name"], "A row label")
+        XCTAssertEqual(fields["Target length"], String(Double(exact)))
+        XCTAssertEqual(fields["Delta"], "0.0")
+        XCTAssertEqual(fields["Delta Y (px)"], "-70.875")
+        XCTAssertEqual(fields["Scale status"], "Verified")
+        XCTAssertEqual(fields["Web input"], "Pixels per CSS px")
+    }
 }

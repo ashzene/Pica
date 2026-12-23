@@ -208,7 +208,7 @@ struct Workbench: View {
                 HStack(spacing: 4) {
                     Text((board.current.needsScaleCheck ? "Verify " : "Scale ") + board.current.densityLabel)
                     if model.unit.isWeb {
-                        Text("· " + Readout.number(board.current.calibration.browserZoom * 100, digits: 2) + "%")
+                        Text("· " + board.current.calibration.webScaleLabel)
                     }
                     Image(systemName: "slider.horizontal.3")
                 }

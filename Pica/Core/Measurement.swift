@@ -81,12 +81,45 @@ enum RulerUnit: String, CaseIterable, Identifiable, Sendable {
 /// Captured screen scale, browser scale and physical calibration are independent.
 /// Zooming the canvas never changes any of them.
 struct Calibration: Equatable, Sendable {
+    /// A measured web scale is independent of the Mac point scale. A page
+    /// zoom percentage, in contrast, is relative to that point scale.
+    enum WebScale: Equatable, Sendable {
+        case pageZoom(CGFloat)
+        case imagePixelsPerCSSPixel(CGFloat)
+    }
+
     var pixelsPerPoint: CGFloat
-    var browserZoom: CGFloat = 1
-    var rootFont: CGFloat = 16
+    var webScale: WebScale
+    var rootFont: CGFloat
     var pixelsPerInch: CGFloat?
 
-    var pixelsPerCSSPixel: CGFloat { pixelsPerPoint * browserZoom }
+    init(pixelsPerPoint: CGFloat, browserZoom: CGFloat = 1, rootFont: CGFloat = 16, pixelsPerInch: CGFloat? = nil) {
+        self.pixelsPerPoint = pixelsPerPoint
+        webScale = .pageZoom(browserZoom)
+        self.rootFont = rootFont
+        self.pixelsPerInch = pixelsPerInch
+    }
+
+    var browserZoom: CGFloat {
+        switch webScale {
+        case .pageZoom(let factor): factor
+        case .imagePixelsPerCSSPixel(let ratio): ratio / pixelsPerPoint
+        }
+    }
+
+    var pixelsPerCSSPixel: CGFloat {
+        switch webScale {
+        case .pageZoom(let factor): pixelsPerPoint * factor
+        case .imagePixelsPerCSSPixel(let ratio): ratio
+        }
+    }
+
+    var webScaleLabel: String {
+        switch webScale {
+        case .pageZoom(let factor): Readout.number(factor * 100, digits: 2) + "%"
+        case .imagePixelsPerCSSPixel(let ratio): Readout.number(ratio, digits: 4) + " px/CSS px"
+        }
+    }
 
     func pixelsPerUnit(_ unit: RulerUnit) -> CGFloat? {
         let value: CGFloat?
@@ -119,9 +152,11 @@ struct Calibration: Equatable, Sendable {
             pixelsPerInch = ppi
         } else if unit == .css {
             guard (0.01...100).contains(ratio / pixelsPerPoint) else { return false }
-            browserZoom = ratio / pixelsPerPoint
+            webScale = .imagePixelsPerCSSPixel(ratio)
         } else if unit == .point {
             guard (0.01...100).contains(ratio) else { return false }
+            if case .imagePixelsPerCSSPixel(let web) = webScale,
+               !(0.01...100).contains(web / ratio) { return false }
             pixelsPerPoint = ratio
         } else {
             return false
