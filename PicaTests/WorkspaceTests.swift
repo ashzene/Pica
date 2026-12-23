@@ -42,6 +42,7 @@ final class WorkspaceTests: XCTestCase {
         model.board.nudge(dx: 0.25, dy: 0)
         let selected = try XCTUnwrap(model.board.selected)
         XCTAssertEqual(model.number(model.board.length(selected, in: .point)), "17")
+        XCTAssertEqual(model.caption(model.board.length(selected, in: .point)), "≈ 17 pt")
         XCTAssertEqual(model.coordinate(selected.line.end.x), "329.25")
         XCTAssertEqual(model.coordinate(340), "340")
         XCTAssertEqual(model.coordinate(15.75), "15.75")

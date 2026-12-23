@@ -145,7 +145,7 @@ struct EndpointEditor: View {
                 }
             }
             Spacer(minLength: 12)
-            Text(model.display(length)).font(.title2.weight(.medium)).monospacedDigit()
+            Text(model.caption(length)).font(.title2.weight(.medium)).monospacedDigit()
         }
         .minimumScaleFactor(0.85).lineLimit(2)
         .frame(minHeight: 50)

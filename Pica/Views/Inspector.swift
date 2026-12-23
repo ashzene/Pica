@@ -98,7 +98,7 @@ struct Inspector: View {
         }
         return ViewThatFits(in: .horizontal) {
             if let item, model.unit != .pixel {
-                let source = Text(model.display(item.line.length, in: .pixel))
+                let source = Text(model.coordinate(item.line.length) + " px")
                     .monospacedDigit().font(.callout).foregroundStyle(.secondary).fixedSize()
                     .help("Original length. One image pixel spans " +
                           Readout.length(scale.convert(1, to: model.unit), unit: model.unit, digits: 6) + ".")
@@ -261,14 +261,57 @@ struct Inspector: View {
     }
 
     private var spread: some View {
+        HStack(spacing: 5) {
+            if board.journal.target != nil || board.journal.fixedID != nil {
+                if let result = board.differenceSummary(in: model.unit) {
+                    if result.allMatch {
+                        Label("All \(result.total) match", systemImage: "checkmark")
+                        Spacer(minLength: 4)
+                        Text(model.display(0))
+                    } else if let source = result.unverified, result.difference == 0, result.compared == result.total {
+                        Button("Verify scale for " + source.tag + "…") { model.verifyScale(for: source) }
+                            .buttonStyle(.link)
+                            .help("Check the image scale before confirming a match")
+                        Spacer(minLength: 4)
+                        Text(model.display(0))
+                    } else {
+                        let partial = result.compared < result.total
+                        Text(partial ? "Largest Δ · \(result.compared)/\(result.total)" :
+                                (result.unverified == nil ? "Largest difference" : "Largest Δ · estimate"))
+                            .help(partial ? "Only comparable lines count. Check scales and axis targets." :
+                                  "Largest absolute difference, shown with its sign")
+                        Spacer(minLength: 4)
+                        let value = model.display(result.difference, signed: true)
+                        Button(result.line.tag + "  " + value) {
+                            selection.wrappedValue = result.line.id
+                            model.canvas?.revealSelection()
+                        }
+                        .buttonStyle(.link)
+                        .help("Show " + result.line.title)
+                        .accessibilityLabel("Show line " + result.line.tag + ", difference " + value)
+                    }
+                } else {
+                    Text("No comparable measurements")
+                    Spacer()
+                }
+            } else {
+                rangeSummary
+            }
+        }
+        .font(.callout).monospacedDigit().foregroundStyle(.secondary)
+        .lineLimit(1).minimumScaleFactor(0.86)
+        .padding(.horizontal, 16).padding(.vertical, 8)
+    }
+
+    private var rangeSummary: some View {
         let lengths = board.journal.readings.compactMap { board.length($0, in: model.unit) }
         return HStack {
             Text("Longest − shortest").foregroundStyle(.secondary)
             Spacer()
             if let high = lengths.max(), let low = lengths.min(), lengths.count == board.journal.readings.count {
-                Text(model.display(Readout.delta(high, low))).monospacedDigit().lineLimit(1)
+                Text(model.caption(Readout.delta(high, low))).monospacedDigit().lineLimit(1)
             } else { Text("—") }
-        }.font(.caption).padding(.horizontal, 16).padding(.vertical, 8)
+        }
     }
 
     private func row(_ line: Reading) -> some View {

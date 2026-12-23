@@ -139,6 +139,11 @@ final class RulerModel {
         return Double(detailed) == Double(value) ? detailed : "≈" + detailed
     }
 
+    func caption(_ value: CGFloat?) -> String {
+        let marker = Readout.isRounded(value, digits: precision) ? "≈ " : ""
+        return marker + display(value)
+    }
+
     func display(_ value: CGFloat?, in alternate: RulerUnit? = nil, signed: Bool = false) -> String {
         Readout.length(value, unit: alternate ?? unit, digits: precision, signed: signed, padded: trailingZeros)
     }
@@ -167,6 +172,12 @@ final class RulerModel {
     }
     var calibrationPicture: Picture {
         calibrationReading.flatMap { board.picture($0.source) } ?? board.current
+    }
+
+    func verifyScale(for reading: Reading) {
+        guard ready, board.picture(reading.source) != nil else { return }
+        calibrationPurpose = .compareReference(reading)
+        sheet = .calibration
     }
 
     func calibrateToCompare(_ item: Reading) {

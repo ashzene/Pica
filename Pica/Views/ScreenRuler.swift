@@ -24,9 +24,8 @@ struct ScreenRuler: View {
                     if let selected = model.board.selected {
                         let comparison = model.board.comparison(selected, in: model.unit)
                         let value = model.board.length(selected, in: model.unit)
-                        let marker = Readout.isRounded(value, digits: model.precision) ? "≈ " : ""
                         VStack(alignment: .leading, spacing: 1) {
-                            Text(selected.tag + "   " + marker + model.display(value))
+                            Text(selected.tag + "   " + model.caption(value))
                                 .font(.system(size: 14, weight: .semibold)).monospacedDigit()
                             if let comparison {
                                 Text("vs " + comparison.reference + "   " + model.display(comparison.difference, signed: true))

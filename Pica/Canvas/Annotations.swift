@@ -170,7 +170,7 @@ extension RulerCanvas {
         if let selection, selection.id != editing?.id {
             let isFixed = board.journal.fixedID == selection.id
             pen.line(selection.line, tag: selection.tag + (isFixed ? " · Ref" : ""),
-                     caption: model.showLabels ? model.display(board.length(selection, in: model.unit)) : nil,
+                     caption: model.showLabels ? model.caption(board.length(selection, in: model.unit)) : nil,
                      color: isFixed ? Ink.orange : Ink.blue, active: draft == nil ? board.activeEnd : nil)
         }
         for line in visible.reversed() where line.id != selection?.id && line.id != editing?.id {
@@ -178,7 +178,7 @@ extension RulerCanvas {
             let hovered = board.highlightedID == line.id
             let color = isBase ? Ink.orange : (hovered ? Ink.blue : Ink.graphite)
             pen.line(line.line, tag: line.tag + (isBase ? " · Ref" : ""),
-                     caption: model.showLabels ? model.display(board.length(line, in: model.unit)) : nil,
+                     caption: model.showLabels ? model.caption(board.length(line, in: model.unit)) : nil,
                      color: color, handles: false)
         }
         if model.isPractice && model.showingTips && !gapHeld && draft == nil && board.journal.readings.count == 1 {
@@ -207,7 +207,7 @@ extension RulerCanvas {
         if let draft = gap?.line ?? draft, draft.length > 0 {
             let id = editing?.id ?? board.journal.nextID
             let value = picture.calibration.convert(draft.length, to: model.unit)
-            var caption = model.display(value)
+            var caption = model.caption(value)
             let reference = editing.map { board.journal.reference(for: $0.id) } ?? board.journal.referenceForNext
             let targetValue = board.journal.target?.value(for: draft, in: model.unit, scale: picture.calibration)
             if let value, let base = targetValue ?? reference.flatMap({ board.length($0, in: model.unit) }) {

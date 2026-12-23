@@ -131,7 +131,7 @@ final class RulerCanvas: NSView {
             updateTarget(at: pointer, flags: NSEvent.modifierFlags)
         }
         if let selected = board.selected {
-            setAccessibilityValue(selected.title + ", " + model.display(board.length(selected, in: model.unit)))
+            setAccessibilityValue(selected.title + ", " + model.caption(board.length(selected, in: model.unit)))
         } else { setAccessibilityValue("No line selected") }
         needsDisplay = true
     }

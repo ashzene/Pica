@@ -12,6 +12,15 @@ struct Picture: Identifiable, Sendable {
     var verified = false
     var needsScaleCheck: Bool { kind == .file && !verified }
 
+    /// Pixel distances and independently calibrated ratios do not inherit an
+    /// estimate of the original screen's pixels per point.
+    func estimatesScale(for unit: RulerUnit) -> Bool {
+        guard needsScaleCheck else { return false }
+        if unit == .point { return true }
+        if unit.isWeb, case .pageZoom = calibration.webScale { return true }
+        return false
+    }
+
     var sizeLabel: String { "\(raster.width) × \(raster.height) px" }
     var densityLabel: String { Readout.number(calibration.pixelsPerPoint) + "×" }
 }
@@ -106,6 +115,45 @@ final class Board: Identifiable {
 
     func comparison(_ reading: Reading, in unit: RulerUnit) -> Comparison? {
         journal.comparison(for: reading, unit: unit, scale: scale)
+    }
+
+    struct DifferenceSummary {
+        let line: Reading
+        let difference: CGFloat
+        let compared: Int
+        let total: Int
+        let unverified: Reading?
+
+        var allMatch: Bool { compared == total && difference == 0 && unverified == nil }
+    }
+
+    /// Judge each measurement against its own applicable target or the shared
+    /// reference. Preserve the sign of the largest deviation and break ties by
+    /// measurement order. Uncalibrated or diagonal lines are never a match.
+    func differenceSummary(in unit: RulerUnit) -> DifferenceSummary? {
+        guard journal.target != nil || journal.fixedID != nil else { return nil }
+        var farthest: Reading?
+        var unverified: Reading?
+        if let base = journal.fixed, picture(base.source)?.estimatesScale(for: unit) == true { unverified = base }
+        var difference: CGFloat = 0
+        var compared = 0
+        var total = 0
+        for reading in journal.readings where reading.id != journal.fixedID {
+            total += 1
+            guard let result = comparison(reading, in: unit) else { continue }
+            compared += 1
+            if unverified == nil, let picture = picture(reading.source),
+               picture.estimatesScale(for: unit) || journal.target.map({ picture.estimatesScale(for: $0.unit) }) == true {
+                unverified = reading
+            }
+            if farthest == nil || abs(result.difference) > abs(difference) {
+                farthest = reading
+                difference = result.difference
+            }
+        }
+        guard let farthest else { return nil }
+        return DifferenceSummary(line: farthest, difference: difference, compared: compared,
+                                 total: total, unverified: unverified)
     }
 
     func change(_ edit: (inout Journal) -> Void) {
