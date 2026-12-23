@@ -1,0 +1,39 @@
+# Pica — authorship and AI use
+
+This is a working prototype and a record of its development. OpenAI Codex wrote the Swift implementation and the tests in this version. The student supplied the problem, their design references and the product decisions below. The extent of AI assistance creates a significant eligibility risk for an individual Swift Student Challenge submission. This project has not been submitted to Apple.
+
+## Decisions supplied by the student
+
+- The student described the work of checking spacing in Toss, applying related design choices to Pin and learning from the layout of websites. They wanted to check the rendered result without repeatedly tracing layout code.
+- They specified a native Mac ruler, two-point dragging, a magnifier inspired by Digital Color Meter, snapping, calibrated units including points and CSS pixels, high accuracy at different backing scales and selectable precision.
+- They chose to compare a new line with the previous line by default, retain many lines and allow any of them to become the shared reference.
+- They wanted free dragging with a held key for quick gap measurement. They identified the visible edge of a letter and the middle between two parallel lines as important targets.
+- They clarified the intended 26-point top and bottom spacing in Toss, supplied build 230 for dimension checks and asked for Apple's Mac conventions to guide Pica's appearance independently of Toss.
+- They chose an explicit local save with Command-S and selection of the screenshots and measurements to include.
+
+These statements describe product direction. The student has not claimed to have written the code, performed the automated checks or independently validated this version.
+
+## Work performed with AI
+
+OpenAI Codex, including a separate Codex research pass on Apple design guidance, assisted throughout development. Its role extended well beyond suggestions or completion of isolated code fragments.
+
+- Researched the Challenge rules, Apple interface guidance, display scaling and web units. Reviewed the student's existing design history and compared proposed interactions.
+- Created the Xcode project, SwiftUI and AppKit views, drawing and interaction code, screen and image input, pixel analysis, reference comparisons, unit conversions, precision controls, calibration, storage, privacy choices and exports.
+- Chose the detailed algorithms, thresholds, shortcuts, layouts and implementation of the interactions. Drew the layered vector app icon and created the landscape artwork and spacing example in code.
+- Wrote tests and local verification tools. Built the project, exercised interactions, ran native window and image checks, analyzed rendered Toss fixtures, corrected bugs and packaged the review copy.
+- Drafted the app copy, help, documentation, companion exercises, design notes, project background based on the student's description and this disclosure. No application essay is included.
+
+The macOS app performs its calculations locally. It does not call an AI model or remote service at runtime.
+
+## Design background and assets
+
+The student's earlier work provided motivation and test cases. The original window measurements, screenshots, version tree and external projects are outside this app. The example uses an original album list with two distinct insets. The albums are illustrative. No photo library, web page, third-party font, song or downloaded artwork is required. SwiftUI uses system fonts, controls and SF Symbols through Apple's APIs. The icon uses separate project-owned SVG drawings and the system icon pipeline.
+
+- The student's [Toss interface manual](https://github.com/ashzene/Toss/blob/733399326fc6e02d28fd4bb4704994793a514f61/docs/ui-guidelines.md#L81) defines distances to visible glyphs, controls and separator endpoints. [Spec 145](https://github.com/ashzene/Toss/commit/52b4b645fdacf9c498acd8f96b47e45f19cb4b34), [Spec 153](https://github.com/ashzene/Toss/commit/a2fb381765ef23c8e62ee7ac884a98908358448e) and the [guideline version tree through Spec 156](https://github.com/ashzene/Toss/blob/733399326fc6e02d28fd4bb4704994793a514f61/docs/drawings/Guidelines%20Worktree.pdf) document changes in how that spacing was defined.
+- The local Pin source at revision `22e728b`, `Sources/Pin/StatusPopover.swift`, lines 114–115, sets horizontal and vertical padding. A declared padding by itself cannot establish the visible distance from a window edge to a glyph.
+- The separate local dimension check used Toss for iPhone+iPad, build 230, revision `737ee08`. The app has no dependency on that project.
+- Apple's [Digital Color Meter guide](https://support.apple.com/guide/digital-color-meter/welcome/mac) and [Human Interface Guidelines for macOS](https://developer.apple.com/design/human-interface-guidelines/designing-for-macos) informed the inspection workflow and use of native controls.
+
+## Before any application
+
+The [2027 terms](https://developer.apple.com/swift-student-challenge/policy/) allow fully disclosed assistance with specific tasks. They also require individual creation, significant personal contribution, technical understanding and personally written responses. A disclosure alone cannot establish eligibility. The student should retain evidence of their own design, implementation, testing and problem solving, update this record for any later changes, and prepare every required response in their own words. Apple makes eligibility decisions.

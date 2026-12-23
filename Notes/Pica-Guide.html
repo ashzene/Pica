@@ -1,0 +1,559 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Pica 使用手册 · 看见半个点</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --paper: #fff; --ink: #1d1d1f; --muted: #626268; --rule: #d6d6da; --cover: #f5f5f7;
+  --blue: #0066cc; --change: #ae4100; --cells: #dfe4eb; --measure: #376cae; --field: #ffffff;
+  --well: #e8e8ed; --stroke: #7d8188;
+  font: 17px/1.65 -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+@media(prefers-color-scheme:dark) {
+  :root {
+    --paper:#161617; --ink:#f5f5f7; --muted:#b9bac1; --rule:#414144; --cover:#242426;
+    --blue:#76baff; --change:#ffad6b; --cells:#45474e; --measure:#84bfff; --field:#303033;
+    --well:#39393d; --stroke:#8c8d95;
+  }
+}
+* { box-sizing:border-box }
+body,figure,h1,h2,h3,p,dl,dd,fieldset { margin:0 }
+body { background:var(--paper); color:var(--ink); text-rendering:optimizeLegibility }
+a { color:var(--blue); text-decoration:none }
+a:hover { text-decoration:underline; text-underline-offset:.2em }
+a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible,select:focus-visible,textarea:focus-visible {
+  outline:3px solid var(--blue); outline-offset:3px;
+}
+button,select,input,textarea { font:inherit; color:inherit; accent-color:var(--blue) }
+button,select,input[type=range],input[type=radio],summary { cursor:pointer }
+button { border:0; background:transparent; padding:0; color:var(--blue); line-height:1.35 }
+button:hover { text-decoration:underline; text-underline-offset:.2em }
+button:disabled { color:var(--muted); cursor:default; text-decoration:none }
+.wrap { width:min(1030px,91%); margin:auto }
+header { border-bottom:1px solid var(--rule) }
+header .wrap,footer .wrap { display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:64px }
+.logo { display:flex; gap:9px; align-items:center; font-weight:600; font-size:20px; color:var(--ink) }
+.logo svg { width:31px; height:31px }
+nav { display:flex; align-items:center; gap:30px; font-size:14px }
+nav a { color:var(--ink) }
+nav a:hover { color:var(--blue) }
+.lead { padding:clamp(34px,5vw,62px) 0 26px }
+h1 { font-size:clamp(32px,4.3vw,49px); letter-spacing:-.03em; line-height:1.24; font-weight:650; text-wrap:balance }
+.lead p { margin-top:10px; font-size:clamp(17px,1.8vw,21px); line-height:1.5; color:var(--muted) }
+.lead strong { color:var(--ink); font-weight:600; white-space:nowrap }
+.lab { border-radius:22px; overflow:hidden; background:var(--cover) }
+.drawing { display:grid; grid-template-columns:1.03fr 1fr; align-items:stretch }
+.preview { position:relative; min-height:306px; line-height:0; background:#608acc }
+.preview svg { position:absolute; inset:0; height:100%; width:100%; display:block }
+.tool { display:flex; flex-direction:column; justify-content:center; padding:26px clamp(22px,3.4vw,42px) }
+.kicker,.reading,.controls,.ranger,.compare { display:flex; align-items:center; justify-content:space-between; gap:12px }
+.kicker { padding-bottom:15px; font-size:14px; color:var(--muted) }
+.kicker span { color:var(--ink); font-size:16px; font-weight:600; margin-right:auto }
+.kicker button { min-height:29px; font-weight:500 }
+.reading { font-size:15px; margin-bottom:5px; gap:7px }
+.reading b { font-size:17px; font-weight:600 }
+.reading span { color:var(--muted); margin-right:auto }
+.reading output { text-align:right; font-size:16px; font-weight:550 }
+.meter { display:block; width:100%; height:29px; margin:0 0 15px }
+.tick { fill:var(--cover) }
+.track { fill:var(--cells) }
+.fill { fill:var(--measure) }
+.delta { fill:var(--change) }
+.ranger { gap:12px; font-size:15px; padding-top:1px }
+.ranger label { white-space:nowrap }
+.ranger output { width:46px; flex:none; text-align:right; color:var(--ink);font-weight:500 }
+input[type=range] { margin:0; width:100%; min-width:40px; height:29px }
+.controls { font-size:14px; flex-wrap:wrap; gap:10px 20px; padding:19px clamp(22px,3.2vw,38px); border-top:1px solid var(--rule) }
+fieldset { border:0; padding:0; min-inline-size:0 }
+.field { display:flex; align-items:center; gap:15px }
+.group { display:flex; align-items:center; background:var(--well); padding:3px; border-radius:10px }
+.group label { position:relative; cursor:pointer }
+.group input { margin:0; opacity:0; position:absolute; inset:0; width:100%; height:100% }
+.group span { display:block; font-size:14px; font-weight:500; line-height:27px; text-align:center; min-width:48px; border-radius:7px }
+.group input:checked+span { background:var(--field); box-shadow:inset 0 0 0 1.5px var(--blue),0 1px 3px #0002; font-weight:600 }
+.group input:focus-visible+span { outline:3px solid var(--blue); outline-offset:2px }
+select { padding:4px 7px; border-radius:7px; background:var(--field); border:1px solid var(--rule); font-size:15px; min-height:32px }
+.compare { gap:8px; flex-wrap:wrap }
+.compare b { font-size:18px; font-weight:600; color:var(--change) }
+figcaption { display:flex; gap:12px; justify-content:space-between; padding:13px 0 0; font-size:14px; color:var(--muted) }
+#math { font-weight:500; color:var(--ink) }
+article { display:grid; grid-template-columns:1fr 2.2fr; gap:5%; padding:51px 0; margin-top:52px; border-top:1px solid var(--rule) }
+article+article { margin-top:0 }
+h2 { font-size:clamp(23px,2.6vw,29px); line-height:1.35; font-weight:650; letter-spacing:-.015em; text-wrap:balance }
+h3 { font-size:18px; font-weight:600; line-height:1.45 }
+p+p,p+h3,ol+h3,ul+h3,.body>div+h3 { margin-top:24px }
+h3+p { margin-top:7px }
+.body { min-width:0; overflow-wrap:anywhere }
+.body h3:not(:first-child) { margin-top:32px }
+.body ol { margin:0; padding-left:1.6em }
+li { padding-left:.16em }
+li+li { margin-top:15px }
+li::marker { font-weight:600; color:var(--muted) }
+strong { font-weight:600 }
+kbd { white-space:nowrap; font:500 .86em -apple-system,BlinkMacSystemFont,sans-serif; background:var(--cover); border:1px solid var(--rule); border-radius:5px; padding:.09em .34em }
+code { font-family:ui-monospace,"SFMono-Regular",monospace; font-size:.88em }
+.note,.note a,footer { font-size:14px; line-height:1.65 }
+.note,footer { color:var(--muted) }
+.note { margin-top:12px }
+.body > .note:first-child { margin-top:0 }
+dl { margin-top:18px }
+dl>div { display:grid; grid-template-columns:107px 1fr; gap:12px; padding:11px 0; border-top:1px solid var(--rule) }
+dt { font-weight:600 }
+dd { color:var(--muted) }
+details { border-top:1px solid var(--rule); margin-top:25px }
+details+details { margin-top:0 }
+summary { font-weight:600; padding:14px 0; line-height:1.5 }
+details[open] { padding-bottom:16px }
+details p { color:var(--muted) }
+.midpoint { display:block; width:min(100%,380px); margin:18px 0; font-size:14px; font-weight:500; color:var(--ink) }
+summary::marker { color:var(--blue) }
+#log label { display:block; margin:20px 0 6px; font-weight:500; line-height:1.55; font-size:16px }
+textarea { min-height:84px; width:100%; resize:vertical; display:block; padding:9px 12px; border-radius:10px; background:var(--field); border:1px solid var(--stroke); line-height:1.55; font-size:16px }
+textarea::placeholder { color:var(--muted); opacity:1 }
+.actions { display:flex; gap:11px; align-items:center; flex-wrap:wrap; margin-top:20px }
+.actions button { padding:8px 17px; border-radius:9px; color:var(--paper); background:var(--blue); font-size:15px; font-weight:550 }
+.actions button:hover { text-decoration:none; filter:brightness(1.08) }
+.actions button:disabled { color:var(--muted); background:var(--well); filter:none }
+.actions output { font-size:14px; color:var(--muted) }
+footer { border-top:1px solid var(--rule) }
+footer .wrap { min-height:86px }
+[hidden] { display:none!important }
+@media(max-width:880px) {
+  .wrap { width:93% }
+  .tool { padding:19px 22px }
+  .controls { padding:15px 20px; gap:13px }
+  .compare b { font-size:16px }
+  .group span { min-width:39px }
+  article { grid-template-columns:1fr 2.6fr; gap:3% }
+}
+@media(max-width:730px) {
+  .wrap { width:min(91%,560px) }
+  header .wrap { min-height:53px }
+  .logo { font-size:17px; gap:6px }
+  .logo svg { width:25px; height:25px }
+  nav { gap:17px; font-size:13px }
+  .lead { padding:28px 0 20px }
+  h1 { font-size:clamp(22px,6.85vw,34px); line-height:1.33; white-space:nowrap }
+  .lead p { margin-top:8px; font-size:16px }
+  .drawing,.controls,article,figcaption { display:block }
+  .lab { border-radius:17px }
+  .preview { min-height:0; aspect-ratio: 2.2; overflow:hidden }
+  .preview svg { min-height:0 }
+  .tool { padding:15px 18px 11px }
+  .kicker { padding-bottom:9px; font-size:13px }
+  .kicker span,.reading b,.reading output { font-size:15px }
+  .reading,.ranger,.controls { font-size:14px }
+  .reading { margin-bottom:4px; line-height:1.5 }
+  .meter { height:21px; margin-bottom:10px }
+  .ranger { gap:9px }
+  .controls { padding:13px 18px }
+  .field,.compare { justify-content:space-between }
+  .field+.field,.compare { margin-top:10px }
+  .group span { min-width:41px; line-height:27px }
+  .compare b { font-size:17px }
+  select { font-size:16px }
+  figcaption { line-height:1.55; font-size:13px; padding:10px 2px 0 }
+  figcaption span { display:block }
+  article { margin-top:35px; padding:33px 0; font-size:16px }
+  article+article { margin-top:0 }
+  h2 { margin-bottom:19px }
+  h3 { font-size:17px }
+  dl>div { grid-template-columns:77px 1fr }
+  footer .wrap { align-items:flex-start; padding:18px 0; min-height:56px }
+  footer a { flex-shrink:0 }
+}
+@media(max-width:370px) {
+  header nav { gap:13px }
+  .logo small { display:none }
+  .wrap { width:91% }
+  .tool,.controls { padding-left:13px; padding-right:13px }
+  .lead p { font-size:15px }
+}
+@media(prefers-contrast:more) {
+  :root { --rule:var(--muted) }
+  .group input:checked+span { outline:1px solid currentColor }
+}
+@media print {
+  :root { color-scheme:light; --ink:#111; --paper:#fff; --muted:#333; --cover:#eee; --blue:#065aa7; --rule:#aaa;
+    --field:#fff; --well:#e8e8ed; --change:#9c3900; --cells:#dfe4eb; --measure:#376cae; --stroke:#68686d }
+  .wrap { width:100% }
+  header nav,button,#log,.ranger,footer a { display:none }
+  article { padding:24px 0; display:block; margin-top:0 }
+  h2,h3 { break-after:avoid }
+  .lab,li,dl>div { break-inside:avoid }
+  figure { print-color-adjust:exact }
+}
+</style>
+</head>
+<body id="top">
+<header>
+  <div class="wrap">
+    <a class="logo" href="#top" aria-label="Pica 使用手册首页">
+      <svg aria-hidden="true" viewBox="0 0 32 32">
+        <defs><linearGradient id="icon" x2="0" y2="1"><stop stop-color="#4e9cff"/><stop offset="1" stop-color="#0060de"/></linearGradient></defs>
+        <rect width="32" height="32" rx="8" fill="url(#icon)"/>
+        <g transform="rotate(-45 16 16)">
+          <path fill="white" fill-rule="evenodd" d="M6 10h2v3h1.2v-3H12v2h1.2v-2H16v3h1.2v-3H20v2h1.2v-2H26q1 0 1 1v5q0 1-1 1H6q-1 0-1-1v-5q0-1 1-1M25 13.5a1.1 1.1 0 1 0-2.2 0 1.1 1.1 0 1 0 2.2 0"/>
+          <g fill="#ddf6ff"><path d="M6 20h20v1.4H6z"/><circle cx="6" cy="20.7" r="1.4"/><circle cx="26" cy="20.7" r="1.4"/></g>
+        </g>
+      </svg>
+      Pica <small>使用手册</small>
+    </a>
+    <nav aria-label="章节"><a href="#start">上手</a><a href="#accuracy">精度</a><a href="#student">参赛准备</a></nav>
+  </div>
+</header>
+<main class="wrap">
+  <section class="lead" aria-labelledby="question">
+    <h1 id="question">两条分隔线，缩进差多少？</h1>
+    <p id="answer" aria-live="polite">在 2× 截图里，B 比 A 多缩进 <strong>0.5 pt</strong>。</p>
+  </section>
+  <figure aria-label="改变下方分隔线的缩进和图像倍率，比较 A、B 的长度">
+    <div class="lab">
+      <div class="drawing">
+        <div class="preview">
+          <svg viewBox="0 0 446 282" role="img" aria-labelledby="sceneTitle">
+            <title id="sceneTitle">相册窗口的上方分隔线缩进 32 px，下方缩进 33 px</title>
+            <defs>
+              <linearGradient id="sky" x1="0" y1="0" x2="1" y2="1" gradientUnits="objectBoundingBox">
+                <stop stop-color="#cceefe"/><stop offset=".42" stop-color="#8babea"/><stop offset=".73" stop-color="#b2acfa"/><stop offset="1" stop-color="#6293eb"/>
+              </linearGradient>
+              <linearGradient id="wave" x1=".2" y1="0" x2=".25" y2="1">
+                <stop stop-color="#b9ecff"/><stop offset="1" stop-color="#3577d4"/>
+              </linearGradient>
+              <linearGradient id="sea" x2="0" y2="1">
+                <stop stop-color="#48b6ee"/><stop offset=".43" stop-color="#f3e7c8"/><stop offset=".46" stop-color="#147491"/><stop offset=".82" stop-color="#51d6d5"/><stop offset="1" stop-color="#146997"/>
+              </linearGradient>
+              <linearGradient id="snow" x2="0" y2="1">
+                <stop stop-color="#3971b4"/><stop offset=".58" stop-color="#cde4ec"/><stop offset="1" stop-color="#628b9e"/>
+              </linearGradient>
+              <linearGradient id="dawn" x2="0" y2="1">
+                <stop stop-color="#934595"/><stop offset=".51" stop-color="#fda575"/><stop offset="1" stop-color="#ffc680"/>
+              </linearGradient>
+              <filter id="shade" x="-.35" y="-.35" width="1.7" height="1.7">
+                <feDropShadow dx="1" dy="5" stdDeviation="8" flood-color="#1e3968" flood-opacity=".21"/>
+              </filter>
+              <clipPath id="cover"><rect width="42" height="42" rx="7"/></clipPath>
+            </defs>
+            <rect x="-240" y="-140" width="930" height="590" fill="url(#sky)"/>
+            <path d="M-260 30C-128 39 82 224 230 145S424 30 691 55V430H-260Z" fill="url(#wave)"/>
+            <path d="M-260 91C-140 102 26 275 184 236S447 62 692 87V430H-260Z" fill="#2655bc" opacity=".36"/>
+            <g filter="url(#shade)">
+              <rect x="86" y="17" width="311" height="248" rx="20" fill="#fefefe"/>
+            </g>
+            <g fill="#17171b" font-family="-apple-system,BlinkMacSystemFont,sans-serif">
+              <text x="118" y="52" font-size="23" font-weight="700">Albums</text>
+              <g transform="translate(118 67)" clip-path="url(#cover)">
+                <rect width="42" height="42" fill="url(#sea)"/>
+                <circle fill="#ffffd9" cx="28.5" cy="12" r="3.6"/>
+                <path d="M0 7l9 4 3 5 7 1 3 4H0" fill="#3b6579"/>
+                <path d="M5 27l22 2 6 3 5 9-8 1-9-9L0 31" fill="#fff4bc"/>
+                <path d="M0 14l7 3 1 4 8 3L9 26l11 2 6 5 3 8H0Z" fill="#215344"/>
+                <path d="M0 23l12 4 5 6 6 2 4 7H0Z" fill="#0b3433"/>
+                <path d="M37 25l-7 2h-9" fill="none" stroke="#e9fcff" stroke-width="1"/>
+              </g>
+              <g transform="translate(118 129)" clip-path="url(#cover)">
+                <rect width="42" height="42" fill="url(#snow)"/>
+                <path d="M0 31L16 5l10 17 5-8 11 19v9H0Z" fill="#eff9ff"/>
+                <path d="M0 31L15 10l-3 11 5-3 6 7-7-14 11 15 5-9 10 18v7H0Z" fill="#406995"/>
+                <path d="M0 19L19 33l15-9 8 5v13H0" fill="#254362"/>
+                <path d="M0 30l9 2 4-8 3 12 8-3 3-4 3 5 12-10v18H0" fill="#102e3a"/>
+              </g>
+              <g transform="translate(118 191)" clip-path="url(#cover)">
+                <rect width="42" height="42" fill="url(#dawn)"/>
+                <circle cx="16" cy="19" r="8" fill="#fff0c6"/>
+                <path d="M0 18l8 5 12-3 3-7h4l2 8 6-1 1-7 6-1v30H0" fill="#bc4a3d"/>
+                <path d="M0 26l8-1 9 6 25-6v17H0Z" fill="#79304b"/>
+                <path d="M0 29l17 6 13-5 12 1" fill="none" stroke="#fa8b53" stroke-width="2"/>
+                <path d="M0 35l19 3 10-3 13 1v6H0Z" fill="#4e233f"/>
+              </g>
+              <g font-size="15" font-weight="600">
+                <text x="173" y="84">Pacific Coast</text><text x="173" y="146">High Sierra</text><text x="173" y="208">Mojave</text>
+              </g>
+              <g fill="#67676d" font-size="12">
+                <text x="173" y="101">24 photos</text><text x="173" y="163">18 photos</text><text x="173" y="225">32 photos</text>
+              </g>
+            </g>
+            <g stroke="#c4c4cb" stroke-width="1.4">
+              <path d="M118 119H371"/><line id="lowerRule" x1="119" y1="181" x2="371" y2="181"/>
+            </g>
+            <g transform="translate(0 119)" fill="#202b39">
+              <rect x="39" y="-12" width="30" height="24" rx="6"/>
+              <text x="54" y="5" fill="white" text-anchor="middle" font-size="14" font-weight="600">A</text>
+              <path d="M69 0H86" stroke="#202b39" stroke-width="1" stroke-dasharray="3 2"/>
+              <path d="M86-6V6M86 0H118M118-6V6" fill="none" stroke="#202b39" stroke-width="1.6"/>
+            </g>
+            <g transform="translate(0 181)" fill="#005dda">
+              <rect x="39" y="-12" width="30" height="24" rx="6"/>
+              <text x="54" y="5" fill="white" text-anchor="middle" font-size="14" font-weight="600">B</text>
+              <path d="M69 0H86" stroke="#005dda" stroke-width="1" stroke-dasharray="3 2"/>
+              <path id="lowerLine" d="M86-6V6M86 0H119M119-6V6" fill="none" stroke="#005dda" stroke-width="2"/>
+              <circle cx="86" cy="0" r="3.1" fill="white" stroke="#005dda" stroke-width="1.5"/>
+              <circle id="end" cx="119" cy="0" r="3.2" stroke="#fff" stroke-width="1.2"/>
+            </g>
+          </svg>
+        </div>
+        <div class="tool">
+          <div class="kicker"><span>每格 1 px</span><button id="align" type="button">对齐 B</button><button id="reset" type="button" disabled>恢复示例</button></div>
+          <div class="reading"><b>A</b><span>上方 · 32 px</span><output id="ptA">16 pt</output></div>
+          <svg class="meter" viewBox="0 0 400 28" preserveAspectRatio="none" aria-hidden="true">
+            <defs><pattern id="ticks" width="10" height="28" patternUnits="userSpaceOnUse"><rect class="tick" width="1.4" height="28"/></pattern></defs>
+            <rect class="track" width="400" height="28"/><rect class="fill" width="320" height="28"/>
+            <rect class="delta" id="missing" x="320" width="0" height="28"/>
+            <rect width="400" height="28" fill="url(#ticks)"/>
+          </svg>
+          <div class="reading"><b>B</b><span id="pxB">下方 · 33 px</span><output id="ptB" for="offset">16.5 pt</output></div>
+          <svg class="meter" viewBox="0 0 400 28" preserveAspectRatio="none" aria-hidden="true">
+            <rect class="track" width="400" height="28"/><rect id="bar" class="fill" width="330" height="28"/>
+            <rect class="delta" id="extra" x="320" width="10" height="28"/>
+            <rect width="400" height="28" fill="url(#ticks)"/>
+          </svg>
+          <div class="ranger">
+            <label for="offset">调整 B</label>
+            <input id="offset" type="range" min="26" max="38" value="33" step="1" aria-valuetext="33 像素">
+            <output for="offset" id="chosen">33 px</output>
+          </div>
+        </div>
+      </div>
+      <div class="controls">
+        <fieldset class="field" aria-labelledby="density-label">
+          <span id="density-label">截图倍率</span>
+          <div class="group">
+            <label><input type="radio" name="density" value="1"><span>1×</span></label>
+            <label><input type="radio" name="density" value="2" checked><span>2×</span></label>
+            <label><input type="radio" name="density" value="3"><span>3×</span></label>
+          </div>
+        </fieldset>
+        <div class="field">
+          <label for="zoom">网页缩放</label>
+          <select id="zoom"><option>75%</option><option selected>100%</option><option>125%</option><option>150%</option><option>200%</option></select>
+        </div>
+        <div class="compare"><span>B − A</span><b id="diff">+1 px</b></div>
+      </div>
+    </div>
+    <figcaption>
+      <span id="math">1 px ÷ 2 ÷ 100% = 0.5 CSS px</span>
+      <span>拖动滑块或按方向键，橙色标出多出的像素。</span>
+    </figcaption>
+  </figure>
+  <article id="start">
+    <h2>第一次量，从两条线开始</h2>
+    <div class="body">
+      <ol>
+        <li><strong>找到起点。</strong>打开 Pica，内置的 Spacing Study 已经量好 A。沿白色相册窗口的左边缘向下看，找到标着 Drag here 的位置。整个练习可以离线做，无需屏幕权限。</li>
+        <li><strong>量出 B。</strong>从橙色起点拖到下方分隔线的左端。也可以把指针停在两者之间，按住 <kbd>G</kbd> 看预览，点一下保留。点 Show Me 会让 Pica 用同一个边缘检测器完成测量。</li>
+        <li><strong>换一次单位。</strong>你会看到 A 为 16 pt，B 为 16.5 pt。按 <kbd>U</kbd> 换成原图像素，读数变成 32 和 33。两点都没移动。</li>
+        <li><strong>换一次基准。</strong>点 B 旁边的图钉。A 现在比 B 短 1 px。继续画 C、D，它们都和 B 比。再点一次图钉，就恢复每条线和上一条比。</li>
+      </ol>
+      <h3>拿自己的窗口试试</h3>
+      <p>按 <kbd>⌘O</kbd> 选一张或多张截图，也可以拖进窗口或粘贴。用 <kbd>⌘[</kbd> 和 <kbd>⌘]</kbd> 翻图。选中列表里的一条线，就会回到它所在的图片。只核对一个已知尺寸时，用 <kbd>⇧⌘T</kbd> 设目标，水平和垂直也能各有一个目标值。</p>
+      <p>测量其他应用时，先把指针移到那块屏幕，按 <kbd>⌃⌥M</kbd> 定格。若快捷键被占用，从菜单栏的尺子进入。想限定一个窗口，打开 Measure Screen 旁边的菜单，选 Choose Window or Display。系统若要求授权，请按自己的意愿选择。也可以一直使用截图。</p>
+      <details>
+        <summary>怎样吸附字边、两条线的中点或空隙？</summary>
+        <p>从窗口平直的边缘拖到字形最外侧有墨迹的位置。圆角、阴影和文字框的留白会影响你选的起点。按住 <kbd>Shift</kbd> 锁水平或竖直，按住 <kbd>⌥</kbd> 临时停用吸附。</p>
+        <p>把指针放在两道平行线之间。出现橙色菱形时，测到的是两道线各自中心的正中。按住 <kbd>G</kbd> 测的是靠近彼此的两条边之间的空白。按住 <kbd>G</kbd> 再加 <kbd>Shift</kbd> 切到另一个方向。若要从已画线段的中点开始，先选中它，按 <kbd>M</kbd>。</p>
+        <svg class="midpoint" viewBox="0 0 324 142" role="img" aria-labelledby="midpointTitle">
+          <title id="midpointTitle">一道 2 px 和一道 1 px 的平行线，中心分别在 11 和 20.5。橙色菱形标出两条中心线的中点 15.75。</title>
+          <g fill="var(--stroke)"><rect x="2" y="15" width="158" height="20"/><rect x="2" y="115" width="158" height="10"/></g>
+          <g fill="none" stroke="currentColor"><path d="M2 25H177 M2 120H177"/><path d="M78 25V120" stroke-dasharray="3 3"/></g>
+          <path d="M78 72.5H177" stroke="var(--change)" stroke-dasharray="3 3"/>
+          <path d="M78 64.5L86 72.5 78 80.5 70 72.5Z" fill="#ff9500" stroke="var(--change)" stroke-width="1.5"/>
+          <g fill="currentColor"><text x="186" y="30">线心　11 px</text><text x="186" y="125">线心　20.5 px</text></g>
+          <text x="186" y="77.5" font-weight="600" fill="var(--change)">中点　15.75 px</text>
+        </svg>
+        <p>上面两道线分别占 y = 10 到 12 和 20 到 21。线中心在 11 和 20.5，中点在 15.75。净空从 12 到 20，宽 8 px。</p>
+      </details>
+      <details>
+        <summary>怎样放大、微调和复制？</summary>
+        <dl>
+          <div><dt>L / S / H</dt><dd>依次切换放大镜、吸附和标签。设置里可以调吸附距离，放大镜有 6×、12×、20×、32× 四档。</dd></div>
+          <div><dt>⌘E</dt><dd>并排检查两端的像素，点网格或输入精确坐标。Tab 在画布上切换活动端点。</dd></div>
+          <div><dt>F / Z</dt><dd>适应窗口或放大选中线段。放大画布不影响测量。按住空格拖动平移。</dd></div>
+          <div><dt>⇧⌘F</dt><dd>全屏检查当前图片。按 T 移开浮条，Return 返回列表，Esc 取消当前操作或退出浮条。</dd></div>
+          <div><dt>⌘C</dt><dd>复制读数。⇧⌘C 复制起止点和比较详情，⌥⌘C 复制完整表格。编辑文字时仍可复制选中的文字。</dd></div>
+          <div><dt>⌘Z / ⇧⌘Z</dt><dd>撤销或重做。想重新练习，在 Help 里选 Reset Spacing Study。</dd></div>
+        </dl>
+      </details>
+      <details>
+        <summary>⌘S 会保存什么？</summary>
+        <p>Pica 不自动保存截图和测量。按 <kbd>⌘S</kbd> 时，默认只勾选当前图。点 Images 选择其他截图，点 Lines 选择要保留的线。只有一张图时会直接列出线段。点 Current 可只保留当前项。保存前检查图片和线段的数量。</p>
+        <p><strong>选中的每张图都会完整写入。</strong>取消某条线不会遮挡下面的内容。文件还包含图片名称、换算比例、原始坐标、单位和比较设置。没有勾选的图片和线段、原文件路径和撤销记录不会写进 <code>.picaset</code>。如果排除了图钉所指的线，副本恢复和上一条比较。</p>
+        <p>用 <kbd>⌘O</kbd> 重新打开文件，它会成为独立的测量集。若要清掉内存中的个人图片，用左下角图片菜单的 Forget All Images。磁盘上的副本仍在。另行导出 PNG 也会包含整张图，CSV 包含当前集合的所有线段。</p>
+      </details>
+    </div>
+  </article>
+
+  <article id="accuracy">
+    <h2>读数能精确到哪里？</h2>
+    <div class="body">
+      <h3>先选小数位，再选步长</h3>
+      <p>打开 <strong>Measure → Precision</strong>，或点大读数旁的单位再选 Precision。小数位可选 0 到 6，默认 3。开启 Show Trailing Zeros 后，16.5 可显示为 16.500。主读数前有 ≈ 时表示做过舍入。非零的小差值会保留下来，必要时使用科学计数法。</p>
+      <p>Arrow Key Step 控制按一次方向键的移动量，可选 ¼、½、1 或 10 个原图像素。<kbd>⇧</kbd> 加方向键一次移 10 px，<kbd>⌥</kbd> 加方向键移 ½ px。亚像素位置适合表示中点或已知几何坐标。多显示几位小数无法让一张模糊截图长出细节。</p>
+      <h3>用原始坐标计算</h3>
+      <p>原点在左上，向右为正 x，向下为正 y。从 (3, 4) 到 (6, 8) 的两段投影长 3 和 4，直线长 √(3² + 4²) = 5 px。按像素边界计算，从 x = 10 到 x = 50 正好是 40 px。角度从右方起顺时针为正。</p>
+      <p>差值用两条线各自换算后的未舍入长度相减。百分比的分母是基准长度。练习里 (33 − 32) ÷ 32 正好是 3.125%。要核验数据，请导出 CSV。</p>
+      <h3>同一张图，三种比例</h3>
+      <dl>
+        <div><dt>px 和 pt</dt><dd>px 取原图像素，pt 是 Mac 的布局点。2× 图中 1 pt 跨 2 px。缩放显示模式下，背板像素与面板的物理像素可能不同。导入截图看到 Verify 时，按 ⌘I 核实倍率。</dd></div>
+        <div><dt>CSS px</dt><dd>常规截图可用截图倍率乘页面缩放估算。若网页经过重采样，用已知宽度校准。1 pc 等于 16 CSS px。rem 取决于网页根元素的字号。</dd></div>
+        <div><dt>mm、cm、in</dt><dd>用同一画面里已知的实际长度标定，或输入每英寸包含的原图像素。换显示器、变更分辨率或重采样后需要重新核对。</dd></div>
+      </dl>
+      <details>
+        <summary>网页写着 17 CSS px，怎么量出 17.2？</summary>
+        <p>在这台 Mac 的离线 WebKit 实验中，2× 图配上 125% 页面缩放，17 CSS px 理论上占 42.5 个像素。浏览器画出了 43 个像素。换算得到 43 ÷ 2.5 = 17.2 CSS px。换一个浏览器或起始位置，舍入结果可能不同。</p>
+        <p>如果要比较两张不同倍率的图，分别确认 ⌘I 里的比例。用已知 CSS 宽度直接标定后，再修改 Mac 倍率不会改写这条网页标定。</p>
+      </details>
+      <p class="note">比例参考见 <a href="https://developer.apple.com/documentation/appkit/nsscreen/backingscalefactor">Apple 背板倍率</a>、<a href="https://developer.apple.com/documentation/screencapturekit/sccontentfilter/pointpixelscale">截屏比例</a>与 <a href="https://www.w3.org/TR/css-values-4/#absolute-lengths">CSS 长度单位规范</a>。</p>
+    </div>
+  </article>
+  <article id="student">
+    <h2>Pica 的起点</h2>
+    <div class="body">
+      <p class="note">根据你讲述的经历整理，供回顾项目时使用。Apple 要求你亲自写申请表的必答题。</p>
+      <p>做 Toss 的时候，我常常能一眼看出哪里不太对，却说不清究竟差了多少。两条分隔线的起点是不是对齐？一行字离窗口顶边的距离，和我定下的规范差了半个点吗？为了确认这样的小事，我总得回去翻代码。</p>
+      <p>后来我做 Pin，想知道两个应用里的窗口看起来是否一样齐。即使代码里写着同一个数字，字体本身的留白也可能让结果看起来不同。我想从窗口边缘直接量到眼睛看得见的那一笔，再把几次测量放在一起比较。</p>
+      <p>我也想把这把尺子带到自己喜欢的网页上。下次遇到一组排得很舒服的标题、图片和正文，我可以先猜它们之间的间距，再动手量一量，弄清这种节奏是怎么来的。</p>
+      <h3>可以回去核对的设计记录</h3>
+      <p><a href="https://github.com/ashzene/Toss/commit/52b4b645fdacf9c498acd8f96b47e45f19cb4b34">Spec 145</a> 记录过 17 pt 的弹窗垂直内边距。<a href="https://github.com/ashzene/Toss/commit/a2fb381765ef23c8e62ee7ac884a98908358448e">Spec 153</a> 改用可见边缘校正。现在的<a href="https://github.com/ashzene/Toss/blob/733399326fc6e02d28fd4bb4704994793a514f61/docs/ui-guidelines.md#L81">规范手册</a>把起点写得很具体，从平直窗边到字顶、按钮底边各 26 pt，到左右分隔线端点各 20 pt。</p>
+      <p>Pin 的 <code>StatusPopover.swift</code> 里也能找到水平 20 和垂直 26 的设置。代码给出了布局参数，可见字形和窗口外框之间的距离还要靠画面核实。Pica 的独立相册练习使用 16 和 16.5 pt，你可以自己判断两者看起来有多大差别。</p>
+      <p class="note">可查阅 <a href="https://github.com/ashzene/Toss/blob/733399326fc6e02d28fd4bb4704994793a514f61/docs/drawings/Guidelines%20Worktree.pdf">Toss 规范版本树</a>、<a href="../Deliverables/Toss%20230.html">Toss 230 尺寸复核</a>和<a href="./Apple-Design.md">原生界面设计笔记</a>。这些资料用于追溯设计动机和测试条件。</p>
+    </div>
+  </article>
+
+  <article>
+    <h2>准备参加 2027 年挑战</h2>
+    <div class="body">
+      <p><strong>目前这份工程适合学习与复核，直接提交有较高的资格风险。</strong> Apple 允许在具体任务上使用 AI，要求完整披露。申请人必须独立创作，能说明实质性的个人贡献和技术理解。每一道必答题都要亲自写。是否符合规则由 Apple 判断。</p>
+      <h3>已经能说明的分工</h3>
+      <p>你提出了核对自己应用和学习网页布局的需求，选择保留自由拖动、按键测空隙、直接找字边和两线中点。你确定了默认和上一条比较、随时更换基准、手动选图选线保存、可调精度和遵循 Mac 原生界面的方向。</p>
+      <p>Codex 完成了这一版的 Swift 实现、图标和示例图绘制、算法调试、自动化测试、资料整理和打包。Toss 的实测也由 Codex 执行。不能把这些工作写成自己独立完成的实现或实验。具体范围见<a href="../AI-Usage.md">项目 AI 使用记录</a>。</p>
+      <h3>可以亲自做的一次实验</h3>
+      <p>自己挑两张有权使用的截图，先标出你认为应该量的像素，再实际测量。试着找到一处 Pica 吸错边的情况，画出你希望的结果。解释为何应选那一条边，亲自修改或实现对应规则，再换一张图验证。保留你的草图、代码改动和前后记录。仅填写下方记录并不能证明工程是你独立完成的。</p>
+      <details>
+        <summary>时间、账户、学校证明和工程要求</summary>
+        <p>2027 年 2 月 8 日至 28 日开放提交。截止为太平洋标准时间 2 月 28 日 23:59，即北京时间 3 月 1 日 15:59。申请时请再核对官方页面。</p>
+        <p>可<a href="https://developer.apple.com/register/">免费注册 Apple Developer</a>，无需付费入会。中国大陆申请人的通常年龄下限为 14 岁，另有学籍和就业等限制。准备有效课表或在读证明，列明本人姓名、学校和有效日期，同时准备校长或院长的联系方式。证明可使用中文。</p>
+        <p>2027 年接受 macOS Xcode 应用。这个项目需要 Xcode 27 或更新版本，提交 ZIP 上限 500 MB。评审离线进行，应用内容用英文，资源本地提供，并应能在三分钟内体验。避免登录流程与跟踪。只提交一次，并核对使用的每项第三方素材及其许可。</p>
+      </details>
+      <p class="note">规则以 Apple 的<a href="https://developer.apple.com/swift-student-challenge/">挑战主页</a>、<a href="https://developer.apple.com/swift-student-challenge/eligibility/">资格要求</a>和<a href="https://developer.apple.com/swift-student-challenge/policy/">完整条款</a>为准。以上依据核对于 2026 年 12 月 23 日。</p>
+    </div>
+  </article>
+
+  <article id="log">
+    <h2>我的复测记录</h2>
+    <div class="body">
+      <p>这里留给你写自己的判断。内容只在当前页面中编辑，请在关闭前下载。下载的文件包含标题、已填写的题目和你写的文字，空白项会略过。</p>
+      <label for="prediction">我选的画面，和测量前的判断</label>
+      <textarea id="prediction" rows="2" autocomplete="off" placeholder="哪两点？为什么选它们？我预计差多少？"></textarea>
+      <label for="observation">我实际看到的结果</label>
+      <textarea id="observation" rows="2" autocomplete="off" placeholder="截图倍率、缩放、起止坐标、差值，以及一次没量准的情况。"></textarea>
+      <label for="decision">我亲自改了什么，怎样验证的</label>
+      <textarea id="decision" rows="2" autocomplete="off" placeholder="我做的决定或代码改动、复测结果、仍未解决的问题和用过的 AI 帮助。"></textarea>
+      <div class="actions">
+        <button type="button" disabled id="download">下载记录</button>
+        <output id="status" aria-live="polite">填写任一项即可下载 Markdown 文件。</output>
+      </div>
+    </div>
+  </article>
+</main>
+<footer><div class="wrap"><span>Pica 使用手册 · 图片和计算都在本地</span><a href="#top">回到开头 ↑</a></div></footer>
+<script>
+"use strict";
+const el = id => document.getElementById(id);
+const offset = el("offset");
+const zoom = el("zoom");
+const density = [...document.querySelectorAll('input[name="density"]')];
+const value = n => String(Number(n.toFixed(4))).replace("-", "−");
+const signed = n => (n > 0 ? "+" : "") + value(n);
+const rounded = n => Math.abs(Number(n.toFixed(4)) - n) > 1e-10;
+const points = n => (rounded(n) ? "≈ " : "") + value(n) + " pt";
+function calculate(pixels, scale, percent) {
+  const d = pixels - 32;
+  return { d, a:32 / scale, b:pixels / scale, pt:d / scale, css:d / scale / (percent / 100) };
+}
+function update() {
+  const n = Number(offset.value);
+  const scale = Number(density.find(input => input.checked).value);
+  const percent = parseInt(zoom.value, 10);
+  const { d, a, b, pt, css } = calculate(n, scale, percent);
+  const x = 86 + n;
+  const result = el("answer");
+  const length = document.createElement("strong");
+  const direction = d > 0 ? "多" : "少";
+  length.textContent = points(Math.abs(pt));
+  el("align").textContent = d === 0 ? "让 B 多 1 px" : "对齐 B";
+  el("reset").disabled = n === 33 && scale === 2 && percent === 100;
+  if (!d) {
+    length.textContent = points(a);
+    result.replaceChildren("在 " + scale + "× 截图里，A 和 B 都缩进 ", length, "。");
+  } else {
+    result.replaceChildren("在 " + scale + "× 截图里，B 比 A " + direction + "缩进 ", length, "。");
+  }
+  el("sceneTitle").textContent = "相册窗口的上方分隔线缩进 32 px，下方缩进 " + n + " px";
+  el("lowerRule").setAttribute("x1", x);
+  el("lowerLine").setAttribute("d", "M86-6V6M86 0H"+x+"M"+x+"-6V6");
+  el("end").setAttribute("cx", x);
+  el("bar").setAttribute("width", n * 10);
+  el("missing").setAttribute("x", Math.min(n,32) * 10);
+  el("missing").setAttribute("width", Math.max(0,-d) * 10);
+  el("extra").setAttribute("width", Math.max(0,d) * 10);
+  offset.setAttribute("aria-valuetext", n + " 像素");
+  el("pxB").textContent = "下方 · " + n + " px";
+  el("chosen").textContent = n + " px";
+  el("ptA").textContent = points(a);
+  el("ptB").textContent = points(b);
+  el("diff").textContent = signed(d) + " px";
+  const equal = rounded(css) ? " ≈ " : " = ";
+  el("math").textContent = signed(d) + " px ÷ " + scale + " ÷ " + percent + "%" + equal + signed(css) + " CSS px";
+}
+offset.addEventListener("input", update);
+zoom.addEventListener("change", update);
+density.forEach(input => input.addEventListener("change", update));
+el("align").addEventListener("click", () => {
+  offset.value = Number(offset.value) === 32 ? 33 : 32;
+  update();
+});
+el("reset").addEventListener("click", () => {
+  offset.value = 33;
+  density[1].checked = true;
+  zoom.value = "100%";
+  update();
+});
+update();
+
+const fields = [...document.querySelectorAll("#log textarea")];
+const statusText = el("status");
+function readyToSave() {
+  const ready = fields.some(field => field.value.trim());
+  el("download").disabled = !ready;
+  statusText.textContent = ready ? "仅保留在当前页面，尚未下载。" : "填写任一项即可下载 Markdown 文件。";
+}
+fields.forEach(field => field.addEventListener("input", readyToSave));
+function personalNotes() {
+  const text = fields.filter(field => field.value.trim()).map(field => {
+    const question = document.querySelector('label[for="' + field.id + '"]').textContent;
+    return "## " + question + "\n\n" + field.value.trim();
+  });
+  return "# Pica 复测记录\n\n" + text.join("\n\n") + "\n";
+}
+el("download").addEventListener("click", () => {
+  if (!fields.some(field => field.value.trim())) return;
+  const file = new Blob([personalNotes()], { type:"text/markdown;charset=utf-8" });
+  const anchor = document.createElement("a");
+  anchor.href = URL.createObjectURL(file);
+  anchor.download = "Pica 复测记录.md";
+  document.body.appendChild(anchor);
+  anchor.click();
+  anchor.remove();
+  setTimeout(() => URL.revokeObjectURL(anchor.href), 1500);
+  statusText.textContent = "已请求下载，请在下载位置确认文件。";
+});
+readyToSave();
+</script>
+</body>
+</html>
