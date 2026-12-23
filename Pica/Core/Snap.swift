@@ -1,0 +1,116 @@
+import Foundation
+
+struct SnapResult: Equatable {
+    var point: CGPoint
+    var verticalEdge = false
+    var horizontalEdge = false
+    var alignment: Alignment?
+    enum Alignment { case horizontal, vertical }
+
+    var hasEdge: Bool { verticalEdge || horizontalEdge }
+    var hint: String {
+        if alignment == .horizontal { return verticalEdge ? "Edge · Horizontal" : "Horizontal" }
+        if alignment == .vertical { return horizontalEdge ? "Edge · Vertical" : "Vertical" }
+        if verticalEdge && horizontalEdge { return "Corner" }
+        return hasEdge ? "Edge" : "Free"
+    }
+}
+
+/// A candidate is the boundary BETWEEN adjacent cells. Search a small local cross
+/// instead of tracing the entire image. A thin rule's endpoint is allowed to win
+/// even when only one row has a color change.
+enum EdgeFinder {
+    static func resolve(_ location: CGPoint, raster: Raster, zoom: CGFloat,
+                        anchor: CGPoint? = nil, snap: Bool = true, lockAxis: Bool = false,
+                        straighten: Bool = true, radius: CGFloat = 6) -> SnapResult {
+        let raw = location.clamped(to: raster.size)
+        var result = SnapResult(point: raw.roundedToPixel())
+        if snap {
+            let search = min(18, radius / max(zoom, 0.001))
+            let proximity = min(5, 2.5 / max(zoom, 0.001))
+            raster.withPixels { plane in
+                if let x = edge(plane, axis: raw.x, cross: raw.y, transpose: false,
+                                radius: search, proximity: proximity) {
+                    result.point.x = x
+                    result.verticalEdge = true
+                }
+                if let y = edge(plane, axis: raw.y, cross: raw.x, transpose: true,
+                                radius: search, proximity: proximity) {
+                    result.point.y = y
+                    result.horizontalEdge = true
+                }
+            }
+        }
+
+        if let anchor {
+            let ax = abs(raw.x - anchor.x)
+            let ay = abs(raw.y - anchor.y)
+            // Decide from the pointer, before a nearby corner can change the intended axis.
+            let align = lockAxis || (straighten && snap && min(ax, ay) * zoom <= 2.5
+                                    && max(ax, ay) >= 5 * min(ax, ay) && max(ax, ay) * zoom >= 4)
+            if align {
+                if ax >= ay {
+                    result.point.y = anchor.y
+                    result.horizontalEdge = false
+                    result.alignment = .horizontal
+                } else {
+                    result.point.x = anchor.x
+                    result.verticalEdge = false
+                    result.alignment = .vertical
+                }
+            }
+        }
+        return result
+    }
+
+    private static func edge(_ plane: PixelPlane, axis: CGFloat, cross: CGFloat,
+                             transpose: Bool, radius: CGFloat, proximity: CGFloat) -> CGFloat? {
+        let limit = transpose ? plane.height : plane.width
+        let crossLimit = transpose ? plane.width : plane.height
+        let step = transpose ? plane.width * 4 : 4
+        let stride = transpose ? 4 : plane.width * 4
+        let first = max(1, Int(ceil(axis - radius)))
+        let last = min(limit - 1, Int(floor(axis + radius)))
+        let low = max(0, Int(floor(cross - proximity)) - 1)
+        let high = min(crossLimit - 1, Int(floor(cross + proximity)))
+        var best: CGFloat?
+        var bestCost = CGFloat.infinity
+        // The image boundary is always available, even on a solid-color screenshot.
+        let border = axis <= CGFloat(limit) / 2 ? CGFloat(0) : CGFloat(limit)
+        if abs(border - axis) <= radius {
+            best = border
+            bestCost = abs(border - axis)
+        }
+        guard first <= last, low <= high else { return best }
+        for position in first...last {
+            let distance = abs(CGFloat(position) - axis)
+            var support = 0
+            var bestLocal = CGFloat.infinity
+            for row in low...high {
+                let offset = max(0, abs(CGFloat(row) + 0.5 - cross) - 0.5)
+                guard offset <= proximity else { continue }
+                let index = row * stride + position * step
+                let strength = plane.contrast(index, index - step)
+                guard strength >= 12 else { continue }
+
+                // Reject the shoulder of a blurred edge and smooth gradients. Preserve
+                // both sides of a one-pixel hairline, which have equal contrast.
+                let before = position > 1 ? plane.contrast(index - step, index - step * 2) : 0
+                let after = position + 1 < limit ? plane.contrast(index, index + step) : 0
+                guard strength >= before, strength >= after,
+                      strength > min(before, after) + 3 || strength >= 48 else { continue }
+                support += 1
+                let weakness = max(0, CGFloat(48 - strength)) / 48
+                bestLocal = min(bestLocal, offset * 0.95 + weakness * 0.65)
+            }
+            guard support > 0 else { continue }
+            let continuity = min(CGFloat(support - 1) * 0.10, 0.55)
+            let cost = distance + bestLocal - continuity
+            if cost < bestCost {
+                bestCost = cost
+                best = CGFloat(position)
+            }
+        }
+        return best
+    }
+}

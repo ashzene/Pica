@@ -1,0 +1,166 @@
+import Foundation
+
+/// Every endpoint is in the *original* image's coordinate system, y increasing downward.
+/// The boundaries of a single pixel are 0 and 1. No inclusive-pixel correction is needed.
+struct Segment: Equatable, Sendable {
+    var start: CGPoint
+    var end: CGPoint
+
+    var dx: CGFloat { end.x - start.x }
+    var dy: CGFloat { end.y - start.y }
+    var length: CGFloat { hypot(dx, dy) }
+    var angle: CGFloat { atan2(dy, dx) * 180 / .pi }
+    var midpoint: CGPoint { CGPoint(x: (start.x + end.x) / 2, y: (start.y + end.y) / 2) }
+
+    enum End: String, CaseIterable, Sendable {
+        case start = "Start"
+        case end = "End"
+        var other: Self { self == .start ? .end : .start }
+    }
+
+    subscript(_ side: End) -> CGPoint {
+        get { side == .start ? start : end }
+        set {
+            if side == .start { start = newValue } else { end = newValue }
+        }
+    }
+
+    func distance(to point: CGPoint) -> CGFloat {
+        guard length > 0 else { return start.distance(to: point) }
+        let position = ((point.x - start.x) * dx + (point.y - start.y) * dy) / (dx * dx + dy * dy)
+        let t = min(max(position, 0), 1)
+        return CGPoint(x: start.x + t * dx, y: start.y + t * dy).distance(to: point)
+    }
+}
+
+extension CGPoint {
+    func distance(to other: CGPoint) -> CGFloat { hypot(x - other.x, y - other.y) }
+
+    func clamped(to size: CGSize) -> Self {
+        CGPoint(x: min(max(x, 0), size.width), y: min(max(y, 0), size.height))
+    }
+
+    func roundedToPixel() -> Self { CGPoint(x: x.rounded(), y: y.rounded()) }
+}
+
+enum RulerUnit: String, CaseIterable, Identifiable, Sendable {
+    case point = "pt"
+    case pixel = "px"
+    case css = "CSS px"
+    case rem = "rem"
+    case pica = "pc"
+    case millimeter = "mm"
+    case centimeter = "cm"
+    case inch = "in"
+
+    var id: Self { self }
+    var label: String {
+        switch self {
+        case .point: "macOS points"
+        case .pixel: "Image pixels"
+        case .css: "CSS pixels"
+        case .rem: "Root ems"
+        case .pica: "CSS picas"
+        case .millimeter: "Millimeters"
+        case .centimeter: "Centimeters"
+        case .inch: "Inches"
+        }
+    }
+    var isWeb: Bool { self == .css || self == .rem || self == .pica }
+    var isPhysical: Bool { self == .millimeter || self == .centimeter || self == .inch }
+    var perInch: CGFloat? {
+        switch self {
+        case .millimeter: 25.4
+        case .centimeter: 2.54
+        case .inch: 1
+        default: nil
+        }
+    }
+}
+
+/// Captured screen scale, browser scale and physical calibration are independent.
+/// Zooming the canvas never changes any of them.
+struct Calibration: Equatable, Sendable {
+    var pixelsPerPoint: CGFloat
+    var browserZoom: CGFloat = 1
+    var rootFont: CGFloat = 16
+    var pixelsPerInch: CGFloat?
+
+    var pixelsPerCSSPixel: CGFloat { pixelsPerPoint * browserZoom }
+
+    func pixelsPerUnit(_ unit: RulerUnit) -> CGFloat? {
+        let value: CGFloat?
+        switch unit {
+        case .pixel: value = 1
+        case .point: value = pixelsPerPoint
+        case .css: value = pixelsPerCSSPixel
+        case .rem: value = pixelsPerCSSPixel * rootFont
+        case .pica: value = pixelsPerCSSPixel * 16
+        case .millimeter, .centimeter, .inch:
+            guard let ppi = pixelsPerInch, let perInch = unit.perInch else { return nil }
+            value = ppi / perInch
+        }
+        guard let value, value.isFinite, value > 0 else { return nil }
+        return value
+    }
+
+    func convert(_ pixels: CGFloat, to unit: RulerUnit) -> CGFloat? {
+        guard let factor = pixelsPerUnit(unit) else { return nil }
+        return pixels / factor
+    }
+
+    /// Calibrate from a known distance in the same image.
+    mutating func calibrate(pixels: CGFloat, length: CGFloat, unit: RulerUnit) -> Bool {
+        let ratio = pixels / length
+        guard length > 0, ratio.isFinite, ratio > 0 else { return false }
+        if let perInch = unit.perInch {
+            let ppi = ratio * perInch
+            guard ppi.isFinite else { return false }
+            pixelsPerInch = ppi
+        } else if unit == .css {
+            guard (0.01...100).contains(ratio / pixelsPerPoint) else { return false }
+            browserZoom = ratio / pixelsPerPoint
+        } else if unit == .point {
+            guard (0.01...100).contains(ratio) else { return false }
+            pixelsPerPoint = ratio
+        } else {
+            return false
+        }
+        return true
+    }
+}
+
+enum Readout {
+    /// Round only for display. Keep sub-threshold differences visible, including their sign.
+    static func number(_ raw: CGFloat?, digits: Int = 3, signed: Bool = false) -> String {
+        guard let raw, raw.isFinite else { return "—" }
+        let magnitude = abs(raw)
+        let minimum = pow(10.0, -Double(digits))
+        let sign = raw < 0 ? "−" : (signed && raw > 0 ? "+" : "")
+        if magnitude > 0 && magnitude < minimum / 2 {
+            return sign + "<" + number(CGFloat(minimum), digits: digits)
+        }
+        var string = String(format: "%.*f", digits, Double(magnitude))
+        if string.contains(".") {
+            while string.hasSuffix("0") { string.removeLast() }
+            if string.hasSuffix(".") { string.removeLast() }
+        }
+        return sign + string
+    }
+
+    static func length(_ value: CGFloat?, unit: RulerUnit, digits: Int = 3, signed: Bool = false) -> String {
+        guard let value else { return "—" }
+        return number(value, digits: digits, signed: signed) + " " + unit.rawValue
+    }
+
+    static func tag(_ index: Int) -> String {
+        var value = index
+        var tag = ""
+        while value > 0 {
+            let letter = (value - 1) % 26
+            tag = String(UnicodeScalar(65 + letter)!) + tag
+            value = (value - 1) / 26
+        }
+        return tag
+    }
+}

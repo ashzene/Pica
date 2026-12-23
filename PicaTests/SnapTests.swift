@@ -1,0 +1,88 @@
+import XCTest
+import CoreGraphics
+@testable import Pica
+
+final class SnapTests: XCTestCase {
+    func sample() throws -> Raster {
+        try Raster(width: 240, height: 180) { c in
+            c.translateBy(x: 0, y: 180)
+            c.scaleBy(x: 1, y: -1)
+            c.setFillColor(CGColor(srgbRed: 1, green: 1, blue: 1, alpha: 1))
+            c.fill(CGRect(x: 0, y: 0, width: 240, height: 180))
+            c.setFillColor(CGColor(srgbRed: 0, green: 0, blue: 0, alpha: 1))
+            c.fill(CGRect(x: 20, y: 24, width: 100, height: 60))
+            c.setFillColor(CGColor(srgbRed: 0.87, green: 0.87, blue: 0.87, alpha: 1))
+            c.fill(CGRect(x: 60, y: 120, width: 81, height: 1))
+            c.setFillColor(CGColor(srgbRed: 0.97, green: 0.97, blue: 0.97, alpha: 1))
+            c.fill(CGRect(x: 20, y: 154, width: 190, height: 7))
+        }
+    }
+
+    func testCorrectOrientationAndRoundTrip() throws {
+        let original = try sample()
+        let copy = try Raster(original.image)
+        for raster in [original, copy] {
+            XCTAssertEqual(raster.hex(at: CGPoint(x: 20, y: 24)), "#000000")
+            XCTAssertEqual(raster.hex(at: CGPoint(x: 19, y: 24)), "#FFFFFF")
+            XCTAssertEqual(raster.hex(at: CGPoint(x: 20, y: 23)), "#FFFFFF")
+            XCTAssertEqual(raster.hex(at: CGPoint(x: 20, y: 156)), "#F7F7F7")
+            XCTAssertEqual(raster.hex(at: CGPoint(x: 240, y: 180)), "#FFFFFF")
+        }
+    }
+
+    func testCornersWidthsAndCenters() throws {
+        let raster = try sample()
+        let a = EdgeFinder.resolve(CGPoint(x: 19, y: 22), raster: raster, zoom: 1)
+        let b = EdgeFinder.resolve(CGPoint(x: 122, y: 86), raster: raster, zoom: 1)
+        XCTAssertEqual(a.point, CGPoint(x: 20, y: 24))
+        XCTAssertEqual(b.point, CGPoint(x: 120, y: 84))
+        XCTAssertEqual(a.hint, "Corner")
+        XCTAssertEqual(Segment(start: a.point, end: b.point).midpoint, CGPoint(x: 70, y: 54))
+    }
+
+    func testHairlineEndpointBothDirections() throws {
+        let raster = try sample()
+        for zoom: CGFloat in [0.5, 1, 2] {
+            let a = EdgeFinder.resolve(CGPoint(x: 58, y: 120.25), raster: raster, zoom: zoom)
+            let b = EdgeFinder.resolve(CGPoint(x: 143, y: 120.25), raster: raster, zoom: zoom)
+            XCTAssertEqual(a.point.x, 60)
+            XCTAssertEqual(b.point.x, 141)
+            XCTAssertEqual(b.point.x - a.point.x, 81)
+        }
+    }
+
+    func testOptionShiftAndStraightening() throws {
+        let raster = try sample()
+        let raw = CGPoint(x: 118, y: 25)
+        let anchor = CGPoint(x: 20, y: 26)
+        let free = EdgeFinder.resolve(raw, raster: raster, zoom: 1, anchor: anchor, snap: false)
+        XCTAssertEqual(free.point, raw)
+        XCTAssertFalse(free.hasEdge)
+        let locked = EdgeFinder.resolve(raw, raster: raster, zoom: 1, anchor: anchor, snap: false, lockAxis: true)
+        XCTAssertEqual(locked.point, CGPoint(x: 118, y: 26))
+        let straight = EdgeFinder.resolve(raw, raster: raster, zoom: 1, anchor: anchor)
+        XCTAssertEqual(straight.point, CGPoint(x: 120, y: 26))
+        XCTAssertEqual(straight.alignment, .horizontal)
+        let diagonal = EdgeFinder.resolve(raw, raster: raster, zoom: 1, anchor: .zero)
+        XCTAssertEqual(diagonal.point, CGPoint(x: 120, y: 24))
+    }
+
+    func testShadowRejectionAndRadius() throws {
+        let raster = try sample()
+        XCTAssertFalse(EdgeFinder.resolve(CGPoint(x: 70, y: 155), raster: raster, zoom: 1).hasEdge)
+        XCTAssertFalse(EdgeFinder.resolve(CGPoint(x: 122, y: 48), raster: raster, zoom: 8).hasEdge)
+        XCTAssertEqual(EdgeFinder.resolve(CGPoint(x: -5, y: 185), raster: raster, zoom: 1).point, CGPoint(x: 0, y: 180))
+    }
+
+    func testSmallestImageAndOuterEdges() throws {
+        for (w, h) in [(1, 1), (2, 1), (1, 50), (50, 1), (51, 62)] {
+            let image = try Raster(width: w, height: h) { _ in }
+            for x in [-2, 0, 1, w - 1, w, w + 2] {
+                for y in [-1, 0, 1, h - 1, h, h + 1] {
+                    let snapped = EdgeFinder.resolve(CGPoint(x: x, y: y), raster: image, zoom: 0.5)
+                    XCTAssertEqual(snapped.point, snapped.point.clamped(to: image.size))
+                }
+            }
+        }
+    }
+}
