@@ -18,18 +18,38 @@ import Foundation
                     y: point.y + (horizontal ? cross : along * sign))
         }
 
-        func matches(_ line: Segment, scale: CGFloat) -> Bool {
+        func matchesSpan(_ line: Segment) -> Bool {
             let a = horizontal ? line.start.x : line.start.y
             let b = horizontal ? line.end.x : line.end.y
             let first = horizontal ? start.x : start.y
             let last = horizontal ? end.x : end.y
             return min(a, b) == min(first, last) && max(a, b) == max(first, last)
                 && (horizontal ? line.dy == 0 : line.dx == 0)
-                && line.midpoint.distance(to: Segment(start: start, end: end).midpoint) <= 1.5 * scale
+        }
+
+        func matches(_ line: Segment, scale: CGFloat) -> Bool {
+            matchesSpan(line) && line.midpoint.distance(to: Segment(start: start, end: end).midpoint) <= 1.5 * scale
+        }
+    }
+
+    /// The first pointer sample varies around the window border. Independently
+    /// vary where the second sample falls along and across the target, then
+    /// repeat in reverse. Aiming past the near edge deliberately introduces
+    /// ambiguity. Report that subset separately, without assuming the user
+    /// always intended the inner or the outer side of a stroke.
+    private struct Trials {
+        var total = 0
+        var exact = 0
+
+        mutating func add(_ hit: Bool) {
+            total += 1
+            if hit { exact += 1 }
         }
     }
 
     static func main() throws {
+        var approach = Trials()
+        var past = [CGFloat: Trials]()
         let root = URL(fileURLWithPath: CommandLine.arguments[1], isDirectory: true)
         var drags = 0, gaps = 0, centers = 0
         for factor in [1, 2] {
@@ -85,6 +105,21 @@ import Foundation
                                         throw Failure(detail: "Drag \(trial) from \(first) to \(second)")
                                     }
                                     drags += 1
+
+                                    for distance: CGFloat in [-2, -1, -0.5, 0, 0.5, 1, 2] {
+                                        for offset: CGFloat in [-d, 0, d] {
+                                            let aim = probe.moved(probe.end, along: distance*d, cross: offset)
+                                            for reversed in [false, true] {
+                                                let start = reversed
+                                                    ? EdgeFinder.resolve(aim, raster: raster, zoom: zoom) : a
+                                                let end = EdgeFinder.resolve(reversed ? first : aim, raster: raster,
+                                                                            zoom: zoom, anchor: start.point)
+                                                let hit = probe.matchesSpan(Segment(start: start.point, end: end.point))
+                                                if distance <= 0 { approach.add(hit) }
+                                                else { past[distance, default: Trials()].add(hit) }
+                                            }
+                                        }
+                                    }
                                 }
                             }
                         }
@@ -99,5 +134,13 @@ import Foundation
             }
         }
         print("Composited window checks passed for \(drags) drags, \(gaps) gaps and \(centers) midpoints")
+        print("Approach from the gap, either direction: \(approach.exact)/\(approach.total) exact spans")
+        for distance in past.keys.sorted() {
+            let result = past[distance]!
+            print("Aim \(distance) pt past the boundary: \(result.exact)/\(result.total) chose the near edge")
+        }
+        guard approach.total == 41_472, approach.exact == approach.total else {
+            throw Failure(detail: "Unexpected drift at the near edge")
+        }
     }
 }

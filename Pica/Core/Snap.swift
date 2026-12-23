@@ -37,8 +37,15 @@ enum EdgeFinder {
             let ax = abs(raw.x - anchor.x)
             let ay = abs(raw.y - anchor.y)
             // Decide from the pointer, before a nearby corner can change the intended axis.
-            let align = lockAxis || (straighten && snap && min(ax, ay) * zoom <= 2.5
-                                    && max(ax, ay) >= 5 * min(ax, ay) && max(ax, ay) * zoom >= 4)
+            // Beyond the normal 2.5 pt tolerance require an uninterrupted gap.
+            let drift = min(ax, ay) * zoom
+            let reach = min(6, radius)
+            let nearAxis = straighten && snap && max(ax, ay) >= 5 * min(ax, ay) && max(ax, ay) * zoom >= 4
+            var align = lockAxis || (nearAxis && drift <= min(2.5, reach))
+            if nearAxis && !align && drift <= reach {
+                align = GapFinder.bridges(anchor, raw, vertical: ay > ax,
+                                          raster: raster, zoom: zoom, tolerance: reach)
+            }
             if align {
                 if ax >= ay {
                     probe.y = anchor.y

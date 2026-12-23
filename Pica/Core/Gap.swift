@@ -37,6 +37,26 @@ enum GapFinder {
         }
     }
 
+    /// For a slightly off-axis drag, verify that the anchored edge and the
+    /// proposed end bound the same run. Look on the proposed axis only.
+    static func bridges(_ anchor: CGPoint, _ tip: CGPoint, vertical: Bool,
+                        raster: Raster, zoom: CGFloat, tolerance: CGFloat) -> Bool {
+        let start = vertical ? anchor.y : anchor.x
+        let end = vertical ? tip.y : tip.x
+        let cross = vertical ? anchor.x : anchor.y
+        guard start == start.rounded(), anchor == anchor.clamped(to: raster.size) else { return false }
+        let reach = min(6, 2.5 / max(zoom, 0.001))
+        return raster.withPixels { plane in
+            guard let line = candidate(plane, axis: (start + end) / 2, cross: cross,
+                                       vertical: vertical, reach: reach)?.gap.line else { return false }
+            let low = vertical ? line.start.y : line.start.x
+            let high = vertical ? line.end.y : line.end.x
+            let fixed = start < end ? low : high
+            let other = start < end ? high : low
+            return start == fixed && abs(end - other) * zoom <= tolerance
+        }
+    }
+
     private struct Candidate {
         let gap: Gap
         let cost: CGFloat

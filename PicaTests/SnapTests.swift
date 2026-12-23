@@ -67,6 +67,48 @@ final class SnapTests: XCTestCase {
         XCTAssertEqual(diagonal.point, CGPoint(x: 120, y: 24))
     }
 
+    func testStraighteningAllowsSmallDriftOnlyAcrossAnUnbrokenGap() throws {
+        for vertical in [false, true] {
+            func point(_ main: CGFloat, _ cross: CGFloat) -> CGPoint {
+                vertical ? CGPoint(x: cross, y: main) : CGPoint(x: main, y: cross)
+            }
+            for interrupted in [false, true] {
+                let bitmap = try Raster(width: 240, height: 240) { context in
+                    context.translateBy(x: 0, y: 240)
+                    context.scaleBy(x: 1, y: -1)
+                    context.setFillColor(CGColor(gray: 1, alpha: 1))
+                    context.fill(CGRect(x: 0, y: 0, width: 240, height: 240))
+                    context.setFillColor(CGColor(gray: 0, alpha: 1))
+                    let bands = interrupted ? [20, 70, 110] : [20, 110]
+                    for band in bands {
+                        let a = point(CGFloat(band), 35)
+                        let b = point(CGFloat(band + 20), 140)
+                        context.fill(CGRect(x: a.x, y: a.y, width: b.x-a.x, height: b.y-a.y))
+                    }
+                }
+                for reverse in [false, true] {
+                    let anchor = point(reverse ? 110 : 40, 80)
+                    let end: CGFloat = reverse ? 40 : 110
+                    let tip = point(end, 84)
+                    let result = EdgeFinder.resolve(tip, raster: bitmap, zoom: 1, anchor: anchor)
+                    XCTAssertEqual(result.point, point(end, interrupted ? 84 : 80))
+                    XCTAssertEqual(result.alignment, interrupted ? nil : (vertical ? .vertical : .horizontal))
+                    for free in [
+                        EdgeFinder.resolve(tip, raster: bitmap, zoom: 1, anchor: anchor, snap: false),
+                        EdgeFinder.resolve(tip, raster: bitmap, zoom: 1, anchor: anchor, straighten: false),
+                        EdgeFinder.resolve(tip, raster: bitmap, zoom: 1, anchor: anchor, radius: 2),
+                        EdgeFinder.resolve(tip, raster: bitmap, zoom: 2, anchor: anchor)
+                    ] {
+                        XCTAssertNil(free.alignment)
+                        XCTAssertEqual(free.point, tip)
+                    }
+                    let unrelated = EdgeFinder.resolve(point(110, 84), raster: bitmap, zoom: 1, anchor: point(55, 80))
+                    XCTAssertNil(unrelated.alignment)
+                }
+            }
+        }
+    }
+
     func testShadowRejectionAndRadius() throws {
         let raster = try sample()
         XCTAssertFalse(EdgeFinder.resolve(CGPoint(x: 70, y: 155), raster: raster, zoom: 1).hasEdge)
