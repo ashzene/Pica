@@ -1,0 +1,174 @@
+import SwiftUI
+import CoreGraphics
+
+struct ScreenAccess: View {
+    let model: RulerModel
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 15) {
+            HStack(spacing: 12) {
+                Image(systemName: "viewfinder").font(.system(size: 29)).foregroundStyle(.tint)
+                Text("Measure a Screen").font(.title2.bold())
+            }
+            Text("Pica freezes one image. Nothing is recorded continuously, uploaded or saved automatically.")
+                .foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            VStack(alignment: .leading, spacing: 6) {
+                Button("Choose Window or Display…") { proceed { model.capture.choose() } }
+                    .keyboardShortcut(.defaultAction)
+                Text("Use the macOS picker to choose what to share this time.")
+                    .font(.callout).foregroundStyle(.secondary)
+            }
+            Divider()
+            VStack(alignment: .leading, spacing: 6) {
+                Button("Enable Quick Capture…") { proceed { model.capture.enableQuickCapture() } }
+                Text("For direct screen measurement, allow Screen Recording in Privacy & Security. Pica will only capture when you ask.")
+                    .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                Button("Open System Settings…") {
+                    if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture") {
+                        NSWorkspace.shared.open(url)
+                    }
+                }.buttonStyle(.link).font(.callout)
+            }
+            HStack {
+                Button("Open an Image…") { proceed { model.openImage() } }
+                Spacer()
+                Button("Cancel") { dismiss() }.keyboardShortcut(.cancelAction)
+            }.padding(.top, 8)
+        }.padding(23).frame(width: 421)
+    }
+
+    private func proceed(_ action: @escaping @MainActor () -> Void) {
+        dismiss()
+        Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(280))
+            action()
+        }
+    }
+}
+
+struct Preferences: View {
+    @Bindable var model: RulerModel
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text("Pica Settings").font(.title2.bold()).padding(.horizontal, 20).padding(.top, 20)
+            Form {
+                Section("Measurement") {
+                    Toggle("Snap to visible edges", isOn: $model.snap)
+                    LabeledContent("Snap distance") {
+                        Slider(value: $model.snapRadius, in: 2...12, step: 1).frame(width: 120)
+                        Text(Readout.number(model.snapRadius) + " pt").monospacedDigit().frame(width: 45)
+                    }
+                    Toggle("Straighten nearly horizontal or vertical lines", isOn: $model.straighten)
+                    Toggle("Show measurement labels", isOn: $model.showLabels)
+                    Toggle("Show coordinate rulers", isOn: $model.rulers)
+                    Picker("Maximum decimal places", selection: $model.precision) {
+                        ForEach(1...6, id: \.self) { n in Text(String(n)).tag(n) }
+                    }
+                    Text("Only displayed values are rounded. CSV retains the full calculation.")
+                        .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                }
+                Section("Magnification") {
+                    Toggle("Show pixel loupe", isOn: $model.loupe)
+                    Picker("Minimum zoom", selection: $model.lensPower) {
+                        ForEach([6, 12, 20, 32], id: \.self) { n in Text(String(n) + "×").tag(n) }
+                    }.pickerStyle(.segmented)
+                }
+                Section("Quick Capture") {
+                    Toggle("Measure from any app with ⌃⌥M", isOn: $model.globalShortcut)
+                        .onChange(of: model.globalShortcut) { model.updateShortcut() }
+                    if model.globalShortcut && !model.shortcutRegistered {
+                        Text("The shortcut is unavailable. Use the menu bar ruler instead.")
+                            .font(.callout).foregroundStyle(.secondary)
+                    }
+                }
+            }.formStyle(.grouped)
+            HStack {
+                Spacer()
+                Button("Done") { dismiss() }.keyboardShortcut(.defaultAction)
+            }.padding(.trailing, 20).padding(.bottom, 16)
+        }
+        .frame(width: 448, height: 565)
+        .onDisappear { model.savePreferences() }
+    }
+}
+
+struct QuickGuide: View {
+    let model: RulerModel
+    @Environment(\.dismiss) private var dismiss
+    @State private var page = 0
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            Text("Pica Help").font(.title2.bold())
+            Picker("Section", selection: $page) {
+                Text("Measuring").tag(0)
+                Text("Accuracy").tag(1)
+                Text("Shortcuts").tag(2)
+            }.labelsHidden().pickerStyle(.segmented)
+            ScrollView {
+                VStack(alignment: .leading, spacing: 14) {
+                    if page == 0 {
+                        note("Try the spacing study", "Two sample panels share a design rule. Compare the distance from the left edge to each divider. The Pin sample has an intentional one-pixel difference.")
+                        note("Measure your own work", "Open, drop or paste a screenshot. Measure Screen can freeze a display or a window. Choose a delay to capture a menu. Only the selected image is measured.")
+                        note("Place the endpoints", "Drag or click twice. The loupe magnifies the original pixels. Orange guides mark nearby edges. Hold Shift to lock an axis or Option to ignore nearby edges.")
+                        note("Compare a whole set", "Every new line compares with the previous line, even on a different image. Pin a row to use it as the reference for all lines. Select any row to revisit its image.")
+                        note("Keep what you need", "Copy a length, save a marked image or export the table. Images stay in memory until closed or until you quit. The study has its own measurements.")
+                    } else if page == 1 {
+                        note("Points and pixels", "Pica measures the distance between boundaries. A span from x = 10 to x = 50 is 40 image pixels. At 2× it measures 20 macOS points. A backing pixel may differ from a physical screen pixel.")
+                        note("Web units", "At 100% page zoom, Pica assumes one CSS pixel per point. Enter the actual zoom or effective pixel ratio in Image Scale. One CSS pica equals 16 CSS pixels. One rem uses the root font size.")
+                        note("Calibrate a real length", "Measure a known distance, open Image Scale, enter its length and apply. Physical units require a calibration for each source.")
+                        note("Visible edges", "The detector looks for local color changes, including ink and shadows. Faint or softened edges can be ambiguous. Check the loupe and nudge the endpoint. The color is the sRGB cell below and right of the crosshair, clamped at the border.")
+                        note("Precision", "Coordinates start at the top left. Angles are clockwise from the right. Length is the square root of Δx² + Δy². Differences use unrounded lengths. A midpoint can lie between pixels.")
+                    } else {
+                        ForEach(Self.keys, id: \.0) { key, action in
+                            HStack {
+                                Text(key).font(.system(.callout, design: .monospaced)).frame(width: 113, alignment: .leading)
+                                Text(action)
+                                Spacer(minLength: 0)
+                            }
+                        }
+                    }
+                }.frame(maxWidth: .infinity, alignment: .leading).padding(.trailing, 10)
+            }
+            HStack {
+                Button("Reset Spacing Study") { model.resetStudy(); dismiss() }
+                Spacer()
+                Button("Done") { dismiss() }.keyboardShortcut(.defaultAction)
+            }
+        }.padding(22).frame(width: 502, height: 560)
+    }
+
+    func note(_ title: String, _ text: String) -> some View {
+        VStack(alignment: .leading, spacing: 3) {
+            Text(title).font(.headline)
+            Text(text).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    static let keys = [
+        ("⌃⌥M", "Measure the display under the pointer"),
+        ("⇧⌘F", "Expand this image for measuring"),
+        ("⌘O / ⌘V", "Open or paste a screenshot"),
+        ("⌘N", "Add a line using exact coordinates"),
+        ("Shift", "Lock to the nearer axis"),
+        ("Option", "Temporarily disable snapping"),
+        ("⌘ drag", "Start a new line on an existing handle"),
+        ("Tab", "Switch the active endpoint"),
+        ("Arrows", "Move by one source pixel"),
+        ("⇧ / ⌥ arrows", "Move by ten pixels or half a pixel"),
+        ("S / L / H", "Toggle snapping, the loupe or labels"),
+        ("U / R", "Cycle units or pin the reference"),
+        ("M", "Start at the selected midpoint"),
+        ("F / Z", "Fit the image or zoom to the line"),
+        ("Space drag", "Pan a zoomed image"),
+        ("T", "Move the full-screen controls"),
+        ("⌘C / ⇧⌘C", "Copy length or details"),
+        ("⌥⌘C", "Copy the full table"),
+        ("⌘Z / ⇧⌘Z", "Undo or redo"),
+        ("Return", "Finish a line or review a screen capture"),
+        ("Esc", "Cancel a line or return to the previous app")
+    ]
+}

@@ -1,0 +1,258 @@
+import AppKit
+
+@MainActor
+enum Ink {
+    static let blue = NSColor(srgbRed: 0.01, green: 0.395, blue: 0.89, alpha: 1)
+    static let orange = NSColor(srgbRed: 0.78, green: 0.31, blue: 0.03, alpha: 1)
+    static let graphite = NSColor(srgbRed: 0.12, green: 0.15, blue: 0.20, alpha: 0.92)
+    static let halo = NSColor.white.withAlphaComponent(0.93)
+    static let guide = NSColor(srgbRed: 0, green: 0.52, blue: 0.92, alpha: 1)
+
+    static func path(_ start: CGPoint, _ end: CGPoint, _ color: NSColor, width: CGFloat,
+                     dash: [CGFloat] = []) {
+        let line = NSBezierPath()
+        line.move(to: start)
+        line.line(to: end)
+        line.lineWidth = width
+        if !dash.isEmpty { line.setLineDash(dash, count: dash.count, phase: 0) }
+        color.setStroke()
+        line.stroke()
+    }
+
+    static func disk(_ center: CGPoint, radius: CGFloat, fill: NSColor, stroke: NSColor, width: CGFloat) {
+        let mark = NSBezierPath(ovalIn: CGRect(x: center.x - radius, y: center.y - radius,
+                                               width: 2 * radius, height: 2 * radius))
+        fill.setFill()
+        mark.fill()
+        stroke.setStroke()
+        mark.lineWidth = width
+        mark.stroke()
+    }
+
+    static func text(_ string: String, font: NSFont, color: NSColor) -> NSAttributedString {
+        NSAttributedString(string: string, attributes: [.font: font, .foregroundColor: color])
+    }
+
+    static func chip(_ label: NSAttributedString, rect: CGRect, fill: NSColor) {
+        NSGraphicsContext.saveGraphicsState()
+        let shadow = NSShadow()
+        shadow.shadowOffset = CGSize(width: 0, height: -1)
+        shadow.shadowColor = NSColor.black.withAlphaComponent(0.19)
+        shadow.shadowBlurRadius = 3
+        shadow.set()
+        let pill = NSBezierPath(roundedRect: rect, xRadius: 6, yRadius: 6)
+        fill.setFill()
+        pill.fill()
+        NSGraphicsContext.restoreGraphicsState()
+        let size = label.size()
+        label.draw(at: CGPoint(x: (rect.midX - size.width / 2).rounded(), y: (rect.midY - size.height / 2).rounded()))
+    }
+}
+
+/// Places callouts in view space, leaving the measured edge visible. Size of the
+/// callout is independent of line length and remains legible at fit-to-window zoom.
+@MainActor
+struct Annotations {
+    var viewport: Viewport
+    var bounds: CGRect
+    var occupied: [CGRect] = []
+
+    mutating func line(_ segment: Segment, tag: String, caption: String?, color: NSColor,
+                       active: Segment.End? = nil, hint: Bool = false, handles: Bool = true) {
+        let a = viewport.view(segment.start)
+        let b = viewport.view(segment.end)
+        let dx = b.x - a.x
+        let dy = b.y - a.y
+        let d = hypot(dx, dy)
+        guard d > 0 else { return }
+        let mid = viewport.view(segment.midpoint)
+        let normal = CGPoint(x: -dy / d, y: dx / d)
+        if !CGRect(x: min(a.x, b.x), y: min(a.y, b.y), width: abs(dx), height: abs(dy))
+            .insetBy(dx: -8, dy: -8).intersects(bounds) { return }
+
+        let dash: [CGFloat] = hint ? [3, 3] : []
+        Ink.path(a, b, Ink.halo, width: 3, dash: dash)
+        Ink.path(a, b, color, width: active == nil ? 1.5 : 2, dash: dash)
+        for (point, end) in [(a, Segment.End.start), (b, Segment.End.end)] {
+            let p0 = CGPoint(x: point.x - normal.x * 6, y: point.y - normal.y * 6)
+            let p1 = CGPoint(x: point.x + normal.x * 6, y: point.y + normal.y * 6)
+            Ink.path(p0, p1, Ink.halo, width: 3.5)
+            Ink.path(p0, p1, color, width: 1.5)
+            if handles && d > 10 && (active != nil || hint) {
+                Ink.disk(point, radius: 3.25, fill: active == end ? color : .white,
+                         stroke: active == end ? .white : color, width: 1.5)
+            }
+        }
+        guard let caption else { return }
+        let string = tag.isEmpty ? caption : tag + "  " + caption
+        let label = Ink.text(string, font: .monospacedDigitSystemFont(ofSize: 11.5, weight: .semibold), color: .white)
+        let labelSize = CGSize(width: ceil(label.size().width) + 15, height: 22)
+        let rect = place(labelSize, around: mid, normal: normal)
+        occupied.append(rect.insetBy(dx: -3, dy: -2))
+        let nearest = CGPoint(x: max(rect.minX, min(rect.maxX, mid.x)), y: max(rect.minY, min(rect.maxY, mid.y)))
+        if nearest.distance(to: mid) > 5 && nearest.distance(to: mid) < 60 {
+            Ink.path(mid, nearest, color.withAlphaComponent(0.85), width: 1, dash: hint ? [2, 2] : [])
+        }
+        Ink.chip(label, rect: rect, fill: color)
+    }
+
+    private func place(_ size: CGSize, around middle: CGPoint, normal: CGPoint) -> CGRect {
+        let safe = bounds.insetBy(dx: 5, dy: 5)
+        let horizontal = abs(normal.y) >= abs(normal.x)
+        let offsets: [CGPoint] = horizontal
+            ? [CGPoint(x: 0, y: -1), CGPoint(x: 0, y: 1), CGPoint(x: 1, y: 0), CGPoint(x: -1, y: 0)]
+            : [CGPoint(x: 1, y: 0), CGPoint(x: -1, y: 0), CGPoint(x: 0, y: -1), CGPoint(x: 0, y: 1)]
+        var fallback = CGRect(origin: middle, size: size)
+        for extra: CGFloat in [0, 25, 50] {
+            for (i, offset) in offsets.enumerated() where i < 2 || extra > 0 {
+                let x = middle.x + offset.x * (size.width / 2 + 11 + extra) - size.width / 2
+                let y = middle.y + offset.y * (size.height / 2 + 11 + extra) - size.height / 2
+                let origin = CGPoint(x: min(safe.maxX - size.width, max(safe.minX, x.rounded())),
+                                     y: min(safe.maxY - size.height, max(safe.minY, y.rounded())))
+                let candidate = CGRect(origin: origin, size: size)
+                if i == 0 && extra == 0 { fallback = candidate }
+                if !candidate.insetBy(dx: -3, dy: -3).contains(middle)
+                    && !occupied.contains(where: { $0.intersects(candidate) }) { return candidate }
+            }
+        }
+        return fallback
+    }
+}
+
+extension RulerCanvas {
+    func drawScene(in v: Viewport) {
+        let safe = hasRulers ? CGRect(x: 21, y: 21, width: bounds.width - 21, height: bounds.height - 21) : bounds
+        if v.scale >= 9 { drawCellGrid(v, in: safe) }
+        var pen = Annotations(viewport: v, bounds: safe)
+        let selection = board.selected
+        if let draft, draft.length > 0 {
+            let id = editing?.id ?? board.journal.nextID
+            let value = picture.calibration.convert(draft.length, to: model.unit)
+            var caption = model.display(value)
+            let reference = editing.map { board.journal.reference(for: $0.id) } ?? board.journal.referenceForNext
+            if let reference, let value, let base = board.length(reference, in: model.unit) {
+                caption += "   Δ " + Readout.number(value - base, digits: model.precision, signed: true)
+            }
+            pen.line(draft, tag: Readout.tag(id), caption: caption, color: Ink.blue, active: editing?.end ?? .end)
+        }
+        if let selection, selection.id != editing?.id {
+            let isFixed = board.journal.fixedID == selection.id
+            pen.line(selection.line, tag: selection.tag,
+                     caption: model.showLabels ? model.display(board.length(selection, in: model.unit)) : nil,
+                     color: isFixed ? Ink.orange : Ink.blue, active: draft == nil ? board.activeEnd : nil)
+        }
+        for line in board.visible.reversed() where line.id != selection?.id && line.id != editing?.id {
+            let isBase = board.journal.fixedID == line.id
+            let hovered = board.highlightedID == line.id
+            let color = isBase ? Ink.orange : (hovered ? Ink.blue : Ink.graphite)
+            pen.line(line.line, tag: line.tag,
+                     caption: model.showLabels ? model.display(board.length(line, in: model.unit)) : nil,
+                     color: color, handles: false)
+        }
+        if model.isPractice && model.showingTips && draft == nil && board.journal.readings.count <= 2 {
+            let pair = model.studyPair
+            if pair.0 != nil && pair.1 == nil {
+                pen.line(SpacingStudy.measure(1, on: picture.raster), tag: "", caption: "Drag here",
+                         color: Ink.orange, hint: true)
+            }
+        }
+        if hasRulers { drawRulers(v) }
+        if let target, !spaceDown {
+            let at = v.view(target.point)
+            if safe.insetBy(dx: -2, dy: -2).contains(at) {
+                drawReticle(at: at, hit: target)
+                if model.loupe { drawLoupe(v, hit: target, avoiding: pen.occupied, in: safe) }
+            }
+        }
+    }
+
+    private func drawReticle(at p: CGPoint, hit: SnapResult) {
+        if hit.hasEdge || hit.alignment != nil {
+            let color = hit.hasEdge ? Ink.orange : Ink.blue
+            for vertical in [true, false] {
+                guard vertical ? (hit.verticalEdge || hit.alignment == .vertical)
+                        : (hit.horizontalEdge || hit.alignment == .horizontal) else { continue }
+                let a = CGPoint(x: p.x - (vertical ? 0 : 27), y: p.y - (vertical ? 27 : 0))
+                let b = CGPoint(x: p.x + (vertical ? 0 : 27), y: p.y + (vertical ? 27 : 0))
+                Ink.path(a, b, Ink.halo, width: 2.5)
+                Ink.path(a, b, color, width: 1)
+            }
+        }
+        Ink.disk(p, radius: 2.5, fill: hit.hasEdge ? Ink.orange : Ink.blue, stroke: .white, width: 1)
+    }
+
+    private func drawCellGrid(_ v: Viewport, in area: CGRect) {
+        let part = area.intersection(v.imageRect)
+        guard !part.isEmpty else { return }
+        let grid = NSBezierPath()
+        for x in Int(floor((part.minX - v.origin.x) / v.scale))...Int(ceil((part.maxX - v.origin.x) / v.scale)) {
+            let at = v.origin.x + CGFloat(x) * v.scale
+            grid.move(to: CGPoint(x: at, y: part.minY))
+            grid.line(to: CGPoint(x: at, y: part.maxY))
+        }
+        for y in Int(floor((part.minY - v.origin.y) / v.scale))...Int(ceil((part.maxY - v.origin.y) / v.scale)) {
+            let at = v.origin.y + CGFloat(y) * v.scale
+            grid.move(to: CGPoint(x: part.minX, y: at))
+            grid.line(to: CGPoint(x: part.maxX, y: at))
+        }
+        NSColor.gray.withAlphaComponent(0.43).setStroke()
+        grid.lineWidth = 0.5
+        grid.stroke()
+    }
+
+    private func drawRulers(_ v: Viewport) {
+        let breadth: CGFloat = 21
+        NSColor.windowBackgroundColor.setFill()
+        CGRect(x: 0, y: 0, width: bounds.width, height: breadth).fill()
+        CGRect(x: 0, y: 0, width: breadth, height: bounds.height).fill()
+        let subtle = NSColor.secondaryLabelColor.withAlphaComponent(0.65)
+        let factor = picture.calibration.pixelsPerUnit(model.unit)
+        let unitSize = (factor ?? 1) * v.scale
+        guard unitSize > 0, unitSize.isFinite else { return }
+        let targetInterval = 56 / unitSize
+        let decade = pow(10, floor(log10(targetInterval)))
+        let interval = ([1.0, 2, 5, 10].map { CGFloat($0) * decade }.first { $0 >= targetInterval } ?? decade * 10)
+        let step = interval * unitSize / 5
+        guard step.isFinite, step > 0 else { return }
+        for vertical in [false, true] {
+            let origin = vertical ? v.origin.y : v.origin.x
+            let length = vertical ? bounds.height : bounds.width
+            let limit = vertical ? v.imageRect.height : v.imageRect.width
+            let first = Int(ceil((max(breadth, origin) - origin) / step))
+            let last = Int(floor((min(length, origin + limit) - origin) / step))
+            guard first <= last else { continue }
+            for index in first...last {
+                let pos = (origin + CGFloat(index) * step).rounded()
+                let major = index.isMultiple(of: 5)
+                let start = breadth - (major ? 9 : 4)
+                Ink.path(vertical ? CGPoint(x: start, y: pos) : CGPoint(x: pos, y: start),
+                         vertical ? CGPoint(x: breadth, y: pos) : CGPoint(x: pos, y: breadth),
+                         subtle, width: 0.65)
+                if major {
+                    let value = Readout.number(CGFloat(index) * interval / 5, digits: 4)
+                    let label = Ink.text(value, font: .monospacedDigitSystemFont(ofSize: 9, weight: .regular),
+                                         color: .secondaryLabelColor)
+                    if vertical {
+                        NSGraphicsContext.saveGraphicsState()
+                        let matrix = NSAffineTransform()
+                        matrix.translateX(by: 0, yBy: pos - 2)
+                        matrix.rotate(byDegrees: -90)
+                        matrix.concat()
+                        label.draw(at: .zero)
+                        NSGraphicsContext.restoreGraphicsState()
+                    } else { label.draw(at: CGPoint(x: pos + 3, y: 1)) }
+                }
+            }
+        }
+        if let target {
+            let p = v.view(target.point)
+            Ink.path(CGPoint(x: p.x, y: 0), CGPoint(x: p.x, y: breadth), Ink.blue, width: 1)
+            Ink.path(CGPoint(x: 0, y: p.y), CGPoint(x: breadth, y: p.y), Ink.blue, width: 1)
+        }
+        Ink.path(CGPoint(x: breadth, y: 0), CGPoint(x: breadth, y: bounds.height), .separatorColor, width: 1)
+        Ink.path(CGPoint(x: 0, y: breadth), CGPoint(x: bounds.width, y: breadth), .separatorColor, width: 1)
+        let unitLabel = factor == nil || model.unit == .css ? (factor == nil ? "px" : "css") : model.unit.rawValue
+        let unit = Ink.text(unitLabel, font: .systemFont(ofSize: 9, weight: .semibold), color: .secondaryLabelColor)
+        unit.draw(at: CGPoint(x: (breadth - unit.size().width) / 2, y: 4))
+    }
+}

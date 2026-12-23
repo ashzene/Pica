@@ -1,0 +1,121 @@
+import AppKit
+import UniformTypeIdentifiers
+
+enum CopyKind { case value, detail, table, color }
+
+@MainActor
+extension RulerModel {
+    func copy(_ kind: CopyKind) {
+        let content: String
+        let message: String
+        switch kind {
+        case .table:
+            guard !board.journal.readings.isEmpty else { return }
+            content = table(separator: "\t")
+            message = "Copied all measurements"
+        case .color:
+            guard let location = canvas?.target?.point ?? board.selected?.line[board.activeEnd] else { return }
+            content = board.current.raster.hex(at: location)
+            message = "Copied " + content
+        case .value, .detail:
+            guard let selected = board.selected else { return }
+            guard let length = board.length(selected, in: unit) else { show(.calibration); return }
+            if kind == .value {
+                content = display(length)
+                message = "Copied " + content
+            } else {
+                content = detail(selected)
+                message = "Copied measurement details"
+            }
+        }
+        let clipboard = NSPasteboard.general
+        clipboard.clearContents()
+        if clipboard.setString(content, forType: .string) { announce(message) }
+    }
+
+    func detail(_ reading: Reading) -> String {
+        guard let source = board.picture(reading.source) else { return "" }
+        let line = reading.line
+        let cal = source.calibration
+        func point(_ p: CGPoint) -> String { "(" + Readout.number(p.x, digits: 6) + ", " + Readout.number(p.y, digits: 6) + ")" }
+        var result = reading.tag + " · " + reading.title + " — " + display(board.length(reading, in: unit))
+        result += "\n" + source.name + " · " + source.sizeLabel + " · " + source.densityLabel
+        result += "\n" + point(line.start) + " → " + point(line.end) + " px"
+        result += "\nΔx " + display(cal.convert(line.dx, to: unit))
+        result += " · Δy " + display(cal.convert(line.dy, to: unit)) + " · " + Readout.number(line.angle) + "°"
+        if let delta = board.comparison(reading, in: unit) {
+            result += "\nvs " + delta.reference.tag + "   " + display(delta.difference, signed: true)
+            result += " (" + Readout.number(delta.percentage, digits: 2, signed: true) + "%)"
+        }
+        return result
+    }
+
+    /// Locale-independent numeric fields for spreadsheet round trips. Preserve the raw coordinates.
+    func table(separator: String) -> String {
+        func escape(_ value: String) -> String {
+            var plain = value.replacingOccurrences(of: "\t", with: " ").replacingOccurrences(of: "\n", with: " ")
+                .replacingOccurrences(of: "\r", with: " ")
+            if let first = plain.trimmingCharacters(in: .whitespaces).first, "=+-@".contains(first) {
+                plain = "'" + plain
+            }
+            if separator == "," { return "\"" + plain.replacingOccurrences(of: "\"", with: "\"\"") + "\"" }
+            return plain
+        }
+        func raw(_ n: CGFloat?) -> String { n.map { String(Double($0)) } ?? "" }
+        var rows = [["Line", "Name", "Source", "Start X (px)", "Start Y (px)", "End X (px)", "End Y (px)",
+                     "Length (px)", "px/pt", "px/CSS px", "Root font (CSS px)", "PPI", "Unit", "Length",
+                     "Angle (deg)", "Reference", "Delta", "Difference (%)"].joined(separator: separator)]
+        for item in board.journal.readings {
+            guard let source = board.picture(item.source) else { continue }
+            let c = source.calibration
+            let d = board.comparison(item, in: unit)
+            let line = item.line
+            let fields = [item.tag, escape(item.name), escape(source.name), raw(line.start.x), raw(line.start.y),
+                          raw(line.end.x), raw(line.end.y), raw(line.length), raw(c.pixelsPerPoint), raw(c.pixelsPerCSSPixel),
+                          raw(c.rootFont), raw(c.pixelsPerInch), unit.rawValue, raw(board.length(item, in: unit)),
+                          raw(line.angle), board.journal.reference(for: item.id)?.tag ?? "", raw(d?.difference), raw(d?.percentage)]
+            rows.append(fields.joined(separator: separator))
+        }
+        return rows.joined(separator: "\n")
+    }
+
+    func save(csv: Bool) {
+        let panel = NSSavePanel()
+        panel.allowedContentTypes = [csv ? .commaSeparatedText : .png]
+        panel.nameFieldStringValue = csv ? "Pica Measurements.csv" : "Pica Markup.png"
+        panel.message = csv ? "Export all measurements as a table." : "Save this image with its visible measurement lines."
+        guard panel.runModal() == .OK, let url = panel.url else { return }
+        do {
+            if csv { try table(separator: ",").write(to: url, atomically: true, encoding: .utf8) }
+            else { try markedImage().write(to: url, options: .atomic) }
+            announce("Saved " + url.lastPathComponent)
+        } catch { notice = Notice(title: "Couldn’t save file", message: error.localizedDescription) }
+    }
+
+    func markedImage() throws -> Data {
+        let picture = board.current
+        let image = picture.raster
+        let factor = min(3, max(1, picture.calibration.pixelsPerPoint))
+        let size = CGSize(width: image.size.width / factor, height: image.size.height / factor)
+        let bounds = CGRect(origin: .zero, size: size)
+        let composed = try Raster(width: image.width, height: image.height) { ctx in
+            ctx.draw(image.image, in: CGRect(origin: .zero, size: image.size))
+            ctx.translateBy(x: 0, y: image.size.height)
+            ctx.scaleBy(x: factor, y: -factor)
+            NSGraphicsContext.saveGraphicsState()
+            NSGraphicsContext.current = NSGraphicsContext(cgContext: ctx, flipped: true)
+            defer { NSGraphicsContext.restoreGraphicsState() }
+            var pen = Annotations(viewport: Viewport(size: image.size, bounds: bounds, scale: 1 / factor, origin: .zero),
+                                  bounds: bounds)
+            for item in board.visible {
+                let base = item.id == board.journal.fixedID
+                pen.line(item.line, tag: item.tag, caption: display(board.length(item, in: unit)),
+                         color: base ? Ink.orange : Ink.blue, handles: false)
+            }
+        }
+        let rep = NSBitmapImageRep(cgImage: composed.image)
+        rep.size = size
+        guard let data = rep.representation(using: .png, properties: [:]) else { throw PictureError.allocation }
+        return data
+    }
+}

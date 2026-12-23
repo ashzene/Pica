@@ -1,0 +1,124 @@
+import AppKit
+
+extension RulerCanvas {
+    func handleKey(_ event: NSEvent) -> Bool {
+        let flags = event.modifierFlags
+        let key = event.charactersIgnoringModifiers?.lowercased()
+        if flags.contains(.command) {
+            switch key {
+            case "c":
+                if flags.contains(.option) { model.copy(.table) }
+                else { model.copy(flags.contains(.shift) ? .detail : .value) }
+            case "z":
+                cancelDraft()
+                if flags.contains(.shift) { board.redo() } else { board.undo() }
+            case "w" where fullScreen: model.capture.finish()
+            default: return false
+            }
+            return true
+        }
+        if flags.contains(.control) { return false }
+        switch event.keyCode {
+        case 53:
+            if anchor != nil { cancelDraft(); hideCursorInfo() }
+            else if fullScreen { model.capture.dismiss() }
+            else { board.select(nil); hideCursorInfo() }
+        case 36, 76:
+            if anchor != nil { commitDraft() }
+            else if fullScreen { model.capture.finish() }
+            else { model.sheet = .endpoints }
+        case 48:
+            guard board.selected != nil, anchor == nil, !flags.contains(.control) else { return false }
+            board.activeEnd = board.activeEnd.other
+            inspectEndpoint()
+        case 51, 117:
+            if anchor != nil { cancelDraft() }
+            else if let selected = board.selected { board.remove(selected.id) }
+            hideCursorInfo()
+        case 49:
+            guard !fullScreen else { return false }
+            spaceDown = true
+            NSCursor.openHand.set()
+        case 123...126:
+            let step: CGFloat = flags.contains(.shift) ? 10 : (flags.contains(.option) ? 0.5 : 1)
+            let x = event.keyCode == 123 ? -step : (event.keyCode == 124 ? step : 0)
+            let y = event.keyCode == 126 ? -step : (event.keyCode == 125 ? step : 0)
+            if let anchor {
+                let last = target?.point ?? anchor
+                let point = CGPoint(x: last.x + x, y: last.y + y).clamped(to: picture.raster.size)
+                target = SnapResult(point: point)
+                keyboardTarget = true
+                draft = editing?.end == .start ? Segment(start: point, end: anchor) : Segment(start: anchor, end: point)
+                needsDisplay = true
+            } else if board.selected != nil {
+                board.nudge(dx: x, dy: y)
+                inspectEndpoint()
+            } else { return false }
+        default:
+            guard !flags.contains(.option) else { return false }
+            switch key {
+            case "s": model.snap.toggle()
+            case "l": model.loupe.toggle()
+            case "h": model.showLabels.toggle()
+            case "m": beginAtMidpoint()
+            case "t" where fullScreen: model.barAtTop.toggle()
+            case "r":
+                if let selected = board.selected { board.toggleReference(selected.id) }
+            case "u":
+                let units: [RulerUnit] = [.point, .pixel, .css]
+                let current = units.firstIndex(of: model.unit) ?? -1
+                model.selectUnit(units[(current + 1) % units.count])
+            case "f" where !fullScreen: fit()
+            case "z" where !fullScreen: zoomToSelection()
+            default: return false
+            }
+            if let pointer, !keyboardTarget { updateTarget(at: pointer, flags: flags) }
+            model.savePreferences()
+        }
+        needsDisplay = true
+        return true
+    }
+
+    override func menu(for event: NSEvent) -> NSMenu? {
+        guard let v = viewport else { return nil }
+        let at = convert(event.locationInWindow, from: nil)
+        let hits = board.visible.filter { $0.line.distance(to: v.source(at)) * v.scale < 8 }
+        if let hit = hits.last { board.select(hit.id) }
+        hideCursorInfo()
+        let menu = NSMenu()
+        func add(_ text: String, _ action: Selector) {
+            let item = NSMenuItem(title: text, action: action, keyEquivalent: "")
+            item.target = self
+            menu.addItem(item)
+        }
+        if let line = board.selected {
+            add("Copy " + model.display(board.length(line, in: model.unit)), #selector(copyValue))
+            add("Copy Details", #selector(copyDetails))
+            menu.addItem(.separator())
+            add(board.journal.fixedID == line.id ? "Compare with Previous" : "Use " + line.tag + " as Reference",
+                #selector(pinLine))
+            add("Start at Midpoint", #selector(startAtCenter))
+            if !fullScreen {
+                add("Edit Endpoints…", #selector(editCoordinates))
+                add("Zoom to Line", #selector(revealLine))
+            }
+            add("Delete Line", #selector(deleteLine))
+            menu.addItem(.separator())
+        }
+        add(model.snap ? "Turn Off Snap" : "Turn On Snap", #selector(toggleSnap))
+        add(model.loupe ? "Hide Loupe" : "Show Loupe", #selector(toggleLoupe))
+        if fullScreen { add("Finish Measuring", #selector(finishCapture)) }
+        return menu
+    }
+
+    @objc private func copyValue() { model.copy(.value) }
+    @objc private func copyDetails() { model.copy(.detail) }
+    @objc private func pinLine() { if let line = board.selected { board.toggleReference(line.id) } }
+    @objc private func startAtCenter() { beginAtMidpoint() }
+    @objc private func deleteLine() { if let line = board.selected { board.remove(line.id) } }
+    @objc private func editCoordinates() { model.sheet = .endpoints }
+    @objc private func revealLine() { zoomToSelection() }
+    @objc private func toggleSnap() { model.snap.toggle(); model.savePreferences() }
+    @objc private func toggleLoupe() { model.loupe.toggle(); model.savePreferences() }
+    @objc private func finishCapture() { model.capture.finish() }
+}

@@ -1,0 +1,91 @@
+import SwiftUI
+import AppKit
+
+struct CanvasHost: NSViewRepresentable {
+    let model: RulerModel
+    var fullScreen = false
+
+    func makeNSView(context: Context) -> CanvasContainer {
+        CanvasContainer(model: model, fullScreen: fullScreen)
+    }
+
+    func updateNSView(_ view: CanvasContainer, context: Context) {
+        let board = model.board
+        // These values are observed by SwiftUI. Pointer motion and lens tracking stay local to AppKit.
+        _ = (board.current, board.journal, board.activeEnd, board.highlightedID,
+             model.showingTips, model.unit, model.snap, model.loupe, model.rulers,
+             model.showLabels, model.precision, model.lensPower, model.straighten, model.snapRadius)
+        view.canvas.refresh()
+    }
+}
+
+/// The large image is a separate layer. Moving the lens need only redraw the annotations.
+@MainActor
+final class CanvasContainer: NSView {
+    let backdrop = CanvasBackdrop()
+    let canvas: RulerCanvas
+
+    init(model: RulerModel, fullScreen: Bool) {
+        canvas = RulerCanvas(model: model, backdrop: backdrop, fullScreen: fullScreen)
+        super.init(frame: .zero)
+        wantsLayer = true
+        for child in [backdrop as NSView, canvas] {
+            child.wantsLayer = true
+            child.autoresizingMask = [.width, .height]
+            addSubview(child)
+        }
+        if fullScreen { model.fullCanvas = canvas } else { model.workCanvas = canvas }
+    }
+
+    required init?(coder: NSCoder) { nil }
+
+    override func layout() {
+        super.layout()
+        backdrop.frame = bounds
+        canvas.frame = bounds
+        canvas.updateLayout()
+    }
+}
+
+@MainActor
+final class CanvasBackdrop: NSView {
+    override var isFlipped: Bool { true }
+    override var isOpaque: Bool { true }
+    var viewport: Viewport? { didSet { if oldValue != viewport { needsDisplay = true } } }
+    var raster: Raster? {
+        didSet {
+            if raster !== oldValue {
+                nsImage = raster.map { NSImage(cgImage: $0.image, size: $0.size) }
+                needsDisplay = true
+            }
+        }
+    }
+    private var nsImage: NSImage?
+
+    override func viewDidChangeEffectiveAppearance() {
+        super.viewDidChangeEffectiveAppearance()
+        needsDisplay = true
+    }
+
+    override func draw(_ dirtyRect: NSRect) {
+        let dark = effectiveAppearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
+        NSColor(white: dark ? 0.115 : 0.928, alpha: 1).setFill()
+        dirtyRect.fill()
+        guard let viewport, let nsImage else { return }
+        let rect = viewport.imageRect
+        NSGraphicsContext.saveGraphicsState()
+        defer { NSGraphicsContext.restoreGraphicsState() }
+        if !rect.contains(bounds) {
+            let shadow = NSShadow()
+            shadow.shadowBlurRadius = 6
+            shadow.shadowOffset = NSSize(width: 0, height: -1)
+            shadow.shadowColor = NSColor.black.withAlphaComponent(dark ? 0.32 : 0.13)
+            shadow.set()
+            NSColor(white: dark ? 0.22 : 1, alpha: 1).setFill()
+            rect.fill()
+            NSShadow().set()
+        }
+        NSGraphicsContext.current?.imageInterpolation = viewport.scale >= 1 ? .none : .high
+        nsImage.draw(in: rect, from: .zero, operation: .sourceOver, fraction: 1, respectFlipped: true, hints: nil)
+    }
+}

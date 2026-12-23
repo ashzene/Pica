@@ -1,0 +1,390 @@
+import AppKit
+
+@MainActor
+final class RulerCanvas: NSView {
+    let model: RulerModel
+    let backdrop: CanvasBackdrop
+    let fullScreen: Bool
+    var board: Board { model.board }
+    var picture: Picture { board.current }
+    var viewport: Viewport? { didSet { backdrop.viewport = viewport; needsDisplay = true } }
+    var target: SnapResult?
+    var draft: Segment?
+    var editing: (id: Int, end: Segment.End)?
+    var anchor: CGPoint?
+    var keyboardTarget = false
+    var pointer: CGPoint?
+    var isPanning = false
+    var spaceDown = false
+    var startedAt: CGPoint?
+    var completing = false
+    var awaiting: Bool { anchor != nil && startedAt == nil }
+    private var lastID: UUID?
+    private var fitMode = true
+    private var tracking: NSTrackingArea?
+    private var lastDrag: CGPoint?
+    private var zoomNotification: Task<Void, Never>?
+
+    var hasRulers: Bool { model.rulers && !fullScreen }
+    override var isFlipped: Bool { true }
+    override var acceptsFirstResponder: Bool { true }
+
+    init(model: RulerModel, backdrop: CanvasBackdrop, fullScreen: Bool) {
+        self.model = model
+        self.backdrop = backdrop
+        self.fullScreen = fullScreen
+        super.init(frame: .zero)
+        registerForDraggedTypes([.fileURL, .png, .tiff])
+        setAccessibilityElement(true)
+        setAccessibilityRole(.group)
+        setAccessibilityLabel("Measurement canvas")
+        setAccessibilityHelp("Drag from one edge to another, or press Return to enter exact endpoints. Use the arrow keys to adjust one pixel at a time.")
+    }
+
+    required init?(coder: NSCoder) { nil }
+
+    override func viewDidMoveToWindow() {
+        super.viewDidMoveToWindow()
+        guard let window else { return }
+        window.acceptsMouseMovedEvents = true
+        if !fullScreen { model.mainWindow = window }
+        window.makeFirstResponder(self)
+        updateLayout()
+    }
+
+    override func updateTrackingAreas() {
+        if let tracking { removeTrackingArea(tracking) }
+        let area = NSTrackingArea(rect: .zero, options: [.inVisibleRect, .activeInKeyWindow,
+            .mouseEnteredAndExited, .mouseMoved, .cursorUpdate, .enabledDuringMouseDrag], owner: self)
+        addTrackingArea(area)
+        tracking = area
+        super.updateTrackingAreas()
+    }
+
+    override func resetCursorRects() {
+        super.resetCursorRects()
+        addCursorRect(bounds, cursor: .crosshair)
+    }
+
+    override func cursorUpdate(with event: NSEvent) { setCursor() }
+    private func setCursor() {
+        if isPanning { NSCursor.closedHand.set() }
+        else if spaceDown { NSCursor.openHand.set() }
+        else { NSCursor.crosshair.set() }
+    }
+
+    var usableRect: CGRect {
+        if fullScreen { return bounds }
+        let ruler: CGFloat = hasRulers ? 21 : 0
+        let padding: CGFloat = 18
+        return CGRect(x: ruler + padding, y: ruler + padding,
+                      width: max(1, bounds.width - ruler - padding * 2),
+                      height: max(1, bounds.height - ruler - padding * 2))
+    }
+
+    func refresh() {
+        if lastID != picture.id {
+            cancelDraft()
+            pointer = nil
+            target = nil
+            keyboardTarget = false
+            lastID = picture.id
+            fitMode = true
+            viewport = nil
+        }
+        backdrop.raster = picture.raster
+        updateLayout()
+        if let editing, board.journal.reading(editing.id) == nil { cancelDraft() }
+        if keyboardTarget && anchor == nil {
+            target = board.selected.map { SnapResult(point: $0.line[board.activeEnd]) }
+        }
+        if let selected = board.selected {
+            setAccessibilityValue(selected.title + ", " + model.display(board.length(selected, in: model.unit)))
+        } else { setAccessibilityValue("No line selected") }
+        needsDisplay = true
+    }
+
+    func updateLayout() {
+        guard bounds.width > 1, bounds.height > 1 else { return }
+        let area = usableRect
+        if var v = viewport, !fitMode {
+            if v.bounds != area {
+                let delta = CGPoint(x: area.midX - v.bounds.midX, y: area.midY - v.bounds.midY)
+                v.bounds = area
+                v.pan(dx: delta.x, dy: delta.y)
+                viewport = v
+            }
+        } else {
+            let fitted = Viewport.fitted(picture.raster.size, inside: area, displayScale: window?.backingScaleFactor ?? 2)
+            if fitted != viewport { viewport = fitted }
+        }
+        publishZoom()
+    }
+
+    private func publishZoom() {
+        guard let v = viewport, !fullScreen else { return }
+        let label = fitMode ? "Fit" : Readout.number(100 * v.scale * picture.calibration.pixelsPerPoint, digits: 1) + "%"
+        guard label != model.zoomLabel || model.scaleToFit != fitMode else { return }
+        zoomNotification?.cancel()
+        zoomNotification = Task { @MainActor [weak self] in
+            guard let self, !Task.isCancelled else { return }
+            self.model.zoomLabel = label
+            self.model.scaleToFit = self.fitMode
+        }
+    }
+
+    func fit() {
+        fitMode = true
+        updateLayout()
+        hideCursorInfo()
+    }
+
+    func zoom(factor: CGFloat, at location: CGPoint? = nil) {
+        guard let viewport else { return }
+        zoom(to: viewport.scale * factor, at: location)
+    }
+
+    func zoom(to requested: CGFloat, at location: CGPoint? = nil) {
+        guard !fullScreen, var v = viewport else { return }
+        let center = CGPoint(x: v.bounds.midX, y: v.bounds.midY)
+        let focus = board.selected.map { v.view($0.line.midpoint) }
+        let location = location ?? focus.flatMap { bounds.contains($0) ? $0 : nil } ?? center
+        fitMode = false
+        v.zoom(to: requested, at: location)
+        viewport = v
+        publishZoom()
+        if let pointer { updateTarget(at: pointer, flags: NSEvent.modifierFlags) }
+    }
+
+    func zoomToSelection() {
+        guard let selected = board.selected, var v = viewport, !fullScreen else { return }
+        let line = selected.line
+        let center = CGPoint(x: v.bounds.midX, y: v.bounds.midY)
+        let focus = v.view(line.midpoint)
+        let desired = 0.65 * min(v.bounds.width / max(1, abs(line.dx)), v.bounds.height / max(1, abs(line.dy)))
+        fitMode = false
+        v.pan(dx: center.x - focus.x, dy: center.y - focus.y)
+        v.zoom(to: min(desired, 32), at: center)
+        viewport = v
+        publishZoom()
+        hideCursorInfo()
+    }
+
+    override func magnify(with event: NSEvent) {
+        zoom(factor: 1 + event.magnification, at: convert(event.locationInWindow, from: nil))
+    }
+
+    override func smartMagnify(with event: NSEvent) {
+        if fitMode { zoom(factor: 4, at: convert(event.locationInWindow, from: nil)) } else { fit() }
+    }
+
+    override func scrollWheel(with event: NSEvent) {
+        guard !fullScreen, var v = viewport else { return }
+        if event.modifierFlags.contains(.command) || !event.hasPreciseScrollingDeltas {
+            let speed = event.hasPreciseScrollingDeltas ? 0.009 : 0.13
+            zoom(factor: exp(event.scrollingDeltaY * speed), at: convert(event.locationInWindow, from: nil))
+        } else if !fitMode {
+            v.pan(dx: event.scrollingDeltaX, dy: event.scrollingDeltaY)
+            viewport = v
+            updateTarget(at: convert(event.locationInWindow, from: nil), flags: event.modifierFlags)
+        }
+    }
+
+    func hideCursorInfo() {
+        pointer = nil
+        target = nil
+        keyboardTarget = false
+        needsDisplay = true
+    }
+
+    func cancelDraft() {
+        anchor = nil
+        draft = nil
+        editing = nil
+        startedAt = nil
+        isPanning = false
+        lastDrag = nil
+        completing = false
+        needsDisplay = true
+    }
+
+    override func draw(_ dirtyRect: NSRect) {
+        guard let v = viewport else { return }
+        drawScene(in: v)
+    }
+
+    override func draggingEntered(_ sender: NSDraggingInfo) -> NSDragOperation {
+        !fullScreen && model.ready ? .copy : []
+    }
+
+    override func performDragOperation(_ sender: NSDraggingInfo) -> Bool {
+        guard !fullScreen, model.ready else { return false }
+        model.paste(sender.draggingPasteboard)
+        return true
+    }
+
+    override func mouseEntered(with event: NSEvent) { mouseMoved(with: event) }
+    override func mouseExited(with event: NSEvent) {
+        if startedAt == nil { hideCursorInfo() }
+    }
+    override func mouseMoved(with event: NSEvent) {
+        setCursor()
+        updateTarget(at: convert(event.locationInWindow, from: nil), flags: event.modifierFlags)
+    }
+
+    func updateTarget(at location: CGPoint, flags: NSEvent.ModifierFlags) {
+        guard let v = viewport, !isPanning else { return }
+        pointer = location
+        keyboardTarget = false
+        let hitBounds = v.imageRect.insetBy(dx: -4, dy: -4)
+        guard anchor != nil || hitBounds.contains(location) else { target = nil; needsDisplay = true; return }
+        let resolved = EdgeFinder.resolve(v.source(location), raster: picture.raster, zoom: v.scale,
+                                          anchor: anchor, snap: model.snap && !flags.contains(.option),
+                                          lockAxis: flags.contains(.shift), straighten: model.straighten,
+                                          radius: model.snapRadius)
+        target = resolved
+        if let anchor {
+            draft = editing?.end == .start
+                ? Segment(start: resolved.point, end: anchor)
+                : Segment(start: anchor, end: resolved.point)
+        }
+        needsDisplay = true
+    }
+
+    override func flagsChanged(with event: NSEvent) {
+        if let pointer, !keyboardTarget { updateTarget(at: pointer, flags: event.modifierFlags) }
+    }
+
+    override func mouseDown(with event: NSEvent) {
+        window?.makeFirstResponder(self)
+        let location = convert(event.locationInWindow, from: nil)
+        guard let v = viewport else { return }
+        if spaceDown && !fullScreen {
+            isPanning = true
+            lastDrag = location
+            setCursor()
+            hideCursorInfo()
+            return
+        }
+        guard v.imageRect.insetBy(dx: -4, dy: -4).contains(location) else { cancelDraft(); return }
+        if awaiting {
+            completing = true
+            startedAt = location
+            updateTarget(at: location, flags: event.modifierFlags)
+            return
+        }
+        updateTarget(at: location, flags: event.modifierFlags)
+        guard let target else { return }
+        startedAt = location
+        if !event.modifierFlags.contains(.command), let selected = board.selected {
+            let ends = Segment.End.allCases.map { ($0, v.view(selected.line[$0]).distance(to: location)) }
+            if let nearest = ends.min(by: { $0.1 < $1.1 }), nearest.1 <= 6 {
+                board.activeEnd = nearest.0
+                editing = (selected.id, nearest.0)
+                anchor = selected.line[nearest.0.other]
+                draft = selected.line
+                self.target = SnapResult(point: selected.line[nearest.0])
+                return
+            }
+        }
+        anchor = target.point
+        draft = Segment(start: target.point, end: target.point)
+    }
+
+    override func mouseDragged(with event: NSEvent) {
+        let location = convert(event.locationInWindow, from: nil)
+        if isPanning, let lastDrag, var v = viewport {
+            fitMode = false
+            v.pan(dx: location.x - lastDrag.x, dy: location.y - lastDrag.y)
+            self.lastDrag = location
+            viewport = v
+            publishZoom()
+        } else if startedAt != nil {
+            updateTarget(at: location, flags: event.modifierFlags)
+        }
+    }
+
+    override func mouseUp(with event: NSEvent) {
+        if isPanning {
+            isPanning = false
+            lastDrag = nil
+            setCursor()
+            return
+        }
+        guard let start = startedAt, let v = viewport else { return }
+        let location = convert(event.locationInWindow, from: nil)
+        if !completing && start.distance(to: location) < 1.5 {
+            if editing != nil {
+                cancelDraft()
+                inspectEndpoint()
+                return
+            }
+            if !event.modifierFlags.contains(.command),
+               let hit = board.visible.reversed().first(where: { $0.line.distance(to: v.source(location)) * v.scale < 4 }) {
+                cancelDraft()
+                board.select(hit.id)
+                hideCursorInfo()
+                return
+            }
+            // First click in two-click mode. The second click can be a single pixel away.
+            startedAt = nil
+            return
+        }
+        updateTarget(at: location, flags: event.modifierFlags)
+        commitDraft()
+    }
+
+    func commitDraft() {
+        if let draft, draft.length > 0 {
+            if let editing {
+                board.change { $0.revise(editing.id, line: draft) }
+                board.activeEnd = editing.end
+            } else { board.add(draft) }
+        }
+        cancelDraft()
+        hideCursorInfo()
+    }
+
+    func beginAtMidpoint() {
+        guard let selected = board.selected else { return }
+        window?.makeFirstResponder(self)
+        cancelDraft()
+        let point = selected.line.midpoint
+        anchor = point
+        target = SnapResult(point: point)
+        draft = Segment(start: point, end: point)
+        keyboardTarget = true
+        needsDisplay = true
+    }
+
+    func inspectEndpoint() {
+        guard let selected = board.selected else { return }
+        keyboardTarget = true
+        target = SnapResult(point: selected.line[board.activeEnd])
+        pointer = nil
+        if var v = viewport, !fullScreen {
+            let cursor = v.view(selected.line[board.activeEnd])
+            if !v.bounds.insetBy(dx: -4, dy: -4).contains(cursor) {
+                v.pan(dx: v.bounds.midX - cursor.x, dy: v.bounds.midY - cursor.y)
+                viewport = v
+            }
+        }
+        needsDisplay = true
+    }
+
+    override func keyDown(with event: NSEvent) {
+        if handleKey(event) { return }
+        super.keyDown(with: event)
+    }
+
+    override func keyUp(with event: NSEvent) {
+        if event.keyCode == 49 { spaceDown = false; setCursor() }
+        else { super.keyUp(with: event) }
+    }
+
+    override func resignFirstResponder() -> Bool {
+        spaceDown = false
+        if !isPanning { hideCursorInfo() }
+        return super.resignFirstResponder()
+    }
+}
