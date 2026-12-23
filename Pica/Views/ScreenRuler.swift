@@ -25,7 +25,7 @@ struct ScreenRuler: View {
                             Text(selected.tag + "   " + model.display(model.board.length(selected, in: model.unit)))
                                 .font(.system(size: 14, weight: .semibold)).monospacedDigit()
                             if let comparison {
-                                Text("vs " + comparison.reference.tag + "   " + model.display(comparison.difference, signed: true))
+                                Text("vs " + comparison.reference + "   " + model.display(comparison.difference, signed: true))
                                     .font(.caption).monospacedDigit().foregroundStyle(.secondary)
                             } else if model.board.journal.fixedID == selected.id {
                                 Text("Reference").font(.caption).foregroundStyle(.secondary)

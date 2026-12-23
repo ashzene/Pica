@@ -97,6 +97,7 @@ final class Board {
     }
 
     func setReference(_ id: Int?) { change { $0.useReference(id) } }
+    func setTarget(_ value: TargetLength) { change { $0.useTarget(value) } }
     func toggleReference(_ id: Int) { setReference(journal.fixedID == id ? nil : id) }
 
     func nudge(dx: CGFloat, dy: CGFloat) {

@@ -168,3 +168,22 @@ private final class Fixture: NSView {
         CGRect(x: 20, y: 18, width: 53, height: 37).fill()
     }
 }
+
+extension IntegrationTests {
+    func testBothSamplePanelsHaveEqualVisibleVerticalInsets() async throws {
+        let raster = SpacingStudy.make().current.raster
+        let y = Int(SpacingStudy.panelY * 2)
+        for x in SpacingStudy.panelX.map({ Int($0 * 2) }) {
+            let bounds = raster.withPixels { p -> (Int?, Int?) in
+                func red(_ dx: Int, _ dy: Int) -> UInt8 { p.bytes[((y + dy) * p.width + x + dx) * 4] }
+                let first = (0...100).first { row in (32...150).contains { red($0, row) <= 135 } }
+                let last = stride(from: 373, through: 285, by: -1).first { red(100, $0) < 238 }
+                return (first, last)
+            }
+            XCTAssertEqual(try XCTUnwrap(bounds.0), 52)
+            XCTAssertEqual(373 - (try XCTUnwrap(bounds.1)), 52)
+            let limit = EdgeFinder.resolve(CGPoint(x: x + 100, y: y + 324), raster: raster, zoom: 0.5)
+            XCTAssertEqual(limit.point.y, CGFloat(y + 322))
+        }
+    }
+}

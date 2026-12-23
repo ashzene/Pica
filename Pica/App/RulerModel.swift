@@ -3,7 +3,7 @@ import Observation
 import UniformTypeIdentifiers
 
 enum Sheet: String, Identifiable {
-    case calibration, endpoints, help, screenAccess, rename, preferences
+    case calibration, endpoints, help, screenAccess, rename, preferences, target
     var id: String { rawValue }
 }
 
@@ -187,7 +187,13 @@ final class RulerModel {
                 number += 1
             }
         }
-        if let personal { personal.append(unique) } else { personal = Board(unique) }
+        if let personal {
+            personal.append(unique)
+        } else {
+            let newBoard = Board(unique)
+            if let goal = practice.journal.target { newBoard.setTarget(goal) }
+            personal = newBoard
+        }
         isPractice = false
         return true
     }

@@ -123,4 +123,55 @@ final class MeasurementTests: XCTestCase {
         XCTAssertEqual(ImportedImage.inferScale(name: "Toss.PNG", dpi: 300).scale, 1)
         XCTAssertThrowsError(try Raster.checkSize(width: Int.max, height: 20))
     }
+
+    func testDesignTargetKeepsSourceUnitAcrossDisplays() throws {
+        var j = Journal()
+        let target = try XCTUnwrap(TargetLength(20, unit: .point))
+        j.useTarget(target)
+        let a = try XCTUnwrap(j.add(Segment(start: .zero, end: CGPoint(x: 41, y: 0)), source: first))
+        let b = try XCTUnwrap(j.add(Segment(start: .zero, end: CGPoint(x: 21, y: 0)), source: second))
+        let scale: (UUID) -> Calibration? = { $0 == self.first ? self.retina : self.ordinary }
+        XCTAssertEqual(j.comparison(for: a, unit: .point, scale: scale)?.difference, 0.5)
+        XCTAssertEqual(j.comparison(for: b, unit: .point, scale: scale)?.difference, 1)
+        XCTAssertEqual(j.comparison(for: a, unit: .pixel, scale: scale)?.difference, 1)
+        XCTAssertEqual(j.comparison(for: b, unit: .pixel, scale: scale)?.difference, 1)
+        XCTAssertNil(j.referenceForNext)
+        j.useReference(a.id)
+        XCTAssertNil(j.target)
+        XCTAssertEqual(j.comparison(for: b, unit: .point, scale: scale)?.difference, 0.5)
+        j.useTarget(try XCTUnwrap(TargetLength(25.4, unit: .millimeter)))
+        XCTAssertNil(j.fixedID)
+        XCTAssertNil(j.comparison(for: a, unit: .pixel, scale: scale))
+        XCTAssertNil(TargetLength(.nan, unit: .pixel))
+        XCTAssertNil(TargetLength(0, unit: .point))
+    }
+}
+
+extension MeasurementTests {
+    func testOnlyFloatingPointNoiseIsIgnored() throws {
+        XCTAssertEqual(Readout.delta(0.1 + 0.2, 0.3), 0)
+        XCTAssertEqual(Readout.delta(CGFloat(26).nextDown, 26), 0)
+        XCTAssertGreaterThan(Readout.delta(26.000000001, 26), 0)
+        XCTAssertEqual(Readout.delta(26.5, 26), 0.5)
+        var calibration = Calibration(pixelsPerPoint: 2)
+        XCTAssertFalse(calibration.calibrate(pixels: 100, length: 1e-10, unit: .inch))
+        XCTAssertNil(calibration.pixelsPerInch)
+        XCTAssertTrue(calibration.calibrate(pixels: 100, length: 51.2, unit: .millimeter))
+        let measured = try XCTUnwrap(calibration.convert(100, to: .millimeter))
+        XCTAssertEqual(Readout.delta(measured, 51.2), 0)
+    }
+
+    func testNearestDesignTargetCannotAlterSourceMeasurements() throws {
+        let target = try XCTUnwrap(TargetLength(LayoutGuide.verticalInset.rawValue, unit: .point))
+        XCTAssertEqual(target.title, "26 pt")
+        var journal = Journal()
+        journal.useTarget(target)
+        for width: CGFloat in [51, 52, 53, 135.5] {
+            let segment = Segment(start: .zero, end: CGPoint(x: 0, y: width))
+            let reading = try XCTUnwrap(journal.add(segment, source: first))
+            XCTAssertEqual(journal.comparison(for: reading, unit: .point) { _ in self.retina }?.difference, width / 2 - 26)
+            XCTAssertEqual(journal.comparison(for: reading, unit: .pixel) { _ in self.retina }?.difference, width - 52)
+            XCTAssertEqual(reading.line.length, width)
+        }
+    }
 }

@@ -103,7 +103,10 @@ struct PicaCommands: Commands {
             Button("Start at Midpoint") { model.canvas?.beginAtMidpoint() }.disabled(board.selected == nil || model.sheet != nil)
             Button("Use Selected as Reference") { board.setReference(board.selected?.id) }
                 .disabled(board.selected == nil || model.sheet != nil)
-            Button("Compare with Previous") { board.setReference(nil) }.disabled(board.journal.fixedID == nil)
+            Button("Set Target Length…") { model.show(.target) }
+                .keyboardShortcut("t", modifiers: [.command, .shift]).disabled(!model.ready)
+            Button("Compare with Previous") { board.setReference(nil) }
+                .disabled(board.journal.fixedID == nil && board.journal.target == nil)
             Divider()
             Toggle("Snap to Edges", isOn: $model.snap)
             Toggle("Show Loupe", isOn: $model.loupe)

@@ -9,8 +9,29 @@ struct Reading: Identifiable, Equatable, Sendable {
     var title: String { name.isEmpty ? "Line " + tag : name }
 }
 
+/// A design requirement such as 20 pt. Evaluate it in the source image's scale
+/// even when the current readout has been switched to a different unit.
+struct TargetLength: Equatable, Sendable {
+    let amount: CGFloat
+    let unit: RulerUnit
+
+    init?(_ amount: CGFloat, unit: RulerUnit) {
+        guard amount.isFinite, (0.000001...1_000_000).contains(amount) else { return nil }
+        self.amount = amount
+        self.unit = unit
+    }
+
+    var title: String { Readout.length(amount, unit: unit, digits: 6) }
+
+    func value(in displayUnit: RulerUnit, scale: Calibration) -> CGFloat? {
+        guard let pixels = scale.pixelsPerUnit(unit) else { return nil }
+        if unit == displayUnit { return amount }
+        return scale.convert(amount * pixels, to: displayUnit)
+    }
+}
+
 struct Comparison: Equatable, Sendable {
-    let reference: Reading
+    let reference: String
     let value: CGFloat
     let difference: CGFloat
     var percentage: CGFloat? { value > 0 ? difference / value * 100 : nil }
@@ -23,10 +44,11 @@ struct Journal: Equatable, Sendable {
     private(set) var nextID = 1
     private(set) var selectedID: Int?
     private(set) var fixedID: Int?
+    private(set) var target: TargetLength?
 
     var selection: Reading? { reading(selectedID) }
     var fixed: Reading? { reading(fixedID) }
-    var referenceForNext: Reading? { fixed ?? readings.last }
+    var referenceForNext: Reading? { target == nil ? (fixed ?? readings.last) : nil }
 
     func reading(_ id: Int?) -> Reading? {
         guard let id else { return nil }
@@ -34,20 +56,34 @@ struct Journal: Equatable, Sendable {
     }
 
     func reference(for id: Int) -> Reading? {
-        guard let index = readings.firstIndex(where: { $0.id == id }) else { return nil }
+        guard target == nil, let index = readings.firstIndex(where: { $0.id == id }) else { return nil }
         if let fixed { return fixed.id == id ? nil : fixed }
         return index == 0 ? nil : readings[index - 1]
     }
 
     func comparison(for reading: Reading, unit: RulerUnit, scale: (UUID) -> Calibration?) -> Comparison? {
+        guard let calibration = scale(reading.source),
+              let measured = calibration.convert(reading.line.length, to: unit) else { return nil }
+        if let target {
+            guard let value = target.value(in: unit, scale: calibration) else { return nil }
+            return Comparison(reference: target.title, value: value, difference: Readout.delta(measured, value))
+        }
         guard let reference = reference(for: reading.id),
-              let value = scale(reference.source)?.convert(reference.line.length, to: unit),
-              let measured = scale(reading.source)?.convert(reading.line.length, to: unit) else { return nil }
-        return Comparison(reference: reference, value: value, difference: measured - value)
+              let value = scale(reference.source)?.convert(reference.line.length, to: unit) else { return nil }
+        return Comparison(reference: reference.tag, value: value, difference: Readout.delta(measured, value))
     }
 
     mutating func select(_ id: Int?) { selectedID = reading(id)?.id }
-    mutating func useReference(_ id: Int?) { fixedID = reading(id)?.id }
+
+    mutating func useReference(_ id: Int?) {
+        target = nil
+        fixedID = reading(id)?.id
+    }
+
+    mutating func useTarget(_ value: TargetLength) {
+        fixedID = nil
+        target = value
+    }
 
     @discardableResult
     mutating func add(_ line: Segment, source: UUID, name: String = "") -> Reading? {

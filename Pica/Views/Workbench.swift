@@ -46,6 +46,7 @@ struct Workbench: View {
             case .calibration: CalibrationEditor(model: model)
             case .endpoints: EndpointEditor(model: model)
             case .rename: RenameEditor(model: model)
+            case .target: TargetEditor(model: model)
             case .help: QuickGuide(model: model)
             case .preferences: Preferences(model: model)
             case .screenAccess: ScreenAccess(model: model)

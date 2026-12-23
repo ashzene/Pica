@@ -115,7 +115,7 @@ struct Calibration: Equatable, Sendable {
         guard length > 0, ratio.isFinite, ratio > 0 else { return false }
         if let perInch = unit.perInch {
             let ppi = ratio * perInch
-            guard ppi.isFinite else { return false }
+            guard (0.001...1_000_000).contains(ppi) else { return false }
             pixelsPerInch = ppi
         } else if unit == .css {
             guard (0.01...100).contains(ratio / pixelsPerPoint) else { return false }
@@ -131,6 +131,13 @@ struct Calibration: Equatable, Sendable {
 }
 
 enum Readout {
+    /// A round-trip through a real-number scale can carry a few bits of floating-point noise.
+    /// Suppress only machine rounding error, never a fraction of a screen pixel or a display digit.
+    static func delta(_ measured: CGFloat, _ reference: CGFloat) -> CGFloat {
+        let difference = measured - reference
+        return abs(difference) <= 4 * max(measured.ulp, reference.ulp) ? 0 : difference
+    }
+
     /// Round only for display. Keep sub-threshold differences visible, including their sign.
     static func number(_ raw: CGFloat?, digits: Int = 3, signed: Bool = false) -> String {
         guard let raw, raw.isFinite else { return "—" }

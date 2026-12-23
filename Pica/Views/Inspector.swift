@@ -64,14 +64,14 @@ struct Inspector: View {
                 HStack(spacing: 5) {
                     Text(model.display(comparison.difference, signed: true))
                         .fontWeight(.semibold).foregroundStyle(deltaColor(comparison.difference))
-                    Text("vs " + comparison.reference.tag).foregroundStyle(.secondary)
+                    Text("vs " + comparison.reference).foregroundStyle(.secondary)
                     if let percent = comparison.percentage {
                         Text("(" + Readout.number(percent, digits: 2, signed: true) + "%)")
                             .foregroundStyle(.secondary)
                     }
                 }
                 .monospacedDigit().lineLimit(1).minimumScaleFactor(0.7)
-            } else if let item, board.journal.reference(for: item.id) != nil {
+            } else if let item, board.journal.reference(for: item.id) != nil || board.journal.target != nil {
                 Button("Calibrate images to compare…") { model.sheet = .calibration }.buttonStyle(.link)
             } else {
                 Text(summaryHint).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.78)
@@ -127,9 +127,15 @@ struct Inspector: View {
             HStack {
                 Text("Compare with").foregroundStyle(.secondary)
                 Spacer(minLength: 2)
-                Picker("Compare with", selection: Binding(get: { board.journal.fixedID ?? 0 },
-                                                          set: { board.setReference($0 == 0 ? nil : $0) })) {
+                Picker("Compare with", selection: Binding(get: {
+                    board.journal.target != nil ? -2 : (board.journal.fixedID ?? 0)
+                }, set: { choice in
+                    if choice == -1 { model.sheet = .target }
+                    if choice >= 0 { board.setReference(choice == 0 ? nil : choice) }
+                })) {
                     Text("Previous line").tag(0)
+                    if let target = board.journal.target { Text(target.title).tag(-2) }
+                    Text(board.journal.target != nil ? "Edit Target…" : "Set Target…").tag(-1)
                     if !board.journal.readings.isEmpty { Divider() }
                     ForEach(board.journal.readings) { line in
                         Text(line.name.isEmpty ? line.title : line.tag + " · " + line.name).tag(line.id)
@@ -150,7 +156,7 @@ struct Inspector: View {
                 HStack(spacing: 4) {
                     Text("Line").frame(maxWidth: .infinity, alignment: .leading)
                     Text("Length").frame(width: 71, alignment: .trailing)
-                    Text(board.journal.fixed.map { "Δ vs " + $0.tag } ?? "Δ Prev.").frame(width: 65, alignment: .trailing)
+                    Text(board.journal.target != nil ? "Δ Target" : (board.journal.fixed.map { "Δ vs " + $0.tag } ?? "Δ Prev.")).frame(width: 65, alignment: .trailing)
                     Color.clear.frame(width: 18, height: 1)
                 }.font(.caption).foregroundStyle(.secondary).padding(.horizontal, 17).padding(.bottom, 5)
                 ScrollViewReader { proxy in
@@ -177,7 +183,7 @@ struct Inspector: View {
             Text("Longest − shortest").foregroundStyle(.secondary)
             Spacer()
             if let high = lengths.max(), let low = lengths.min(), lengths.count == board.journal.readings.count {
-                Text(model.display(high - low)).monospacedDigit().lineLimit(1)
+                Text(model.display(Readout.delta(high, low))).monospacedDigit().lineLimit(1)
             } else { Text("—") }
         }.font(.caption).padding(.horizontal, 17).padding(.vertical, 8)
     }
@@ -254,7 +260,7 @@ struct Inspector: View {
                 Text("Endpoints").font(.headline)
                 Text("px").foregroundStyle(.secondary)
                 Spacer()
-                Button(item == nil ? "Add…" : "Edit…") { model.sheet = .endpoints }
+                Button(item == nil ? "Add…" : "Fine-tune…") { model.sheet = .endpoints }
                     .buttonStyle(.link)
             }
             if let item {

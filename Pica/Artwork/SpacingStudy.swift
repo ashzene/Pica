@@ -82,9 +82,36 @@ enum SpacingStudy {
              [0xDBECFA, 0x91BAF5, 0x6D88D4], CGPoint(x: 402, y: 293), CGPoint(x: 483, y: 412))
     }
 
+    /// Font metrics describe a line box. Two titles on the same baseline can have
+    /// different visible heights. Place the first half-opaque row at the design inset.
+    private static func drawTitle(_ title: String, font: NSFont, leading: CGFloat, in ctx: CGContext) {
+        let label = NSAttributedString(string: title, attributes: [.font: font, .foregroundColor: color(0x141413)])
+        let w = Int(ceil(label.size().width * density)) + 4
+        let h = Int(ceil(label.size().height * density)) + 4
+        let ink = try! Raster(width: w, height: h) { bitmap in
+            bitmap.translateBy(x: 0, y: CGFloat(h))
+            bitmap.scaleBy(x: density, y: -density)
+            NSGraphicsContext.saveGraphicsState()
+            NSGraphicsContext.current = NSGraphicsContext(cgContext: bitmap, flipped: true)
+            label.draw(at: CGPoint(x: 1, y: 1))
+            NSGraphicsContext.restoreGraphicsState()
+        }
+        let firstRow: Int = ink.withPixels { p in
+            (0..<h).first { y in (0..<w).contains { x in p.bytes[(y * w + x) * 4 + 3] >= 128 } } ?? 0
+        }
+        let y = panelY + LayoutGuide.verticalInset.rawValue - CGFloat(firstRow) / density
+        ctx.saveGState()
+        ctx.translateBy(x: leading - 1, y: y + CGFloat(h) / density)
+        ctx.scaleBy(x: 1 / density, y: -1 / density)
+        ctx.interpolationQuality = .none
+        ctx.draw(ink.image, in: CGRect(x: 0, y: 0, width: w, height: h))
+        ctx.restoreGState()
+    }
+
     private static func drawPanel(_ index: Int, context ctx: CGContext) {
         let x = panelX[index]
-        let inset: CGFloat = index == 0 ? 20 : 20.5
+        let margin = LayoutGuide.horizontalInset.rawValue
+        let inset = margin + CGFloat(index) / density
         let rect = CGRect(x: x, y: panelY, width: 258, height: 187)
         let path = NSBezierPath(roundedRect: rect, xRadius: 15, yRadius: 15)
         ctx.saveGState()
@@ -101,17 +128,17 @@ enum SpacingStudy {
         func text(_ string: String, _ point: CGPoint, _ font: NSFont, _ hex: Int) {
             (string as NSString).draw(at: point, withAttributes: [.font: font, .foregroundColor: color(hex)])
         }
-        text(title, CGPoint(x: x + 20, y: panelY + 21), titleFont, ink)
+        drawTitle(title, font: titleFont, leading: x + margin, in: ctx)
         color(0x2E9E5B).setFill()
-        NSBezierPath(ovalIn: CGRect(x: x + 20, y: panelY + 58, width: 7, height: 7)).fill()
+        NSBezierPath(ovalIn: CGRect(x: x + margin, y: panelY + 58, width: 7, height: 7)).fill()
         text(index == 0 ? "Connected" : "Ready", CGPoint(x: x + 35, y: panelY + 53),
              .systemFont(ofSize: 13.5, weight: .medium), ink)
         text(index == 0 ? "Send a screenshot to your Mac." : "Keep a window in front.",
-             CGPoint(x: x + 20, y: panelY + 76), .systemFont(ofSize: 12.5), sub)
+             CGPoint(x: x + margin, y: panelY + 76), .systemFont(ofSize: 12.5), sub)
 
         color(0xDCDAD2).setFill()
-        CGRect(x: x + inset, y: dividerY, width: rect.width - inset - 20, height: 1).fill()
-        let pill = CGRect(x: x + 20, y: rect.maxY - 53, width: 80, height: 27)
+        CGRect(x: x + inset, y: dividerY, width: rect.width - inset - margin, height: 1).fill()
+        let pill = CGRect(x: x + margin, y: rect.maxY - LayoutGuide.verticalInset.rawValue - 27, width: 80, height: 27)
         color(0xD8D3C8).setStroke()
         let outline = NSBezierPath(roundedRect: pill.insetBy(dx: 0.5, dy: 0.5), xRadius: 13, yRadius: 13)
         outline.lineWidth = 1

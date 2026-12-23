@@ -166,8 +166,9 @@ extension RulerCanvas {
             let value = picture.calibration.convert(draft.length, to: model.unit)
             var caption = model.display(value)
             let reference = editing.map { board.journal.reference(for: $0.id) } ?? board.journal.referenceForNext
-            if let reference, let value, let base = board.length(reference, in: model.unit) {
-                caption += "   Δ " + Readout.number(value - base, digits: model.precision, signed: true)
+            let targetValue = board.journal.target?.value(in: model.unit, scale: picture.calibration)
+            if let value, let base = targetValue ?? reference.flatMap({ board.length($0, in: model.unit) }) {
+                caption += "   Δ " + Readout.number(Readout.delta(value, base), digits: model.precision, signed: true)
             }
             pen.line(draft, tag: Readout.tag(id), caption: caption, color: Ink.blue, active: editing?.end ?? .end)
         }

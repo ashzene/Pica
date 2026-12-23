@@ -17,6 +17,7 @@ final class RulerCanvas: NSView {
     var isPanning = false
     var spaceDown = false
     var startedAt: CGPoint?
+    private var didDrag = false
     var completing = false
     var awaiting: Bool { anchor != nil && startedAt == nil }
     private var lastID: UUID?
@@ -97,6 +98,8 @@ final class RulerCanvas: NSView {
         if let editing, board.journal.reading(editing.id) == nil { cancelDraft() }
         if keyboardTarget && anchor == nil {
             target = board.selected.map { SnapResult(point: $0.line[board.activeEnd]) }
+        } else if let pointer, !keyboardTarget, editing == nil || didDrag {
+            updateTarget(at: pointer, flags: NSEvent.modifierFlags)
         }
         if let selected = board.selected {
             setAccessibilityValue(selected.title + ", " + model.display(board.length(selected, in: model.unit)))
@@ -205,6 +208,7 @@ final class RulerCanvas: NSView {
         isPanning = false
         lastDrag = nil
         completing = false
+        didDrag = false
         needsDisplay = true
     }
 
@@ -299,7 +303,8 @@ final class RulerCanvas: NSView {
             self.lastDrag = location
             viewport = v
             publishZoom()
-        } else if startedAt != nil {
+        } else if let startedAt {
+            if location != startedAt { didDrag = true }
             updateTarget(at: location, flags: event.modifierFlags)
         }
     }
@@ -313,7 +318,9 @@ final class RulerCanvas: NSView {
         }
         guard let start = startedAt, let v = viewport else { return }
         let location = convert(event.locationInWindow, from: nil)
-        if !completing && start.distance(to: location) < 1.5 {
+        // A Retina pixel can occupy just half a view point. Respect a real drag even
+        // when its endpoints are closer than a typical click's movement allowance.
+        if !completing && !didDrag && start.distance(to: location) < 1.5 {
             if editing != nil {
                 cancelDraft()
                 inspectEndpoint()

@@ -103,6 +103,9 @@ struct CalibrationEditor: View {
                         HStack {
                             Text(Readout.number(item.line.length) + " px =")
                             TextField("Known length", text: $known).multilineTextAlignment(.trailing)
+                                .onChange(of: known) { _, value in
+                                    if !value.isEmpty { knownError = false; applied = false }
+                                }
                             Picker("Unit", selection: $knownUnit) {
                                 ForEach([RulerUnit.point, .css, .millimeter, .centimeter, .inch]) { unit in
                                     Text(unit.rawValue).tag(unit)
@@ -124,8 +127,13 @@ struct CalibrationEditor: View {
                 if scale == nil { Text("Check the scale values.").foregroundStyle(.red).font(.callout) }
                 Spacer()
                 Button("Cancel") { dismiss() }.keyboardShortcut(.cancelAction)
-                Button("Done") {
-                    if let scale { model.board.updateScale(scale) }
+                Button(known.isEmpty ? "Done" : "Apply & Save") {
+                    if !known.isEmpty, let item = model.board.selected {
+                        setDistance(item)
+                        if knownError { return }
+                    }
+                    guard let scale else { return }
+                    model.board.updateScale(scale)
                     dismiss()
                 }.keyboardShortcut(.defaultAction).disabled(scale == nil)
             }.padding(.horizontal, 20).padding(.bottom, 17)
@@ -144,85 +152,7 @@ struct CalibrationEditor: View {
         ppi = cal.pixelsPerInch.map(Input.exact) ?? ""
         knownError = scale == nil
         applied = !knownError
-    }
-}
-
-struct EndpointEditor: View {
-    let model: RulerModel
-    @Environment(\.dismiss) private var dismiss
-    @State private var inputs: [String]
-    @State private var name: String
-    @FocusState private var focused: Int?
-    private let id: Int?
-
-    init(model: RulerModel) {
-        self.model = model
-        let selection = model.board.selected
-        id = selection?.id
-        let line = selection?.line ?? Segment(start: .zero, end: .zero)
-        _inputs = State(initialValue: [line.start.x, line.start.y, line.end.x, line.end.y].map(Input.exact))
-        _name = State(initialValue: selection?.name ?? "")
-    }
-
-    var proposed: Segment? {
-        let coordinates = inputs.compactMap { Input.number($0) }
-        guard coordinates.count == 4 else { return nil }
-        let segment = Segment(start: CGPoint(x: coordinates[0], y: coordinates[1]),
-                              end: CGPoint(x: coordinates[2], y: coordinates[3]))
-        let size = model.board.current.raster.size
-        guard segment.start.clamped(to: size) == segment.start, segment.end.clamped(to: size) == segment.end,
-              segment.length > 0 else { return nil }
-        return segment
-    }
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            Text(id == nil ? "New Measurement" : "Edit Endpoints").font(.title2.bold())
-            Text("Enter coordinates in original image pixels from the top-left boundary. X increases rightward and Y downward.")
-                .foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
-            TextField("Line name (optional)", text: $name)
-            Grid(horizontalSpacing: 12, verticalSpacing: 9) {
-                GridRow {
-                    Color.clear.frame(width: 52, height: 1)
-                    Text("X  ·  0–" + String(model.board.current.raster.width))
-                    Text("Y  ·  0–" + String(model.board.current.raster.height))
-                }.font(.callout).foregroundStyle(.secondary)
-                ForEach(0..<2, id: \.self) { row in
-                    GridRow {
-                        Text(row == 0 ? "Start" : "End").gridColumnAlignment(.leading)
-                        ForEach(0..<2, id: \.self) { col in
-                            let n = row * 2 + col
-                            TextField((row == 0 ? "Start " : "End ") + (col == 0 ? "X" : "Y"),
-                                      text: $inputs[n])
-                            .focused($focused, equals: n)
-                            .multilineTextAlignment(.trailing)
-                        }
-                    }
-                }
-            }.monospacedDigit()
-            HStack {
-                if let proposed {
-                    Text(model.display(model.board.current.calibration.convert(proposed.length, to: model.unit)))
-                        .fontWeight(.medium).monospacedDigit()
-                } else { Text("Enter two distinct points in bounds.").font(.callout).foregroundStyle(.secondary) }
-                Spacer()
-                Button("Cancel") { dismiss() }.keyboardShortcut(.cancelAction)
-                Button(id == nil ? "Add" : "Done") { save() }.keyboardShortcut(.defaultAction).disabled(proposed == nil)
-            }
-        }
-        .padding(22).frame(width: 438)
-        .onAppear { focused = 0 }
-    }
-
-    func save() {
-        guard let proposed else { return }
-        if let id {
-            model.board.change {
-                $0.revise(id, line: proposed)
-                $0.rename(id, name: name)
-            }
-        } else { model.board.add(proposed, name: String(name.trimmingCharacters(in: .whitespacesAndNewlines).prefix(64))) }
-        dismiss()
+        if applied { known = "" }
     }
 }
 
@@ -247,5 +177,69 @@ struct RenameEditor: View {
                 }.keyboardShortcut(.defaultAction)
             }
         }.padding(22).frame(width: 310)
+    }
+}
+
+struct TargetEditor: View {
+    let model: RulerModel
+    @Environment(\.dismiss) private var dismiss
+    @State private var entry: String
+    @State private var unit: RulerUnit
+    @FocusState private var editing: Bool
+
+    init(model: RulerModel) {
+        self.model = model
+        let target = model.board.journal.target
+        _entry = State(initialValue: target.map { Input.exact($0.amount) } ?? "")
+        _unit = State(initialValue: target?.unit ?? model.unit)
+    }
+
+    private var target: TargetLength? {
+        guard let amount = Input.number(entry) else { return nil }
+        return TargetLength(amount, unit: unit)
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            Text("Target Length").font(.title2.bold())
+            Text("Compare every line with a design requirement. The target keeps its own unit when you change the readout.")
+                .foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            HStack {
+                TextField("Length", text: $entry).focused($editing)
+                Picker("Unit", selection: $unit) {
+                    ForEach(RulerUnit.allCases) { Text($0.rawValue).tag($0) }
+                }.labelsHidden().frame(width: 92)
+            }.controlSize(.large)
+            HStack(spacing: 7) {
+                Text("Toss").font(.callout).foregroundStyle(.secondary)
+                ForEach(LayoutGuide.allCases) { guide in
+                    Button(guide.title) {
+                        unit = .point
+                        entry = Input.exact(guide.rawValue)
+                    }
+                    .controlSize(.small)
+                    .help(guide.label)
+                    .accessibilityLabel(guide.label + ", " + guide.title)
+                }
+            }
+            if unit.isPhysical && model.board.current.calibration.pixelsPerInch == nil {
+                Text("Calibrate each image in Image Scale before comparing physical lengths.")
+                    .font(.callout).foregroundStyle(.secondary)
+            } else if let target, let line = model.board.selected,
+                      let value = model.board.current.calibration.convert(line.line.length, to: unit) {
+                Text(line.tag + " is " + Readout.length(Readout.delta(value, target.amount), unit: unit, digits: model.precision, signed: true) + " from the target.")
+                    .font(.callout).monospacedDigit()
+            } else if !entry.isEmpty && target == nil {
+                Text("Use a positive value from 0.000001 to 1,000,000.").font(.callout).foregroundStyle(.red)
+            }
+            HStack {
+                Spacer()
+                Button("Cancel") { dismiss() }.keyboardShortcut(.cancelAction)
+                Button("Compare") {
+                    if let target { model.board.setTarget(target) }
+                    dismiss()
+                }.keyboardShortcut(.defaultAction).disabled(target == nil)
+            }
+        }.padding(22).frame(width: 386).onAppear { editing = true }
     }
 }

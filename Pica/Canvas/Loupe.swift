@@ -34,7 +34,10 @@ extension RulerCanvas {
         var blockers = labels
         if let anchor { blockers.append(CGRect(origin: viewport.view(anchor), size: .zero).insetBy(dx: -10, dy: -10)) }
         if let pointer { blockers.append(CGRect(origin: pointer, size: .zero).insetBy(dx: -8, dy: -8)) }
-        if fullScreen { blockers.append(CGRect(x: bounds.midX - 240, y: bounds.maxY - 85, width: 480, height: 85)) }
+        if fullScreen {
+            blockers.append(CGRect(x: bounds.midX - 285, y: model.barAtTop ? 0 : bounds.maxY - 96,
+                                   width: 570, height: model.barAtTop ? 114 : 96))
+        }
         let panel = LoupePlacement.frame(near: at, size: CGSize(width: 170, height: 174),
                                          avoiding: blockers, inside: safeArea)
         let body = NSBezierPath(roundedRect: panel, xRadius: 13, yRadius: 13)
