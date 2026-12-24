@@ -7,6 +7,16 @@ final class SaveLifecycle: NSObject, NSApplicationDelegate {
     weak var model: RulerModel?
     private(set) var quitAfterSaving: Task<Void, Never>?
 
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows visible: Bool) -> Bool {
+        // Only an explicit reopen of a closed, empty meter starts a new
+        // preview. Switching apps after Esc must never resume capture.
+        if !visible, let model, model.ready, model.meter.compact,
+           model.meter.screen == .stopped, !model.hasDocument {
+            model.meter.screen = .opening
+        }
+        return true
+    }
+
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
         if model?.live != nil { model?.liveControl.finish() }
         return handleQuit { sender.terminate(nil) }

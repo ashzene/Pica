@@ -380,4 +380,23 @@ final class DesktopMeterTests: XCTestCase {
         XCTAssertEqual(model.board.current.kind, .practice)
         XCTAssertEqual(model.personal?.selected?.line.length, 37)
     }
+
+    func testReopeningAClosedMeterStartsCleanlyButActivatingOrOpeningAFileDoesNot() async throws {
+        let model = RulerModel(startOnDesktop: true)
+        let delegate = SaveLifecycle()
+        delegate.model = model
+        model.meter.screen = .stopped
+        XCTAssertTrue(delegate.applicationShouldHandleReopen(NSApp, hasVisibleWindows: true))
+        XCTAssertEqual(model.meter.screen, .stopped)
+        XCTAssertTrue(delegate.applicationShouldHandleReopen(NSApp, hasVisibleWindows: false))
+        XCTAssertEqual(model.meter.screen, .opening)
+        XCTAssertNil(model.loadedStudy)
+        model.showStudy()
+        XCTAssertTrue(delegate.applicationShouldHandleReopen(NSApp, hasVisibleWindows: false))
+        XCTAssertEqual(model.meter.screen, .workspace)
+        model.forgetPersonal()
+        model.isReading = true
+        XCTAssertTrue(delegate.applicationShouldHandleReopen(NSApp, hasVisibleWindows: false))
+        XCTAssertEqual(model.meter.screen, .stopped)
+    }
 }

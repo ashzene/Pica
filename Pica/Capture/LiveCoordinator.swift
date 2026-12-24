@@ -207,6 +207,10 @@ final class LiveCoordinator: NSObject {
                 window.setFrame(next, display: true)
                 temporaryPlacement = (original, window.frame)
             }
+        } else if session.isDesktop, window.frame.contains(NSEvent.mouseLocation) {
+            // A meter covering the pointer would suppress the very first
+            // sample. Leave the user's placement alone once tracking starts.
+            moveMeter()
         }
         if let preferencesWindow { attachSettings(preferencesWindow) }
         let panelScreen = NSScreen.underPointer?.screenID
@@ -365,8 +369,9 @@ final class LiveCoordinator: NSObject {
         let center = NotificationCenter.default
         center.addObserver(self, selector: #selector(switchApplications),
                            name: NSApplication.didResignActiveNotification, object: nil)
-        for name in [NSApplication.willHideNotification,
-                     NSApplication.didChangeScreenParametersNotification, NSApplication.willTerminateNotification] {
+        center.addObserver(self, selector: #selector(displaysChanged),
+                           name: NSApplication.didChangeScreenParametersNotification, object: nil)
+        for name in [NSApplication.willHideNotification, NSApplication.willTerminateNotification] {
             center.addObserver(self, selector: #selector(stop), name: name, object: nil)
         }
         for name in [NSWindow.willCloseNotification, NSWindow.willMiniaturizeNotification,
@@ -386,6 +391,20 @@ final class LiveCoordinator: NSObject {
     }
 
     @objc private func stop() { finish() }
+
+    @objc private func displaysChanged() {
+        // macOS can send this notification when only the usable area changes.
+        // Only keep marks when the underlying pixel grids still match exactly.
+        let screens = NSScreen.screens
+        guard let session = model.live, session.isDesktop, !session.isStarting,
+              screens.count == feeds.count, feeds.allSatisfy({ feed in
+                  let grid = feed.screen
+                  return screens.contains {
+                      $0.screenID == grid.id && $0.frame == grid.frame && $0.backingScaleFactor == grid.scale
+                  }
+              }) else { finish(); return }
+        refresh()
+    }
 
     @objc private func switchApplications() {
         guard let session = model.live, session.isDesktop else { finish(); return }
