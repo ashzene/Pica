@@ -14,6 +14,10 @@ enum CheckTypeMargins {
 
     private static func check() throws {
         _ = NSApplication.shared
+        if CommandLine.arguments.contains("--interface") {
+            try interface()
+            return
+        }
         if CommandLine.arguments.contains("--stress") {
             try stress()
             return
@@ -140,14 +144,25 @@ enum CheckTypeMargins {
         guard errors.allSatisfy({ abs($0) <= 1 }) else { throw Failure.outsideTolerance }
     }
 
+    /// Exercise familiar Mac labels at actual UI sizes. Every case must
+    /// resolve on the first attempt and stay within one source pixel.
+    private static func interface() throws {
+        let labels = [
+            "Toss", "Pin", "Pica", "Open", "Open File", "Network", "Desktop", "Copy", "Open App", "Zoom",
+            "Preferences", "Save", "Quit", "Check", "Measure", "Time", "File", "Browse", "Connect", "AirDrop",
+            "A", "B", "C", "D", "5 pt", "8.5 pt", "12 px", "26.5", "28", "200%",
+            "允许录屏", "点击终点", "设置", "检查连接", "上一张截图", "导出日志", "就绪", "上次活动", "测试数据", "显示器",
+            "已连接", "屏幕", "手动调整", "诊断信息", "测量", "操作其他 App", "缩小", "总长度", "确认", "关闭窗口",
+            "⌘", "⇧", "⌥", "⇧⌘Z", "↗", "✓", "…", "→", "⌃", "∅"
+        ]
+        let weights: [NSFont.Weight] = [.regular, .medium, .semibold, .bold]
+        try scanLabels("Interface", labels: labels, faces: weights.map { ("system", $0) },
+                       sizes: [10, 11, 12, 13, 14, 15, 16, 17, 20, 24, 28, 32], requireAll: true)
+    }
+
     /// Deliberately overrepresent detached accents, fractional sizes and thin
     /// strokes. No retries. Report unsupported rows separately from distances.
     private static func stress() throws {
-        let themes: [(NSColor, NSColor)] = [
-            (.init(white: 0.96, alpha: 1), .init(white: 0.26, alpha: 1)),
-            (.init(white: 0.10, alpha: 1), .init(srgbRed: 0.61, green: 0.87, blue: 0.82, alpha: 1)),
-            (.init(srgbRed: 0.97, green: 0.97, blue: 0.94, alpha: 1), .init(srgbRed: 0.13, green: 0.26, blue: 0.81, alpha: 1))
-        ]
         let labels = [
             "icon", "iCloud", "identity", "input", "info", "iPad", "iOS", "it", "î", "í",
             "İ", "ill", "ì", "ï", "jazz", "j", "ni", "动", "量", "off",
@@ -159,15 +174,26 @@ enum CheckTypeMargins {
             ("Helvetica Neue", .regular), ("Avenir Next", .regular),
             ("system", .medium), ("system", .thin), ("system", .bold)
         ]
+        try scanLabels("Stress", labels: labels, faces: faces,
+                       sizes: [11.5, 13.5, 14.5, 16, 18.5, 20.5, 23.5, 28, 29.5, 31.5], requireAll: false)
+    }
+
+    private static func scanLabels(_ group: String, labels: [String], faces: [(String, NSFont.Weight)],
+                                   sizes: [CGFloat], requireAll: Bool) throws {
+        let themes: [(NSColor, NSColor)] = [
+            (.init(white: 0.96, alpha: 1), .init(white: 0.26, alpha: 1)),
+            (.init(white: 0.10, alpha: 1), .init(srgbRed: 0.61, green: 0.87, blue: 0.82, alpha: 1)),
+            (.init(srgbRed: 0.97, green: 0.97, blue: 0.94, alpha: 1), .init(srgbRed: 0.13, green: 0.26, blue: 0.81, alpha: 1))
+        ]
         var exact = 0, withinOne = 0, measured = 0, changed = 0, noInk = 0, noGap = 0
         for (face, weight) in faces {
             for scale in [1, 2] {
-                for size: CGFloat in [11.5, 13.5, 14.5, 16, 18.5, 20.5, 23.5, 28, 29.5, 31.5] {
+                for size in sizes {
                     let font = face == "system" ? NSFont.systemFont(ofSize: size, weight: weight) : NSFont(name: face, size: size)
                     guard let font else { throw Failure.missingFont }
                     for theme in themes {
                         for text in labels {
-                            let raster = try stressPicture(text, font: font, theme: theme, scale: scale)
+                            let raster = try labelPicture(text, font: font, theme: theme, scale: scale)
                             let rows = raster.withPixels { plane in
                                 let full = plane.contrast(0, (plane.width - 1) * 4)
                                 return (8 * scale..<(plane.height - 1)).compactMap { y -> (x: Int, y: Int)? in
@@ -182,12 +208,17 @@ enum CheckTypeMargins {
                             else { noInk += 1; continue }
                             let cursor = CGPoint(x: 10 * scale, y: (top + bottom) / 2)
                             let zoom = 1 / CGFloat(scale)
-                            guard let gap = GapFinder.resolve(cursor, raster: raster, zoom: zoom), gap.horizontal
+                            guard let gap = GapFinder.resolve(cursor, raster: raster, zoom: zoom),
+                                  gap.horizontal, gap.line.start.x == 0
                             else { noGap += 1; continue }
                             let error = abs(Int(gap.line.length) - expected)
                             measured += 1
                             if error == 0 { exact += 1 }
                             if error <= 1 { withinOne += 1 }
+                            if requireAll && error > 1 {
+                                print("Inspect", font.fontName, size, scale, text, "expected", expected,
+                                      "measured", gap.line.length)
+                            }
                             if GapFinder.resolve(gap.line.midpoint, raster: raster, zoom: zoom) != gap {
                                 print("Changed", font.fontName, size, scale, text)
                                 changed += 1
@@ -197,13 +228,18 @@ enum CheckTypeMargins {
                 }
             }
         }
-        print("Stress", measured + noInk + noGap, "cases,", noInk, "without half-contrast pixels,",
+        print(group, measured + noInk + noGap, "cases,", noInk, "without half-contrast pixels,",
               noGap, "without a horizontal gap,", measured, "measured,", exact, "exact,", withinOne,
               "within one source pixel,", changed, "changed when repeated")
         guard changed == 0 else { throw Failure.inconsistentLine }
+        if requireAll {
+            guard noInk == 0 else { throw Failure.missingInk }
+            guard noGap == 0, measured > 0 else { throw Failure.missingGap }
+            guard withinOne == measured else { throw Failure.outsideTolerance }
+        }
     }
 
-    private static func stressPicture(_ text: String, font: NSFont, theme: (NSColor, NSColor), scale: Int) throws -> Raster {
+    private static func labelPicture(_ text: String, font: NSFont, theme: (NSColor, NSColor), scale: Int) throws -> Raster {
         try Raster(width: 145 * scale, height: 85 * scale) { context in
             NSGraphicsContext.saveGraphicsState()
             defer { NSGraphicsContext.restoreGraphicsState() }
