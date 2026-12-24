@@ -327,6 +327,9 @@ struct LiveRuler {
             pen.line(inset, tag: "", caption: nil, color: Ink.orange, hint: true)
             pen.protectedStrokes.append(Segment(start: viewport.view(inset.start), end: viewport.view(inset.end)))
         }
+        if let draft, session.twoPointLine {
+            Ink.disk(viewport.view(draft.line.start), radius: 4, fill: .white, stroke: Ink.blue, width: 2)
+        }
         if let lens = session.lens, lens.screen == screen, !session.outside, lens.source.hasSnap {
             let hit = lens.source
             let at = viewport.view(hit.point)

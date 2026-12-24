@@ -154,7 +154,7 @@ private final class LiveSurface: NSView {
     }
 
     override func mouseDown(with event: NSEvent) {
-        guard let window, !session.dragging else { return }
+        guard let window, !session.dragging || session.choosingEnd else { return }
         do {
             let raster: Raster
             if let held = session.stillImage(on: source) {

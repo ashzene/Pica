@@ -34,8 +34,8 @@ struct LiveReadout: Equatable {
     let comparison: Comparison?
 }
 
-/// A drag owns one immutable source. Nothing is added to a measurement
-/// set until button-up, and a second button-up cannot repeat an edit.
+/// Both endpoints use the frame at first press. A click holds that frame
+/// for the next click. A drag commits on the first release.
 @Observable @MainActor
 final class LiveMeasurement {
     unowned let model: RulerModel
@@ -61,6 +61,8 @@ final class LiveMeasurement {
     }
 
     private struct Gesture {
+        enum Phase { case pressed, choosingEnd, confirmingEnd }
+        var phase = Phase.pressed
         let screen: LiveScreen
         let picture: Picture
         let press: CGPoint
@@ -73,6 +75,8 @@ final class LiveMeasurement {
     }
 
     private var gesture: Gesture?
+    var choosingEnd: Bool { gesture?.phase == .choosingEnd }
+    var twoPointLine: Bool { gesture.map { $0.phase != .pressed } ?? false }
 
     /// Hold just one grid, independently of the stream. A held image
     /// joins the workspace only when a nonempty line is committed.
@@ -384,6 +388,16 @@ final class LiveMeasurement {
 
     func press(at position: CGPoint, on screen: LiveScreen, raster incoming: Raster, flags: NSEvent.ModifierFlags = [],
                label: Int? = nil) throws {
+        if choosingEnd {
+            guard screen == gesture?.screen else {
+                gesture = nil
+                outside = true
+                return
+            }
+            gesture?.phase = .confirmingEnd
+            drag(to: position, flags: flags)
+            return
+        }
         guard !dragging else { return }
         guard incoming.size == screen.pixels, screen.contains(position) else { throw PictureError.differentScale }
         let raster = stillImage(on: screen) ?? incoming
@@ -426,7 +440,7 @@ final class LiveMeasurement {
         let radius: CGFloat = !plain ? 0 : (label != nil ? 3 : (onStroke ? 2 : 0))
         gesture = Gesture(screen: screen, picture: picture, press: position, start: point,
                           keep: flags.contains(.shift), gap: gapHeld,
-                          clickedID: gapHeld ? nil : (label ?? nearest?.id), clickRadius: radius, tip: end)
+                          clickedID: gapHeld || !plain ? nil : (label ?? nearest?.id), clickRadius: radius, tip: end)
     }
 
     func drag(to position: CGPoint, flags: NSEvent.ModifierFlags = []) {
@@ -438,22 +452,30 @@ final class LiveMeasurement {
             guard current.press.distance(to: position) > current.clickRadius else { return }
             gesture?.clickedID = nil
         }
+        // Project before edge detection. A nearby row may have a different inset.
+        let modifiers = current.phase == .pressed ? flags : flags.union(.control)
         let tip = resolve(current.screen.source(position), raster: current.picture.raster,
-                          on: current.screen, from: current.start.point, flags: flags)
+                          on: current.screen, from: current.start.point, flags: modifiers)
         gesture?.tip = tip
         pointerLens = LiveLens(raster: current.picture.raster, source: tip, local: tip, screen: current.screen)
     }
 
     func release(at position: CGPoint, flags: NSEvent.ModifierFlags = []) {
+        guard !choosingEnd else { return }
         drag(to: position, flags: flags)
         guard let completed = gesture else { return }
+        if !outside, !completed.gap, completed.clickedID == nil,
+           completed.phase == .pressed, completed.press == position {
+            gesture?.phase = .choosingEnd
+            return
+        }
         gesture = nil
         guard !outside else { return }
         if let id = completed.clickedID {
             workingBoard?.toggleReference(id)
             return
         }
-        guard completed.gap || completed.press != position, completed.start.point != completed.tip.point else { return }
+        guard completed.start.point != completed.tip.point else { return }
         if let board = workingBoard, board.picture(completed.picture.id) != nil {
             board.show(completed.picture.id)
         } else {

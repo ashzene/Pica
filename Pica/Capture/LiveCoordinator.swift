@@ -225,7 +225,7 @@ final class LiveCoordinator: NSObject {
             for panel in panels {
                 let frame = try panel.feed?.latest()
                 if let frame, panel.source.isWindow { try panel.updateWindowImage(frame) }
-                guard frame != nil || session.studyScreen != nil, !session.dragging,
+                guard frame != nil || session.studyScreen != nil, !session.dragging || session.choosingEnd,
                       NSMouseInRect(position, panel.source.frame, false) else { continue }
                 if model.mainWindow?.frame.contains(position) == true { continue }
                 if let preferencesWindow, preferencesWindow.isVisible,
@@ -236,6 +236,11 @@ final class LiveCoordinator: NSObject {
                 lastPoint = position
                 lastFrame = frame
                 lastFlags = flags
+                if session.choosingEnd {
+                    session.drag(to: position, flags: flags)
+                    draw()
+                    continue
+                }
                 let prior = session.lens?.source
                 let old = session.highlighted
                 let adjusting = session.adjustedLine != nil
