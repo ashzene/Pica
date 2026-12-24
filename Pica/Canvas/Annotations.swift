@@ -1,5 +1,17 @@
 import AppKit
 
+private extension Segment {
+    /// Separating axes for a line segment and an axis-aligned rectangle.
+    /// Both endpoints may be outside the box while the line crosses it.
+    func crosses(_ box: CGRect) -> Bool {
+        let mid = midpoint, x = abs(dx), y = abs(dy)
+        guard abs(mid.x - box.midX) * 2 <= x + box.width,
+              abs(mid.y - box.midY) * 2 <= y + box.height else { return false }
+        let cross = dx * (mid.y - box.midY) - dy * (mid.x - box.midX)
+        return 2 * abs(cross) <= x * box.height + y * box.width
+    }
+}
+
 @MainActor
 enum Ink {
     static let blue = NSColor(srgbRed: 0.01, green: 0.395, blue: 0.89, alpha: 1)
@@ -62,6 +74,13 @@ struct Annotations {
     var protectedStrokes = [Segment]()
     var lastCallout: (line: Segment, rect: CGRect)?
 
+    mutating func protect(_ readings: [Reading]) {
+        guard readings.count <= 100 else { return }
+        protectedStrokes = readings.map {
+            Segment(start: viewport.view($0.line.start), end: viewport.view($0.line.end))
+        }
+    }
+
     mutating func line(_ segment: Segment, tag: String, caption: String?, color: NSColor,
                        active: Segment.End? = nil, hint: Bool = false, handles: Bool = true) {
         let a = viewport.view(segment.start)
@@ -70,7 +89,6 @@ struct Annotations {
         let dy = b.y - a.y
         let d = hypot(dx, dy)
         guard d > 0 else { return }
-        let mid = viewport.view(segment.midpoint)
         let normal = CGPoint(x: -dy / d, y: dx / d)
         if !CGRect(x: min(a.x, b.x), y: min(a.y, b.y), width: abs(dx), height: abs(dy))
             .insetBy(dx: -8, dy: -8).intersects(bounds) { return }
@@ -92,12 +110,32 @@ struct Annotations {
         let line = Segment(start: a, end: b)
         guard let (label, rect) = callout(tag: tag, caption: caption, line: line, normal: normal) else { return }
         if alignCallouts { lastCallout = (line, rect) }
-        occupied.append(rect.insetBy(dx: -3, dy: -2))
-        let nearest = CGPoint(x: max(rect.minX, min(rect.maxX, mid.x)), y: max(rect.minY, min(rect.maxY, mid.y)))
-        if nearest.distance(to: mid) > 5 && nearest.distance(to: mid) < 60 {
-            Ink.path(mid, nearest, color.withAlphaComponent(0.85), width: 1, dash: hint ? [2, 2] : [])
+        let link = leader(from: line, to: rect)
+        if link.length > 5, link.length < 60, !blocked(link, from: line) {
+            Ink.path(link.start, link.end, color.withAlphaComponent(0.85), width: 1, dash: hint ? [2, 2] : [])
+            if !protectedStrokes.isEmpty { protectedStrokes.append(link) }
         }
+        occupied.append(rect.insetBy(dx: -3, dy: -2))
         Ink.chip(label, rect: rect, fill: color)
+    }
+
+    private func leader(from line: Segment, to rect: CGRect) -> Segment {
+        let mid = line.midpoint
+        let point = CGPoint(x: max(rect.minX, min(rect.maxX, mid.x)), y: max(rect.minY, min(rect.maxY, mid.y)))
+        // A label continuing the measured axis connects at the nearer end.
+        if (line.dy == 0 && point.y == mid.y) || (line.dx == 0 && point.x == mid.x) {
+            let a = line.start, b = line.end
+            return Segment(start: a.distance(to: point) < b.distance(to: point) ? a : b, end: point)
+        }
+        return Segment(start: mid, end: point)
+    }
+
+    private func blocked(_ link: Segment, from line: Segment) -> Bool {
+        if occupied.contains(where: link.crosses) { return true }
+        // A leader passing through a second measurement looks attached to it.
+        let area = CGRect(x: min(link.start.x, link.end.x), y: min(link.start.y, link.end.y),
+                          width: abs(link.dx), height: abs(link.dy)).insetBy(dx: -1, dy: -1)
+        return protectedStrokes.contains { $0 != line && $0.crosses(area) }
     }
 
     private func callout(tag: String, caption: String, line: Segment, normal: CGPoint) -> (NSAttributedString, CGRect)? {
@@ -123,15 +161,7 @@ struct Annotations {
         let hit = rect.insetBy(dx: -3, dy: -2)
         guard bounds.contains(hit), !occupied.contains(where: { $0.intersects(hit) }) else { return false }
         let box = rect.insetBy(dx: -6, dy: -6)
-        return !protectedStrokes.contains { stroke in
-            let mid = stroke.midpoint, x = abs(stroke.dx), y = abs(stroke.dy)
-            guard abs(mid.x - box.midX) * 2 <= x + box.width,
-                  abs(mid.y - box.midY) * 2 <= y + box.height else { return false }
-            // The two box axes and the normal to the stroke are the only
-            // possible separating directions for a segment and a rectangle.
-            let cross = stroke.dx * (mid.y - box.midY) - stroke.dy * (mid.x - box.midX)
-            return 2 * abs(cross) <= x * box.height + y * box.width
-        }
+        return !protectedStrokes.contains { $0.crosses(box) }
     }
 
     /// Search a bounded set of adjacent rows and columns for dense groups.
@@ -203,6 +233,10 @@ struct Annotations {
                     || candidate.insetBy(dx: -4, dy: -4).contains(line.start)
                     || candidate.insetBy(dx: -4, dy: -4).contains(line.end) { cost += 1000 }
                 guard cost < lowest else { continue }
+                // Prefer an unobstructed connection before considering
+                // texture. On a crowded canvas the number can stand alone.
+                if blocked(leader(from: line, to: candidate), from: line) { cost += 120 }
+                guard cost < lowest else { continue }
                 // Prefer quiet areas over letters, button outlines or other detailed pixels.
                 cost += clutter(inside: candidate.insetBy(dx: -4, dy: -4))
                 if cost < lowest { best = candidate; lowest = cost }
@@ -256,7 +290,9 @@ extension RulerCanvas {
             drawCellGrid(v, in: safe)
         }
         let visible = board.visible
-        var pen = Annotations(viewport: v, bounds: safe, raster: visible.count <= 100 ? picture.raster : nil)
+        var pen = Annotations(viewport: v, bounds: safe, raster: visible.count <= 100 ? picture.raster : nil,
+                              alignCallouts: !compact)
+        if model.showLabels && !compact { pen.protect(visible.filter { $0.id != editing?.id }) }
         if !controlFrame.isEmpty { pen.occupied.append(controlFrame.insetBy(dx: -6, dy: -6)) }
         let selection = board.selected
         if let selection, selection.id != editing?.id {
@@ -287,7 +323,8 @@ extension RulerCanvas {
 
     func drawScene(in v: Viewport) {
         let safe = visibleArea
-        var pen = Annotations(viewport: v, bounds: safe, raster: picture.raster, occupied: markings.labels)
+        var pen = Annotations(viewport: v, bounds: safe, raster: picture.raster,
+                              occupied: markings.labels, alignCallouts: !compact)
         if hasRulers, let target {
             let p = v.view(target.point)
             Ink.path(CGPoint(x: p.x, y: 0), CGPoint(x: p.x, y: 21), Ink.blue, width: 1)
@@ -297,6 +334,7 @@ extension RulerCanvas {
         defer { NSGraphicsContext.restoreGraphicsState() }
         NSBezierPath(rect: safe).addClip()
         if let draft = previewGap?.line ?? draft, draft.length > 0 {
+            if !compact { pen.protect(board.visible.filter { $0.id != editing?.id }) }
             let id = editing?.id ?? board.journal.nextID
             let line = Reading(id: id, source: picture.id, line: draft)
             var caption = model.lengthText(line)

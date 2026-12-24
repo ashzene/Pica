@@ -165,4 +165,53 @@ extension CanvasTests {
             }
         }
     }
+
+    func testReviewingCloselySpacedLinesKeepsEveryEndpointReadable() async throws {
+        let image = try Raster(width: 840, height: 520) { _ in }
+        let model = RulerModel()
+        model.rulers = false
+        model.showLabels = true
+        XCTAssertTrue(model.accept(Picture(name: "Display", raster: image, kind: .capture,
+                                           calibration: Calibration(pixelsPerPoint: 2), scaleHint: "Test")))
+        for (index, width) in [52, 53, 40].enumerated() {
+            let y = 180 + 44 * index
+            model.board.add(Segment(start: CGPoint(x: 312, y: y), end: CGPoint(x: 312 + width, y: y)))
+        }
+        model.board.add(Segment(start: CGPoint(x: 232, y: 234), end: CGPoint(x: 232, y: 270)))
+        model.board.setReference(1)
+        let canvas = RulerCanvas(model: model, backdrop: CanvasBackdrop(), fullScreen: false)
+        canvas.frame = CGRect(x: 0, y: 0, width: 420, height: 260)
+        let v = Viewport(size: image.size, bounds: canvas.bounds, scale: 0.5, origin: .zero)
+        for id in 1...4 {
+            model.board.select(id)
+            var labels = [CGRect]()
+            _ = try draw(width: 420, height: 260) { _ in labels = canvas.drawMarks(in: v) }
+            XCTAssertEqual(labels.count, 4)
+            for (index, box) in labels.enumerated() {
+                XCTAssertTrue(canvas.bounds.contains(box))
+                XCTAssertFalse(labels.prefix(index).contains { box.intersects($0) })
+                for item in model.board.visible {
+                    for p in [item.line.start, item.line.midpoint, item.line.end] {
+                        XCTAssertFalse(box.contains(v.view(p)), "Label \(box) covers \(item.tag) with \(id) selected")
+                    }
+                }
+            }
+        }
+    }
+
+    func testLeaderNeverDrawsAcrossAnExistingNumber() async throws {
+        let bounds = CGRect(x: 0, y: 0, width: 410, height: 150)
+        let previous = CGRect(x: 150, y: 96, width: 112, height: 28)
+        let viewport = Viewport(size: bounds.size, bounds: bounds, scale: 1, origin: .zero)
+        var pen = Annotations(viewport: viewport, bounds: bounds, occupied: [previous], alignCallouts: true)
+        let line = Segment(start: CGPoint(x: 180, y: 132), end: CGPoint(x: 232, y: 132))
+        pen.protectedStrokes = [line]
+        let result = try draw(width: 410, height: 150) { _ in
+            pen.line(line, tag: "C", caption: "20 pt", color: Ink.graphite)
+        }
+        XCTAssertEqual(pen.occupied.count, 2)
+        let middle = CGPoint(x: previous.midX, y: previous.midY)
+        XCTAssertEqual(result.hex(at: middle), "Clear")
+        XCTAssertEqual(result.hex(at: CGPoint(x: middle.x - 1, y: middle.y)), "Clear")
+    }
 }

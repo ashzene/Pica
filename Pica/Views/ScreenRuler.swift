@@ -283,11 +283,7 @@ struct LiveRuler {
         let adding = (draft?.line.length ?? 0) > 0
         var readings = session.keepsPrevious || !adding ? session.ink(on: screen) : []
         if let draft, adding { readings.append(draft) }
-        if readings.count <= 100 {
-            pen.protectedStrokes = readings.map {
-                Segment(start: viewport.view($0.line.start), end: viewport.view($0.line.end))
-            }
-        }
+        pen.protect(readings)
         let selected = session.readout?.reading.id
         let details = readings.map { item -> String in
             let value = session.value(for: item)
