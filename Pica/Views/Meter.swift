@@ -76,7 +76,7 @@ struct LiveMeter: View {
 
     private var zoom: some View {
         let stops = MeterState.loupePowers
-        return HStack(spacing: 12) {
+        return HStack(spacing: live.isDesktop ? 4 : 12) {
             zoomButton(up: false, disabled: model.lensPower == stops.first)
             Menu { LoupePowerPicker(model: model) } label: {
                 Text(String(live.power) + "×").monospacedDigit()
@@ -84,7 +84,32 @@ struct LiveMeter: View {
             .menuStyle(.borderlessButton).fixedSize().help("Hold Z for a closer look. Release to restore the zoom.")
             .accessibilityLabel("Loupe Zoom").accessibilityValue(String(live.power) + "×")
             zoomButton(up: true, disabled: model.lensPower == stops.last)
+            if live.isDesktop {
+                Spacer(minLength: 1)
+                Button { model.liveControl.togglePopupTimer() } label: {
+                    Text(timerTitle).monospacedDigit().lineLimit(1).minimumScaleFactor(0.84)
+                        .frame(minWidth: 48)
+                        .contentShape(.rect)
+                }
+                .buttonStyle(.bordered).controlSize(.small)
+                .disabled(live.isStarting || live.previewing)
+                .accessibilityLabel(timerTitle)
+                .help(timerHelp)
+            }
         }.frame(height: 22)
+    }
+
+    private var timerTitle: String {
+        if live.isHoldingImage { return model.text("Go Live") }
+        if live.popupCountdown != nil { return model.text("Cancel") }
+        return model.text("Freeze in 3s")
+    }
+
+    private var timerHelp: String {
+        if live.isHoldingImage { return model.text("Resume the live image and keep all lines (F).") }
+        if live.popupCountdown != nil { return model.text("Cancel the countdown without clearing lines.") }
+        let hint = model.text("Click, then open a popup or menu. Pica freezes that display after three seconds.")
+        return model.shortcutRegistered ? hint + " " + model.text("Already open? Press ⌃⌥M to freeze it now.") : hint
     }
 
     private func zoomButton(up: Bool, disabled: Bool) -> some View {

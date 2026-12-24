@@ -74,7 +74,7 @@ struct MeterActions: View {
         }
         .frame(width: item == .switchMouse ? 146 : 109)
         .buttonStyle(.plain)
-        .disabled((item == .save && model.isSaving) || (item != .end && live.isStarting))
+        .disabled((item == .save && (model.isSaving || live.popupCountdown != nil)) || (item != .end && live.isStarting))
         .onHover { inside in
             if inside { hover = item }
             else if hover == item { hover = nil }

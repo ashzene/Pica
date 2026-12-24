@@ -26,7 +26,12 @@ struct LiveValues: View {
     var body: some View {
         let sample = live.readout
         VStack(alignment: .leading, spacing: 4) {
-            if let sample, !live.twoPointLine || sample.length != 0 {
+            if let remaining = live.popupCountdown {
+                Text(model.text("Open the menu now")).font(.system(size: 17, weight: .semibold))
+                    .lineLimit(1).minimumScaleFactor(0.78)
+                Text(model.text("Freezing in %@ s", String(remaining))).monospacedDigit()
+                    .foregroundStyle(.secondary)
+            } else if let sample, !live.twoPointLine || sample.length != 0 {
                 value(sample)
                 comparison(sample)
             } else {
@@ -53,10 +58,14 @@ struct LiveValues: View {
     private var instruction: String {
         if live.isStarting { return "" }
         if live.outside { return model.text("Stay on one display") }
-        if live.passesClicks { return model.text("Clicks go to the app below.") }
+        if live.passesClicks { return passHint }
         if live.choosingEnd { return model.text("Snaps to horizontal or vertical.") }
         if live.hoveringGap { return model.text("Release G to cancel.") }
         return model.text("Or drag to measure at any angle.")
+    }
+
+    private var passHint: String {
+        model.text(model.shortcutRegistered ? "Freeze a popup with ⌃⌥M." : "Clicks go to the app below.")
     }
 
     private func value(_ sample: LiveReadout) -> some View {
@@ -88,6 +97,8 @@ struct LiveValues: View {
                 .foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.75)
         } else if live.hoveringGap {
             Text("Click to keep").foregroundStyle(.secondary)
+        } else if live.passesClicks {
+            Text(passHint).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.78)
         } else if let result = sample.comparison {
             let delta = model.differenceText(result.difference, for: sample.reading)
             let detail = sample.reading.tag + "  " + model.text("%@ vs %@", delta, result.reference)
@@ -100,8 +111,6 @@ struct LiveValues: View {
             Text("Calibration required").foregroundStyle(.secondary)
         } else if model.unit.isWeb {
             Text(model.text("Page %@", live.pageZoomLabel)).foregroundStyle(.secondary)
-        } else if live.passesClicks {
-            Text("Clicks go to the app below.").foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.78)
         } else {
             Text("Click two more points to add a line").foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.78)
         }

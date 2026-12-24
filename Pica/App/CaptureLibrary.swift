@@ -171,7 +171,7 @@ final class CaptureLibrary {
 
 extension RulerModel {
     var canShowLibrary: Bool {
-        !inOverlay && live?.dragging != true && !isCapturing && sheet == nil && mainWindow?.attachedSheet == nil
+        !inOverlay && live?.dragging != true && live?.popupCountdown == nil && !isCapturing && sheet == nil && mainWindow?.attachedSheet == nil
     }
 
     func showLibrary() {

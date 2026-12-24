@@ -195,8 +195,9 @@ final class RulerModel {
         guard NSApp.modalWindow == nil, mainWindow?.attachedSheet == nil,
               library.window?.attachedSheet == nil else { return }
         if library.isKey { library.window?.performClose(nil) }
-        if live != nil {
+        if let live {
             if command == .live { liveControl.toggle() }
+            else if live.isDesktop { liveControl.freezePopup() }
             else { liveControl.finish() }
             return
         }

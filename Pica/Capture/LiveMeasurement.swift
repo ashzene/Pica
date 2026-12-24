@@ -91,6 +91,7 @@ final class LiveMeasurement {
     /// Hold just one grid, independently of the stream. A held image
     /// joins the workspace only when a nonempty line is committed.
     private var held: (screen: LiveScreen, image: Raster)?
+    var popupCountdown: Int?
     var isHoldingImage: Bool { held != nil }
     var canHoldImage: Bool { studyScreen == nil && !isStarting && !previewing && !passesClicks }
 
@@ -190,7 +191,7 @@ final class LiveMeasurement {
         workingBoard?.journal.readings.contains { visibleScreen(for: $0.id) != nil } ?? false
     }
     var hasMeasurements: Bool { !sources.isEmpty }
-    var canSave: Bool { hasMeasurements && !previewing && !isStarting }
+    var canSave: Bool { hasMeasurements && !previewing && !isStarting && popupCountdown == nil }
 
     private var pointerLens: LiveLens?
     private(set) var pointer: CGPoint?
@@ -310,6 +311,7 @@ final class LiveMeasurement {
     }
 
     func end() {
+        popupCountdown = nil
         if hasMeasurements, let board = workingBoard {
             board.lastLiveGroup = Set(board.journal.readings.compactMap {
                 visibleScreen(for: $0.id) == nil ? nil : $0.id

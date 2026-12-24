@@ -518,6 +518,17 @@
         }
       }
     },
+    "Already open? Press ⌃⌥M to freeze it now.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已打开时，按 ⌃⌥M 立即定格。"
+          }
+        }
+      }
+    },
     "And %@ more.": {
       "extractionState": "manual",
       "localizations": {
@@ -848,6 +859,17 @@
         }
       }
     },
+    "Cancel the countdown without clearing lines.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "取消倒计时并保留测量线。"
+          }
+        }
+      }
+    },
     "Canvas zoom. Measurements stay at the original scale.": {
       "extractionState": "manual",
       "localizations": {
@@ -1156,6 +1178,17 @@
         }
       }
     },
+    "Click Freeze in 3s and open the menu. When Pica freezes the display, click two points or drag. Click Go Live to resume. If the menu is already open, press ⌃⌥M to freeze it immediately.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "点「3 秒定格」，再打开菜单。画面停住后点两次或拖动就能量，点「恢复实时」继续。菜单已打开时，按 ⌃⌥M 立即定格。"
+          }
+        }
+      }
+    },
     "Click a boundary, then press arrow keys to nudge this endpoint.": {
       "extractionState": "manual",
       "localizations": {
@@ -1262,6 +1295,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "在屏幕上点两次或拖动即可测量（%@）"
+          }
+        }
+      }
+    },
+    "Click, then open a popup or menu. Pica freezes that display after three seconds.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "点一下，再打开弹窗或菜单。3 秒后，Pica 会定格鼠标所在屏幕。"
           }
         }
       }
@@ -2779,6 +2823,28 @@
         }
       }
     },
+    "Freeze a popup with ⌃⌥M.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "按 ⌃⌥M 定格弹窗"
+          }
+        }
+      }
+    },
+    "Freeze in 3s": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3 秒定格"
+          }
+        }
+      }
+    },
     "Freeze the display under the pointer": {
       "extractionState": "manual",
       "localizations": {
@@ -2797,6 +2863,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "在任意 App 中按 ⌃⌥M 定格屏幕"
+          }
+        }
+      }
+    },
+    "Freezing in %@ s": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 秒后定格"
           }
         }
       }
@@ -2907,6 +2984,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "旁白开启时会暂停全局快捷键。可以点菜单栏的尺子。"
+          }
+        }
+      }
+    },
+    "Go Live": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "恢复实时"
           }
         }
       }
@@ -3813,6 +3901,17 @@
         }
       }
     },
+    "Measure a popup": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "测量弹窗或菜单"
+          }
+        }
+      }
+    },
     "Measure again without removing your lines.": {
       "extractionState": "manual",
       "localizations": {
@@ -4583,6 +4682,17 @@
         }
       }
     },
+    "Open the menu now": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "现在打开弹窗或菜单"
+          }
+        }
+      }
+    },
     "Opened %@  ·  %@": {
       "extractionState": "manual",
       "localizations": {
@@ -5272,6 +5382,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "恢复实时画面（F），按 Esc 结束共享。"
+          }
+        }
+      }
+    },
+    "Resume the live image and keep all lines (F).": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "恢复实时画面，保留全部测量线 (F)。"
           }
         }
       }

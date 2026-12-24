@@ -177,6 +177,81 @@ final class DesktopMeterTests: XCTestCase {
         }
     }
 
+    func testFreezingAnOpenPopupKeepsTheOriginalPixelsAndTheGroupUntilResume() async throws {
+        try await withDisplay { model, panel, source in
+            let live = try XCTUnwrap(model.live)
+            try click(panel, x: 42, y: 52)
+            try click(panel, x: 68, y: 53)
+            model.performShortcut(.live)
+            XCTAssertTrue(live.passesClicks)
+            model.performShortcut(.freeze)
+            XCTAssertTrue(model.live === live)
+            XCTAssertFalse(live.passesClicks)
+            XCTAssertFalse(panel.ignoresMouseEvents)
+            let frozen = try XCTUnwrap(live.stillImage(on: panel.source))
+            let inside = CGPoint(x: 70, y: 90)
+            XCTAssertEqual(frozen.hex(at: inside), "#FFFFFF")
+            source.backgroundColor = .black
+            source.display()
+            for _ in 0..<60 {
+                if try panel.feed?.latest()?.snapshot().hex(at: inside) == "#000000" { break }
+                try await Task.sleep(for: .milliseconds(15))
+            }
+            XCTAssertEqual(try panel.feed?.latest()?.snapshot().hex(at: inside), "#000000")
+            try click(panel, x: 42, y: 111)
+            try click(panel, x: 69, y: 111)
+            XCTAssertEqual(live.readout?.comparison?.difference, 1)
+            XCTAssertEqual(live.ink(on: panel.source).map(\.tag), ["A", "B"])
+            XCTAssertTrue(model.board.current.raster === frozen)
+            let store = model.library.store
+            defer { try? FileManager.default.removeItem(at: store.directory) }
+            model.liveControl.requestSaveScreen()
+            let ok = await model.pendingSave?.value
+            XCTAssertEqual(ok, true)
+            let saved = try store.load(XCTUnwrap(model.library.selectedItem))
+            XCTAssertEqual(saved.source.hex(at: inside), "#FFFFFF")
+            XCTAssertEqual(saved.set.journal.readings.map(\.tag), ["A", "B"])
+            model.performShortcut(.freeze)
+            XCTAssertFalse(live.isHoldingImage)
+            XCTAssertTrue(model.live === live)
+            XCTAssertEqual(live.ink(on: panel.source).count, 2)
+        }
+    }
+
+    func testMenuTimerYieldsMouseThenCapturesAndCanBeCanceledWithoutClearing() async throws {
+        try await withDisplay { model, panel, _ in
+            let live = try XCTUnwrap(model.live)
+            let coordinator = model.liveControl
+            try click(panel, x: 48, y: 56)
+            try click(panel, x: 100, y: 56)
+            coordinator.togglePopupTimer(step: .milliseconds(20))
+            XCTAssertEqual(live.popupCountdown, 3)
+            XCTAssertTrue(panel.ignoresMouseEvents)
+            XCTAssertFalse(model.canSaveScreen)
+            coordinator.togglePopupTimer()
+            XCTAssertNil(live.popupCountdown)
+            XCTAssertFalse(panel.ignoresMouseEvents)
+            try await Task.sleep(for: .milliseconds(100))
+            XCTAssertFalse(live.isHoldingImage)
+            XCTAssertNil(live.popupCountdown)
+            coordinator.togglePopupTimer(step: .milliseconds(20))
+            for _ in 0..<40 where live.popupCountdown != nil { try await Task.sleep(for: .milliseconds(20)) }
+            XCTAssertNil(live.popupCountdown)
+            XCTAssertTrue(live.isHoldingImage)
+            XCTAssertFalse(panel.ignoresMouseEvents)
+            XCTAssertTrue(model.canSaveScreen)
+            XCTAssertEqual(live.ink(on: panel.source).count, 1)
+            coordinator.toggleHold()
+            coordinator.togglePopupTimer(step: .milliseconds(20))
+            coordinator.finish()
+            try await Task.sleep(for: .milliseconds(100))
+            XCTAssertNil(model.live)
+            XCTAssertNil(live.popupCountdown)
+            XCTAssertFalse(live.isHoldingImage)
+            XCTAssertTrue(try model.library.store.list().isEmpty)
+        }
+    }
+
     func testLivePanelSitsAboveAStatusPopoverWithoutActivatingItsApplication() async throws {
         try await withDisplay { model, panel, underlying in
             XCTAssertTrue(panel.styleMask.contains(.nonactivatingPanel))

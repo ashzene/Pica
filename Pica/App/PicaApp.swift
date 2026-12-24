@@ -69,6 +69,10 @@ struct MenuBarControls: View {
                 Button(model.text(live.passesClicks ? "Resume Measuring" : "Use Other Apps") +
                        (model.liveShortcutRegistered ? "     ⌃⌥L" : "")) { model.liveControl.toggle() }
                     .disabled(live.isStarting)
+                Button(model.text(live.isHoldingImage ? "Go Live" :
+                                    (live.popupCountdown == nil ? "Freeze in 3s" : "Cancel"))) {
+                    model.liveControl.togglePopupTimer()
+                }.disabled(live.previewing || live.isStarting)
                 Button(model.text("Save Screen to Library") + "     ⌘S") { model.liveControl.saveScreen() }
                     .disabled(!model.canSaveScreen)
             }
@@ -124,8 +128,13 @@ struct PicaCommands: Commands {
             if model.live != nil {
                 Button(model.text("End Live Measure")) { model.liveControl.finish() }
             }
-            Button(model.text("Freeze Screen")) { model.capture.begin() }
-                .keyboardShortcut("m", modifiers: [.command, .shift]).disabled(!model.ready)
+            if let live = model.live, live.isDesktop {
+                Button(model.text(live.isHoldingImage ? "Go Live" : "Freeze Screen")) { model.liveControl.freezePopup() }
+                    .keyboardShortcut("m", modifiers: [.command, .shift]).disabled(live.previewing || live.isStarting)
+            } else {
+                Button(model.text("Freeze Screen")) { model.capture.begin() }
+                    .keyboardShortcut("m", modifiers: [.command, .shift]).disabled(!model.ready)
+            }
             CaptureDelay(model: model).disabled(!model.ready)
             Divider()
             if model.library.isKey {

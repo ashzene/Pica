@@ -11,6 +11,8 @@ final class LiveCoordinator: NSObject {
     private var feeds: [LiveFeed] = []
     private var startup: Task<Void, Never>?
     private var timer: Timer?
+    private var popupTimer: Task<Void, Never>?
+    private var wasPassingClicks = false
     private var keys: Any?
     private var savedUnit: RulerUnit?
     private var temporaryPlacement: (before: CGRect, automatic: CGRect)?
@@ -33,6 +35,7 @@ final class LiveCoordinator: NSObject {
     func toggle() {
         guard let session = model.live else { begin(); return }
         guard session.isDesktop, !session.isStarting else { finish(); return }
+        cancelPopupTimer()
         setClickThrough(!session.passesClicks)
     }
 
@@ -285,6 +288,59 @@ final class LiveCoordinator: NSObject {
 
     func draw() { for panel in panels { panel.contentView?.needsDisplay = true } }
 
+    /// Let the user open a menu without a mouse event from the ruler
+    /// dismissing it. Nothing is added to the workspace until a line is drawn.
+    func togglePopupTimer(step: Duration = .seconds(1)) {
+        guard let session = model.live, session.isDesktop, !session.isStarting, !session.previewing else { return }
+        if session.isHoldingImage { toggleHold(); return }
+        if session.popupCountdown != nil {
+            cancelPopupTimer()
+            setClickThrough(wasPassingClicks)
+            return
+        }
+        wasPassingClicks = session.passesClicks
+        session.popupCountdown = 3
+        setClickThrough(true)
+        popupTimer = Task { @MainActor [weak self, weak session] in
+            for second in [3, 2, 1] {
+                guard !Task.isCancelled, let session, self?.model.live === session else { return }
+                session.popupCountdown = second
+                do { try await Task.sleep(for: step) } catch { return }
+            }
+            guard !Task.isCancelled, let self, let session, self.model.live === session else { return }
+            self.popupTimer = nil
+            session.popupCountdown = nil
+            self.freezePopup()
+        }
+    }
+
+    private func cancelPopupTimer() {
+        popupTimer?.cancel()
+        popupTimer = nil
+        model.live?.popupCountdown = nil
+    }
+
+    /// Take a snapshot before switching input ownership. A transient menu
+    /// can vanish as soon as its app gives up keyboard focus.
+    func freezePopup() {
+        guard let session = model.live, session.isDesktop, !session.isStarting, !session.previewing else { return }
+        cancelPopupTimer()
+        if session.isHoldingImage { toggleHold(); return }
+        let pointer = NSEvent.mouseLocation
+        let focused = panels.first { NSMouseInRect(pointer, $0.source.frame, false) }
+        guard let panel = focused ?? (panels.count == 1 ? panels.first : nil) else { return }
+        do {
+            guard let raster = try panel.feed?.latest()?.snapshot() else {
+                model.announce(model.text("No screen image yet. Try again."), symbol: "exclamationmark.triangle")
+                return
+            }
+            setClickThrough(false)
+            session.hold(raster, on: panel.source)
+            refresh()
+            tick()
+        } catch { failed(error) }
+    }
+
     /// Keep monitoring stream errors while an image is held. If the user
     /// stops sharing or the window changes size, the session still ends.
     func toggleHold() {
@@ -349,6 +405,7 @@ final class LiveCoordinator: NSObject {
     }
 
     func finish() {
+        cancelPopupTimer()
         guard let session = model.live else { return }
         startup?.cancel()
         startup = nil
