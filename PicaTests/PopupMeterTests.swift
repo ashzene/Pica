@@ -12,7 +12,7 @@ import XCTest
              kCGWindowAlpha as String: NSNumber(value: opacity),
              kCGWindowBounds as String: CGRect(x: x, y: y, width: w, height: h).dictionaryRepresentation]
         }
-        func popup(_ windows: [[String: Any]]) -> LiveScreen? {
+        func popup(_ windows: [[String: Any]]) -> StatusPopover? {
             StatusPopover.locate(in: [main, left], top: main.frame.maxY, windows: windows, excluding: 10)
         }
         let ignored = [
@@ -22,9 +22,14 @@ import XCTest
             row(.mainMenu, 0, 0, w: 1728, h: 1117)
         ]
         XCTAssertNil(popup(ignored))
-        XCTAssertEqual(popup(ignored + [row(.statusBar, 980, 33)]), main)
-        XCTAssertEqual(popup(ignored + [row(.popUpMenu, -455, -159)]), left)
-        XCTAssertEqual(popup([row(.mainMenu, 100, 33), row(.statusBar, -588, -160)]), main)
+        let status = try XCTUnwrap(popup(ignored + [row(.statusBar, 980, 33)]))
+        XCTAssertEqual(status.screen, main)
+        XCTAssertEqual(status.pixels, CGRect(x: 1960, y: 66, width: 640, height: 356))
+        let menu = try XCTUnwrap(popup(ignored + [row(.popUpMenu, -455, -159)]))
+        XCTAssertEqual(menu.screen, left)
+        XCTAssertEqual(menu.pixels, CGRect(x: 985, y: 24, width: 320, height: 178))
+        XCTAssertEqual(popup([row(.mainMenu, 100, 33), row(.statusBar, -588, -160)])?.screen, main)
+        XCTAssertEqual(popup([row(.statusBar, 1510, 33)])?.pixels.width, 436)
     }
 
     func testUsingTheMeterWhileAnotherAppIsFrontDoesNotTakeItsKeyWindow() async throws {

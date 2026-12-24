@@ -4,7 +4,13 @@ struct LiveAperture: View {
     let model: RulerModel
     let live: LiveMeasurement
     var body: some View {
-        if let lens = live.lens, !live.outside {
+        if let preview = live.meterPopup?.preview {
+            Image(decorative: preview, scale: 1)
+                .resizable().interpolation(.high).scaledToFit()
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .background(Color(nsColor: .controlBackgroundColor))
+                .accessibilityLabel(model.text("Popup ready"))
+        } else if let lens = live.lens, !live.outside {
             PixelLoupe(raster: lens.raster, hit: lens.local, power: live.power)
                 .accessibilityLabel("Magnified pixels")
                 .accessibilityValue(model.text.color(lens.color))

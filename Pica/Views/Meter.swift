@@ -86,15 +86,17 @@ struct LiveMeter: View {
             zoomButton(up: true, disabled: model.lensPower == stops.last)
             if live.isDesktop {
                 Spacer(minLength: 1)
-                Button { model.liveControl.togglePopupTimer() } label: {
-                    Text(timerTitle).monospacedDigit().lineLimit(1).minimumScaleFactor(0.84)
-                        .frame(minWidth: 48)
-                        .contentShape(.rect)
+                if live.meterPopup == nil {
+                    Button { model.liveControl.togglePopupTimer() } label: {
+                        Text(timerTitle).monospacedDigit().lineLimit(1).minimumScaleFactor(0.84)
+                            .frame(minWidth: 48)
+                            .contentShape(.rect)
+                    }
+                    .buttonStyle(.bordered).controlSize(.small)
+                    .disabled(live.isStarting || live.previewing)
+                    .accessibilityLabel(timerTitle)
+                    .help(timerHelp)
                 }
-                .buttonStyle(.bordered).controlSize(.small)
-                .disabled(live.isStarting || live.previewing)
-                .accessibilityLabel(timerTitle)
-                .help(timerHelp)
             }
         }.frame(height: 22)
     }

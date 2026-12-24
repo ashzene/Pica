@@ -91,7 +91,7 @@ final class LiveMeasurement {
     /// Hold just one grid, independently of the stream. A held image
     /// joins the workspace only when a nonempty line is committed.
     private var held: (screen: LiveScreen, image: Raster)?
-    var meterPopup: (screen: LiveScreen, image: Raster)?
+    var meterPopup: StatusPopover.Snapshot?
     var popupCountdown: Int?
     var isHoldingImage: Bool { held != nil }
     var canHoldImage: Bool { studyScreen == nil && !isStarting && !previewing && !passesClicks }

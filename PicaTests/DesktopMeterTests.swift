@@ -223,11 +223,12 @@ final class DesktopMeterTests: XCTestCase {
             let session = try XCTUnwrap(model.live)
             let owner = model.liveControl
             let grid = panel.source
+            let status = StatusPopover(screen: grid, frame: CGRect(x: 22, y: 12, width: 120, height: 80))
             var checks = 0
             owner.findPopup = { grids in
                 XCTAssertEqual(grids, [grid])
                 checks += 1
-                return checks == 1 ? grid : nil
+                return checks == 1 ? status : nil
             }
             owner.toggle()
             XCTAssertTrue(session.passesClicks)
@@ -238,6 +239,8 @@ final class DesktopMeterTests: XCTestCase {
             owner.trackMeter(true)
             for _ in 0..<60 { owner.trackMeter(true) }
             XCTAssertEqual(checks, 1, "Do not poll the window list at display rate")
+            XCTAssertEqual(session.meterPopup?.preview?.width, Int(120 * grid.scale))
+            XCTAssertEqual(session.meterPopup?.preview?.height, Int(80 * grid.scale))
             XCTAssertEqual(owner.popupPreview(on: grid)?.hex(at: inside), "#FFFFFF",
                            "A menu can consume the entire first click. Protect it on entry.")
             source.backgroundColor = .black
@@ -259,7 +262,7 @@ final class DesktopMeterTests: XCTestCase {
             owner.toggle()
             owner.toggle()
             XCTAssertFalse(session.isHoldingImage, "Ordinary apps must stay live.")
-            owner.findPopup = { _ in grid }
+            owner.findPopup = { _ in status }
             owner.toggle()
             owner.trackMeter(true)
             XCTAssertNotNil(owner.popupPreview(on: grid))

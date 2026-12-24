@@ -212,6 +212,11 @@ private final class LiveSurface: NSView {
         if feed != nil, let image = session.stillImage(on: source) ?? owner?.popupPreview(on: source) ?? windowRaster,
            let context = NSGraphicsContext.current?.cgContext {
             context.saveGState()
+            // While the pointer rests on Pica, only protect the popup itself.
+            // Leave the desktop live until the user chooses Measure Popup.
+            if let snapshot = session.meterPopup, snapshot.screen == source {
+                context.clip(to: snapshot.popup.frame)
+            }
             NSColor.windowBackgroundColor.setFill()
             bounds.fill()
             context.translateBy(x: 0, y: bounds.height)

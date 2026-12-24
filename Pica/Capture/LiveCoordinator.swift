@@ -13,7 +13,7 @@ final class LiveCoordinator: NSObject {
     private var timer: Timer?
     private var popupTimer: Task<Void, Never>?
     private var wasPassingClicks = false
-    var findPopup: @MainActor ([LiveScreen]) -> LiveScreen? = StatusPopover.display
+    var findPopup: @MainActor ([LiveScreen]) -> StatusPopover? = StatusPopover.display
     private var overMeter = false
     private var keys: Any?
     private var savedUnit: RulerUnit?
@@ -49,11 +49,11 @@ final class LiveCoordinator: NSObject {
     /// A click that closes an external status popup can reach the other app
     /// before our button action. Keep one frame as the pointer enters Pica.
     /// It is never shown over another app's clickable controls.
-    private func captureStatusPopup() -> (screen: LiveScreen, image: Raster)? {
-        guard let screen = findPopup(feeds.map(\.screen)),
-              let feed = feeds.first(where: { $0.screen == screen }),
+    private func captureStatusPopup() -> StatusPopover.Snapshot? {
+        guard let popup = findPopup(feeds.map(\.screen)),
+              let feed = feeds.first(where: { $0.screen == popup.screen }),
               let image = try? feed.latest()?.snapshot() else { return nil }
-        return (screen, image)
+        return StatusPopover.Snapshot(popup, image: image)
     }
 
     func trackMeter(_ inside: Bool) {
