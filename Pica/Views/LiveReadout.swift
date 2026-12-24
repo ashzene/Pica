@@ -26,35 +26,111 @@ struct LiveValues: View {
     var body: some View {
         let sample = live.readout
         VStack(alignment: .leading, spacing: 0) {
-            HStack(spacing: 8) {
-                if let reading = sample?.reading, !live.previewing {
-                    editMenu(reading)
+            VStack(alignment: .leading, spacing: 6) {
+                if let sample, !live.twoPointLine || sample.length != 0 {
+                    value(sample)
+                    comparison(sample)
                 } else {
-                    Text(status(sample)).font(.headline).lineLimit(1).minimumScaleFactor(0.8)
+                    Text(prompt)
+                        .font(.system(size: 18, weight: .semibold))
+                        .lineLimit(1).minimumScaleFactor(0.78)
+                    Text(instruction)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(2).fixedSize(horizontal: false, vertical: true)
                 }
-                Spacer(minLength: 0)
-                if model.unit.isWeb { pageZoom }
-                Button { model.copy(.value) } label: { Image(systemName: "doc.on.doc") }
-                    .buttonStyle(.borderless).accessibilityLabel("Copy length").help("Copy length (⌘C)")
-                    .disabled(sample == nil || live.previewing)
-            }.frame(height: 21)
-            value(sample).frame(height: 48)
-            comparison(sample).frame(height: 22)
-            Spacer(minLength: 6)
-            LivePosition(model: model, live: live).frame(height: 22).padding(.bottom, 6)
-            HStack(spacing: 10) {
-                Toggle("Snap", systemImage: "scope", isOn: $model.snap)
-                    .toggleStyle(.button).controlSize(.small)
-                    .help("Snap (S). Hold Option to measure freely.")
-                if live.hasMeasurements { referenceMenu }
-                else { Text("Esc to exit").font(.callout).foregroundStyle(.secondary) }
-                Spacer(minLength: 0)
-                Button { model.liveControl.moveMeter() } label: { Image(systemName: "arrow.left.and.right") }
-                    .buttonStyle(.borderless).accessibilityLabel("Move Meter").help("Move meter (T)")
-            }.frame(height: 22)
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+            if live.isDesktop {
+                routeMouse
+            } else {
+                Text("Esc to exit").font(.callout).foregroundStyle(.secondary)
+            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .frame(height: 163)
+        .frame(height: 115)
+    }
+
+    private var prompt: String {
+        if live.outside { return model.text("Line canceled") }
+        if live.isStarting { return model.text("Starting live preview…") }
+        if live.passesClicks { return model.text("Preview only") }
+        if live.choosingEnd { return model.text("Click the end point") }
+        if live.hoveringGap { return model.text("No edge pair") }
+        return model.text("Click two points")
+    }
+
+    private var instruction: String {
+        if live.isStarting { return "" }
+        if live.outside { return model.text("Stay on one display") }
+        if live.passesClicks { return model.text("Clicks go to the app below.") }
+        if live.choosingEnd { return model.text("Snaps to horizontal or vertical.") }
+        if live.hoveringGap { return model.text("Release G to cancel.") }
+        return model.text("Or drag to measure at any angle.")
+    }
+
+    private var routeMouse: some View {
+        let action = model.text(live.passesClicks ? "Resume Measuring" : "Use Other Apps")
+        return Button { model.liveControl.toggle() } label: {
+            HStack(spacing: 6) {
+                Image(systemName: live.passesClicks ? "ruler" : "cursorarrow")
+                Text(action).lineLimit(1).minimumScaleFactor(0.8)
+                if model.liveShortcutRegistered {
+                    Text(verbatim: "⌃⌥L").font(.callout).foregroundStyle(.secondary)
+                }
+            }
+        }
+        .accessibilityLabel(action)
+        .help(model.text(live.passesClicks ? "Measure again without removing your lines." :
+                         "Keep the lines visible and let clicks reach other apps."))
+        .disabled(live.isStarting)
+    }
+
+    private func value(_ sample: LiveReadout) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 6) {
+            Text(model.caption(sample.length, estimated: false, includeUnit: false))
+                .font(.system(size: 32, weight: .medium)).monospacedDigit()
+                .lineLimit(1).minimumScaleFactor(0.40)
+                .help(Readout.length(sample.length, unit: model.unit, digits: 6))
+            Menu {
+                UnitPicker(model: model)
+                if model.unit.isWeb { pageZoom }
+                Divider()
+                Menu("Precision") { PrecisionMenu(model: model) }
+                if !live.previewing {
+                    Button("Copy length") { model.copy(.value) }
+                    if live.hasMeasurements { referenceMenu }
+                }
+            } label: { Text(model.unit.rawValue).font(.title3.weight(.medium)) }
+                .menuStyle(.borderlessButton).fixedSize()
+                .help("Unit and precision")
+                .accessibilityLabel("Unit and precision").accessibilityValue(model.unit.rawValue)
+        }
+    }
+
+    @ViewBuilder private func comparison(_ sample: LiveReadout) -> some View {
+        if live.twoPointLine {
+            Text(model.text(live.lens?.source.alignment == .vertical ?
+                            "Vertical · Click to finish" : "Horizontal · Click to finish"))
+                .foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.75)
+        } else if live.hoveringGap {
+            Text("Click to keep").foregroundStyle(.secondary)
+        } else if let result = sample.comparison {
+            let delta = model.differenceText(result.difference, for: sample.reading)
+            let detail = sample.reading.tag + "  " + model.text("%@ vs %@", delta, result.reference)
+            Text(detail).lineLimit(1).minimumScaleFactor(0.7).monospacedDigit().help(detail)
+        } else if live.workingBoard?.journal.fixedID == sample.reading.id {
+            Label("Reference", systemImage: "pin.fill").foregroundStyle(.secondary)
+        } else if let goal = live.workingBoard?.journal.target, goal.amount(for: sample.reading.line) == nil {
+            Text("Axis targets skip diagonals.").foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.75)
+        } else if live.hasMeasurements && live.workingBoard?.journal.referenceForNext != nil && live.dragging {
+            Text("Calibration required").foregroundStyle(.secondary)
+        } else if model.unit.isWeb {
+            Text(model.text("Page %@", live.pageZoomLabel)).foregroundStyle(.secondary)
+        } else if live.passesClicks {
+            Text("Clicks go to the app below.").foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.78)
+        } else {
+            Text("Hold Shift to add a line").foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.78)
+        }
     }
 
     private var pageZoom: some View {
@@ -80,85 +156,6 @@ struct LiveValues: View {
         .help("Match the zoom shown in your browser. This changes web units for this session only.")
     }
 
-    private func editMenu(_ line: Reading) -> some View {
-        let title = model.text("Line %@", line.tag)
-        return Menu {
-            ForEach(Segment.End.allCases, id: \.self) { end in
-                Button(model.text(end == .start ? "Adjust Start" : "Adjust End")) {
-                    live.focusEndpoint(of: line.id, end: end, at: NSEvent.mouseLocation)
-                    model.liveControl.refresh()
-                }
-            }
-            Menu("Precision") { PrecisionMenu(model: model) }
-            Divider()
-            Button("Delete Line", role: .destructive) {
-                live.removeVisibleLine(line.id)
-                model.liveControl.refresh()
-            }
-        } label: {
-            Text(title).font(.headline).lineLimit(1).minimumScaleFactor(0.8)
-        }
-        .menuStyle(.borderlessButton).fixedSize()
-        .accessibilityLabel(title)
-        .help("Adjust an endpoint with the arrow keys. Tab switches ends.")
-    }
-
-    private func status(_ sample: LiveReadout?) -> String {
-        if live.outside {
-            if live.windowOnly { return model.text("Stay inside the window") }
-            return model.text(live.studyScreen == nil ? "Stay on one display" : "Stay inside the sample")
-        }
-        if live.isStarting { return model.text("Starting live preview…") }
-        if live.hoveringGap { return model.text(sample == nil ? "No edge pair" : "Click to keep") }
-        if let line = sample?.reading { return model.text("Measuring %@", line.tag) }
-        return model.text("Drag to measure")
-    }
-
-    private func value(_ sample: LiveReadout?) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: 5) {
-            Text(model.caption(sample?.length, estimated: false, includeUnit: false))
-                .font(.system(size: 35, weight: .medium)).monospacedDigit().lineLimit(1).minimumScaleFactor(0.4)
-                .help(Readout.length(sample?.length, unit: model.unit, digits: 6))
-            Menu {
-                UnitPicker(model: model)
-                if model.unit.isWeb {
-                    Text("Match the zoom shown in your browser.")
-                }
-                Divider()
-                Menu("Precision") { PrecisionMenu(model: model) }
-            } label: { Text(model.unit.rawValue).font(.title3.weight(.medium)) }
-                .menuStyle(.borderlessButton).fixedSize()
-                .help(model.unit.isWeb ? model.text("Match the zoom shown in your browser.") : model.text("Unit and precision"))
-                .accessibilityLabel("Unit and precision").accessibilityValue(model.unit.rawValue)
-            Spacer(minLength: 0)
-            if let sample, model.unit != .pixel, model.coordinate(sample.reading.line.length).count <= 7,
-               model.number(sample.length).count <= 7 {
-                Text(model.coordinate(sample.reading.line.length) + " px")
-                    .font(.callout).foregroundStyle(.secondary).monospacedDigit().fixedSize()
-            } else if sample == nil, !live.outside, let lens = live.lens {
-                Text(model.text.color(lens.color)).font(.system(.callout, design: .monospaced)).foregroundStyle(.secondary)
-            }
-        }
-    }
-
-    @ViewBuilder private func comparison(_ sample: LiveReadout?) -> some View {
-        if live.outside {
-            Text(model.text(live.studyScreen == nil && !live.windowOnly ? "Cross-display line canceled" : "Line canceled")).foregroundStyle(.secondary)
-        } else if let sample, let result = sample.comparison {
-            let difference = model.differenceText(result.difference, for: sample.reading)
-            let label = model.text("%@ vs %@", difference, result.reference)
-            Text(label).lineLimit(1).minimumScaleFactor(0.72).monospacedDigit().help(label)
-        } else if let sample, live.workingBoard?.journal.fixedID == sample.reading.id {
-            Label("Reference", systemImage: "pin.fill").foregroundStyle(.secondary)
-        } else if let goal = live.workingBoard?.journal.target, let sample, goal.amount(for: sample.reading.line) == nil {
-            Text("Axis targets skip diagonals.").foregroundStyle(.secondary)
-        } else if live.hasMeasurements && live.workingBoard?.journal.referenceForNext != nil && live.dragging {
-            Text("Calibration required").foregroundStyle(.secondary)
-        } else {
-            Text("Shift-drag to add a line").foregroundStyle(.secondary).lineLimit(1)
-        }
-    }
-
     private var referenceMenu: some View {
         let journal = live.workingBoard?.journal
         let label = journal?.fixed.map { model.text("Ref %@", $0.tag) }
@@ -181,35 +178,5 @@ struct LiveValues: View {
         }.menuStyle(.borderlessButton).controlSize(.small)
             .accessibilityLabel("Reference").accessibilityValue(label)
             .help("Click a line or its label to use it as the reference.")
-    }
-}
-
-private struct LivePosition: View {
-    let model: RulerModel
-    let live: LiveMeasurement
-    var body: some View {
-        if let lens = live.lens, !live.outside {
-            let hit = lens.source
-            HStack(spacing: 7) {
-                Text("X").foregroundStyle(.secondary)
-                Text(model.coordinate(hit.point.x))
-                Text("Y").foregroundStyle(.secondary)
-                Text(model.coordinate(hit.point.y))
-                Text("px").foregroundStyle(.secondary)
-                Spacer(minLength: 0)
-                if live.adjustedLine != nil {
-                    Text(model.text(model.board.activeEnd.rawValue)).font(.callout.weight(.medium))
-                } else {
-                    Text(hit.hasSnap ? model.text(hit.midpoint == nil ? "Edge" : "Midpoint")
-                         : Readout.number(live.studyScreen == nil ? lens.screen.scale : model.practice.current.calibration.pixelsPerPoint) + "×").font(.callout).foregroundStyle(.secondary)
-                }
-            }
-            .monospacedDigit().lineLimit(1).minimumScaleFactor(0.72)
-            .accessibilityElement(children: .combine)
-        } else {
-            Text(model.text(live.windowOnly ? "Move the pointer over the window" :
-                            (live.studyScreen == nil ? "Move the pointer outside Pica" : "Move the pointer over the sample")))
-                .foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.8)
-        }
     }
 }

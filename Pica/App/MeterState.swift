@@ -5,8 +5,13 @@ import Observation
 /// never a second copy of an image, a measurement or the undo history.
 @MainActor @Observable
 final class MeterState {
+    enum Screen { case workspace, opening, requesting, needsAccess, stopped }
+    var screen = Screen.workspace
+    @ObservationIgnored var pendingActivation: Task<Void, Never>?
+    @ObservationIgnored var askedForScreen = false
     static let width: CGFloat = 452
     static let height: CGFloat = 188
+    static let desktopSize = CGSize(width: 376, height: 148)
     static let expanded = CGSize(width: 1080, height: 666)
     /// Fit is the first stop. Every other stop is in display pixels per source pixel.
     static let powers: [CGFloat] = [0, 2, 4, 6, 8, 12, 16, 20, 24, 32, 48, 64]
@@ -105,6 +110,7 @@ extension RulerModel {
 
     func showMeter(_ compact: Bool) {
         guard compact != meter.compact, !inOverlay else { return }
+        guard compact || hasDocument else { return }
         if let live {
             guard !live.dragging else { return }
             liveControl.finish()
@@ -119,7 +125,10 @@ extension RulerModel {
         }
         meter.remember(window: mainWindow, canvas: workCanvas)
         meter.tracking = nil
-        if !compact { inspector = true }
+        if !compact {
+            inspector = true
+            meter.screen = .workspace
+        }
         meter.compact = compact
     }
 

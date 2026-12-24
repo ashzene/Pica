@@ -97,6 +97,8 @@ extension RulerModel {
     /// Finder can deliver one open event per file. Drain subsequent arrivals before selecting the first image.
     func enqueue(_ inputs: [ImageRequest]) {
         guard !inputs.isEmpty, ready || isReading else { return }
+        // Opening even a damaged file is never a request to see the desktop.
+        if meter.screen != .workspace { meter.screen = .stopped }
         incoming.append(contentsOf: inputs)
         guard !isReading else { return }
         isReading = true

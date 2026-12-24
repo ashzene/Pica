@@ -12,9 +12,10 @@ struct Workbench: View {
         if let live = model.live {
             if live.isHoldingImage { return model.text("Frozen Frame") }
             if live.windowOnly { return model.text("Live Window") }
-            return model.text(live.studyScreen == nil ? "Live" : "Live Practice")
+            if live.studyScreen != nil { return model.text("Live Practice") }
+            return "Pica"
         }
-        if model.meter.compact { return model.isPractice ? model.text("Pica · Sample") : "Pica" }
+        if model.meter.compact { return model.isPractice && model.meter.screen == .workspace ? model.text("Pica · Sample") : "Pica" }
         return model.text.pictureName(board.current)
     }
 
@@ -43,39 +44,34 @@ struct Workbench: View {
             if model.meter.compact {
                 Group {
                     if let live = model.live { LiveMeter(model: model, live: live) }
-                    else { Meter(model: model) }
+                    else if model.meter.screen == .workspace { Meter(model: model) }
+                    else { DesktopStandby(model: model) }
                 }
                     .overlay(alignment: .bottom) { notification }
                     .toolbar {
                         if let live = model.live {
-                            if live.studyScreen == nil {
-                                ToolbarItem {
-                                    Button { model.liveControl.toggleHold() } label: {
-                                        Label(model.text(live.isHoldingImage ? "Resume Live Image" : "Hold This Frame"),
-                                              systemImage: live.isHoldingImage ? "play.fill" : "pause")
-                                            .labelStyle(.iconOnly)
-                                    }
-                                    .help(model.text(live.isHoldingImage ? "Resume the live image (F). Esc ends sharing." :
-                                            "Hold the current frame for multiple lines (F). Esc ends sharing."))
-                                    .disabled(!live.canHoldImage)
-                                }
-                            }
-                            ToolbarItem { liveMenu(live) }
                             ToolbarItem {
-                                Button("Done") { model.liveControl.finish() }
-                                    .help("End live measurement (Esc)")
+                                HStack(spacing: 8) {
+                                    liveMenu(live)
+                                    if model.hasDocument { expandButton }
+                                    Button("Done") { model.liveControl.finish() }
+                                        .help("End live measurement (Esc)")
+                                }.fixedSize()
                             }
-                        } else {
+                        } else if model.meter.screen == .workspace {
                             ToolbarItem { captureMenu }
-                        }
-                        ToolbarItem {
-                            Button { model.showMeter(false) } label: {
-                                Label("Expand", systemImage: "arrow.up.left.and.arrow.down.right")
-                                    .labelStyle(.iconOnly)
+                        } else {
+                            ToolbarItem {
+                                Menu {
+                                    Button("Open…") { model.openImage() }.disabled(!model.ready)
+                                    Divider()
+                                    LanguagePicker(model: model)
+                                    SettingsLink { Text(model.text("Settings…")) }
+                                } label: { Label("More", systemImage: "ellipsis") }
+                                    .menuIndicator(.hidden).help("Measurement options")
                             }
-                            .help("Show the canvas and compare measurements (⌘2)")
-                            .disabled(!model.ready && (model.live == nil || model.live?.dragging == true))
                         }
+                        if model.live == nil && model.hasDocument { ToolbarItem { expandButton } }
                     }
             } else {
                 workspace
@@ -99,6 +95,13 @@ struct Workbench: View {
         .onAppear {
             model.revealMain = { openWindow(id: "workspace") }
             model.start()
+            model.meterBecameActive()
+        }
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+            model.meterBecameActive()
+        }
+        .onReceive(NotificationCenter.default.publisher(for: NSWindow.didBecomeKeyNotification)) { note in
+            if (note.object as? NSWindow) === model.mainWindow { model.meterBecameActive() }
         }
         .onChange(of: model.sheet) { _, next in
             if next == nil { model.restoreCanvasFocus() }
@@ -115,7 +118,6 @@ struct Workbench: View {
             case .target: TargetEditor(model: model)
             case .help: QuickGuide(model: model)
             case .screenAccess: ScreenAccess(model: model)
-            case .liveAccess: LiveAccess(model: model)
             }
         }
         .alert(item: $model.notice) { item in
@@ -158,6 +160,14 @@ struct Workbench: View {
         }
     }
 
+    private var expandButton: some View {
+        Button { model.showMeter(false) } label: {
+            Label("Expand", systemImage: "arrow.up.left.and.arrow.down.right").labelStyle(.iconOnly)
+        }
+        .help("Show the canvas and compare measurements (⌘2)")
+        .disabled(!model.ready && (model.live == nil || model.live?.dragging == true))
+    }
+
     private var liveHint: String {
         model.text("Follow the pointer and drag to measure (%@)", model.liveShortcutRegistered ? "⌃⌥L" : "⇧⌘L")
     }
@@ -172,20 +182,34 @@ struct Workbench: View {
 
     private func liveMenu(_ live: LiveMeasurement) -> some View {
         Menu {
+            if let lens = live.lens {
+                let hit = lens.source.point
+                Text(verbatim: "X " + model.coordinate(hit.x) + "   Y " + model.coordinate(hit.y) + " px")
+                Button { model.copy(.color) } label: {
+                    Text(model.text("Copy Pixel Color") + "   " + model.text.color(lens.color))
+                }
+                Divider()
+            }
             Button("Move Meter") { model.liveControl.moveMeter() }
-            Button("Clear Onscreen Lines") { live.clearInk(); model.liveControl.refresh() }
-                .disabled(!live.hasInk || live.dragging)
+            if live.studyScreen == nil {
+                Button(model.text(live.isHoldingImage ? "Resume Live Image" : "Hold This Frame")) {
+                    model.liveControl.toggleHold()
+                }.disabled(!live.canHoldImage)
+            }
+            if live.hasInk {
+                Button("Clear Onscreen Lines") { live.clearInk(); model.liveControl.refresh() }.disabled(live.dragging)
+                Button("Save Measurement Set…") { model.saveMeasurementSet() }.disabled(!model.canRequestSave)
+            }
             Divider()
             Toggle("Snap to Edges and Midpoints", isOn: $model.snap)
-            Toggle("Show Labels", isOn: $model.showLabels)
             Toggle("Loupe by Pointer", isOn: $model.liveLoupe)
-            Menu("Loupe Zoom") { LoupePowerPicker(model: model) }
+            Menu("Unit") { UnitPicker(model: model) }
             Menu("Precision") { PrecisionMenu(model: model) }
             Divider()
             LanguagePicker(model: model)
             SettingsLink { Text(model.text("Settings…")) }
-            Button("Save Measurement Set…") { model.saveMeasurementSet() }.disabled(!model.canRequestSave)
-        } label: { Label("More", systemImage: "ellipsis.circle") }
+        } label: { Label("More", systemImage: "ellipsis") }
+        .menuIndicator(.hidden)
         .help("Measurement options")
     }
 
@@ -193,12 +217,6 @@ struct Workbench: View {
         Menu {
             if model.meter.compact {
                 Button { model.liveControl.begin() } label: { Label("Live Measure", systemImage: "ruler") }
-            }
-            Button { model.capture.chooseLiveWindow() } label: {
-                Label("Measure One Window…", systemImage: "macwindow")
-            }
-            Button { model.liveControl.tryStudy() } label: {
-                Label("Try Live Measure on the Sample", systemImage: "cursorarrow.rays")
             }
             Button { model.capture.begin() } label: { Label("Freeze Screen", systemImage: "camera.viewfinder") }
             Button("Choose Window or Display…") { model.capture.choose() }
@@ -410,7 +428,7 @@ struct UnitPicker: View {
     var body: some View {
         Picker(model.text("Unit"), selection: Binding(get: { model.unit }, set: { model.selectUnit($0) })) {
             ForEach(RulerUnit.allCases) { unit in
-                if !unit.isPhysical || (model.live == nil && (!model.inOverlay || model.board.current.calibration.pixelsPerInch != nil)) {
+                if !unit.isPhysical || (model.hasDocument && model.live == nil && (!model.inOverlay || model.board.current.calibration.pixelsPerInch != nil)) {
                     Text(model.text(unit.label) + " (" + unit.rawValue + ")").tag(unit)
                 }
             }

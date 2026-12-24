@@ -3,7 +3,7 @@ import SwiftUI
 @main
 struct PicaApp: App {
     @NSApplicationDelegateAdaptor(SaveLifecycle.self) private var saveLifecycle
-    @State private var model = RulerModel()
+    @State private var model = RulerModel(startOnDesktop: true)
 
     var body: some Scene {
         Window("Pica", id: "workspace") {
@@ -15,8 +15,8 @@ struct PicaApp: App {
                 .onAppear { saveLifecycle.model = model }
         }
         .windowResizability(.contentSize)
-        .defaultSize(width: MeterState.width, height: MeterState.height)
-        .windowToolbarStyle(.unified)
+        .defaultSize(width: MeterState.desktopSize.width, height: MeterState.desktopSize.height)
+        .windowToolbarStyle(.unifiedCompact)
         .commands { PicaCommands(model: model) }
 
         Settings {
@@ -51,8 +51,13 @@ struct MenuBarControls: View {
     @Environment(\.openWindow) private var openWindow
 
     var body: some View {
-        if model.live != nil {
-            Button(model.text("End Live Measure") + (model.liveShortcutRegistered ? "     ⌃⌥L" : "")) { model.liveControl.finish() }
+        if let live = model.live {
+            if live.isDesktop {
+                Button(model.text(live.passesClicks ? "Resume Measuring" : "Use Other Apps") +
+                       (model.liveShortcutRegistered ? "     ⌃⌥L" : "")) { model.liveControl.toggle() }
+                    .disabled(live.isStarting)
+            }
+            Button(model.text("End Live Measure")) { model.liveControl.finish() }
             Button(model.text("Move Meter")) { model.liveControl.moveMeter() }
             SettingsLink { Text(model.text("Settings…")) }
         } else if model.inOverlay {
@@ -60,11 +65,8 @@ struct MenuBarControls: View {
         } else {
             Button(model.text("Live Measure") + (model.liveShortcutRegistered ? "     ⌃⌥L" : "")) { model.liveControl.begin() }
                 .disabled(!model.ready)
-            Button(model.text("Measure One Window…")) { model.capture.chooseLiveWindow() }.disabled(!model.ready)
             Button(model.text("Freeze Screen") + (model.shortcutRegistered ? "     ⌃⌥M" : "")) { model.capture.begin() }
                 .disabled(!model.ready)
-            Button(model.text("Choose Window or Display…")) { model.capture.choose() }.disabled(!model.ready)
-            CaptureDelay(model: model)
             Divider()
             Button(model.text("Show Pica")) { openWindow(id: "workspace"); model.showMain() }
             Button(model.text("Open…")) { model.openImage() }.disabled(!model.ready)
@@ -79,6 +81,12 @@ struct MenuBarControls: View {
 struct PicaCommands: Commands {
     @Bindable var model: RulerModel
     var board: Board { model.board }
+    var canEdit: Bool { model.hasDocument && model.ready }
+    var nextAction: String {
+        guard let live = model.live else { return model.text("Start Measuring") }
+        guard live.isDesktop else { return model.text("End Live Measure") }
+        return model.text(live.passesClicks ? "Resume Measuring" : "Use Other Apps")
+    }
 
     var body: some Commands {
         CommandGroup(after: .appSettings) {
@@ -86,25 +94,28 @@ struct PicaCommands: Commands {
         }
         CommandGroup(replacing: .newItem) {
             Button(model.text("New Measurement…")) { model.show(.newMeasurement) }
-                .keyboardShortcut("n").disabled(!model.ready)
-            Button(model.text("Open…")) { model.openImage() }
-                .keyboardShortcut("o").disabled(!model.ready)
-            Button(model.text(model.live == nil ? "Live Measure" : "End Live Measure")) { model.liveControl.toggle() }
+                .keyboardShortcut("n").disabled(!canEdit)
+            Button(model.text("Open…")) {
+                if model.live != nil { model.liveControl.finish() }
+                model.openImage()
+            }.keyboardShortcut("o").disabled(!model.ready && model.live?.dragging != false)
+            Button(nextAction) { model.liveControl.toggle() }
                 .keyboardShortcut("l", modifiers: [.command, .shift]).disabled(!model.ready && model.live == nil)
-            Button(model.text("Measure One Window…")) { model.capture.chooseLiveWindow() }.disabled(!model.ready)
+            if model.live != nil {
+                Button(model.text("End Live Measure")) { model.liveControl.finish() }
+            }
             Button(model.text("Freeze Screen")) { model.capture.begin() }
                 .keyboardShortcut("m", modifiers: [.command, .shift]).disabled(!model.ready)
-            Button(model.text("Choose Window or Display…")) { model.capture.choose() }.disabled(!model.ready)
             CaptureDelay(model: model).disabled(!model.ready)
             Divider()
             Button(model.text("Save Measurement Set…")) { model.saveMeasurementSet() }
                 .keyboardShortcut("s").disabled(!model.canRequestSave)
             Button(model.text("Export Marked Image…")) { model.save(csv: false) }
                 .keyboardShortcut("s", modifiers: [.command, .shift])
-                .disabled(!model.ready || board.visible.isEmpty)
+                .disabled(!canEdit || board.visible.isEmpty)
             Button(model.text("Export Measurements…")) { model.save(csv: true) }
                 .keyboardShortcut("e", modifiers: [.command, .shift])
-                .disabled(!model.ready || board.journal.readings.isEmpty)
+                .disabled(!canEdit || board.journal.readings.isEmpty)
         }
         CommandGroup(replacing: .undoRedo) {
             Button(model.text(board.history.undoScale && model.sheet == nil ? "Undo Image Scale" : "Undo")) {
@@ -123,26 +134,26 @@ struct PicaCommands: Commands {
             Button(model.text("Copy Table")) { model.copy(.table) }.keyboardShortcut("c", modifiers: [.command, .option])
                 .disabled(board.journal.readings.isEmpty || model.sheet != nil || !canEditLive)
             Button(model.text("Copy Pixel Color")) { model.copy(.color) }.keyboardShortcut("k", modifiers: [.command, .shift])
-                .disabled(model.sheet != nil)
+                .disabled(model.sheet != nil || (!model.hasDocument && model.live == nil))
             Divider()
             if let live = model.live {
                 Button(model.text("Clear Onscreen Lines")) { live.clearInk(); model.liveControl.refresh() }
                     .disabled(!live.hasInk || live.dragging)
             } else {
-                Button(model.text("Clear Measurements")) { board.clear() }.disabled(board.journal.readings.isEmpty || model.sheet != nil)
+                Button(model.text("Clear Measurements")) { board.clear() }.disabled(!model.hasDocument || board.journal.readings.isEmpty || model.sheet != nil)
             }
         }
         CommandMenu(model.text("Measure")) {
             Menu(model.text("Unit")) { UnitPicker(model: model) }.disabled(model.sheet != nil)
             Menu(model.text("Precision")) { PrecisionMenu(model: model) }.disabled(model.sheet != nil)
-            Button(model.text("Image Scale…")) { model.show(.calibration) }.keyboardShortcut("i").disabled(!model.ready)
+            Button(model.text("Image Scale…")) { model.show(.calibration) }.keyboardShortcut("i").disabled(!canEdit)
             Button(model.text("Edit Endpoints…")) { model.show(.endpoints) }
-                .keyboardShortcut("e").disabled(!model.ready || board.selected == nil)
-            Button(model.text("Start at Midpoint")) { model.canvas?.beginAtMidpoint() }.disabled(board.selected == nil || model.sheet != nil || model.live != nil)
+                .keyboardShortcut("e").disabled(!canEdit || board.selected == nil)
+            Button(model.text("Start at Midpoint")) { model.canvas?.beginAtMidpoint() }.disabled(!model.hasDocument || board.selected == nil || model.sheet != nil || model.live != nil)
             Button(model.text("Use Selected as Reference")) { board.setReference(board.selected?.id) }
                 .disabled(board.selected == nil || model.sheet != nil || !canEditLive)
             Button(model.text("Set Target Length…")) { model.show(.target) }
-                .keyboardShortcut("t", modifiers: [.command, .shift]).disabled(!model.ready)
+                .keyboardShortcut("t", modifiers: [.command, .shift]).disabled(!canEdit)
             Button(model.text("Compare with Previous")) { board.setReference(nil) }
                 .disabled((board.journal.fixedID == nil && board.journal.target == nil) || !canEditLive)
             Divider()
@@ -159,22 +170,22 @@ struct PicaCommands: Commands {
             Toggle(model.text("Show Coordinate Rulers"), isOn: $model.rulers)
             Divider()
             Button(model.text("Measure Full Screen")) { model.capture.expandCurrent() }
-                .keyboardShortcut("f", modifiers: [.command, .shift]).disabled(!model.ready)
+                .keyboardShortcut("f", modifiers: [.command, .shift]).disabled(!canEdit)
         }
         CommandGroup(after: .toolbar) {
             Button(model.text("Compact Meter")) { model.showMeter(true) }
                 .keyboardShortcut("1").disabled(!model.ready || model.meter.compact)
             Button(model.text("Expand to Compare")) { model.showMeter(false) }
-                .keyboardShortcut("2").disabled((!model.ready && (model.live == nil || model.live?.dragging == true)) || !model.meter.compact)
+                .keyboardShortcut("2").disabled(!model.hasDocument || (!model.ready && (model.live == nil || model.live?.dragging == true)) || !model.meter.compact)
             Toggle(model.text("Keep Meter on Top"), isOn: Binding(get: { model.meter.onTop }, set: { model.meter.onTop = $0 }))
             Divider()
             Button(model.text(model.inspector && !model.meter.compact ? "Hide Inspector" : "Show Inspector")) {
                 if model.meter.compact { model.showMeter(false) } else { model.inspector.toggle() }
             }
-                .keyboardShortcut("i", modifiers: [.option, .command])
+                .keyboardShortcut("i", modifiers: [.option, .command]).disabled(!model.hasDocument)
             Menu(model.text("Measurement Sets")) {
                 Button { model.showStudy() } label: {
-                    if model.isPractice { Label(model.text("Spacing Study"), systemImage: "checkmark") }
+                    if model.hasDocument && model.isPractice { Label(model.text("Spacing Study"), systemImage: "checkmark") }
                     else { Text(model.text("Spacing Study")) }
                 }
                 if !model.sets.isEmpty { Divider() }
@@ -186,20 +197,20 @@ struct PicaCommands: Commands {
                 }
             }.disabled(!model.ready)
             Button(model.text("Previous Image")) { board.moveImage(by: -1) }
-                .keyboardShortcut("[").disabled(!model.ready || board.pictureIndex == 0)
+                .keyboardShortcut("[").disabled(!canEdit || board.pictureIndex == 0)
             Button(model.text("Next Image")) { board.moveImage(by: 1) }
-                .keyboardShortcut("]").disabled(!model.ready || board.pictureIndex + 1 >= board.pictures.count)
+                .keyboardShortcut("]").disabled(!canEdit || board.pictureIndex + 1 >= board.pictures.count)
             Divider()
             Button(model.text("Zoom In")) {
-                if model.live != nil || model.inOverlay { model.stepMagnification(up: true) }
+                if model.live != nil || model.inOverlay || model.meter.screen != .workspace { model.stepMagnification(up: true) }
                 else { model.canvas?.zoom(factor: 1.25) }
             }.keyboardShortcut("+")
             Button(model.text("Zoom Out")) {
-                if model.live != nil || model.inOverlay { model.stepMagnification(up: false) }
+                if model.live != nil || model.inOverlay || model.meter.screen != .workspace { model.stepMagnification(up: false) }
                 else { model.canvas?.zoom(factor: 0.8) }
             }.keyboardShortcut("-")
             Button(model.text("Fit to Window")) { model.canvas?.fit() }.keyboardShortcut("0").disabled(model.live != nil)
-            Button(model.text("Zoom to Line")) { model.canvas?.zoomToSelection() }.disabled(board.selected == nil || model.live != nil)
+            Button(model.text("Zoom to Line")) { model.canvas?.zoomToSelection() }.disabled(!model.hasDocument || board.selected == nil || model.live != nil)
         }
         CommandGroup(replacing: .help) {
             Button(model.text("Pica Help")) { model.show(.help) }.keyboardShortcut("/", modifiers: [.command, .shift])
@@ -208,7 +219,7 @@ struct PicaCommands: Commands {
         }
     }
 
-    private var canEditLive: Bool { model.live?.canSave ?? true }
+    private var canEditLive: Bool { model.hasDocument && (model.live?.canSave ?? true) }
 
     private func sendToEditor(_ action: Selector) -> Bool {
         guard let editor = NSApp.keyWindow?.firstResponder as? NSTextView else { return model.sheet != nil }

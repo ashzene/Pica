@@ -47,11 +47,6 @@ struct AppText: Sendable {
         return String(format: value, locale: locale, arguments: arguments)
     }
 
-    func missingScreenAccess(live: Bool) -> String {
-        let action = self(live ? "Measure One Window…" : "Choose Window or Display…")
-        return self("Allow this copy of Pica in System Settings → Privacy & Security → Screen & System Audio Recording. You can also choose “%@” for this session.", action)
-    }
-
     func errorMessage(_ error: Error) -> String {
         if let message = (error as? LocalizedError)?.errorDescription {
             return self(message)

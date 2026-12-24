@@ -48,6 +48,7 @@ final class LiveMeasurement {
     var workingBoard: Board? { studyScreen == nil ? model.personal : model.practice }
 
     func useStudy(on screen: LiveScreen) {
+        model.meter.screen = .workspace
         if !model.isPractice { model.showStudy() }
         studyScreen = screen
         let study = model.practice

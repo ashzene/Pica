@@ -45,6 +45,6 @@
         </dict>
     </array>
     <key>NSScreenCaptureUsageDescription</key>
-    <string>Pica needs screen access to magnify the area under your pointer and measure distances. Live preview stops when you exit measurement mode. Images stay in memory unless you save or export them.</string>
+    <string>Pica magnifies the screen under your pointer and measures distances across apps. It captures no audio. Press Esc in Pica to stop.</string>
 </dict>
 </plist>

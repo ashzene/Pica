@@ -169,4 +169,64 @@ final class DesktopMeterTests: XCTestCase {
             XCTAssertEqual(model.personal?.journal.readings.count, 1)
         }
     }
+
+    func testOpeningPicaRequestsDesktopAccessOnceAndPicksUpApprovalOnReturn() async throws {
+        let model = RulerModel(startOnDesktop: true)
+        var approved = false
+        var requests = 0
+        let permission = DesktopPermission(check: { approved }, request: { requests += 1; return false })
+        var starts = 0
+        func activate() {
+            model.activateMeter(permission: permission) { starts += 1 }
+        }
+        XCTAssertFalse(model.hasDocument)
+        XCTAssertNil(model.prepareSaveSelection())
+        activate()
+        XCTAssertEqual(requests, 1)
+        XCTAssertEqual(starts, 0)
+        XCTAssertNil(model.sheet)
+        XCTAssertEqual(model.meter.screen, .needsAccess)
+        activate()
+        XCTAssertEqual(requests, 1)
+        approved = true
+        activate()
+        XCTAssertEqual(starts, 1)
+        XCTAssertEqual(model.meter.screen, .stopped)
+        activate()
+        XCTAssertEqual(starts, 1, "Returning after Esc must not resume sharing")
+    }
+
+    func testFinderOpeningFilesWinsOverStartupIncludingAnInvalidFile() async throws {
+        let model = RulerModel(startOnDesktop: true)
+        let permission = DesktopPermission(check: { XCTFail("File opens must not check the screen"); return false },
+                                            request: { XCTFail("File opens must not prompt"); return false })
+        model.load(files: [URL(fileURLWithPath: "/missing/" + UUID().uuidString + ".picaset")])
+        for _ in 0..<150 where model.isReading { try await Task.sleep(for: .milliseconds(10)) }
+        XCTAssertNotNil(model.notice)
+        model.notice = nil
+        model.activateMeter(permission: permission) { XCTFail("No desktop after a file error") }
+        XCTAssertFalse(model.hasDocument)
+        XCTAssertEqual(model.meter.screen, .stopped)
+    }
+
+    func testApprovedLaunchAndEscapeKeepTheSampleOutOfTheCompactMeter() async throws {
+        let model = RulerModel(startOnDesktop: true)
+        let permission = DesktopPermission(check: { true }, request: { XCTFail("No repeat prompt"); return false })
+        var opened = false
+        model.activateMeter(permission: permission) { opened = true }
+        XCTAssertTrue(opened)
+        XCTAssertNil(model.prepareSaveSelection())
+        model.showMeter(false)
+        XCTAssertTrue(model.meter.compact)
+        XCTAssertNil(model.sheet)
+        XCTAssertNil(model.notice)
+        model.showStudy()
+        XCTAssertTrue(model.hasDocument)
+        model.showMeter(false)
+        XCTAssertFalse(model.meter.compact)
+        model.forgetPersonal()
+        XCTAssertTrue(model.meter.compact)
+        XCTAssertEqual(model.meter.screen, .stopped)
+        XCTAssertNil(model.prepareSaveSelection())
+    }
 }

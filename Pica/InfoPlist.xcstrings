@@ -24,13 +24,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pica needs screen access to magnify the area under your pointer and measure distances. Live preview stops when you exit measurement mode. Images stay in memory unless you save or export them."
+            "value": "Pica magnifies the screen under your pointer and measures distances across apps. It captures no audio. Press Esc in Pica to stop."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pica 需要读取屏幕来放大指针下的区域并测量距离。退出实时测量即停止预览。除非你主动保存或导出，图像只留在内存中。"
+            "value": "Pica 需要读取整个屏幕，才能放大指针下的画面并跨应用测量。不会录音。在 Pica 中按 Esc 即可停止。"
           }
         }
       }

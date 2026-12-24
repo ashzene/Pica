@@ -3,7 +3,7 @@ import Observation
 import UniformTypeIdentifiers
 
 enum Sheet: String, Identifiable {
-    case calibration, endpoints, newMeasurement, help, screenAccess, liveAccess, rename, target
+    case calibration, endpoints, newMeasurement, help, screenAccess, rename, target
     var id: String { rawValue }
 }
 
@@ -30,7 +30,8 @@ final class RulerModel {
     var resolvedLanguage: InterfaceLanguage { language == .system ? systemLanguage : language }
     var text: AppText { resolvedLanguage == .simplifiedChinese ? .chinese : .english }
 
-    init(languageDefaults: UserDefaults? = nil, preferredLanguages: [String] = Locale.preferredLanguages) {
+    init(languageDefaults: UserDefaults? = nil, preferredLanguages: [String] = Locale.preferredLanguages,
+         startOnDesktop: Bool = false) {
         let defaults = languageDefaults ?? (Self.isTesting ? nil : UserDefaults.standard)
         let value = defaults?.string(forKey: InterfaceLanguage.preferenceKey) ?? ""
         let choice = InterfaceLanguage(rawValue: value) ?? .system
@@ -38,6 +39,7 @@ final class RulerModel {
         self.systemLanguage = InterfaceLanguage.system.resolve(preferredLanguages)
         self.language = choice
         self.practice = SpacingStudy.make(text: choice.resolve(preferredLanguages) == .simplifiedChinese ? .chinese : .english)
+        if startOnDesktop { meter.screen = .opening }
     }
 
     func systemLanguageChanged(_ preferred: [String]) {
@@ -122,10 +124,12 @@ final class RulerModel {
                 practice.visible.first { SpacingStudy.matches($0, inset: 1) })
     }
 
-    var canRequestSave: Bool {
-        !isReading && !isSaving && !isCapturing && sheet == nil && notice == nil && (live?.canSave ?? true)
+    var hasDocument: Bool { !isPractice || meter.screen == .workspace }
+    private var available: Bool {
+        !isReading && !isSaving && !isCapturing && sheet == nil && notice == nil
     }
-    var ready: Bool { canRequestSave && !inOverlay && live == nil }
+    var canRequestSave: Bool { available && (live?.canSave ?? hasDocument) }
+    var ready: Bool { available && !inOverlay && live == nil }
 
     func start() {
         guard !started, let preferences else { return }
@@ -308,6 +312,7 @@ final class RulerModel {
     }
 
     func resetStudy() {
+        meter.screen = .workspace
         if !isPractice { personal?.savedUnit = unit }
         practice = SpacingStudy.make(text: text)
         isPractice = true
@@ -395,6 +400,7 @@ final class RulerModel {
     }
 
     func showStudy() {
+        meter.screen = .workspace
         if !isPractice { personal?.savedUnit = unit }
         isPractice = true
         showingTips = true
@@ -402,6 +408,7 @@ final class RulerModel {
     }
 
     func activate(_ next: Board) {
+        meter.screen = .workspace
         board.savedUnit = unit
         sets.removeAll { $0 === next }
         sets.append(next)
@@ -429,6 +436,8 @@ final class RulerModel {
     func forgetPersonal() {
         isPractice = true
         sets.removeAll()
+        meter.screen = .stopped
+        meter.compact = true
         unit = .point
     }
 }

@@ -16,15 +16,13 @@ import XCTest
         XCTAssertEqual(InterfaceLanguage.simplifiedChinese.resolve(["en"]), .simplifiedChinese)
     }
 
-    func testScreenAccessHelpNamesTheRightFallbackInBothLanguages() async {
-        for text in [AppText.english, .chinese] {
-            let live = text.missingScreenAccess(live: true)
-            let still = text.missingScreenAccess(live: false)
-            XCTAssertTrue(live.contains(text("Measure One Window…")))
-            XCTAssertFalse(live.contains(text("Choose Window or Display…")))
-            XCTAssertTrue(still.contains(text("Choose Window or Display…")))
-            XCTAssertFalse(still.contains(text("Measure One Window…")))
-        }
+    func testDesktopHintsUseTheChosenLanguageAndExplainTheNextAction() async {
+        XCTAssertEqual(AppText.chinese("Click two points"), "点击起点和终点")
+        XCTAssertEqual(AppText.chinese("Click the end point"), "点击终点")
+        XCTAssertEqual(AppText.chinese("Use Other Apps"), "操作其他 App")
+        XCTAssertEqual(AppText.chinese("Resume Measuring"), "继续测量")
+        XCTAssertEqual(AppText.chinese("Allow Screen Recording"), "允许录屏")
+        XCTAssertEqual(AppText.english("Click two points"), "Click two points")
         XCTAssertEqual(AppText.chinese("Already allowed?"), "已经允许了？")
         XCTAssertEqual(AppText.chinese("Show This Copy in Finder"), "在访达中显示此版本")
     }

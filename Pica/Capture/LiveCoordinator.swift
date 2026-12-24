@@ -75,9 +75,14 @@ final class LiveCoordinator: NSObject {
 
     func begin() {
         guard mayBegin() else { return }
-        guard CGPreflightScreenCaptureAccess() else { model.show(.liveAccess); return }
         model.showMeter(true)
         model.showMain()
+        model.meter.screen = .opening
+        model.activateMeter(permission: .system) { startDesktop() }
+    }
+
+    func startDesktop() {
+        guard mayBegin(), model.meter.compact else { return }
         start {
             let content = try await SCShareableContent.excludingDesktopWindows(false, onScreenWindowsOnly: true)
             try Task.checkCancellation()
@@ -106,14 +111,6 @@ final class LiveCoordinator: NSObject {
         model.showMain()
         start { [feed] }
         model.live?.windowOnly = true
-    }
-
-    func requestAccess() {
-        if CGRequestScreenCaptureAccess() || CGPreflightScreenCaptureAccess() { begin() }
-        else {
-            model.notice = Notice(title: model.text("Screen access is off"),
-                message: model.text.missingScreenAccess(live: true))
-        }
     }
 
     /// The content provider can also be a single, app-owned test window.

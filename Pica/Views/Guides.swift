@@ -1,49 +1,6 @@
 import SwiftUI
 import CoreGraphics
 
-struct LiveAccess: View {
-    let model: RulerModel
-    @Environment(\.dismiss) private var dismiss
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 15) {
-            Label("Live Measure", systemImage: "ruler").font(.title2.bold())
-            Text("Drag to measure. Shift-drag to add a line. Press Esc to stop sharing.")
-                .fixedSize(horizontal: false, vertical: true)
-            VStack(alignment: .leading, spacing: 6) {
-                Button("Measure One Window…") { proceed { model.capture.chooseLiveWindow() } }
-                    .keyboardShortcut(.defaultAction)
-                Text("Use the macOS picker to share just one window for this session.")
-                    .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
-            }
-            VStack(alignment: .leading, spacing: 6) {
-                Button("Allow Desktop Access…") { proceed { model.liveControl.requestAccess() } }
-                Text("Allow Screen Recording to follow the pointer across all displays while Live Measure is on.")
-                    .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
-                ScreenAccessLinks { dismiss() }
-            }
-            Divider()
-            Text("No audio is captured. Images stay in memory unless you save or export them.")
-                .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
-            HStack {
-                Button("Try Live Measure on the Sample") { proceed { model.liveControl.tryStudy() } }
-                    .help("Practice with the built-in image. No screen access needed.")
-                Spacer()
-                Button("Cancel") { dismiss() }.keyboardShortcut(.cancelAction)
-            }
-        }.fixedSize(horizontal: false, vertical: true).padding(23).frame(width: 435)
-    }
-
-    private func proceed(_ action: @escaping @MainActor () -> Void) {
-        dismiss()
-        Task { @MainActor in
-            try? await Task.sleep(for: .milliseconds(280))
-            guard model.ready else { return }
-            action()
-        }
-    }
-}
-
 struct ScreenAccess: View {
     let model: RulerModel
     @Environment(\.dismiss) private var dismiss
@@ -65,7 +22,7 @@ struct ScreenAccess: View {
             Divider()
             VStack(alignment: .leading, spacing: 6) {
                 Button("Enable Quick Capture…") { proceed { model.capture.enableQuickCapture() } }
-                Text("For direct screen measurement, allow Screen Recording in Privacy & Security. Pica will only capture when you ask.")
+                Text("Enable Screen Recording in Privacy & Security to measure your desktop.")
                     .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                 ScreenAccessLinks()
             }
@@ -151,7 +108,7 @@ struct Preferences: View {
                     .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             }
             Section("Global Shortcuts") {
-                Toggle("Start or end Live Measure with ⌃⌥L", isOn: $model.globalLiveShortcut)
+                Toggle("Switch between measuring and using other apps with ⌃⌥L", isOn: $model.globalLiveShortcut)
                 Toggle("Freeze the screen from any app with ⌃⌥M", isOn: $model.globalShortcut)
                 if (model.globalLiveShortcut || model.globalShortcut) && model.shortcutsPaused {
                     shortcutNote("Global shortcuts pause while VoiceOver is running. Use the menu bar ruler.")
@@ -212,18 +169,18 @@ struct QuickGuide: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
                     if page == 0 {
-                        note("Measure under the pointer", "Choose Live Measure. Hold the left mouse button, drag and release. Shift-drag to keep adding lines. Each line compares with the one before it. Click a line or its label to set the reference. Click again to return to the previous-line comparison.")
+                        note("Two clicks", "Click at the start and end. Pica chooses the closer horizontal or vertical axis. Drag for a diagonal. Hold Shift at the start to add a line. Click a line or its label to use it as the reference.")
                         note("Fine-tune a live line", "Move to a line and use the arrows to adjust its end. Tab switches ends. You can also right-click a line or its number and choose Adjust Start or Adjust End. The loupe uses the original pixels until you move the pointer. Use Delete for one line or Command-Z to undo.")
                         note("Look closer", "Press Command-Plus or Command-Minus to change the zoom. Hold Z to see the pixels next to the pointer, even during a drag. Press L to keep that loupe open. On crowded windows use the meter. T moves it out of the way.")
-                        note("Measure one window", "Open the menu beside Live Measure and choose Measure One Window. Select a window in macOS. Pica shows its pixels at their original scale. Drag inside that window and press Esc to end sharing.")
-                        note("Hold a moving image", "The image holds during a drag. Press F to keep one frame of the current window or display for more lines. Press F again to resume. Sharing continues until you press Esc.")
-                        note("Browser zoom", "Choose CSS px, rem or pc and set Page to your browser’s zoom. The setting applies to images measured in this live session. ⌘Z reverses a change. For a custom ratio, press ⌘I after measuring.")
+                        note("Switch to other apps", "Keep the lines on screen and use the mouse in other apps. Press ⌃⌥L again to continue measuring. The meter still follows the pointer.")
+                        note("Hold a moving image", "Pica holds the image between clicks or during a drag. Press F to hold it for several lines. Switching to another app restores the live image.")
+                        note("Browser zoom", "Choose a web unit. Click the unit next to the reading and match Page to your browser’s zoom. Use ⌘I after measuring for a custom ratio.")
                         note("Finish a live measurement", "Hold Option to ignore snapping or press Control during a drag to lock an axis. Space clears the labels and lines from the screen. Esc stops the preview and restores normal clicks. Completed lines stay in memory.")
-                        note("Start in the meter", "Drag a handle in the magnified image or choose Start or End and use the arrow keys. Use the slider to zoom. Choose Keep Meter on Top in View to change how the meter floats.")
+                        note("Start in the meter", "Use the magnifiers below the preview or press Command-Plus and Command-Minus. In Settings, choose a zoom level or turn off Keep Meter on Top.")
                         note("Try the spacing study", "Compare Insets measures the second gap. Open Expand to see both lines. Try dragging from the album list’s left edge to the start of the lower divider.")
                         note("Switch views", "Use Command-2 for the full canvas and comparisons. Choose Meter or press Command-1 to return to the same line.")
                         note("Change language", "Choose Language in the Pica menu or press Command-Comma to open Settings. Your measurements stay in place when you switch.")
-                        note("Measure your own work", "Open the menu next to Live Measure to freeze the screen, choose a window or set a delay. Open, drop or paste an image to measure it on the canvas.")
+                        note("Measure your own work", "Use File to freeze a screen or open an image. Open a saved measurement set in Finder to review the original pixels without starting a desktop preview.")
                         note("Place the endpoints", "On a still image, drag between a window edge and the visible edge of a letter, or click the two endpoints. Shift locks an axis. Option ignores snapping.")
                         note("Find the middle", "Move halfway between parallel dividers or two lines you drew. An orange diamond marks the midpoint between their centers. Press M to start at the midpoint of a single selected line.")
                         note("Find a gap", "Hold G in a gap and click to keep it. For the other axis, add Option in Live Measure or Shift on a still image.")
@@ -267,8 +224,8 @@ struct QuickGuide: View {
     }
 
     static let keys = [
-        ("⌃⌥L", "Start or end Live Measure from any app"),
-        ("⇧⌘L", "Start or end Live Measure"),
+        ("⌃⌥L", "Start measuring or switch mouse control from any app"),
+        ("⇧⌘L", "Start measuring or switch mouse control in Pica"),
         ("F", "Hold or resume the image in Live Measure"),
         ("Shift-drag", "Keep existing lines and add another live line"),
         ("Hold Z", "Temporarily magnify the live preview"),
@@ -305,6 +262,6 @@ struct QuickGuide: View {
         ("⌥⌘C", "Copy the full table"),
         ("⌘Z / ⇧⌘Z", "Undo or redo"),
         ("Return", "Finish a line or review a screen capture"),
-        ("Esc", "Exit Live Measure or cancel a line on a still image")
+        ("Esc", "Clear live lines and stop sharing, or cancel a line on a still image")
     ]
 }

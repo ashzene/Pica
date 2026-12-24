@@ -463,35 +463,24 @@
         }
       }
     },
-    "Allow Desktop Access…": {
+    "Allow Screen Recording": {
       "extractionState": "manual",
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "允许测量整个桌面…"
+            "value": "允许录屏"
           }
         }
       }
     },
-    "Allow Screen Recording to follow the pointer across all displays while Live Measure is on.": {
+    "Allow this copy of Pica in System Settings → Privacy & Security → Screen & System Audio Recording.": {
       "extractionState": "manual",
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "允许录屏后，实时测量可以在所有显示器上跟随指针。"
-          }
-        }
-      }
-    },
-    "Allow this copy of Pica in System Settings → Privacy & Security → Screen & System Audio Recording. You can also choose “%@” for this session.": {
-      "extractionState": "manual",
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "在「系统设置」的「隐私与安全性」中打开「录屏与系统录音」，允许当前版本的 Pica。也可以选「%@」，仅共享这一次。"
+            "value": "请在「系统设置 → 隐私与安全性 → 录屏与系统录音」中允许当前这份 Pica。"
           }
         }
       }
@@ -936,17 +925,6 @@
         }
       }
     },
-    "Choose CSS px, rem or pc and set Page to your browser’s zoom. The setting applies to images measured in this live session. ⌘Z reverses a change. For a custom ratio, press ⌘I after measuring.": {
-      "extractionState": "manual",
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "选择 CSS px、rem 或 pc，把「网页」调到浏览器显示的缩放比例。本次测量的图像会一起更新。修改后可按 ⌘Z 撤销。自定义比例请在测量结束后按 ⌘I 校准。"
-          }
-        }
-      }
-    },
     "Choose Language in the Pica menu or press Command-Comma to open Settings. Your measurements stay in place when you switch.": {
       "extractionState": "manual",
       "localizations": {
@@ -954,17 +932,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "在 Pica 菜单中选择「语言 / Language」，或按 ⌘, 打开设置。切换后，线段和比较基准都会保留。"
-          }
-        }
-      }
-    },
-    "Choose Live Measure. Hold the left mouse button, drag and release. Shift-drag to keep adding lines. Each line compares with the one before it. Click a line or its label to set the reference. Click again to return to the previous-line comparison.": {
-      "extractionState": "manual",
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "点「实时测量」，按住鼠标左键拖动，松手留下一条线。按住 Shift 继续拖动就能追加多条。默认和上一条比，点任意线或标注可设为基准，再点一次恢复。"
           }
         }
       }
@@ -998,6 +965,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "选择线段或更改比较基准"
+          }
+        }
+      }
+    },
+    "Choose a web unit. Click the unit next to the reading and match Page to your browser’s zoom. Use ⌘I after measuring for a custom ratio.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "选择网页单位后，点读数旁的单位，把网页缩放设成浏览器中显示的比例。也可以在测量后按 ⌘I 自定义比例。"
           }
         }
       }
@@ -1079,6 +1057,17 @@
         }
       }
     },
+    "Clear live lines and stop sharing, or cancel a line on a still image": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "清除屏幕上的线并停止共享，或取消静态图上的线"
+          }
+        }
+      }
+    },
     "Clear live lines but keep the measurements": {
       "extractionState": "manual",
       "localizations": {
@@ -1123,6 +1112,28 @@
         }
       }
     },
+    "Click at the start and end. Pica chooses the closer horizontal or vertical axis. Drag for a diagonal. Hold Shift at the start to add a line. Click a line or its label to use it as the reference.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "先点起点，再点终点。Pica 会选更接近的水平或垂直方向。量斜线时直接拖动。按住 Shift 再点起点可以加线。点线或数字设为基准，再点一次取消。"
+          }
+        }
+      }
+    },
+    "Click the end point": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "点击终点"
+          }
+        }
+      }
+    },
     "Click to keep": {
       "extractionState": "manual",
       "localizations": {
@@ -1141,6 +1152,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "点按以保留间距，松开 G 后再保存。"
+          }
+        }
+      }
+    },
+    "Click two points": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "点击起点和终点"
+          }
+        }
+      }
+    },
+    "Clicks go to the app below.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "鼠标可操作下方窗口。"
           }
         }
       }
@@ -1717,17 +1750,6 @@
         }
       }
     },
-    "Drag a handle in the magnified image or choose Start or End and use the arrow keys. Use the slider to zoom. Choose Keep Meter on Top in View to change how the meter floats.": {
-      "extractionState": "manual",
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "拖动放大图中的端点，或选中「起点」或「终点」后用方向键微调。拖动滑块可改变放大倍数。在「显示」菜单中切换「小窗置顶」，决定小窗是否始终显示在其他窗口上方。"
-          }
-        }
-      }
-    },
     "Drag a line or hold G over a gap.": {
       "extractionState": "manual",
       "localizations": {
@@ -1838,17 +1860,6 @@
         }
       }
     },
-    "Drag to measure. Shift-drag to add a line. Press Esc to stop sharing.": {
-      "extractionState": "manual",
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "拖动测量，按住 Shift 再拖动可加线。按 Esc 结束共享。"
-          }
-        }
-      }
-    },
     "Draw another line to compare.": {
       "extractionState": "manual",
       "localizations": {
@@ -1944,6 +1955,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "启用快速截屏…"
+          }
+        }
+      }
+    },
+    "Enable Screen Recording in Privacy & Security to measure your desktop.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在「隐私与安全性」里允许录屏，即可测量整个桌面。"
           }
         }
       }
@@ -2098,17 +2120,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "每条新线默认与上一条比较，即使两条线来自不同图像。点按任意一行的图钉，即可将它设为所有线段的比较基准。选「设定目标值」可指定一个长度，或分别指定水平和垂直间距。有三条及以上线段时，点按最大差值即可找到对应的线。"
-          }
-        }
-      }
-    },
-    "Exit Live Measure or cancel a line on a still image": {
-      "extractionState": "manual",
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "退出实时测量，或取消静态画布上正在画的线"
           }
         }
       }
@@ -2427,17 +2438,6 @@
         }
       }
     },
-    "For direct screen measurement, allow Screen Recording in Privacy & Security. Pica will only capture when you ask.": {
-      "extractionState": "manual",
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "如需直接测量屏幕，请在「隐私与安全性」中允许 Pica 录制屏幕。Pica 只在你发起测量时截取画面。"
-          }
-        }
-      }
-    },
     "For other ratios, press ⌘I after measuring.": {
       "extractionState": "manual",
       "localizations": {
@@ -2735,6 +2735,17 @@
         }
       }
     },
+    "Hold Shift to add a line": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "按住 Shift 加线"
+          }
+        }
+      }
+    },
     "Hold This Frame": {
       "extractionState": "manual",
       "localizations": {
@@ -2819,6 +2830,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "水平间距"
+          }
+        }
+      }
+    },
+    "Horizontal · Click to finish": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "水平 · 点击确定"
           }
         }
       }
@@ -3017,6 +3039,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "保留屏幕上的线，再量一条"
+          }
+        }
+      }
+    },
+    "Keep the lines on screen and use the mouse in other apps. Press ⌃⌥L again to continue measuring. The meter still follows the pointer.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保留屏幕上的线段，用鼠标正常操作其他 App。再次按 ⌃⌥L 继续测量。小窗始终跟随指针。"
+          }
+        }
+      }
+    },
+    "Keep the lines visible and let clicks reach other apps.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保留屏幕上的线段，正常操作其他 App。"
           }
         }
       }
@@ -3439,17 +3483,6 @@
         }
       }
     },
-    "Measure One Window…": {
-      "extractionState": "manual",
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "只量一个窗口…"
-          }
-        }
-      }
-    },
     "Measure Screen": {
       "extractionState": "manual",
       "localizations": {
@@ -3483,6 +3516,17 @@
         }
       }
     },
+    "Measure again without removing your lines.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保留已有线段，继续测量。"
+          }
+        }
+      }
+    },
     "Measure in %@s": {
       "extractionState": "manual",
       "localizations": {
@@ -3490,17 +3534,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@ 秒后测量"
-          }
-        }
-      }
-    },
-    "Measure one window": {
-      "extractionState": "manual",
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "只量一个窗口"
           }
         }
       }
@@ -3545,17 +3578,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "全屏测量当前图像（⇧⌘F）"
-          }
-        }
-      }
-    },
-    "Measure under the pointer": {
-      "extractionState": "manual",
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "跟随指针测量"
           }
         }
       }
@@ -4209,28 +4231,6 @@
         }
       }
     },
-    "Open the menu beside Live Measure and choose Measure One Window. Select a window in macOS. Pica shows its pixels at their original scale. Drag inside that window and press Esc to end sharing.": {
-      "extractionState": "manual",
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "在「实时测量」旁的菜单中点「只量一个窗口」，再从 macOS 中选择窗口。Pica 会按原比例显示。只在窗口内拖动，按 Esc 结束共享。"
-          }
-        }
-      }
-    },
-    "Open the menu next to Live Measure to freeze the screen, choose a window or set a delay. Open, drop or paste an image to measure it on the canvas.": {
-      "extractionState": "manual",
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "打开「实时测量」旁的菜单，可以定格屏幕、选窗口或设置倒计时。打开、拖入或粘贴图片可在画布上测量。"
-          }
-        }
-      }
-    },
     "Opened %@  ·  %@": {
       "extractionState": "manual",
       "localizations": {
@@ -4282,6 +4282,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "打开…"
+          }
+        }
+      }
+    },
+    "Or drag to measure at any angle.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "也可以直接拖动量斜线"
           }
         }
       }
@@ -4436,6 +4447,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Pica 无法按原始像素尺寸保存图像。"
+          }
+        }
+      }
+    },
+    "Pica holds the image between clicks or during a drag. Press F to hold it for several lines. Switching to another app restores the live image.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "从第一次点击到第二次点击，或拖动期间，画面都会保持不动。按 F 可以连续量同一帧。操作其他 App 时会自动恢复实时画面。"
           }
         }
       }
@@ -4627,6 +4649,17 @@
         }
       }
     },
+    "Preview only": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "仅预览"
+          }
+        }
+      }
+    },
     "Preview the other axis in Live Measure": {
       "extractionState": "manual",
       "localizations": {
@@ -4781,6 +4814,17 @@
         }
       }
     },
+    "Release G to cancel.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "松开 G 取消"
+          }
+        }
+      }
+    },
     "Remove one line. Undo with ⌘Z.": {
       "extractionState": "manual",
       "localizations": {
@@ -4854,6 +4898,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "恢复实时画面"
+          }
+        }
+      }
+    },
+    "Resume Measuring": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "继续测量"
           }
         }
       }
@@ -5107,6 +5162,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "尚未允许读取屏幕"
+          }
+        }
+      }
+    },
+    "Screen preview stopped": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已停止屏幕预览"
           }
         }
       }
@@ -5584,6 +5650,17 @@
         }
       }
     },
+    "Snaps to horizontal or vertical.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自动对齐到水平或垂直方向"
+          }
+        }
+      }
+    },
     "Space": {
       "extractionState": "manual",
       "localizations": {
@@ -5639,6 +5716,17 @@
         }
       }
     },
+    "Start Measuring": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "开始测量"
+          }
+        }
+      }
+    },
     "Start a new line on an existing handle": {
       "extractionState": "manual",
       "localizations": {
@@ -5683,35 +5771,24 @@
         }
       }
     },
-    "Start or end Live Measure": {
+    "Start measuring or switch mouse control from any app": {
       "extractionState": "manual",
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "开启或退出实时测量"
+            "value": "全局开始测量或切换鼠标操作"
           }
         }
       }
     },
-    "Start or end Live Measure from any app": {
+    "Start measuring or switch mouse control in Pica": {
       "extractionState": "manual",
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "在任意 App 里开始或结束实时测量"
-          }
-        }
-      }
-    },
-    "Start or end Live Measure with ⌃⌥L": {
-      "extractionState": "manual",
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "用 ⌃⌥L 开始或结束实时测量"
+            "value": "在 Pica 中开始测量或切换鼠标操作"
           }
         }
       }
@@ -5782,6 +5859,17 @@
         }
       }
     },
+    "Switch between measuring and using other apps with ⌃⌥L": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "按 ⌃⌥L 切换测量与操作其他 App"
+          }
+        }
+      }
+    },
     "Switch the active endpoint": {
       "extractionState": "manual",
       "localizations": {
@@ -5789,6 +5877,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "切换当前端点"
+          }
+        }
+      }
+    },
+    "Switch to other apps": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "操作其他 App"
           }
         }
       }
@@ -5877,17 +5976,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "图像超过 4000 万像素。请先裁剪再导入，以免改变原始像素。"
-          }
-        }
-      }
-    },
-    "The image holds during a drag. Press F to keep one frame of the current window or display for more lines. Press F again to resume. Sharing continues until you press Esc.": {
-      "extractionState": "manual",
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "拖动时画面自动定格。想在同一帧量几条线，按 F 定格当前窗口或显示器，再按 F 恢复。定格时仍在共享，按 Esc 结束。"
           }
         }
       }
@@ -6156,6 +6244,28 @@
         }
       }
     },
+    "Turn on Pica in System Settings to magnify and measure anywhere on your screen.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在系统设置中允许 Pica 录屏，就能在整个屏幕上放大和测量。"
+          }
+        }
+      }
+    },
+    "Two clicks": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "点两次"
+          }
+        }
+      }
+    },
     "Uncalibrated": {
       "extractionState": "manual",
       "localizations": {
@@ -6332,6 +6442,17 @@
         }
       }
     },
+    "Use File to freeze a screen or open an image. Open a saved measurement set in Finder to review the original pixels without starting a desktop preview.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "可以在「文件」菜单中定格屏幕或打开图片。从访达打开保存的测量集时，Pica 会直接显示原图，不启动屏幕预览。"
+          }
+        }
+      }
+    },
     "Use Line %@": {
       "extractionState": "manual",
       "localizations": {
@@ -6339,6 +6460,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "使用线段 %@"
+          }
+        }
+      }
+    },
+    "Use Other Apps": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "操作其他 App"
           }
         }
       }
@@ -6431,13 +6563,13 @@
         }
       }
     },
-    "Use the macOS picker to share just one window for this session.": {
+    "Use the magnifiers below the preview or press Command-Plus and Command-Minus. In Settings, choose a zoom level or turn off Keep Meter on Top.": {
       "extractionState": "manual",
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "在 macOS 里选择一个窗口，仅在本次测量时共享。"
+            "value": "点预览下方的放大镜或按 ⌘+ 和 ⌘− 调整倍率。在设置里可以选择倍率或关闭小窗置顶。"
           }
         }
       }
@@ -6541,6 +6673,17 @@
         }
       }
     },
+    "Vertical · Click to finish": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "垂直 · 点击确定"
+          }
+        }
+      }
+    },
     "Visible edges": {
       "extractionState": "manual",
       "localizations": {
@@ -6559,6 +6702,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "正在等待截屏…"
+          }
+        }
+      }
+    },
+    "Waiting for screen access…": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在等待屏幕授权…"
           }
         }
       }

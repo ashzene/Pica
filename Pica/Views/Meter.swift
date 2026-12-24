@@ -1,7 +1,6 @@
 import SwiftUI
 
-/// Swapping between a live feed and a stored image keeps the preview,
-/// readout and magnification buttons in the same positions.
+/// A stored image has additional controls for editing individual endpoints.
 private struct MeterLayout<Preview: View, Zoom: View, Values: View>: View {
     let preview: Preview
     let zoom: Zoom
@@ -27,15 +26,27 @@ private struct MeterLayout<Preview: View, Zoom: View, Values: View>: View {
     }
 }
 
-/// Mirrors the size of the editable meter. Keep the controls in place when
-/// the first measurement replaces the prompt, and when the pointer moves.
+/// Keep the live preview still while the hint gives way to the reading.
 struct LiveMeter: View {
     @Bindable var model: RulerModel
     let live: LiveMeasurement
 
     var body: some View {
-        MeterLayout(preview: LiveAperture(model: model, live: live),
-                    zoom: zoom, values: LiveValues(model: model, live: live))
+        HStack(spacing: 18) {
+            VStack(spacing: 5) {
+                LiveAperture(model: model, live: live)
+                    .frame(width: 142, height: 103)
+                    .clipShape(.rect(cornerRadius: 9))
+                    .overlay {
+                        RoundedRectangle(cornerRadius: 9)
+                            .strokeBorder(.separator, lineWidth: 0.5).allowsHitTesting(false)
+                    }
+                zoom
+            }.frame(width: 142)
+            LiveValues(model: model, live: live)
+        }
+        .padding(.horizontal, 16)
+        .frame(width: MeterState.desktopSize.width, height: MeterState.desktopSize.height)
             .background(MeterWindowLink(model: model))
             .onChange(of: model.snap) { model.liveControl.refresh() }
             .onChange(of: model.snapRadius) { model.liveControl.refresh() }
@@ -52,31 +63,25 @@ struct LiveMeter: View {
 
     private var zoom: some View {
         let stops = MeterState.loupePowers
-        return HStack(spacing: 5) {
-            Button { model.stepMagnification(up: false) } label: {
-                Image(systemName: "minus.magnifyingglass").frame(width: 21, height: 22).contentShape(Rectangle())
-            }
-            .disabled(model.lensPower == stops.first)
-            .accessibilityLabel("Zoom out").help("Zoom out (⌘−)")
-            Slider(value: Binding(get: {
-                Double(stops.firstIndex(of: model.lensPower) ?? 0)
-            }, set: { value in
-                model.lensPower = stops[Int(value.rounded())]
-            }), in: 0...Double(stops.count - 1), step: 1)
-                .controlSize(.small)
-                .accessibilityLabel("Magnification")
-                .accessibilityValue(model.text("%@ times", String(model.lensPower)))
-            Button { model.stepMagnification(up: true) } label: {
-                Image(systemName: "plus.magnifyingglass").frame(width: 21, height: 22).contentShape(Rectangle())
-            }
-            .disabled(model.lensPower == stops.last)
-            .accessibilityLabel("Zoom in").help("Zoom in (⌘+)")
+        return HStack(spacing: 12) {
+            zoomButton(up: false, disabled: model.lensPower == stops.first)
             Menu { LoupePowerPicker(model: model) } label: {
-                Text(String(live.power) + "×").font(.callout).monospacedDigit()
+                Text(String(live.power) + "×").monospacedDigit()
             }
             .menuStyle(.borderlessButton).fixedSize().help("Hold Z for a closer look. Release to restore the zoom.")
             .accessibilityLabel("Loupe Zoom").accessibilityValue(String(live.power) + "×")
-        }.buttonStyle(.plain).frame(height: 22)
+            zoomButton(up: true, disabled: model.lensPower == stops.last)
+        }.frame(height: 22)
+    }
+
+    private func zoomButton(up: Bool, disabled: Bool) -> some View {
+        Button { model.stepMagnification(up: up) } label: {
+            Image(systemName: up ? "plus.magnifyingglass" : "minus.magnifyingglass")
+                .frame(width: 26, height: 22).contentShape(Rectangle())
+        }
+        .buttonStyle(.plain).disabled(disabled)
+        .accessibilityLabel(model.text(up ? "Zoom in" : "Zoom out"))
+        .help(model.text(up ? "Zoom in (⌘+)" : "Zoom out (⌘−)"))
     }
 }
 
