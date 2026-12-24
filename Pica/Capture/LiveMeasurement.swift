@@ -45,7 +45,11 @@ final class LiveMeasurement {
     // The study panel always edits the existing study, even if a private set
     // is open in the background. A desktop session can never write to it.
     private(set) var studyScreen: LiveScreen?
-    var workingBoard: Board? { studyScreen == nil ? model.personal : model.practice }
+    var workingBoard: Board? {
+        if studyScreen != nil { return model.practice }
+        if isDesktop && firstSource == nil { return nil }
+        return model.personal
+    }
 
     func useStudy(on screen: LiveScreen) {
         model.meter.screen = .workspace
@@ -373,7 +377,7 @@ final class LiveMeasurement {
 
     func value(for reading: Reading) -> LiveReadout {
         var journal = workingBoard?.journal ?? Journal()
-        if workingBoard == nil, let target = model.loadedStudy?.journal.target { journal.useTarget(target) }
+        if workingBoard == nil, let target = model.nextGroupTarget { journal.useTarget(target) }
         func scale(_ id: UUID) -> Calibration? {
             if id == previewID, let lens {
                 return studyScreen == nil ? Calibration(pixelsPerPoint: lens.screen.scale, browserZoom: pageZoom)
@@ -518,7 +522,10 @@ final class LiveMeasurement {
         }
         guard !samePoint else { return }
         if workingBoard?.picture(completed.picture.id) == nil {
-            guard studyScreen == nil, model.accept(completed.picture, select: false) else { return }
+            guard studyScreen == nil else { return }
+            if isDesktop, firstSource == nil {
+                guard model.beginDesktopGroup(with: completed.picture) else { return }
+            } else if !model.accept(completed.picture, select: false) { return }
             sources[completed.picture.id] = completed.screen
             if firstSource == nil { firstSource = completed.picture.id }
         } else if isDesktop {

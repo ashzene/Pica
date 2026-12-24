@@ -53,6 +53,7 @@ struct Picture: Identifiable, Sendable {
 final class Board: Identifiable {
     let id = UUID()
     var title = "Untitled"
+    var groupNumber: Int?
     private(set) var hasFileName = false
     var savedUnit = RulerUnit.point
     nonisolated static let imageBudget = 384 * 1024 * 1024

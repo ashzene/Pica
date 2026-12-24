@@ -77,6 +77,7 @@ final class LiveWebTests: XCTestCase {
         let old = Picture(name: "Previous", raster: try Raster(width: 80, height: 80) { _ in }, kind: .capture,
                           calibration: Calibration(pixelsPerPoint: 1, browserZoom: 1.5), scaleHint: "Previous")
         XCTAssertTrue(model.accept(old))
+        let previous = try XCTUnwrap(model.personal)
         let session = LiveMeasurement(model: model)
         model.live = session
         session.isStarting = false
@@ -98,7 +99,10 @@ final class LiveWebTests: XCTestCase {
         XCTAssertEqual(session.readout?.length, 100)
         XCTAssertEqual(session.readout?.comparison?.difference, 20)
         XCTAssertEqual(board.pictures.map(\.id), original)
-        XCTAssertEqual(board.pictures.map { $0.calibration.webScaleLabel }, ["150%", "125%", "125%"])
+        XCTAssertEqual(board.pictures.map { $0.calibration.webScaleLabel }, ["125%", "125%"])
+        XCTAssertEqual(model.sets.count, 2)
+        XCTAssertEqual(previous.pictures.map { $0.calibration.webScaleLabel }, ["150%"])
+        XCTAssertTrue(previous.current.raster === old.raster)
         XCTAssertEqual(board.journal, lines)
         XCTAssertTrue(board.history.undoScale)
         XCTAssertTrue(board.current.raster === second)
@@ -106,7 +110,8 @@ final class LiveWebTests: XCTestCase {
         session.inspecting = true
         XCTAssertEqual(session.readout?.length, 100)
         board.undo()
-        XCTAssertEqual(board.pictures.map { $0.calibration.webScaleLabel }, ["150%", "100%", "100%"])
+        XCTAssertEqual(board.pictures.map { $0.calibration.webScaleLabel }, ["100%", "100%"])
+        XCTAssertEqual(previous.current.calibration.webScaleLabel, "150%")
         XCTAssertEqual(session.readout?.length, 125)
         XCTAssertEqual(session.readout?.comparison?.difference, 25)
         XCTAssertEqual(board.journal, lines)

@@ -88,7 +88,8 @@ extension RulerModel {
     func title(_ line: Reading) -> String { text.title(line, in: board) }
 
     func setName(_ set: Board) -> String {
-        set.title == "Untitled" && !set.hasFileName ? text("Untitled") : set.title
+        if let number = set.groupNumber { return text("Group %@", String(number)) }
+        return set.title == "Untitled" && !set.hasFileName ? text("Untitled") : set.title
     }
 
     func nameForEditing(_ line: Reading) -> String {

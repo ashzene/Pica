@@ -71,6 +71,7 @@ final class RulerModel {
         loadedStudy?.translateStudy(SpacingStudy.raster(text: text))
     }
     private(set) var sets: [Board] = []
+    private var groupNumber = 0
     var personal: Board? { sets.last }
     var usedBytes: Int { sets.reduce(0) { $0 + $1.bytes } }
     var isPractice = true
@@ -382,15 +383,42 @@ final class RulerModel {
         }
     }
 
-    @discardableResult
-    func accept(_ picture: Picture, select: Bool = true) -> Bool {
-        // Keep pixels available for revisiting old lines, but put a bound on peak memory.
+    /// A pinned line belongs to its own group. A manually entered target
+    /// can still be used when rechecking another window against the same spec.
+    var nextGroupTarget: TargetLength? {
+        isPractice ? loadedStudy?.journal.target : personal?.journal.target
+    }
+
+    /// Delay creation until the first real drop. Opening or canceling a
+    /// two-click measurement must leave the previous page and its undo intact.
+    func beginDesktopGroup(with picture: Picture) -> Bool {
+        guard canKeep(picture) else { return false }
+        let reference = nextGroupTarget
+        if let personal, !isPractice { personal.savedUnit = unit }
+        groupNumber += 1
+        let next = Board(picture)
+        next.groupNumber = groupNumber
+        if let reference { next.setTarget(reference) }
+        if unit.isPhysical && picture.calibration.pixelsPerInch == nil { unit = .point }
+        next.savedUnit = unit
+        sets.append(next)
+        isPractice = false
+        return true
+    }
+
+    private func canKeep(_ picture: Picture) -> Bool {
         if usedBytes + picture.raster.byteCount > Board.imageBudget {
             showMain()
             notice = Notice(title: text("Close an image first"),
                             message: text("The open images are using the 384 MB workspace budget. Close an old image from the source menu, then try again."))
             return false
         }
+        return true
+    }
+
+    @discardableResult
+    func accept(_ picture: Picture, select: Bool = true) -> Bool {
+        guard canKeep(picture) else { return false }
         var unique = picture
         if let existing = personal?.pictures.map(\.name) {
             var number = 2
