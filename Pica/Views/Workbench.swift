@@ -55,6 +55,7 @@ struct Workbench: View {
                                     liveMenu(live)
                                     if model.hasDocument { expandButton }
                                     Button("Done") { model.liveControl.finish() }
+                                        .accessibilityLabel(model.text("Done"))
                                         .help("End live measurement (Esc)")
                                 }.fixedSize()
                             }
