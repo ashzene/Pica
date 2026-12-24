@@ -43,7 +43,7 @@ struct DesktopStandby: View {
                     .disabled(!model.ready)
                     .help(model.text("Start Measuring") + (model.liveShortcutRegistered ? " (⌃⌥L)" : " (⇧⌘L)"))
                     if model.hasDocument {
-                        Button(model.text("Review Measurements") + "  ⌘2") { model.showMeter(false) }
+                        Button(model.reviewTitle + "  ⌘2") { model.showMeter(false) }
                             .buttonStyle(.link).disabled(!model.ready)
                     }
                 }

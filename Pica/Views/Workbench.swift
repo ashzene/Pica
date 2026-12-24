@@ -379,23 +379,23 @@ struct Workbench: View {
         .background(.background)
     }
 
-    private var footer: some View {
-        HStack(spacing: 12) {
-            Menu {
-                Button("Spacing Study") { model.showStudy() }
-                if let personal = model.personal {
-                    Divider()
-                    if model.sets.count > 1 {
-                        Menu("Measurement Sets") {
-                            ForEach(model.sets.reversed()) { set in
-                                Button { model.activate(set) } label: {
-                                    if set.id == board.id { Label(model.setName(set), systemImage: "checkmark") }
-                                    else { Text(model.setName(set)) }
-                                }
+    private var sourceMenu: some View {
+        let hasGroups = board.groupNumber != nil || model.sets.count > 1
+        let singleGroup = board.groupNumber != nil && board.pictures.count == 1
+        return Menu {
+            if let personal = model.personal {
+                if hasGroups || model.isPractice {
+                    Section("Measurement Sets") {
+                        ForEach(model.sets.reversed()) { set in
+                            Button { model.activate(set) } label: {
+                                if set.id == board.id { Label(model.setSummary(set), systemImage: "checkmark") }
+                                else { Text(model.setSummary(set)) }
                             }
                         }
-                        Divider()
                     }
+                }
+                if personal.pictures.count > 1 || (!hasGroups && !model.isPractice) {
+                    Divider()
                     ForEach(personal.pictures) { picture in
                         Button {
                             if model.isPractice { model.activate(personal) }
@@ -405,25 +405,44 @@ struct Workbench: View {
                             else { Text(model.text.pictureName(picture)) }
                         }
                     }
-                    Divider()
-                    if !model.isPractice {
+                }
+                Divider()
+                if !model.isPractice {
+                    if !singleGroup {
                         Button("Close Image…") {
                             if board.visible.isEmpty { model.closePicture() } else { confirmClose = true }
                         }
-                        if model.sets.count > 1 && board.pictures.count > 1 {
-                            Button("Close Measurement Set…") { confirmCloseSet = true }
-                        }
                     }
+                    if board.groupNumber != nil || (model.sets.count > 1 && board.pictures.count > 1) {
+                        Button("Close Measurement Set…") { confirmCloseSet = true }
+                    }
+                }
+                if model.sets.count > 1 || personal.pictures.count > 1 || model.isPractice {
                     Button("Forget All Images…") { confirmForget = true }
                 }
-            } label: {
+                Divider()
+            }
+            Button("Spacing Study") { model.showStudy() }
+        } label: {
+            if board.groupNumber != nil {
+                Label(model.setSummary(.open(board)), systemImage: "rectangle.stack")
+                    .monospacedDigit().lineLimit(1)
+            } else {
                 let count = board.pictures.count
                 let title = count > 1 ? model.text("Image %@ of %@", String(board.pictureIndex + 1), String(count)) : board.current.sizeLabel
-                Label(title, systemImage: model.isPractice ? "photo" : "photo.stack")
-                    .monospacedDigit().lineLimit(1)
+                Label(title, systemImage: model.isPractice ? "photo" : "photo.stack").monospacedDigit().lineLimit(1)
             }
-            .menuStyle(.borderlessButton).fixedSize().help(model.text("%@ · Switch images (⌘[ and ⌘])", board.current.sizeLabel))
-            .disabled(!model.ready)
+        }
+        .menuStyle(.borderlessButton)
+        .fixedSize()
+        .help(model.text(hasGroups ? "%@ · Switch between measurement sets" : "%@ · Switch images (⌘[ and ⌘])",
+                         board.current.sizeLabel))
+        .disabled(!model.ready)
+    }
+
+    private var footer: some View {
+        HStack(spacing: 12) {
+            sourceMenu
             Button { model.sheet = .calibration } label: {
                 HStack(spacing: 4) {
                     Text(model.text(board.current.needsScaleCheck ? "Verify %@" : "Scale %@", board.current.densityLabel))

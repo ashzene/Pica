@@ -188,6 +188,17 @@
         }
       }
     },
+    "%@ · Switch between measurement sets": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · 切换测量组"
+          }
+        }
+      }
+    },
     "%@ · Switch images (⌘[ and ⌘])": {
       "extractionState": "manual",
       "localizations": {
@@ -5492,6 +5503,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "返回上一个 App（Esc）"
+          }
+        }
+      }
+    },
+    "Review %@ sets": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "回看 %@ 组测量"
           }
         }
       }

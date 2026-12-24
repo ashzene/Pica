@@ -60,11 +60,18 @@ final class DesktopGroupTests: XCTestCase {
         XCTAssertNotEqual(id, model.board.id)
         model.liveControl.finish()
         let saved = try XCTUnwrap(model.sets.first)
+        model.language = .english
+        XCTAssertEqual(model.sets.map(model.setSummary), ["Group 1 · 2 lines", "Group 2 · 1 line"])
+        XCTAssertNil(saved.active, "Listing archived groups should not decompress their screens.")
+        model.language = .simplifiedChinese
+        XCTAssertEqual(model.sets.map(model.setSummary), ["第 1 组 · 2 条线", "第 2 组 · 1 条线"])
+        XCTAssertEqual(model.reviewTitle, "回看 2 组测量")
         model.activate(saved)
         XCTAssertEqual(model.board.id, id)
         XCTAssertEqual(model.board.journal, first)
         XCTAssertTrue(model.board.current.raster.matches(original))
         XCTAssertEqual(model.board.lastLiveGroup, [1, 2])
+        XCTAssertEqual(model.setSummary(.open(model.board)), "第 1 组 · 2 条线")
         model.board.undo()
         XCTAssertNil(model.board.journal.fixedID)
         model.board.redo()
@@ -96,6 +103,8 @@ final class DesktopGroupTests: XCTestCase {
         XCTAssertEqual(Set(ids).count, 32)
         XCTAssertEqual(model.sets.count, 32)
         XCTAssertEqual(model.setName(model.board), "第 32 组")
+        XCTAssertEqual(model.sets.map(model.setSummary), (1...32).map { "第 \($0) 组 · 2 条线" })
+        XCTAssertEqual(model.sets.compactMap(\.active).count, 1)
         XCTAssertFalse(FileManager.default.fileExists(atPath: model.library.store.directory.path))
         for i in [0, 22, 11, 1, 31, 13] {
             let entry = try XCTUnwrap(model.sets.first { $0.id == ids[i] })

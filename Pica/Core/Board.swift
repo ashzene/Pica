@@ -362,6 +362,7 @@ extension Board {
         private let selectedEnd: Segment.End
         private let lastGroup: Set<Int>
         private let unit: RulerUnit
+        var lineCount: Int { journal.readings.count }
         var byteCount: Int { frames.reduce(0) { $0 + $1.pixels.data.count } }
 
         @MainActor init(_ board: Board) throws {

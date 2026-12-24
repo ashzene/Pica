@@ -25,6 +25,13 @@ import Foundation
         return nil
     }
 
+    var lineCount: Int {
+        switch self {
+        case .open(let board): board.journal.readings.count
+        case .packed(let snapshot): snapshot.lineCount
+        }
+    }
+
     func open() throws -> Board {
         switch self {
         case .open(let board): board
@@ -34,6 +41,15 @@ import Foundation
 }
 
 extension RulerModel {
+    var reviewTitle: String {
+        sets.count > 1 ? text("Review %@ sets", String(sets.count)) : text("Review Measurements")
+    }
+
+    func setSummary(_ entry: WorkspaceSet) -> String {
+        let lines = entry.lineCount == 1 ? text("1 line") : text("%@ lines", String(entry.lineCount))
+        return setName(entry) + " · " + lines
+    }
+
     func setName(_ entry: WorkspaceSet) -> String {
         switch entry {
         case .open(let board): return setName(board)
