@@ -54,15 +54,35 @@ final class CaptureLibrary {
     let store: LibraryStore
     @ObservationIgnored weak var window: NSWindow?
     @ObservationIgnored var reveal: (() -> Void)?
-    var isKey = false
+    private(set) var isKey = false
+    @ObservationIgnored private var openingAboveMeter = false
     var busy = false
     var notice: Notice?
     private(set) var message: String?
     @ObservationIgnored private var messageTask: Task<Void, Never>?
 
-    func updateLevel() {
+    /// A request can arrive from a nonactivating panel. The library may
+    /// become visible before it becomes key, behind the input surface.
+    func prepareToShow(aboveMeter: Bool) {
+        openingAboveMeter = aboveMeter
+        updateLevel()
+    }
+
+    func followFocus() {
+        isKey = window?.isKeyWindow == true
+        if isKey { openingAboveMeter = false }
+        updateLevel()
+    }
+
+    func leaveForeground() {
+        openingAboveMeter = false
+        isKey = false
+        updateLevel()
+    }
+
+    private func updateLevel() {
         guard let window else { return }
-        let level = isKey ? NSWindow.Level(rawValue: LivePanel.meterLevel.rawValue + 1) : .normal
+        let level = isKey || openingAboveMeter ? NSWindow.Level(rawValue: LivePanel.meterLevel.rawValue + 1) : .normal
         if window.level != level { window.level = level }
     }
     private let reader = LibraryReader()
@@ -176,6 +196,7 @@ extension RulerModel {
 
     func showLibrary() {
         guard canShowLibrary else { return }
+        library.prepareToShow(aboveMeter: live != nil)
         if let window = library.window, window.isVisible || window.isMiniaturized {
             if window.isMiniaturized { window.deminiaturize(nil) }
             window.makeKeyAndOrderFront(nil)

@@ -4,6 +4,26 @@ import XCTest
 
 @MainActor
 final class LibraryTests: XCTestCase {
+    func testOpeningLibraryFromTheBackgroundMeterPutsItAboveTheHitSurfaceUntilFocusChanges() async throws {
+        let model = RulerModel()
+        let live = LiveMeasurement(model: model)
+        live.isStarting = false
+        model.live = live
+        let window = NSPanel(contentRect: CGRect(x: 60, y: 60, width: 90, height: 75),
+                             styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
+        window.ignoresMouseEvents = true
+        window.isReleasedWhenClosed = false
+        window.orderBack(nil)
+        defer { model.liveControl.finish(); window.close() }
+        model.library.window = window
+        model.showLibrary()
+        XCTAssertGreaterThan(window.level.rawValue, LivePanel.meterLevel.rawValue)
+        XCTAssertFalse(live.passesClicks)
+        model.library.leaveForeground()
+        XCTAssertEqual(window.level, .normal)
+        XCTAssertFalse(model.library.isKey)
+    }
+
     func testAnUnwritableLibraryDoesNotLoseLinesOrClaimToHaveSaved() async throws {
         let folder = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
         let libraryURL = folder.appending(path: "Library")

@@ -9,6 +9,7 @@ struct LibraryView: View {
     @State private var loaded = false
     @State private var unreadable = false
     @State private var zoom: CGFloat = 0
+    @State private var shortLabels = false
     private var text: AppText { model.text }
 
     init(model: RulerModel) {
@@ -38,6 +39,7 @@ struct LibraryView: View {
                     .navigationTitle(text("Library"))
                 } detail: {
                     detail
+                        .onGeometryChange(for: Bool.self) { $0.size.width < 660 } action: { shortLabels = $0 }
                 }
                 .navigationSplitViewStyle(.balanced)
             }
@@ -134,7 +136,11 @@ struct LibraryView: View {
         if library.selectedItem != nil {
             ToolbarItemGroup(placement: .primaryAction) {
                 Button { edit() } label: {
-                    Label(text("Edit a Copy"), systemImage: "pencil").labelStyle(.titleAndIcon)
+                    if shortLabels {
+                        Label(text("Edit a Copy"), systemImage: "pencil").labelStyle(.iconOnly)
+                    } else {
+                        Label(text("Edit a Copy"), systemImage: "pencil").labelStyle(.titleAndIcon)
+                    }
                 }
                 .disabled(library.preview == nil || library.busy || !canEdit)
                 .help(text("Open a copy in the workspace. Your saved screen stays the same."))
@@ -144,9 +150,10 @@ struct LibraryView: View {
                 .disabled(library.preview == nil || library.busy)
                 .help(text("Copy the full image with measurements (⌘C)"))
                 Button { library.exportSelected(text: text) } label: {
-                    Label(text("Export to Desktop…"), systemImage: "square.and.arrow.up")
+                    Label(shortLabels ? text("Export") + "…" : text("Export to Desktop…"), systemImage: "square.and.arrow.up")
                         .labelStyle(.titleAndIcon)
                 }
+                .accessibilityLabel(text("Export to Desktop…"))
                 .disabled(library.preview == nil || library.busy)
                 .help(text("Export a PNG with measurements (⇧⌘S)"))
             }
@@ -194,14 +201,19 @@ private struct LibraryRow: View {
             }
             .frame(width: 64, height: 48)
             VStack(alignment: .leading, spacing: 4) {
-                Text(item.created, format: .dateTime.month(.abbreviated).day().hour(.twoDigits(amPM: .omitted)).minute())
-                    .font(.body.weight(.medium))
-                Text(item.lineLabel(text)).font(.callout).foregroundStyle(.secondary)
+                Text(item.created, format: .dateTime.hour().minute().second())
+                    .font(.body.weight(.medium)).monospacedDigit()
+                HStack(spacing: 4) {
+                    Text(item.created, format: .dateTime.month(.abbreviated).day())
+                    Text("·")
+                    Text(item.lineLabel(text))
+                }.font(.callout).foregroundStyle(.secondary)
             }
             .lineLimit(1)
             .minimumScaleFactor(0.87)
         }
         .padding(.vertical, 6)
+        .help(Text(item.created, format: .dateTime.year().month().day().hour().minute().second()))
         .accessibilityElement(children: .combine)
         .task(id: item.id) {
             let thumb = try? await Task.detached(priority: .utility) { try store.thumbnail(item) }.value
@@ -271,9 +283,9 @@ private struct LibraryBridge: NSViewRepresentable {
             guard let window, let model else { return }
             model.library.window = window
             let center = NotificationCenter.default
-            for name in [NSWindow.didBecomeKeyNotification, NSWindow.didResignKeyNotification] {
-                center.addObserver(self, selector: #selector(changeFocus), name: name, object: window)
-            }
+            center.addObserver(self, selector: #selector(changeFocus), name: NSWindow.didBecomeKeyNotification, object: window)
+            center.addObserver(self, selector: #selector(resign), name: NSWindow.didResignKeyNotification, object: window)
+            center.addObserver(self, selector: #selector(resign), name: NSApplication.didResignActiveNotification, object: nil)
             center.addObserver(self, selector: #selector(closing), name: NSWindow.willCloseNotification, object: window)
             keys = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event in
                 let consumed = MainActor.assumeIsolated { self?.handle(event) == true }
@@ -284,13 +296,17 @@ private struct LibraryBridge: NSViewRepresentable {
 
         @objc private func changeFocus() {
             guard let window, let library = model?.library, library.window === window else { return }
-            library.isKey = window.isKeyWindow
-            library.updateLevel()
+            library.followFocus()
+        }
+
+        @objc private func resign() {
+            guard let window, model?.library.window === window else { return }
+            model?.library.leaveForeground()
         }
 
         @objc private func closing() {
             guard let library = model?.library else { return }
-            library.isKey = false
+            library.leaveForeground()
             library.releasePreview()
         }
 

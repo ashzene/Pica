@@ -94,8 +94,8 @@ struct MenuBarControls: View {
         }
         Divider()
         Button(model.text("Pica Library") + "     ⌘3") {
-            openWindow(id: "library")
-            NSApp.activate(ignoringOtherApps: true)
+            if model.library.reveal == nil { model.library.reveal = { [openWindow] in openWindow(id: "library") } }
+            model.showLibrary()
         }.disabled(!model.canShowLibrary)
         Divider()
         Button(model.text("Quit Pica")) { NSApp.terminate(nil) }

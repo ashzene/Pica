@@ -286,7 +286,8 @@ final class LiveCoordinator: NSObject {
                 if model.mainWindow?.frame.contains(position) == true { continue }
                 if let preferencesWindow, preferencesWindow.isVisible,
                    preferencesWindow.frame.contains(position) { continue }
-                if let library = model.library.window, library.isKeyWindow,
+                if let library = model.library.window, library.isVisible,
+                   library.level.rawValue > panel.level.rawValue,
                    library.frame.contains(position) { continue }
                 overSurface = true
                 let changed = lastFrame !== frame && session.stillImage(on: panel.source) == nil
