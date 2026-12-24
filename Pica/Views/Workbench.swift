@@ -368,7 +368,7 @@ struct Workbench: View {
                         Menu("Measurement Sets") {
                             ForEach(model.sets.reversed()) { set in
                                 Button { model.activate(set) } label: {
-                                    if set === board { Label(model.setName(set), systemImage: "checkmark") }
+                                    if set.id == board.id { Label(model.setName(set), systemImage: "checkmark") }
                                     else { Text(model.setName(set)) }
                                 }
                             }

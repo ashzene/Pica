@@ -70,10 +70,17 @@ final class RulerModel {
         toast = nil
         loadedStudy?.translateStudy(SpacingStudy.raster(text: text))
     }
-    private(set) var sets: [Board] = []
+    private(set) var sets: [WorkspaceSet] = []
     private var groupNumber = 0
-    var personal: Board? { sets.last }
-    var usedBytes: Int { sets.reduce(0) { $0 + $1.bytes } }
+    var personal: Board? { sets.last?.active }
+    /// Budget of decoded, immediately editable pixel buffers.
+    var usedBytes: Int { sets.reduce(0) { $0 + ($1.active?.bytes ?? 0) } }
+    var inactiveBytes: Int {
+        sets.reduce(0) { total, entry in
+            if case .packed(let packed) = entry { return total + packed.byteCount }
+            return total
+        }
+    }
     var isPractice = true
     var board: Board { isPractice ? practice : (personal ?? practice) }
     var showingTips = true
@@ -392,22 +399,36 @@ final class RulerModel {
     /// Delay creation until the first real drop. Opening or canceling a
     /// two-click measurement must leave the previous page and its undo intact.
     func beginDesktopGroup(with picture: Picture) -> Bool {
-        guard canKeep(picture) else { return false }
         let reference = nextGroupTarget
         if let personal, !isPractice { personal.savedUnit = unit }
+        var updated = retiringCurrent()
+        guard canKeep(picture, alongside: updated) else { return false }
         groupNumber += 1
         let next = Board(picture)
         next.groupNumber = groupNumber
         if let reference { next.setTarget(reference) }
         if unit.isPhysical && picture.calibration.pixelsPerInch == nil { unit = .point }
         next.savedUnit = unit
-        sets.append(next)
+        updated.append(.open(next))
+        sets = updated
         isPractice = false
         return true
     }
 
-    private func canKeep(_ picture: Picture) -> Bool {
-        if usedBytes + picture.raster.byteCount > Board.imageBudget {
+    /// If compression fails the original stays open. No history or pixels
+    /// are dropped and a refused addition cannot strand the active document.
+    private func retiringCurrent() -> [WorkspaceSet] {
+        var result = sets
+        if let previous = personal, previous.groupNumber != nil || previous.libraryCopy,
+           let packed = try? Board.Packed(previous) {
+            result[result.count - 1] = .packed(packed)
+        }
+        return result
+    }
+
+    private func canKeep(_ picture: Picture, alongside others: [WorkspaceSet]) -> Bool {
+        let decoded = others.reduce(0) { $0 + ($1.active?.bytes ?? 0) }
+        if decoded + picture.raster.byteCount > Board.imageBudget {
             showMain()
             notice = Notice(title: text("Close an image first"),
                             message: text("The open images are using the 384 MB workspace budget. Close an old image from the source menu, then try again."))
@@ -418,7 +439,7 @@ final class RulerModel {
 
     @discardableResult
     func accept(_ picture: Picture, select: Bool = true) -> Bool {
-        guard canKeep(picture) else { return false }
+        guard canKeep(picture, alongside: sets) else { return false }
         var unique = picture
         if let existing = personal?.pictures.map(\.name) {
             var number = 2
@@ -432,7 +453,7 @@ final class RulerModel {
         } else {
             let newBoard = Board(unique)
             if let goal = loadedStudy?.journal.target { newBoard.setTarget(goal) }
-            sets.append(newBoard)
+            sets.append(.open(newBoard))
         }
         isPractice = false
         if unit.isPhysical && unique.calibration.pixelsPerInch == nil { unit = .point }
@@ -453,17 +474,26 @@ final class RulerModel {
         unit = practice.savedUnit
     }
 
+    func activate(_ entry: WorkspaceSet) {
+        guard let current = sets.first(where: { $0.id == entry.id }) else { return }
+        do { activate(try current.open()) }
+        catch { notice = Notice(title: text("Couldn’t open this screen"), message: text.errorMessage(error)) }
+    }
+
     func activate(_ next: Board) {
         if hasDocument { board.savedUnit = unit }
+        var updated = personal?.id == next.id ? sets : retiringCurrent()
+        updated.removeAll { $0.id == next.id }
+        updated.append(.open(next))
+        sets = updated
         meter.screen = .workspace
-        sets.removeAll { $0 === next }
-        sets.append(next)
         unit = next.savedUnit
         isPractice = false
     }
 
-    func restore(_ file: MeasurementSet, title: String) {
+    func restore(_ file: MeasurementSet, title: String, libraryCopy: Bool = false) {
         let next = Board(file, title: title)
+        next.libraryCopy = libraryCopy
         var count = 1
         while sets.contains(where: { $0.title == next.title }) {
             count += 1
@@ -474,14 +504,20 @@ final class RulerModel {
 
     func closeSet() {
         guard !isPractice, !sets.isEmpty else { return }
-        sets.removeLast()
-        if let personal { unit = personal.savedUnit }
-        else { forgetPersonal() }
+        guard sets.count > 1 else { forgetPersonal(); return }
+        do {
+            let previous = try sets[sets.count - 2].open()
+            sets.replaceSubrange((sets.count - 2)..<sets.count, with: [.open(previous)])
+            unit = previous.savedUnit
+        } catch {
+            notice = Notice(title: text("Couldn’t open this screen"), message: text.errorMessage(error))
+        }
     }
 
     func forgetPersonal() {
         isPractice = true
         sets.removeAll()
+        groupNumber = 0
         meter.screen = .stopped
         meter.compact = true
         unit = .point

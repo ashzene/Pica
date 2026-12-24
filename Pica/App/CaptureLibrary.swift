@@ -196,7 +196,7 @@ extension RulerModel {
               !inOverlay, !isCapturing, sheet == nil else { throw CancellationError() }
         guard usedBytes + file.byteCount <= Board.imageBudget else { throw PictureError.outOfSpace }
         if live != nil { liveControl.finish() }
-        restore(file, title: item.fileName)
+        restore(file, title: item.fileName, libraryCopy: true)
         showMeter(false)
     }
 }

@@ -3,7 +3,7 @@ import Observation
 
 struct Picture: Identifiable, Sendable {
     enum Kind: Sendable { case practice, file, capture }
-    let id = UUID()
+    fileprivate(set) var id = UUID()
     var name: String
     fileprivate(set) var raster: Raster
     let kind: Kind
@@ -51,9 +51,10 @@ struct Picture: Identifiable, Sendable {
 @Observable
 @MainActor
 final class Board: Identifiable {
-    let id = UUID()
+    let id: UUID
     var title = "Untitled"
     var groupNumber: Int?
+    var libraryCopy = false
     private(set) var hasFileName = false
     var savedUnit = RulerUnit.point
     nonisolated static let imageBudget = 384 * 1024 * 1024
@@ -80,12 +81,14 @@ final class Board: Identifiable {
     var canRedo: Bool { history.canRedo }
     var bytes: Int { pictures.reduce(0) { $0 + $1.raster.byteCount } }
 
-    init(_ first: Picture) {
+    init(_ first: Picture, id: UUID = UUID()) {
+        self.id = id
         pictures = [first]
         currentID = first.id
     }
 
     init(_ set: MeasurementSet, title: String) {
+        id = UUID()
         self.title = title
         hasFileName = true
         pictures = set.pictures
@@ -313,6 +316,87 @@ final class Board: Identifiable {
                 }
             }
         case nil: break
+        }
+    }
+}
+
+/// The document's pixel provider is its large allocation. An inactive group
+/// keeps the rest of its state, including undo, IDs and calibration, as values.
+extension Board {
+    struct Packed {
+        private struct Frame {
+            let id: UUID
+            let pixels: Raster.Packed
+            let name: String
+            let kind: Picture.Kind
+            let scale: Picture.Scale
+            let generated: Bool
+
+            init(_ picture: Picture) throws {
+                id = picture.id
+                pixels = try Raster.Packed(picture.raster)
+                name = picture.name
+                kind = picture.kind
+                scale = picture.scaleState
+                generated = picture.hasGeneratedName
+            }
+
+            func unpack() throws -> Picture {
+                var picture = Picture(name: name, raster: try pixels.unpack(), kind: kind,
+                                      calibration: scale.calibration, scaleHint: scale.hint,
+                                      verified: scale.verified, hasGeneratedName: generated)
+                picture.id = id
+                return picture
+            }
+        }
+
+        let id: UUID
+        let title: String
+        let groupNumber: Int?
+        private let libraryCopy: Bool
+        private let hasFileName: Bool
+        private let frames: [Frame]
+        private let currentID: UUID
+        private let journal: Journal
+        private let history: History
+        private let selectedEnd: Segment.End
+        private let lastGroup: Set<Int>
+        private let unit: RulerUnit
+        var byteCount: Int { frames.reduce(0) { $0 + $1.pixels.data.count } }
+
+        @MainActor init(_ board: Board) throws {
+            id = board.id
+            title = board.title
+            groupNumber = board.groupNumber
+            libraryCopy = board.libraryCopy
+            hasFileName = board.hasFileName
+            frames = try board.pictures.map { item in try autoreleasepool { try Frame(item) } }
+            currentID = board.currentID
+            journal = board.journal
+            history = board.history
+            selectedEnd = board.activeEnd
+            lastGroup = board.lastLiveGroup
+            unit = board.savedUnit
+        }
+
+        @MainActor func unpack() throws -> Board {
+            let pictures = try frames.map { try $0.unpack() }
+            guard let first = pictures.first, pictures.contains(where: { $0.id == currentID }) else {
+                throw PictureError.invalid
+            }
+            let board = Board(first, id: id)
+            board.title = title
+            board.groupNumber = groupNumber
+            board.libraryCopy = libraryCopy
+            board.hasFileName = hasFileName
+            board.pictures = pictures
+            board.currentID = currentID
+            board.journal = journal
+            board.history = history
+            board.activeEnd = selectedEnd
+            board.lastLiveGroup = lastGroup
+            board.savedUnit = unit
+            return board
         }
     }
 }

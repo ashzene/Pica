@@ -1,3 +1,5 @@
+import Compression
+import Darwin
 import CoreGraphics
 import Foundation
 import ImageIO
@@ -45,31 +47,88 @@ final class Raster: @unchecked Sendable {
         }
     }
 
-    init(width: Int, height: Int, render: (CGContext) -> Void) throws {
+    convenience init(width: Int, height: Int, render: (CGContext) -> Void) throws {
         try Raster.checkSize(width: width, height: height)
-        self.width = width
-        self.height = height
         let space = CGColorSpace(name: CGColorSpace.sRGB)!
         let info = CGBitmapInfo.byteOrder32Big.union(CGBitmapInfo(rawValue: CGImageAlphaInfo.premultipliedLast.rawValue))
         let rowBytes = width * 4
-        guard let mutable = CFDataCreateMutable(nil, rowBytes * height) else { throw PictureError.allocation }
-        CFDataSetLength(mutable, rowBytes * height)
-        guard let pixels = CFDataGetMutableBytePtr(mutable),
-              let context = CGContext(data: pixels, width: width, height: height, bitsPerComponent: 8,
-                                      bytesPerRow: rowBytes, space: space, bitmapInfo: info.rawValue) else {
-            throw PictureError.allocation
+        var bytes = try Self.buffer(count: rowBytes * height)
+        try bytes.withUnsafeMutableBytes { (pixels: UnsafeMutableRawBufferPointer) in
+            guard let context = CGContext(data: pixels.baseAddress, width: width, height: height, bitsPerComponent: 8,
+                                          bytesPerRow: rowBytes, space: space, bitmapInfo: info.rawValue) else {
+                throw PictureError.allocation
+            }
+            render(context)
+            context.flush()
         }
-        context.clear(CGRect(x: 0, y: 0, width: width, height: height))
-        render(context)
-        context.flush()
-        storage = mutable
-        guard let provider = CGDataProvider(data: mutable),
+        try self.init(width: width, height: height, bytes: bytes as CFData)
+    }
+
+    /// An anonymous mapping is zero-filled and has no backing file. Releasing
+    /// the last image provider immediately returns large buffers to the OS
+    /// instead of growing malloc's cache on every switch between screens.
+    private static func buffer(count: Int) throws -> Data {
+        guard count >= 1024 * 1024 else { return Data(count: count) }
+        guard let address = mmap(nil, count, PROT_READ | PROT_WRITE, MAP_ANON | MAP_PRIVATE, -1, 0),
+              address != MAP_FAILED else { throw PictureError.allocation }
+        return Data(bytesNoCopy: address, count: count, deallocator: .unmap)
+    }
+
+    private init(width: Int, height: Int, bytes: CFData) throws {
+        try Raster.checkSize(width: width, height: height)
+        let rowBytes = width * 4
+        guard CFDataGetLength(bytes) == rowBytes * height else { throw PictureError.invalid }
+        self.width = width
+        self.height = height
+        storage = bytes
+        let space = CGColorSpace(name: CGColorSpace.sRGB)!
+        let info = CGBitmapInfo.byteOrder32Big.union(CGBitmapInfo(rawValue: CGImageAlphaInfo.premultipliedLast.rawValue))
+        guard let provider = CGDataProvider(data: bytes),
               let result = CGImage(width: width, height: height, bitsPerComponent: 8, bitsPerPixel: 32,
                                    bytesPerRow: rowBytes, space: space, bitmapInfo: info, provider: provider,
                                    decode: nil, shouldInterpolate: false, intent: .defaultIntent) else {
             throw PictureError.allocation
         }
         image = result
+    }
+
+    /// LZ4 keeps every premultiplied channel byte, including translucent
+    /// antialiasing. No resolution change, image transcoding or temporary file.
+    struct Packed: Sendable {
+        let width: Int
+        let height: Int
+        let data: Data
+
+        init(_ raster: Raster) throws {
+            width = raster.width
+            height = raster.height
+            let count = raster.byteCount
+            var buffer = try Raster.buffer(count: count)
+            let written = buffer.withUnsafeMutableBytes { (output: UnsafeMutableRawBufferPointer) in
+                raster.withPixels { input in
+                    compression_encode_buffer(output.bindMemory(to: UInt8.self).baseAddress!, count,
+                                              input.bytes, count, nil, COMPRESSION_LZ4)
+                }
+            }
+            // An incompressible frame stays as raw bytes. The size identifies
+            // the encoding because compressed output must be strictly smaller.
+            data = written > 0 && written < count ? buffer.prefix(written) : raster.storage as Data
+        }
+
+        func unpack() throws -> Raster {
+            let count = width * height * 4
+            if data.count == count { return try Raster(width: width, height: height, bytes: data as CFData) }
+            var buffer = try Raster.buffer(count: count)
+            let decoded = buffer.withUnsafeMutableBytes { (output: UnsafeMutableRawBufferPointer) in
+                data.withUnsafeBytes { (input: UnsafeRawBufferPointer) in
+                    compression_decode_buffer(output.bindMemory(to: UInt8.self).baseAddress!, count,
+                                              input.bindMemory(to: UInt8.self).baseAddress!, input.count,
+                                              nil, COMPRESSION_LZ4)
+                }
+            }
+            guard decoded == count else { throw PictureError.invalid }
+            return try Raster(width: width, height: height, bytes: buffer as CFData)
+        }
     }
 
     func withPixels<T>(_ body: (PixelPlane) throws -> T) rethrows -> T {

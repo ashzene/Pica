@@ -71,4 +71,86 @@ final class DesktopGroupTests: XCTestCase {
         XCTAssertEqual(model.board.journal, first)
         XCTAssertTrue(try model.library.store.list().isEmpty)
     }
+
+    func testDormantGroupsReleaseTheirRawFramesWithoutSavingAndRetainEveryEdit() async throws {
+        let model = RulerModel(preferredLanguages: ["zh-Hans"])
+        let display = try LiveScreen(id: 42, frame: CGRect(x: 0, y: 0, width: 480, height: 320), scale: 2)
+        let size = 960 * 640 * 4
+        var ids: [UUID] = []
+        weak var firstRaster: Raster?
+        for i in 0..<32 {
+            let group = start(model)
+            let pixels = try sample(display, index: i)
+            if i == 0 { firstRaster = pixels }
+            try line(group, display, pixels, row: 77, width: 26)
+            try line(group, display, pixels, row: 124, width: 26 + CGFloat(i) / 2)
+            model.selectUnit(i.isMultiple(of: 2) ? .point : .pixel)
+            group.setPageZoom(percent: 125)
+            model.board.select(2, end: .start)
+            model.liveControl.finish()
+            XCTAssertNil(model.notice)
+            ids.append(model.board.id)
+        }
+        XCTAssertNil(firstRaster)
+        XCTAssertEqual(model.usedBytes, size)
+        XCTAssertEqual(Set(ids).count, 32)
+        XCTAssertEqual(model.sets.count, 32)
+        XCTAssertEqual(model.setName(model.board), "第 32 组")
+        XCTAssertFalse(FileManager.default.fileExists(atPath: model.library.store.directory.path))
+        for i in [0, 22, 11, 1, 31, 13] {
+            let entry = try XCTUnwrap(model.sets.first { $0.id == ids[i] })
+            model.activate(entry)
+            let board = model.board
+            XCTAssertEqual(board.id, ids[i])
+            XCTAssertEqual(model.setName(board), "第 \(i + 1) 组")
+            XCTAssertEqual(model.unit, i.isMultiple(of: 2) ? .point : .pixel)
+            XCTAssertEqual(board.current.calibration.webScaleLabel, "125%")
+            XCTAssertEqual(board.activeEnd, .start)
+            XCTAssertEqual(board.selected?.line.length, CGFloat(52 + i))
+            XCTAssertEqual(board.lastLiveGroup, [1, 2])
+            XCTAssertTrue(try board.current.raster.matches(sample(display, index: i)))
+            XCTAssertEqual(model.usedBytes, size)
+            board.undo()
+            XCTAssertEqual(board.current.calibration.webScaleLabel, "100%")
+            board.redo()
+            XCTAssertEqual(board.current.calibration.webScaleLabel, "125%")
+        }
+        model.board.nudge(dx: 1, dy: 0)
+        let changed = model.board.journal
+        model.activate(try XCTUnwrap(model.sets.first))
+        model.closeSet()
+        XCTAssertEqual(model.sets.count, 31)
+        XCTAssertEqual(model.board.id, ids[13])
+        XCTAssertEqual(model.board.journal, changed)
+        XCTAssertEqual(model.usedBytes, size)
+        model.forgetPersonal()
+        XCTAssertTrue(model.sets.isEmpty)
+        XCTAssertEqual(model.usedBytes, 0)
+        XCTAssertFalse(FileManager.default.fileExists(atPath: model.library.store.directory.path))
+    }
+
+    func testPackedPixelsAreLosslessOnOddWidthsTranslucentInkAndIncompressibleContent() async throws {
+        for (width, height) in [(1, 1), (3, 5), (521, 515), (1201, 971)] {
+            let source = try Raster(width: width, height: height) { context in
+                guard let base = context.data?.assumingMemoryBound(to: UInt8.self) else { return }
+                var counter: UInt64 = 1099
+                for i in stride(from: 0, to: width * height * 4, by: 4) {
+                    counter = counter &* 6364136223846793005 &+ 1442695040888963407
+                    let a = UInt8(truncatingIfNeeded: counter >> 32)
+                    base[i] = min(a, UInt8(truncatingIfNeeded: counter >> 56))
+                    base[i + 1] = min(a, UInt8(truncatingIfNeeded: counter >> 48))
+                    base[i + 2] = min(a, UInt8(truncatingIfNeeded: counter >> 40))
+                    base[i + 3] = a
+                }
+            }
+            let packed = try Raster.Packed(source)
+            XCTAssertLessThanOrEqual(packed.data.count, source.byteCount)
+            let restored = try packed.unpack()
+            XCTAssertTrue(restored.matches(source))
+            let detached = try autoreleasepool { try Raster.Packed(restored).unpack().image }
+            XCTAssertEqual(detached.width, width)
+            XCTAssertEqual(detached.height, height)
+            XCTAssertEqual(detached.dataProvider?.data as Data?, source.image.dataProvider?.data as Data?)
+        }
+    }
 }
