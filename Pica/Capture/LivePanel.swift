@@ -4,7 +4,9 @@ import AppKit
 /// it until a drag or an explicit hold fixes the pixels being measured.
 @MainActor
 final class LivePanel: NSPanel {
-    static let levelForInk = NSWindow.Level(rawValue: NSWindow.Level.floating.rawValue + 1)
+    // Status items sit above ordinary floating windows. Leave system menu
+    // tracking and alerts above Pica, and measure tracking menus on a held frame.
+    static let levelForInk = NSWindow.Level(rawValue: NSWindow.Level.statusBar.rawValue + 1)
     static let meterLevel = NSWindow.Level(rawValue: levelForInk.rawValue + 1)
     let source: LiveScreen
     private weak var owner: LiveCoordinator?
@@ -29,7 +31,10 @@ final class LivePanel: NSPanel {
         self.source = source
         self.feed = feed
         self.owner = owner
-        super.init(contentRect: rect, styleMask: .borderless, backing: .buffered, defer: false)
+        let desktop = feed != nil && !source.isWindow
+        let style: NSWindow.StyleMask = desktop ? [.borderless, .nonactivatingPanel] : .borderless
+        super.init(contentRect: rect, styleMask: style, backing: .buffered, defer: false)
+        becomesKeyOnlyIfNeeded = desktop
         level = Self.levelForInk
         collectionBehavior = [.canJoinAllSpaces, .canJoinAllApplications, .fullScreenAuxiliary, .stationary, .ignoresCycle]
         isReleasedWhenClosed = false
@@ -82,6 +87,7 @@ private final class LiveSurface: NSView {
     }
     override var isFlipped: Bool { true }
     override var acceptsFirstResponder: Bool { true }
+    override var needsPanelToBecomeKey: Bool { false }
     override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
     override func resetCursorRects() { addCursorRect(bounds, cursor: .crosshair) }
 

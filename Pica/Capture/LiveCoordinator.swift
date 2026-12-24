@@ -43,11 +43,12 @@ final class LiveCoordinator: NSObject {
         session.allowClicksThrough(enabled)
         for panel in panels { panel.ignoresMouseEvents = enabled }
         if !enabled, !panels.isEmpty {
-            model.showMain()
+            // A hotkey can resume while a status popover belongs to another
+            // app. Let the nonactivating panel receive input without switching apps.
             let panel = panels.first { $0.source.contains(NSEvent.mouseLocation) } ?? panels[0]
             panel.makeKeyAndOrderFront(nil)
             panel.makeFirstResponder(panel.contentView)
-            model.mainWindow?.orderFront(nil)
+            model.mainWindow?.orderFrontRegardless()
         }
         refresh()
         tick()

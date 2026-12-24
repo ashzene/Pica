@@ -177,6 +177,43 @@ final class DesktopMeterTests: XCTestCase {
         }
     }
 
+    func testLivePanelSitsAboveAStatusPopoverWithoutActivatingItsApplication() async throws {
+        try await withDisplay { model, panel, underlying in
+            XCTAssertTrue(panel.styleMask.contains(.nonactivatingPanel))
+            XCTAssertTrue(panel.becomesKeyOnlyIfNeeded)
+            XCTAssertFalse(try XCTUnwrap(panel.contentView).needsPanelToBecomeKey)
+            XCTAssertGreaterThan(panel.level.rawValue, NSWindow.Level.statusBar.rawValue)
+            XCTAssertGreaterThan(LivePanel.meterLevel.rawValue, panel.level.rawValue)
+            XCTAssertLessThan(LivePanel.meterLevel.rawValue, NSWindow.Level.popUpMenu.rawValue)
+            let popover = NSPanel(contentRect: underlying.frame, styleMask: [.borderless, .nonactivatingPanel],
+                                  backing: .buffered, defer: false)
+            popover.level = .statusBar
+            popover.hidesOnDeactivate = false
+            popover.isReleasedWhenClosed = false
+            popover.becomesKeyOnlyIfNeeded = true
+            popover.animationBehavior = .none
+            popover.orderFrontRegardless()
+            defer { popover.close() }
+            let point = panel.convertPoint(toScreen: CGPoint(x: 128, y: 83))
+            @MainActor func assertFront(_ expected: NSWindow) async throws {
+                for _ in 0..<60 {
+                    if NSWindow.windowNumber(at: point, belowWindowWithWindowNumber: 0) == expected.windowNumber { return }
+                    try await Task.sleep(for: .milliseconds(12))
+                }
+                XCTAssertEqual(NSWindow.windowNumber(at: point, belowWindowWithWindowNumber: 0), expected.windowNumber)
+            }
+            try await assertFront(panel)
+            model.performShortcut(.live)
+            try await assertFront(popover)
+            model.performShortcut(.live)
+            try await assertFront(panel)
+            try click(panel, x: 44, y: 88)
+            try click(panel, x: 70, y: 89)
+            XCTAssertEqual(model.live?.readout?.length, 26)
+            XCTAssertTrue(popover.isVisible)
+        }
+    }
+
     func testGlobalSwitchLetsMouseThroughEveryPartOfTheVisibleOverlayAndBack() async throws {
         try await withDisplay { model, panel, _ in
             let session = try XCTUnwrap(model.live)
