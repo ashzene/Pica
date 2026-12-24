@@ -171,7 +171,7 @@ struct QuickGuide: View {
                     if page == 0 {
                         note("Two clicks", "Click a start and an end to measure the nearest horizontal or vertical distance. Drag for any angle. Measure again to add a line. Click a line or label to pin the reference. Right-click or Delete cancels the start.")
                         note("Fine-tune a live line", "Move to a line and use the arrows to adjust its end. Tab switches ends. You can also right-click a line or its number and choose Adjust Start or Adjust End. The loupe uses the original pixels until you move the pointer. Use Delete for one line or Command-Z to undo.")
-                        note("Save a screen image", "While measuring, ⌘S saves the full display with its lines and readings to Pica Library. Open the library with ⌘3 to copy, edit or export a PNG. Esc clears the screen. Unsaved groups stay in the workspace until closed or until you quit.")
+                        note("Save a screen image", "Press ⌘S to save the marked display to Pica Library. Open it with ⌘3 to copy, edit or export a PNG. Saving edits creates a new copy. Esc clears the screen. Use ⌘2 to review groups until you close them or quit.")
                         note("Look closer", "Press Command-Plus or Command-Minus to change the zoom. Hold Z to see the pixels next to the pointer, even during a drag. Press L to keep that loupe open. On crowded windows use the meter. T moves it out of the way.")
                         note("Switch to other apps", "Press Control + Option + L to click through the lines. Press it again to measure. To clear the screen, click Clear & Exit or press Esc in Pica.")
                         note("Measure a popup", "Choose Use Other Apps, open a status item, then move to Pica and click Measure Popup. If a menu closes too quickly, click Freeze in 3s before opening it or press ⌃⌥M while it is open. Click Go Live to resume.")
@@ -188,7 +188,7 @@ struct QuickGuide: View {
                         note("Find a gap", "Hold G in a gap and click to keep it. For the other axis, add Option in Live Measure or Shift on a still image.")
                         note("Window to text", "A straight edge next to compact lettering can pair with the outermost stroke. Check the preview. To measure along a specific row, drag on that row.")
                         note("Compare a whole set", "Every new line compares with the previous line, even on a different image. Pin any row to compare all lines with it. Choose Set Target for a fixed length or a different gap on each axis. With three or more lines, click the largest difference to find it.")
-                        note("Keep what you need", "Choose Save Measurement Set to keep editable images and lines. Press ⇧⌘S during desktop measurement or ⌘S in the workspace. Each selected image is saved in full. Reopen with ⌘O.")
+                        note("Keep what you need", "To save an editable file, press ⇧⌘S during desktop measurement or when reviewing a screen. Use ⌘S for imported documents. Each selected image is saved in full. Reopen with ⌘O.")
                         note("Share measurements", "Export a marked image for the current picture or a CSV for all lines in this set. A marked image includes the original content. The spacing study stays separate.")
                     } else if page == 1 {
                         note("Points and pixels", "Pica measures the distance between boundaries. A span from x = 10 to x = 50 is 40 image pixels. At 2× it measures 20 macOS points. A backing pixel may differ from a physical screen pixel.")
@@ -242,8 +242,8 @@ struct QuickGuide: View {
         ("⇧⌘F", "Expand this image for measuring"),
         ("⌘O / ⌘V", "Open or paste images or sets"),
         ("⌘3", "Open Pica Library. Select a saved image and press ⌘C to copy it."),
-        ("⌘S", "Save the marked display to Pica Library while measuring. Save an editable set in the workspace."),
-        ("⇧⌘S", "Choose images and lines for an editable set during desktop measurement"),
+        ("⌘S", "Save a desktop group or an edited copy to the library. Save other documents to a file."),
+        ("⇧⌘S", "Save an editable file while measuring or reviewing a screen"),
         ("⌘N", "Add a line using exact coordinates"),
         ("⇧⌘T", "Compare all lines with a target length"),
         ("⌘[ / ⌘]", "Move between open images"),

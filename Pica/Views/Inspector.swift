@@ -187,6 +187,9 @@ struct Inspector: View {
                 .buttonStyle(.borderless).help("Enter a new line by coordinates (⌘N)")
                 .accessibilityLabel("Add by coordinates")
                 Menu {
+                    if model.prefersLibrarySave {
+                        Button("Save to Library") { model.saveReviewedScreen() }.disabled(!model.canSaveReviewedScreen)
+                    }
                     Button("Save Measurement Set…") { model.saveMeasurementSet() }.disabled(!model.ready)
                     Button("Copy Table") { model.copy(.table) }
                     Button("Export CSV…") { model.save(csv: true) }

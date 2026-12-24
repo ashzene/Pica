@@ -146,6 +146,13 @@ struct PicaCommands: Commands {
                     .keyboardShortcut("s").disabled(!model.canSaveScreen)
                 Button(model.text("Save Measurement Set…")) { model.saveMeasurementSet() }
                     .keyboardShortcut("s", modifiers: [.command, .shift]).disabled(!model.canRequestSave)
+            } else if model.prefersLibrarySave {
+                Button(model.text("Save to Library")) { model.saveReviewedScreen() }
+                    .keyboardShortcut("s").disabled(!model.canSaveReviewedScreen)
+                Button(model.text("Save Measurement Set…")) { model.saveMeasurementSet() }
+                    .keyboardShortcut("s", modifiers: [.command, .shift]).disabled(!model.canRequestSave)
+                Button(model.text("Export Marked Image…")) { model.save(csv: false) }
+                    .disabled(!canEdit || board.visible.isEmpty)
             } else {
                 Button(model.text("Save Measurement Set…")) { model.saveMeasurementSet() }
                     .keyboardShortcut("s").disabled(!model.canRequestSave)

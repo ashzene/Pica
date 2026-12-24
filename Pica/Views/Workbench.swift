@@ -453,6 +453,20 @@ struct Workbench: View {
                 }
             }.buttonStyle(.borderless).help(model.text("%@. Set image scale, web zoom or physical calibration.", model.text(board.current.scaleHint)))
             Spacer(minLength: 0)
+            if model.prefersLibrarySave {
+                Button { model.saveReviewedScreen() } label: {
+                    ViewThatFits(in: .horizontal) {
+                        Label(model.text("Save to Library") + "  ⌘S", systemImage: "photo.badge.plus")
+                            .labelStyle(.titleAndIcon).fixedSize()
+                        Image(systemName: "photo.badge.plus")
+                    }
+                }
+                .buttonStyle(.borderless)
+                .accessibilityLabel(model.text("Save to Library"))
+                .help(model.text("Save a new copy of this image and its lines to Pica Library (⌘S)"))
+                .disabled(!model.canSaveReviewedScreen)
+                Divider().frame(height: 14)
+            }
             Button { model.canvas?.zoom(factor: 0.8) } label: { Image(systemName: "minus") }
                 .buttonStyle(.plain).help("Zoom out (⌘−)").accessibilityLabel("Zoom out")
             Menu {

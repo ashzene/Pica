@@ -66,6 +66,22 @@ final class LiveTests: XCTestCase {
         window.sendEvent(arrow)
         XCTAssertEqual(model.personal?.selected?.line.length, 53)
         XCTAssertNil(original.window)
+        let store = model.library.store
+        defer { try? FileManager.default.removeItem(at: store.directory) }
+        func saveKey(_ flags: NSEvent.ModifierFlags, repeatKey: Bool = false) throws -> NSEvent {
+            try XCTUnwrap(NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: flags,
+                timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber,
+                context: nil, characters: "s", charactersIgnoringModifiers: "s", isARepeat: repeatKey, keyCode: 1))
+        }
+        XCTAssertFalse(try current.performKeyEquivalent(with: saveKey([.command, .shift])))
+        XCTAssertFalse(try current.performKeyEquivalent(with: saveKey([.command, .option])))
+        XCTAssertTrue(try current.performKeyEquivalent(with: saveKey(.command, repeatKey: true)))
+        XCTAssertNil(model.pendingSave)
+        XCTAssertTrue(try window.performKeyEquivalent(with: saveKey(.command)))
+        let result = await model.pendingSave?.value
+        XCTAssertEqual(result, true)
+        let item = try XCTUnwrap(store.list().first)
+        XCTAssertEqual(try store.load(item).set.journal.readings.first?.line.length, 53)
     }
 
     func testCancelWhileWaitingForFirstFrameCannotReopenOrStopANewerSession() async throws {

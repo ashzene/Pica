@@ -13,25 +13,42 @@ struct MarkedScreen: Sendable {
     @MainActor
     init(_ session: LiveMeasurement, screen: LiveScreen, frame: Raster) throws {
         let lines = session.ink(on: screen)
-        guard session.isDesktop, session.canSave, let board = session.workingBoard,
+        guard session.isDesktop, session.canSave, session.workingBoard === session.model.board,
               let first = lines.first, lines.allSatisfy({ $0.source == first.source }) else {
             throw PictureError.invalid
         }
         let visible = session.stillImage(on: screen) ?? frame
         guard visible.size == screen.pixels else { throw PictureError.differentScale }
-        let factor = screen.scale
-        let bounds = CGRect(origin: .zero, size: screen.frame.size)
-        set = try MeasurementSet(board, unit: session.model.unit, including: [first.source],
-                                 lines: Set(lines.map(\.id)), currentFrame: visible)
+        try self.init(model: session.model, frame: visible, scale: screen.scale, lines: lines, replacing: true)
+    }
+
+    /// Never start a stream just to save a past measurement. Reuse the
+    /// image the user is editing, even when the desktop has since changed.
+    @MainActor
+    init(reviewing model: RulerModel) throws {
+        let picture = model.board.current
+        try self.init(model: model, frame: picture.raster, scale: picture.calibration.pixelsPerPoint,
+                      lines: model.board.visible, replacing: false)
+    }
+
+    @MainActor
+    private init(model: RulerModel, frame: Raster, scale factor: CGFloat, lines: [Reading], replacing: Bool) throws {
+        guard let first = lines.first, factor.isFinite, factor > 0, factor <= 16 else {
+            throw MeasurementFileError.invalid
+        }
+        let bounds = CGRect(x: 0, y: 0, width: frame.size.width / factor, height: frame.size.height / factor)
+        set = try MeasurementSet(model.board, unit: model.unit, including: [first.source],
+                                 lines: Set(lines.map(\.id)), currentFrame: replacing ? frame : nil)
         scale = factor
-        marks = try Raster(width: visible.width, height: visible.height) { context in
-            context.translateBy(x: 0, y: visible.size.height)
+        marks = try Raster(width: frame.width, height: frame.height) { context in
+            context.translateBy(x: 0, y: frame.size.height)
             context.scaleBy(x: factor, y: -factor)
             NSGraphicsContext.saveGraphicsState()
             defer { NSGraphicsContext.restoreGraphicsState() }
             NSGraphicsContext.current = NSGraphicsContext(cgContext: context, flipped: true)
-            _ = LiveRuler(session: session, screen: screen).draw(
-                in: bounds, avoiding: nil, backing: factor, exportFrame: visible)
+            let viewport = Viewport(size: frame.size, bounds: bounds, scale: 1 / factor, origin: .zero)
+            var pen = Annotations(viewport: viewport, bounds: bounds, raster: frame, labelFontSize: 13, alignCallouts: true)
+            _ = pen.screenLines(lines, model: model)
         }
     }
 
@@ -73,6 +90,24 @@ extension Raster {
 }
 
 extension RulerModel {
+    var prefersLibrarySave: Bool {
+        live == nil && !inOverlay && !isPractice && (board.groupNumber != nil || board.libraryCopy)
+    }
+
+    var canSaveReviewedScreen: Bool {
+        prefersLibrarySave && ready && !board.visible.isEmpty && !library.isKey
+    }
+
+    func saveReviewedScreen() {
+        guard canSaveReviewedScreen else { return }
+        guard canvas?.anchor == nil, canvas?.gapHeld != true else {
+            announce(text("Finish the line or press Esc before saving."), symbol: "info.circle")
+            return
+        }
+        do { writeScreen(try MarkedScreen(reviewing: self)) }
+        catch { announce(text.libraryError(error), symbol: "exclamationmark.triangle", duration: .seconds(5)) }
+    }
+
     var canSaveScreen: Bool {
         guard let live, live.isDesktop, canRequestSave else { return false }
         return live.hasInk

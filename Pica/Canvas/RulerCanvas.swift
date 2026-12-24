@@ -638,7 +638,15 @@ final class RulerCanvas: NSView {
     }
 
     override func performKeyEquivalent(with event: NSEvent) -> Bool {
-        if window?.firstResponder === self, adjustZoom(event) { return true }
+        if let window, window.firstResponder === self {
+            if adjustZoom(event) { return true }
+            if event.type == .keyDown, event.charactersIgnoringModifiers?.lowercased() == "s",
+               event.modifierFlags.intersection([.command, .shift, .control, .option]) == .command,
+               !fullScreen, window.attachedSheet == nil, NSApp.modalWindow == nil, model.prefersLibrarySave {
+                if !event.isARepeat { model.saveReviewedScreen() }
+                return true
+            }
+        }
         return super.performKeyEquivalent(with: event)
     }
 

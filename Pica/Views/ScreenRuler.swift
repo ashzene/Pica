@@ -273,55 +273,16 @@ struct LiveRuler {
     let session: LiveMeasurement
     let screen: LiveScreen
 
-    func draw(in bounds: CGRect, avoiding meter: CGRect?, backing: CGFloat = 2,
-              exportFrame: Raster? = nil) -> [(rect: CGRect, id: Int)] {
-        let exporting = exportFrame != nil
-        var labels = [(rect: CGRect, id: Int)]()
+    func draw(in bounds: CGRect, avoiding meter: CGRect?, backing: CGFloat = 2) -> [(rect: CGRect, id: Int)] {
         let model = session.model
         let viewport = Viewport(size: screen.pixels, bounds: bounds, scale: 1 / screen.scale, origin: .zero)
         var pen = Annotations(viewport: viewport, bounds: bounds, labelFontSize: 13, alignCallouts: true)
         if let meter { pen.occupied.append(meter.insetBy(dx: -6, dy: -6)) }
-        let draft = !exporting && screen == session.activeScreen ? session.draft : nil
+        let draft = screen == session.activeScreen ? session.draft : nil
         let adding = (draft?.line.length ?? 0) > 0
         var readings = session.ink(on: screen)
         if let draft, adding { readings.append(draft) }
-        pen.protect(readings)
-        let selected = exporting ? session.workingBoard?.selected?.id : session.readout?.reading.id
-        let details = readings.map { item -> String in
-            let value = session.value(for: item)
-            var detail = model.caption(value.length, estimated: false)
-            if session.workingBoard?.journal.fixedID == item.id { detail += "  ·  " + model.text("Ref") }
-            else if let comparison = value.comparison {
-                let delta = model.differenceText(comparison.difference, for: item, includeUnit: false)
-                detail += "  (" + delta + ")"
-            }
-            return detail
-        }
-        let columns = model.showLabels && readings.count >= 4 ? LiveLabelColumns.layout(
-            pen.protectedStrokes, captions: zip(readings, details).map { $0.tag + "  " + $1 },
-            fontSize: pen.labelFontSize, in: bounds, avoiding: pen.occupied) : [:]
-        for (index, item) in readings.enumerated() {
-            let isDraft = item.id == draft?.id
-            let adjusting = !exporting && item.id == session.adjustedLine?.id
-            let active = !exporting && (isDraft || adjusting || item.id == session.highlighted)
-            let fixed = session.workingBoard?.journal.fixedID == item.id
-            let color = fixed ? Ink.orange : (active || item.id == selected ? Ink.blue : Ink.graphite)
-            pen.raster = readings.count <= 100 ? (exportFrame ?? session.sourcePicture(for: item)?.raster) : nil
-            let count = pen.occupied.count
-            let slot = columns[index]
-            if let slot {
-                Ink.path(slot.from, slot.to, color.withAlphaComponent(0.8), width: 1)
-                Ink.chip(slot.text, rect: slot.rect, fill: color)
-                pen.occupied.append(slot.rect.insetBy(dx: -3, dy: -2))
-            }
-            let caption = slot == nil && (model.showLabels || active) ? details[index] : nil
-            pen.line(item.line, tag: item.tag, caption: caption, color: color,
-                     active: adjusting ? model.board.activeEnd : (active ? .end : nil), handles: active)
-            if pen.occupied.count > count, let rect = pen.occupied.last, !isDraft { labels.append((rect, item.id)) }
-        }
-        // The saved image contains the measured geometry, labels and deltas.
-        // Keep the cursor, selection handles and transient magnifiers off it.
-        if exporting { return labels }
+        let labels = pen.screenLines(readings, model: model, live: session, draftID: draft?.id)
         if let index = session.missingInset, !session.previewing {
             let inset = SpacingStudy.measure(index, on: model.practice.current.raster)
             // These marks show where to aim. They must never become clickable readings.
@@ -347,6 +308,54 @@ struct LiveRuler {
             }
             LivePointerLoupe.draw(lens, for: session, in: viewport, avoiding: blockers,
                                   lines: pen.protectedStrokes, backing: backing)
+        }
+        return labels
+    }
+}
+
+extension Annotations {
+    /// Use the same labels and collision rules during capture and when
+    /// reviewing a group. Only the live view draws selection handles.
+    @MainActor
+    mutating func screenLines(_ readings: [Reading], model: RulerModel, live: LiveMeasurement? = nil,
+                              draftID: Int? = nil) -> [(rect: CGRect, id: Int)] {
+        var labels = [(rect: CGRect, id: Int)]()
+        protect(readings)
+        let board = live == nil ? model.board : live?.workingBoard
+        let selected = live == nil ? board?.selected?.id : live?.readout?.reading.id
+        let fixedID = board?.journal.fixedID
+        let background = raster
+        let details = readings.map { item -> String in
+            let value = live?.value(for: item)
+            var detail = value.map { model.caption($0.length, estimated: false) } ?? model.lengthText(item)
+            if fixedID == item.id { detail += "  ·  " + model.text("Ref") }
+            else if let comparison = live == nil ? board?.comparison(item, in: model.unit) : value?.comparison {
+                let delta = model.differenceText(comparison.difference, for: item, includeUnit: false)
+                detail += "  (" + delta + ")"
+            }
+            return detail
+        }
+        let columns = model.showLabels && readings.count >= 4 ? LiveLabelColumns.layout(
+            protectedStrokes, captions: zip(readings, details).map { $0.tag + "  " + $1 },
+            fontSize: labelFontSize, in: bounds, avoiding: occupied) : [:]
+        for (index, item) in readings.enumerated() {
+            let isDraft = item.id == draftID
+            let adjusting = item.id == live?.adjustedLine?.id
+            let active = isDraft || adjusting || item.id == live?.highlighted
+            let fixed = fixedID == item.id
+            let color = fixed ? Ink.orange : (active || item.id == selected ? Ink.blue : Ink.graphite)
+            raster = readings.count <= 100 ? (background ?? live?.sourcePicture(for: item)?.raster) : nil
+            let count = occupied.count
+            let slot = columns[index]
+            if let slot {
+                Ink.path(slot.from, slot.to, color.withAlphaComponent(0.8), width: 1)
+                Ink.chip(slot.text, rect: slot.rect, fill: color)
+                occupied.append(slot.rect.insetBy(dx: -3, dy: -2))
+            }
+            let caption = slot == nil && (model.showLabels || active) ? details[index] : nil
+            line(item.line, tag: item.tag, caption: caption, color: color,
+                 active: adjusting ? model.board.activeEnd : (active ? .end : nil), handles: active)
+            if occupied.count > count, let rect = occupied.last, !isDraft { labels.append((rect, item.id)) }
         }
         return labels
     }

@@ -174,6 +174,46 @@ final class LibraryTests: XCTestCase {
         XCTAssertEqual(try store.list(), [item])
     }
 
+    func testSaveAfterEscapeAndEditingACopyKeepsBothOriginalsAndNeverRecaptures() async throws {
+        let model = RulerModel()
+        let library = model.library
+        let store = library.store
+        defer { try? FileManager.default.removeItem(at: store.directory) }
+        XCTAssertFalse(model.prefersLibrarySave)
+        let original = try shot(on: model)
+        XCTAssertTrue(model.prefersLibrarySave)
+        XCTAssertTrue(try store.list().isEmpty)
+        model.saveReviewedScreen()
+        let saved = await model.pendingSave?.value
+        XCTAssertEqual(saved, true)
+        let first = try XCTUnwrap(library.selectedItem)
+        XCTAssertEqual(try store.load(first).png(), try original.png())
+
+        try await model.editLibraryItem(first)
+        XCTAssertTrue(model.prefersLibrarySave)
+        model.board.select(3, end: .end)
+        model.board.nudge(dx: 0.5, dy: 0)
+        model.board.setReference(2)
+        model.saveReviewedScreen()
+        let savedAgain = await model.pendingSave?.value
+        XCTAssertEqual(savedAgain, true)
+        let second = try XCTUnwrap(library.selectedItem)
+        XCTAssertNotEqual(first.id, second.id)
+        XCTAssertEqual(try store.list().count, 2)
+        let changed = try store.load(second)
+        XCTAssertEqual(changed.scale, 2)
+        XCTAssertEqual(changed.set.journal.readings.map(\.line.length), [51, 92, 97.5])
+        XCTAssertEqual(changed.set.journal.fixedID, 2)
+        XCTAssertTrue(changed.source.matches(original.source))
+        XCTAssertNotEqual(try changed.png(), try original.png())
+        XCTAssertEqual(try store.load(first).png(), try original.png())
+        model.restore(changed.set, title: "External")
+        XCTAssertFalse(model.prefersLibrarySave, "Imported documents retain their file-based save command.")
+        model.saveReviewedScreen()
+        XCTAssertNil(model.pendingSave)
+        XCTAssertEqual(try store.list().count, 2)
+    }
+
     func testFinderOpenDuringLibraryDecodeIsDrainedAfterTheCopy() async throws {
         let model = RulerModel()
         let store = model.library.store

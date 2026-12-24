@@ -1013,17 +1013,6 @@
         }
       }
     },
-    "Choose Save Measurement Set to keep editable images and lines. Press ⇧⌘S during desktop measurement or ⌘S in the workspace. Each selected image is saved in full. Reopen with ⌘O.": {
-      "extractionState": "manual",
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "要保留可编辑的图片和线段，选「保存测量集」。整屏测量时按 ⇧⌘S，工作区里按 ⌘S。每张选中的图片都会完整保存。按 ⌘O 重新打开。"
-          }
-        }
-      }
-    },
     "Choose Use Other Apps, open a status item, then move to Pica and click Measure Popup. If a menu closes too quickly, click Freeze in 3s before opening it or press ⌃⌥M while it is open. Click Go Live to resume.": {
       "extractionState": "manual",
       "localizations": {
@@ -1075,17 +1064,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "选择要保存在本机的完整图像和线段。"
-          }
-        }
-      }
-    },
-    "Choose images and lines for an editable set during desktop measurement": {
-      "extractionState": "manual",
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "整屏测量时，选择图像和线段另存为可编辑的测量集"
           }
         }
       }
@@ -5144,6 +5122,17 @@
         }
       }
     },
+    "Press ⌘S to save the marked display to Pica Library. Open it with ⌘3 to copy, edit or export a PNG. Saving edits creates a new copy. Esc clears the screen. Use ⌘2 to review groups until you close them or quit.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "按 ⌘S 将带标注的整屏图像存入 Pica 图库。按 ⌘3 可复制、编辑或导出 PNG，编辑后再存会保留两版。Esc 清屏后，按 ⌘2 可回看各组测量，直到手动关闭或退出 Pica。"
+          }
+        }
+      }
+    },
     "Preview %@": {
       "extractionState": "manual",
       "localizations": {
@@ -5617,6 +5606,17 @@
         }
       }
     },
+    "Save a desktop group or an edited copy to the library. Save other documents to a file.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "将当前测量组的截图或编辑副本存入图库。其他文档保存为文件。"
+          }
+        }
+      }
+    },
     "Save a local copy of this entire image and its scale.": {
       "extractionState": "manual",
       "localizations": {
@@ -5624,6 +5624,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "将完整图像及其比例保存到本机。"
+          }
+        }
+      }
+    },
+    "Save a new copy of this image and its lines to Pica Library (⌘S)": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "将当前图像和线段另存到 Pica 图库（⌘S）"
           }
         }
       }
@@ -5639,6 +5650,17 @@
         }
       }
     },
+    "Save an editable file while measuring or reviewing a screen": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "测量或回看屏幕时，选择图像和线段另存为可编辑文件"
+          }
+        }
+      }
+    },
     "Save the full display and all its lines to Pica Library. Keep measuring afterward.": {
       "extractionState": "manual",
       "localizations": {
@@ -5646,17 +5668,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "把整个屏幕、线段和读数存到 Pica 图库，保存后可以继续测量。"
-          }
-        }
-      }
-    },
-    "Save the marked display to Pica Library while measuring. Save an editable set in the workspace.": {
-      "extractionState": "manual",
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "测量时把整屏图和线段存到 Pica 图库。在工作区保存可编辑的测量集。"
           }
         }
       }
@@ -6805,6 +6816,17 @@
         }
       }
     },
+    "To save an editable file, press ⇧⌘S during desktop measurement or when reviewing a screen. Use ⌘S for imported documents. Each selected image is saved in full. Reopen with ⌘O.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "如需可编辑文件，测量或回看屏幕时按 ⇧⌘S，打开外部测量文件后按 ⌘S。选中的图像将完整保存。按 ⌘O 可重新打开。"
+          }
+        }
+      }
+    },
     "Toggle snap, loupe or labels on still images": {
       "extractionState": "manual",
       "localizations": {
@@ -7373,17 +7395,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "网页单位"
-          }
-        }
-      }
-    },
-    "While measuring, ⌘S saves the full display with its lines and readings to Pica Library. Open the library with ⌘3 to copy, edit or export a PNG. Esc clears the screen. Unsaved groups stay in the workspace until closed or until you quit.": {
-      "extractionState": "manual",
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "测量时按 ⌘S，整屏画面、线段和读数就存到 Pica 图库。按 ⌘3 可以复制、编辑或导出 PNG。按 Esc 清屏后，未保存的组会留在工作区，直到手动关闭或退出 Pica。"
           }
         }
       }
