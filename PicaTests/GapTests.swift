@@ -241,4 +241,97 @@ final class GapTests: XCTestCase {
         canvas.setGapHeld(true, at: cursor)
         XCTAssertFalse(canvas.gapHeld)
     }
+
+    func testDetachedDotAboveAStemCanDefineTheVisibleMarginOnEitherSide() throws {
+        for reflected in [false, true] {
+            let image = try Raster(width: 96, height: 72) { ctx in
+                ctx.translateBy(x: reflected ? 96 : 0, y: 72)
+                ctx.scaleBy(x: reflected ? -1 : 1, y: -1)
+                ctx.setFillColor(gray: 1, alpha: 1)
+                ctx.fill(CGRect(x: 0, y: 0, width: 96, height: 72))
+                ctx.setFillColor(gray: 0, alpha: 1)
+                ctx.fill(CGRect(x: 0, y: 0, width: 6, height: 72))
+                ctx.fill(CGRect(x: 32, y: 23, width: 3, height: 16))
+                ctx.fill(CGRect(x: 32, y: 15, width: 3, height: 5))
+                ctx.fill(CGRect(x: 31, y: 16, width: 5, height: 3))
+                ctx.fill(CGRect(x: 41, y: 22, width: 3, height: 17))
+            }
+            let cursor = CGPoint(x: reflected ? 77 : 19, y: 31)
+            for zoom: CGFloat in [0.5, 1, 3] {
+                let gap = try XCTUnwrap(GapFinder.resolve(cursor, raster: image, zoom: zoom))
+                XCTAssertTrue(gap.horizontal)
+                XCTAssertEqual(gap.line.length, 25)
+                XCTAssertEqual(gap.line.start.x, reflected ? 65 : 6)
+                XCTAssertEqual(gap.line.start.y, 18)
+                XCTAssertEqual(GapFinder.resolve(gap.line.midpoint, raster: image, zoom: zoom), gap)
+            }
+        }
+    }
+
+    func testDistantOffCenterWideAndDifferentColorMarksAreSeparate() throws {
+        // These all extend one pixel closer to the wall than the stem.
+        // None provides adequate evidence that it belongs to this letter.
+        let shapes: [(Int, Int, Int, CGFloat)] = [
+            (5, 5, 7, 0), (5, 2, 3, 0), (10, 5, 3, 0), (3, 3, 3, 0), (5, 5, 3, 0.4)
+        ]
+        for (width, height, space, gray) in shapes {
+            let image = try Raster(width: 90, height: 70) { ctx in
+                ctx.translateBy(x: 0, y: 70)
+                ctx.scaleBy(x: 1, y: -1)
+                ctx.setFillColor(gray: 1, alpha: 1)
+                ctx.fill(CGRect(x: 0, y: 0, width: 90, height: 70))
+                ctx.setFillColor(gray: 0, alpha: 1)
+                ctx.fill(CGRect(x: 26, y: 25, width: 3, height: 16))
+                ctx.setFillColor(gray: gray, alpha: 1)
+                ctx.fill(CGRect(x: 25, y: 25 - space - height, width: width, height: height))
+            }
+            let p = CGPoint(x: 13, y: 34)
+            let gap = try XCTUnwrap(GapFinder.resolve(p, raster: image, zoom: 0.5))
+            XCTAssertEqual(gap.line.end, CGPoint(x: 26, y: 34))
+        }
+    }
+
+    func testPairedAndSlantedAccentsRemainPartOfTheSameNarrowCharacter() throws {
+        for slanted in [false, true] {
+            let image = try Raster(width: 100, height: 73) { ctx in
+                ctx.translateBy(x: 0, y: 73)
+                ctx.scaleBy(x: 1, y: -1)
+                ctx.setFillColor(gray: 0.08, alpha: 1)
+                ctx.fill(CGRect(x: 0, y: 0, width: 100, height: 73))
+                ctx.setFillColor(gray: 0.9, alpha: 1)
+                ctx.fill(CGRect(x: 27, y: 30, width: 3, height: 18))
+                if slanted {
+                    for row in 0..<4 {
+                        ctx.fill(CGRect(x: 24 + row, y: 23 + row, width: 3, height: 1))
+                    }
+                } else {
+                    ctx.fill(CGRect(x: 24, y: 24, width: 3, height: 3))
+                    ctx.fill(CGRect(x: 30, y: 24, width: 3, height: 3))
+                }
+            }
+            let gap = try XCTUnwrap(GapFinder.resolve(CGPoint(x: 13, y: 38), raster: image, zoom: 0.5))
+            XCTAssertEqual(gap.line.end, CGPoint(x: 24, y: slanted ? 23 : 26))
+            XCTAssertEqual(GapFinder.resolve(gap.line.midpoint, raster: image, zoom: 0.5), gap)
+        }
+    }
+
+    func testThinStemDoesNotLowerTheThresholdOfASharperAccent() throws {
+        let image = try Raster(width: 90, height: 70) { ctx in
+            ctx.translateBy(x: 0, y: 70)
+            ctx.scaleBy(x: 1, y: -1)
+            ctx.setFillColor(gray: 0, alpha: 1)
+            ctx.fill(CGRect(x: 0, y: 0, width: 90, height: 70))
+            ctx.setFillColor(gray: 0.65, alpha: 1)
+            ctx.fill(CGRect(x: 30, y: 24, width: 2, height: 18))
+            ctx.setFillColor(gray: 0.7, alpha: 1)
+            for row in 0..<4 {
+                ctx.fill(CGRect(x: 27 + row, y: 18 + row, width: 2, height: 1))
+            }
+            ctx.setFillColor(gray: 0.34, alpha: 1)
+            ctx.fill(CGRect(x: 26, y: 18, width: 1, height: 1))
+        }
+        let gap = try XCTUnwrap(GapFinder.resolve(CGPoint(x: 12, y: 30), raster: image, zoom: 0.5))
+        XCTAssertEqual(gap.line.end, CGPoint(x: 27, y: 18))
+        XCTAssertEqual(GapFinder.resolve(gap.line.midpoint, raster: image, zoom: 0.5), gap)
+    }
 }
