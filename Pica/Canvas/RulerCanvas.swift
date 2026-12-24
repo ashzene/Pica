@@ -321,14 +321,33 @@ final class RulerCanvas: NSView {
             focusMeter()
             return
         }
-        guard let selected = board.selected, var v = viewport, !fullScreen else { return }
-        let line = selected.line
+        guard let selected = board.selected else { return }
+        zoomToLines([selected.line], coverage: 0.65)
+    }
+
+    func zoomToAllLines() {
+        guard !compact else { return }
+        zoomToLines(board.visible.map(\.line), coverage: 0.74)
+    }
+
+    /// Frame the endpoints in source coordinates, even when some are off
+    /// screen. Changing the view leaves selection, calibration and history alone.
+    private func zoomToLines(_ lines: [Segment], coverage: CGFloat) {
+        guard !fullScreen, var v = viewport, let start = lines.first?.start else { return }
+        var area = CGRect(origin: start, size: .zero)
+        for line in lines {
+            area = area.union(CGRect(origin: line.start, size: .zero))
+            area = area.union(CGRect(origin: line.end, size: .zero))
+        }
         let center = CGPoint(x: v.bounds.midX, y: v.bounds.midY)
-        let focus = v.view(line.midpoint)
-        let desired = 0.65 * min(v.bounds.width / max(1, abs(line.dx)), v.bounds.height / max(1, abs(line.dy)))
+        let point = CGPoint(x: area.midX, y: area.midY)
+        let desired = coverage * min(v.bounds.width / max(1, area.width), v.bounds.height / max(1, area.height))
+        let fitted = min(v.bounds.width / v.size.width, v.bounds.height / v.size.height)
+        if lines.count > 1, desired <= fitted { fit(); return }
         fitMode = false
-        v.pan(dx: center.x - focus.x, dy: center.y - focus.y)
         v.zoom(to: min(desired, 32), at: center)
+        let focus = v.view(point)
+        v.pan(dx: center.x - focus.x, dy: center.y - focus.y)
         viewport = v
         publishZoom()
         hideCursorInfo()

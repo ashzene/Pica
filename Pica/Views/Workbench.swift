@@ -396,6 +396,7 @@ struct Workbench: View {
             Menu {
                 Button("Fit to Window") { model.canvas?.fit() }
                 Button("Zoom to Line") { model.canvas?.zoomToSelection() }.disabled(board.selected == nil)
+                Button("Zoom to All Lines") { model.canvas?.zoomToAllLines() }.disabled(board.visible.isEmpty)
                 Divider()
                 ForEach([50, 100, 200, 400, 800, 1600], id: \.self) { percent in
                     Button(String(percent) + "%") { model.canvas?.zoom(to: CGFloat(percent) / 100 / board.current.calibration.pixelsPerPoint) }

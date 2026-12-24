@@ -257,6 +257,7 @@ struct QuickGuide: View {
         ("U / R", "Cycle units or pin the reference"),
         ("M", "Start at the selected midpoint"),
         ("F / Z", "Fit a still image or zoom to its line"),
+        ("⇧Z", "Zoom to All Lines"),
         ("Space drag", "Pan a zoomed image"),
         ("T", "Move the meter or full-screen controls"),
         ("⌘C / ⇧⌘C", "Copy length or details"),

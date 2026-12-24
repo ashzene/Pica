@@ -211,6 +211,8 @@ struct PicaCommands: Commands {
             }.keyboardShortcut("-")
             Button(model.text("Fit to Window")) { model.canvas?.fit() }.keyboardShortcut("0").disabled(model.live != nil)
             Button(model.text("Zoom to Line")) { model.canvas?.zoomToSelection() }.disabled(!model.hasDocument || board.selected == nil || model.live != nil)
+            Button(model.text("Zoom to All Lines")) { model.canvas?.zoomToAllLines() }
+                .disabled(!canEdit || model.meter.compact || board.visible.isEmpty)
         }
         CommandGroup(replacing: .help) {
             Button(model.text("Pica Help")) { model.show(.help) }.keyboardShortcut("/", modifiers: [.command, .shift])

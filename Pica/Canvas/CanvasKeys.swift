@@ -111,7 +111,9 @@ extension RulerCanvas {
                 if let selected = board.selected { board.toggleReference(selected.id) }
             case "u": model.cycleUnit()
             case "f" where !fullScreen: fit()
-            case "z" where !fullScreen: zoomToSelection()
+            case "z" where !fullScreen:
+                if flags.contains(.shift) && !compact { zoomToAllLines() }
+                else { zoomToSelection() }
             default: return false
             }
             if let pointer, !keyboardTarget { updateTarget(at: pointer, flags: flags) }

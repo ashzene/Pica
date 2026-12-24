@@ -6882,6 +6882,17 @@
         }
       }
     },
+    "Zoom to All Lines": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "缩放到图中全部线段"
+          }
+        }
+      }
+    },
     "Zoom to Line": {
       "extractionState": "manual",
       "localizations": {

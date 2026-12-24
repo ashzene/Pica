@@ -10,7 +10,7 @@
 | 保留线段去操作别的窗口 | 按 **⌃⌥L** 或点「操作其他 App」。鼠标可以穿过线段，再按一次继续测量。切到其他 App 时自动放行。 |
 | 看清边缘 | 点放大镜或按 **⌘+ / ⌘−**，按住 **Z** 临时放大。**⌘,** 可选倍率、精度、置顶与语言。 |
 | 清屏 | 在 Pica 里按 **Esc** 或点「完成」，清掉屏幕上的线并结束预览。其他 App 在前台时，先按 **⌃⌥L** 回来。 |
-| 展开或保存 | **⌘2** 展开对比，**⌘1** 回到小窗。按 **⌘S** 选图和线段，确认后才会写入本地文件。入选图片会整张保存。 |
+| 展开或保存 | **⌘2** 展开对比，按 **⇧Z** 一起看本图的所有线，按 **⌘1** 回到小窗。按 **⌘S** 选图和线段，确认后才会写入本地文件。入选图片会整张保存。 |
 
 没有录屏权限也能从「帮助」打开练习，或按 **⌘O** 打开截图和测量集。打开本地文件时不会自动启动桌面预览。
 
@@ -64,6 +64,7 @@ Imported images live in separate measurement sets.
 | See the full image | ⇧⌘F shows the current image full screen. From the meter, a corner magnifier follows your pointer on the frozen image. T moves the floating controls. Return finishes a line or goes back to your window. Esc cancels a gesture or leaves the overlay. |
 | Place a line | Drag or click both ends. Shift locks an axis. Option bypasses snapping. Hold Command to start on an existing handle. Hold G for a gap, adding Shift for the other axis. Click or press Return to keep a preview. |
 | Adjust the result | Drag a handle or use ⌘E. ⌘N enters a new line by coordinates. M starts at the selected line’s midpoint. S, L and H toggle snapping, the loupe and labels. Space-drag pans a zoomed image. |
+| Zoom in on measurements | In the expanded canvas, **Z** frames the selected line, **⇧Z** frames all lines on the current image and **F** fits the full image. The zoom menu also offers these commands. |
 | Compare a group | New lines compare with their predecessors across images. Pin a row or press R for a shared reference. ⇧⌘T sets a target, optionally one per axis. Paired targets skip diagonals. With three or more lines and a target or pinned reference, click the largest difference to find its line. |
 | Choose precision | **Measure → Precision** sets 0–6 decimal places, trailing zeros and a ¼, ½, 1 or 10 px arrow step. Shift-arrow moves by 10 px and Option-arrow by ½ px. |
 | Keep work | ⌘S saves a local copy, including from full screen. ⌘O opens a saved copy in a separate set. Switch sets in **View → Measurement Sets**. |

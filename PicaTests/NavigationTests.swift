@@ -59,4 +59,48 @@ final class NavigationTests: XCTestCase {
         full.refresh()
         XCTAssertEqual(full.viewport, before)
     }
+
+    func testShiftZFitsAllLinesOnThisImageWithoutChangingTheirMeasurements() async throws {
+        let model = RulerModel()
+        let raster = try Raster(width: 1440, height: 900) { _ in }
+        for name in ["First", "Second"] {
+            XCTAssertTrue(model.accept(Picture(name: name, raster: raster, kind: .capture,
+                                               calibration: Calibration(pixelsPerPoint: 2), scaleHint: "Test")))
+            if name == "First" {
+                model.board.add(Segment(start: .zero, end: CGPoint(x: 1440, y: 900)))
+            }
+        }
+        let board = model.board
+        board.add(Segment(start: CGPoint(x: 32, y: 40), end: CGPoint(x: 84, y: 40)))
+        board.add(Segment(start: CGPoint(x: 85, y: 122), end: CGPoint(x: 32, y: 122)))
+        board.add(Segment(start: CGPoint(x: 11, y: 144), end: CGPoint(x: 11, y: 52)))
+        board.setReference(2)
+        board.select(3)
+        let journal = board.journal
+        let view = canvas(model)
+        let fitted = try XCTUnwrap(view.viewport)
+        func pressZ(_ flags: NSEvent.ModifierFlags) throws {
+            let event = try XCTUnwrap(NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: flags,
+                timestamp: 1, windowNumber: 0, context: nil, characters: "Z", charactersIgnoringModifiers: "Z",
+                isARepeat: false, keyCode: 6))
+            XCTAssertTrue(view.handleKey(event))
+        }
+        try pressZ([])
+        let single = try XCTUnwrap(view.viewport)
+        try pressZ(.shift)
+        let group = try XCTUnwrap(view.viewport)
+        XCTAssertGreaterThan(group.scale, fitted.scale * 2)
+        XCTAssertLessThan(group.scale, single.scale)
+        for item in board.visible {
+            for p in [item.line.start, item.line.end] {
+                XCTAssertTrue(group.bounds.insetBy(dx: 20, dy: 20).contains(group.view(p)))
+            }
+        }
+        try pressZ(.shift)
+        XCTAssertEqual(try XCTUnwrap(view.viewport).scale, group.scale, accuracy: 1e-8)
+        XCTAssertEqual(board.journal, journal)
+        XCTAssertEqual(board.comparison(try XCTUnwrap(board.selected), in: .point)?.difference, 0.5)
+        view.fit()
+        XCTAssertEqual(view.viewport, fitted)
+    }
 }
