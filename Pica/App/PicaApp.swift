@@ -19,6 +19,15 @@ struct PicaApp: App {
         .windowToolbarStyle(.unifiedCompact)
         .commands { PicaCommands(model: model) }
 
+        Window("Pica Library", id: "library") {
+            LibraryView(model: model)
+                .environment(\.locale, model.text.locale)
+        }
+        .defaultSize(width: 960, height: 618)
+        .defaultLaunchBehavior(.suppressed)
+        .restorationBehavior(.disabled)
+        .windowToolbarStyle(.unified)
+
         Settings {
             Preferences(model: model)
                 .environment(\.locale, model.text.locale)
@@ -80,6 +89,11 @@ struct MenuBarControls: View {
             SettingsLink { Text(model.text("Settings…")) }.disabled(!model.ready)
         }
         Divider()
+        Button(model.text("Pica Library") + "     ⌘3") {
+            openWindow(id: "library")
+            NSApp.activate(ignoringOtherApps: true)
+        }.disabled(!model.canShowLibrary)
+        Divider()
         Button(model.text("Quit Pica")) { NSApp.terminate(nil) }
     }
 }
@@ -87,7 +101,7 @@ struct MenuBarControls: View {
 struct PicaCommands: Commands {
     @Bindable var model: RulerModel
     var board: Board { model.board }
-    var canEdit: Bool { model.hasDocument && model.ready }
+    var canEdit: Bool { !model.library.isKey && model.hasDocument && model.ready }
     var nextAction: String {
         guard let live = model.live else { return model.text("Start Measuring") }
         guard live.isDesktop else { return model.text("End Live Measure") }
@@ -114,7 +128,11 @@ struct PicaCommands: Commands {
                 .keyboardShortcut("m", modifiers: [.command, .shift]).disabled(!model.ready)
             CaptureDelay(model: model).disabled(!model.ready)
             Divider()
-            if model.live?.isDesktop == true {
+            if model.library.isKey {
+                Button(model.text("Export to Desktop…")) { model.library.exportSelected(text: model.text) }
+                    .keyboardShortcut("s", modifiers: [.command, .shift])
+                    .disabled(model.library.preview == nil || model.library.busy)
+            } else if model.live?.isDesktop == true {
                 Button(model.text("Save Screen to Library")) { model.liveControl.saveScreen() }
                     .keyboardShortcut("s").disabled(!model.canSaveScreen)
                 Button(model.text("Save Measurement Set…")) { model.saveMeasurementSet() }
@@ -190,6 +208,8 @@ struct PicaCommands: Commands {
                 .keyboardShortcut("1").disabled(!model.ready || model.meter.compact)
             Button(model.text("Expand to Compare")) { model.showMeter(false) }
                 .keyboardShortcut("2").disabled(!model.hasDocument || (!model.ready && (model.live == nil || model.live?.dragging == true)) || !model.meter.compact)
+            Button(model.text("Pica Library")) { model.showLibrary() }
+                .keyboardShortcut("3").disabled(!model.canShowLibrary)
             Toggle(model.text("Keep Meter on Top"), isOn: Binding(get: { model.meter.onTop }, set: { model.meter.onTop = $0 }))
             Divider()
             Button(model.text(model.inspector && !model.meter.compact ? "Hide Inspector" : "Show Inspector")) {
@@ -234,7 +254,7 @@ struct PicaCommands: Commands {
         }
     }
 
-    private var canEditLive: Bool { model.hasDocument && (model.live?.canSave ?? true) }
+    private var canEditLive: Bool { !model.library.isKey && model.hasDocument && (model.live?.canSave ?? true) }
 
     private func sendToEditor(_ action: Selector) -> Bool {
         guard let editor = NSApp.keyWindow?.firstResponder as? NSTextView else { return model.sheet != nil }

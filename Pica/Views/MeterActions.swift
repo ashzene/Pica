@@ -20,6 +20,12 @@ enum MeterAction: CaseIterable {
     }
 }
 
+extension RulerModel {
+    var showSaveInFooter: Bool {
+        live?.isDesktop == true && (savingScreen || toast == text("Saved to Library"))
+    }
+}
+
 /// Use the same surface for discovering, clicking, and learning each shortcut.
 struct MeterActions: View {
     let model: RulerModel
@@ -43,7 +49,9 @@ struct MeterActions: View {
     }
 
     private func action(_ item: MeterAction) -> some View {
-        let title = item.title(through: live.passesClicks, text: model.text)
+        let saving = item == .save && model.showSaveInFooter
+        let title = saving ? model.text(model.savingScreen ? "Saving…" : "Saved to Library") :
+            item.title(through: live.passesClicks, text: model.text)
         let shortcut = item.key(registered: model.liveShortcutRegistered)
         return Button {
             switch item {
@@ -53,7 +61,10 @@ struct MeterActions: View {
             }
         } label: {
             VStack(spacing: 3) {
-                Text(title).font(.system(size: 13, weight: .medium))
+                HStack(spacing: 3) {
+                    if saving && !model.savingScreen { Image(systemName: "checkmark").font(.caption.bold()) }
+                    Text(title).font(.system(size: 13, weight: .medium))
+                }
                 Text(verbatim: shortcut).font(.system(size: 12)).foregroundStyle(.primary.opacity(0.76))
             }
             .lineLimit(1).minimumScaleFactor(0.87)

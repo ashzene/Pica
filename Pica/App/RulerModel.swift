@@ -183,7 +183,9 @@ final class RulerModel {
 
     func performShortcut(_ command: ScreenShortcut.Command) {
         // Carbon can fire inside the modal loop of an Open or Save panel.
-        guard NSApp.modalWindow == nil, mainWindow?.attachedSheet == nil else { return }
+        guard NSApp.modalWindow == nil, mainWindow?.attachedSheet == nil,
+              library.window?.attachedSheet == nil else { return }
+        if library.isKey { library.window?.performClose(nil) }
         if live != nil {
             if command == .live { liveControl.toggle() }
             else { liveControl.finish() }

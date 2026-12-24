@@ -243,6 +243,17 @@
         }
       }
     },
+    "1 line": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 条线"
+          }
+        }
+      }
+    },
     "3 Seconds": {
       "extractionState": "manual",
       "localizations": {
@@ -305,6 +316,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "当前端点"
+          }
+        }
+      }
+    },
+    "Actual Pixels": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "实际像素"
           }
         }
       }
@@ -1563,6 +1585,17 @@
         }
       }
     },
+    "Copy": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "复制"
+          }
+        }
+      }
+    },
     "Copy %@": {
       "extractionState": "manual",
       "localizations": {
@@ -1581,6 +1614,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "复制详情"
+          }
+        }
+      }
+    },
+    "Copy Image": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "复制图片"
           }
         }
       }
@@ -1662,6 +1706,17 @@
         }
       }
     },
+    "Copy the full image with measurements (⌘C)": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "复制含测量线的完整图片 (⌘C)"
+          }
+        }
+      }
+    },
     "Copy the full table": {
       "extractionState": "manual",
       "localizations": {
@@ -1702,6 +1757,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "无法打开文件"
+          }
+        }
+      }
+    },
+    "Couldn’t open this screen": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法打开这张图片"
           }
         }
       }
@@ -1794,6 +1860,17 @@
         }
       }
     },
+    "Delete": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "删除"
+          }
+        }
+      }
+    },
     "Delete Line": {
       "extractionState": "manual",
       "localizations": {
@@ -1801,6 +1878,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "删除线段"
+          }
+        }
+      }
+    },
+    "Delete from Library": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "从图库删除"
+          }
+        }
+      }
+    },
+    "Delete this saved screen?": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "要从图库删除这张图吗？"
           }
         }
       }
@@ -1834,6 +1933,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "完成"
+          }
+        }
+      }
+    },
+    "Double-click the image to switch between fit and actual pixels.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "连按两下图片，在适合窗口与实际像素之间切换。"
           }
         }
       }
@@ -2021,6 +2131,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "编辑目标值…"
+          }
+        }
+      }
+    },
+    "Edit a Copy": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "编辑副本"
           }
         }
       }
@@ -2289,6 +2410,17 @@
         }
       }
     },
+    "Export": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "导出"
+          }
+        }
+      }
+    },
     "Export CSV…": {
       "extractionState": "manual",
       "localizations": {
@@ -2322,6 +2454,17 @@
         }
       }
     },
+    "Export a PNG with measurements (⇧⌘S)": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "导出带测量线的 PNG (⇧⌘S)"
+          }
+        }
+      }
+    },
     "Export a marked image for the current picture or a CSV for all lines in this set. A marked image includes the original content. The spacing study stays separate.": {
       "extractionState": "manual",
       "localizations": {
@@ -2340,6 +2483,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "将所有测量记录导出为表格。"
+          }
+        }
+      }
+    },
+    "Export to Desktop…": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "导出到桌面…"
+          }
+        }
+      }
+    },
+    "Exported %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已导出 %@"
           }
         }
       }
@@ -2988,6 +3153,17 @@
         }
       }
     },
+    "Image copied": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已复制图片"
+          }
+        }
+      }
+    },
     "Image pixels": {
       "extractionState": "manual",
       "localizations": {
@@ -3237,6 +3413,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "长度"
+          }
+        }
+      }
+    },
+    "Library": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "图库"
           }
         }
       }
@@ -3600,6 +3787,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "先画一条线，再按 ⌘S 保存。"
+          }
+        }
+      }
+    },
+    "Measure a line, then press ⌘S to keep the whole display and your measurements here.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "测量后按 ⌘S，整屏画面、线段和读数就会保存在这里。"
           }
         }
       }
@@ -4077,6 +4275,17 @@
         }
       }
     },
+    "No Saved Screens": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "图库里还没有图片"
+          }
+        }
+      }
+    },
     "No audio is captured. Images stay in memory unless you save or export them.": {
       "extractionState": "manual",
       "localizations": {
@@ -4275,6 +4484,28 @@
         }
       }
     },
+    "Open Pica Library (⌘3)": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打开 Pica 图库 (⌘3)"
+          }
+        }
+      }
+    },
+    "Open Pica Library. Select a saved image and press ⌘C to copy it.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打开 Pica 图库。选中一张图，按 ⌘C 复制。"
+          }
+        }
+      }
+    },
     "Open System Settings…": {
       "extractionState": "manual",
       "localizations": {
@@ -4282,6 +4513,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "打开系统设置…"
+          }
+        }
+      }
+    },
+    "Open a copy in the workspace. Your saved screen stays the same.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在工作区编辑副本，图库里的原图会保留。"
           }
         }
       }
@@ -4513,6 +4755,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Pica 帮助（⌘?）"
+          }
+        }
+      }
+    },
+    "Pica Library": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pica 图库"
           }
         }
       }
@@ -5067,6 +5320,17 @@
         }
       }
     },
+    "Review Measurements": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "回看测量"
+          }
+        }
+      }
+    },
     "Review all measurements (Return)": {
       "extractionState": "manual",
       "localizations": {
@@ -5254,6 +5518,17 @@
         }
       }
     },
+    "Saved screen with measurements": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已保存的带测量线的整屏图"
+          }
+        }
+      }
+    },
     "Saved to Library": {
       "extractionState": "manual",
       "localizations": {
@@ -5283,6 +5558,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "正在存到图库…"
+          }
+        }
+      }
+    },
+    "Saving…": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在保存…"
           }
         }
       }
@@ -5349,6 +5635,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "选中一条线即可微调两端。"
+          }
+        }
+      }
+    },
+    "Select a saved screen": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "选择一张已保存的图片"
           }
         }
       }
@@ -6240,6 +6537,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "请使用更新版本的 Pica 打开这个测量集。"
+          }
+        }
+      }
+    },
+    "This permanently deletes the saved screen and its lines from Pica Library. Exported files and open copies stay intact.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这张图和上面的测量线将从 Pica 图库永久删除。已导出的文件和已打开的副本会保留。"
           }
         }
       }

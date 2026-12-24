@@ -135,6 +135,29 @@ final class DesktopMeterTests: XCTestCase {
         }
     }
 
+    func testLibraryShortcutHandlingLeavesTheUnderlyingGroupUntouched() async throws {
+        try await withDisplay { model, panel, _ in
+            let library = NSWindow(contentRect: panel.frame, styleMask: .titled, backing: .buffered, defer: false)
+            library.isReleasedWhenClosed = false
+            defer { library.close() }
+            model.library.window = library
+            try click(panel, x: 40, y: 100)
+            try click(panel, x: 87, y: 104)
+            let original = model.board.journal
+            for (letter, code) in [("c", UInt16(8)), ("s", 1), ("w", 13), ("z", 6), ("\u{1B}", 53)] {
+                let key = try XCTUnwrap(NSEvent.keyEvent(with: .keyDown, location: .zero,
+                    modifierFlags: code == 53 ? [] : .command, timestamp: ProcessInfo.processInfo.systemUptime,
+                    windowNumber: library.windowNumber, context: nil, characters: letter,
+                    charactersIgnoringModifiers: letter, isARepeat: false, keyCode: code))
+                XCTAssertFalse(model.liveControl.handle(key))
+            }
+            XCTAssertNil(model.pendingSave)
+            XCTAssertNotNil(model.live)
+            XCTAssertTrue(panel.isVisible)
+            XCTAssertEqual(model.board.journal, original)
+        }
+    }
+
     func testPanelAcceptsTwoSeparateClicksThenShiftClicksAndALineClick() async throws {
         try await withDisplay { model, panel, _ in
             let session = try XCTUnwrap(model.live)

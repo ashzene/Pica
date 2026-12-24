@@ -240,6 +240,7 @@ struct QuickGuide: View {
         ("⌃⌥M", "Freeze the display under the pointer"),
         ("⇧⌘F", "Expand this image for measuring"),
         ("⌘O / ⌘V", "Open or paste images or sets"),
+        ("⌘3", "Open Pica Library. Select a saved image and press ⌘C to copy it."),
         ("⌘S", "Save the marked display to Pica Library while measuring. Save an editable set in the workspace."),
         ("⇧⌘S", "Choose images and lines for an editable set during desktop measurement"),
         ("⌘N", "Add a line using exact coordinates"),

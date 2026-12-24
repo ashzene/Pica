@@ -48,23 +48,26 @@ struct Workbench: View {
                     else { DesktopStandby(model: model) }
                 }
                     .overlay(alignment: .bottom) { notification }
+                    .toolbar(removing: .title)
                     .toolbar {
-                        if let live = model.live {
-                            ToolbarItem {
-                                HStack(spacing: 8) {
-                                    liveMenu(live)
-                                    if model.hasDocument { expandButton }
-                                    if !live.isDesktop {
-                                        Button("Done") { model.liveControl.finish() }
-                                            .accessibilityLabel(model.text("Done"))
-                                            .help("End live measurement (Esc)")
-                                    }
-                                }.fixedSize()
-                            }
-                        } else if model.meter.screen == .workspace {
-                            ToolbarItem { captureMenu }
-                        } else {
-                            ToolbarItem {
+                        if #available(macOS 26, *) {
+                            ToolbarItem(placement: .navigation) {
+                                Text(windowTitle).font(.headline).lineLimit(1)
+                            }.sharedBackgroundVisibility(.hidden)
+                            ToolbarSpacer(.flexible)
+                        }
+                        ToolbarItemGroup(placement: .primaryAction) {
+                            libraryButton
+                            if let live = model.live {
+                                liveMenu(live)
+                                if !live.isDesktop {
+                                    Button("Done") { model.liveControl.finish() }
+                                        .accessibilityLabel(model.text("Done"))
+                                        .help("End live measurement (Esc)")
+                                }
+                            } else if model.meter.screen == .workspace {
+                                captureMenu
+                            } else {
                                 Menu {
                                     Button("Open…") { model.openImage() }.disabled(!model.ready)
                                     Divider()
@@ -73,8 +76,8 @@ struct Workbench: View {
                                 } label: { Label("More", systemImage: "ellipsis") }
                                     .menuIndicator(.hidden).help("Measurement options")
                             }
+                            if model.hasDocument { expandButton }
                         }
-                        if model.live == nil && model.hasDocument { ToolbarItem { expandButton } }
                     }
             } else {
                 workspace
@@ -97,6 +100,7 @@ struct Workbench: View {
         .onOpenURL { url in model.load(files: [url]) }
         .onAppear {
             model.revealMain = { openWindow(id: "workspace") }
+            model.library.reveal = { [openWindow] in openWindow(id: "library") }
             model.start()
             model.meterBecameActive()
         }
@@ -142,7 +146,7 @@ struct Workbench: View {
 
     @ViewBuilder
     var notification: some View {
-        if model.isReading || model.isSaving || model.isCapturing || model.toast != nil {
+        if !model.showSaveInFooter && (model.isReading || model.isSaving || model.isCapturing || model.toast != nil) {
             HStack(spacing: 8) {
                 if model.isReading || model.isSaving || model.isCapturing {
                     ProgressView().controlSize(.small)
@@ -163,6 +167,14 @@ struct Workbench: View {
             .padding(.bottom, model.live?.isDesktop == true ? 60 : 13)
             .allowsHitTesting(model.isCapturing)
         }
+    }
+
+    private var libraryButton: some View {
+        Button { model.showLibrary() } label: {
+            Label(model.text("Library"), systemImage: "photo.stack").labelStyle(.titleAndIcon)
+        }
+        .help(model.text("Open Pica Library (⌘3)"))
+        .disabled(!model.canShowLibrary)
     }
 
     private var expandButton: some View {
@@ -256,7 +268,8 @@ struct Workbench: View {
     }
 
     @ToolbarContentBuilder
-    private var toolbar: some CustomizableToolbarContent {
+    private var sources: some CustomizableToolbarContent {
+        ToolbarItem(id: "library") { libraryButton }.keepVisible()
         ToolbarItem(id: "open") {
             Button { model.openImage() } label: { Label("Open", systemImage: "folder") }
                 .help("Open images or measurement sets (⌘O). You can also drop or paste screenshots.")
@@ -264,6 +277,11 @@ struct Workbench: View {
         }
         ToolbarItem(id: "liveMeasure") { liveButton }.keepVisible()
         ToolbarItem(id: "screen") { captureMenu }.keepVisible()
+    }
+
+    @ToolbarContentBuilder
+    private var toolbar: some CustomizableToolbarContent {
+        sources
         ToolbarItem(id: "unit", placement: .principal) {
             Menu {
                 UnitPicker(model: model)

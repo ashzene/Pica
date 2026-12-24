@@ -242,6 +242,8 @@ final class LiveCoordinator: NSObject {
                 if model.mainWindow?.frame.contains(position) == true { continue }
                 if let preferencesWindow, preferencesWindow.isVisible,
                    preferencesWindow.frame.contains(position) { continue }
+                if let library = model.library.window, library.isKeyWindow,
+                   library.frame.contains(position) { continue }
                 overSurface = true
                 let changed = lastFrame !== frame && session.stillImage(on: panel.source) == nil
                 guard lastPoint != position || changed || lastFlags != flags else { continue }
@@ -433,6 +435,8 @@ final class LiveCoordinator: NSObject {
 
     func handle(_ event: NSEvent) -> Bool {
         guard NSApp.modalWindow == nil, let session = model.live else { return false }
+        if let library = model.library.window,
+           event.window === library || event.window?.sheetParent === library || library.attachedSheet != nil { return false }
         if event.type == .flagsChanged {
             if session.dragging {
                 session.drag(to: NSEvent.mouseLocation, flags: event.modifierFlags)
