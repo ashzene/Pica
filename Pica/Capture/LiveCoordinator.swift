@@ -77,7 +77,9 @@ final class LiveCoordinator: NSObject {
     func begin() {
         guard mayBegin() else { return }
         model.showMeter(true)
-        model.showMain()
+        if model.mainWindow?.isVisible != true || model.mainWindow?.isMiniaturized == true {
+            model.showMain()
+        }
         model.meter.screen = .opening
         model.activateMeter(permission: .system) { startDesktop() }
     }

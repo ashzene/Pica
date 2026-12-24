@@ -39,46 +39,55 @@ struct Workbench: View {
         .toolbar(id: "measurement") { toolbar }
     }
 
+    var compactControls: some View {
+        Group {
+            if let live = model.live { LiveMeter(model: model, live: live) }
+            else if model.meter.screen == .workspace { Meter(model: model) }
+            else { DesktopStandby(model: model) }
+        }
+            .overlay(alignment: .bottom) { notification }
+            .toolbar(removing: .title)
+            .toolbar {
+                if #available(macOS 26, *) {
+                    ToolbarItem(placement: .navigation) {
+                        Text(windowTitle).font(.headline).lineLimit(1)
+                    }.sharedBackgroundVisibility(.hidden)
+                    ToolbarSpacer(.flexible)
+                }
+                ToolbarItemGroup(placement: .primaryAction) {
+                    libraryButton
+                    if let live = model.live {
+                        liveMenu(live)
+                        if !live.isDesktop {
+                            Button("Done") { model.liveControl.finish() }
+                                .accessibilityLabel(model.text("Done"))
+                                .help("End live measurement (Esc)")
+                        }
+                    } else if model.meter.screen == .workspace {
+                        captureMenu
+                    } else {
+                        Menu {
+                            Button("Open…") { model.openImage() }.disabled(!model.ready)
+                            Divider()
+                            LanguagePicker(model: model)
+                            SettingsLink { Text(model.text("Settings…")) }
+                        } label: { Label("More", systemImage: "ellipsis") }
+                            .menuIndicator(.hidden).help("Measurement options")
+                    }
+                    if model.hasDocument { expandButton }
+                }
+            }
+    }
+
+    private var meterNeedsPanel: Bool {
+        model.meter.compact && !model.inOverlay && model.sheet == nil && model.notice == nil &&
+        (model.live?.isDesktop == true || (model.live == nil && model.meter.screen == .stopped))
+    }
+
     var body: some View {
         Group {
             if model.meter.compact {
-                Group {
-                    if let live = model.live { LiveMeter(model: model, live: live) }
-                    else if model.meter.screen == .workspace { Meter(model: model) }
-                    else { DesktopStandby(model: model) }
-                }
-                    .overlay(alignment: .bottom) { notification }
-                    .toolbar(removing: .title)
-                    .toolbar {
-                        if #available(macOS 26, *) {
-                            ToolbarItem(placement: .navigation) {
-                                Text(windowTitle).font(.headline).lineLimit(1)
-                            }.sharedBackgroundVisibility(.hidden)
-                            ToolbarSpacer(.flexible)
-                        }
-                        ToolbarItemGroup(placement: .primaryAction) {
-                            libraryButton
-                            if let live = model.live {
-                                liveMenu(live)
-                                if !live.isDesktop {
-                                    Button("Done") { model.liveControl.finish() }
-                                        .accessibilityLabel(model.text("Done"))
-                                        .help("End live measurement (Esc)")
-                                }
-                            } else if model.meter.screen == .workspace {
-                                captureMenu
-                            } else {
-                                Menu {
-                                    Button("Open…") { model.openImage() }.disabled(!model.ready)
-                                    Divider()
-                                    LanguagePicker(model: model)
-                                    SettingsLink { Text(model.text("Settings…")) }
-                                } label: { Label("More", systemImage: "ellipsis") }
-                                    .menuIndicator(.hidden).help("Measurement options")
-                            }
-                            if model.hasDocument { expandButton }
-                        }
-                    }
+                compactControls
             } else {
                 workspace
             }
@@ -105,8 +114,19 @@ struct Workbench: View {
             model.meterBecameActive()
         }
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+            model.backgroundMeter.sync(active: true)
             model.meterBecameActive()
         }
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didResignActiveNotification)) { _ in
+            model.backgroundMeter.sync(active: false)
+        }
+        .onChange(of: meterNeedsPanel, initial: true) { _, _ in
+            model.backgroundMeter.sync(active: NSApp.isActive)
+        }
+        .onChange(of: model.live?.passesClicks) { _, _ in
+            model.backgroundMeter.sync(active: NSApp.isActive)
+        }
+        .onDisappear { model.backgroundMeter.dismiss() }
         .onReceive(NotificationCenter.default.publisher(for: NSWindow.didBecomeKeyNotification)) { note in
             if (note.object as? NSWindow) === model.mainWindow { model.meterBecameActive() }
         }

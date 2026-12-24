@@ -130,7 +130,7 @@ struct MeterWindowLink: NSViewRepresentable {
 
         override func viewDidMoveToWindow() {
             super.viewDidMoveToWindow()
-            guard let model, let window else { return }
+            guard let model, let window, !(window is MeterPanel) else { return }
             if settings {
                 model.liveControl.attachSettings(window)
             } else {

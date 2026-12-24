@@ -100,6 +100,7 @@ final class RulerModel {
     var waitingForTimer = false
     var inOverlay = false
     var live: LiveMeasurement?
+    @ObservationIgnored lazy var backgroundMeter = BackgroundMeter(model: self)
     @ObservationIgnored lazy var liveControl = LiveCoordinator(model: self)
     var barAtTop = false
     private(set) var shortcutRegistered = false
@@ -366,6 +367,7 @@ final class RulerModel {
     }
 
     func showMain() {
+        backgroundMeter.dismiss()
         if let mainWindow {
             if mainWindow.isMiniaturized { mainWindow.deminiaturize(nil) }
             mainWindow.makeKeyAndOrderFront(nil)
