@@ -39,7 +39,7 @@ final class DesktopMeterTests: XCTestCase {
 
     // Feed only our own test window to a transparent measurement panel.
     // The tests never request access to another application's screen.
-    private func withDisplay(_ exercise: @MainActor (RulerModel, LivePanel, NSWindow) async throws -> Void) async throws {
+    private func withDisplay(nearPointer: Bool = false, _ exercise: @MainActor (RulerModel, LivePanel, NSWindow) async throws -> Void) async throws {
         let area = try XCTUnwrap(NSScreen.main).visibleFrame
         let bounds = CGRect(x: area.minX + 16, y: area.minY + 32, width: 240, height: 156)
         let source = NSWindow(contentRect: bounds, styleMask: .borderless, backing: .buffered, defer: false)
@@ -66,9 +66,15 @@ final class DesktopMeterTests: XCTestCase {
         let target = try XCTUnwrap(content.windows.first { $0.windowID == CGWindowID(source.windowNumber) })
         let screen = try LiveScreen(id: 7, frame: bounds, scale: source.backingScaleFactor)
         let feed = try LiveFeed(filter: SCContentFilter(desktopIndependentWindow: target), screen: screen)
+        if nearPointer {
+            let point = NSEvent.mouseLocation
+            meter.setFrameOrigin(CGPoint(x: point.x - 60, y: point.y - 100))
+        }
+        let original = meter.frame
         model.liveControl.start { [feed] }
         for _ in 0..<160 {
             if let panel = NSApp.windows.compactMap({ $0 as? LivePanel }).first(where: { $0.isVisible && $0.feed === feed }) {
+                XCTAssertEqual(meter.frame, original, "Only the user moves the meter")
                 try await exercise(model, panel, source)
                 return
             }
@@ -83,6 +89,12 @@ final class DesktopMeterTests: XCTestCase {
             panel.sendEvent(try XCTUnwrap(NSEvent.mouseEvent(with: kind, location: CGPoint(x: x, y: y),
                 modifierFlags: shift ? .shift : [], timestamp: ProcessInfo.processInfo.systemUptime,
                 windowNumber: panel.windowNumber, context: nil, eventNumber: 4, clickCount: 1, pressure: 1)))
+        }
+    }
+
+    func testStartingWithThePointerOnTheButtonDoesNotSendTheMeterToACorner() async throws {
+        try await withDisplay(nearPointer: true) { model, _, _ in
+            XCTAssertTrue(model.live?.isDesktop == true)
         }
     }
 
@@ -423,7 +435,7 @@ final class DesktopMeterTests: XCTestCase {
             try click(50, 125)
             XCTAssertEqual(model.personal?.journal.fixedID, 1)
             try click(160, 68)
-            XCTAssertTrue(session.keepsPrevious)
+            XCTAssertEqual(session.ink(on: screen).map(\.tag), ["A"])
             try click(155, 97, .shift)
             XCTAssertEqual(session.readout?.length, 26 + 1 / scale)
             XCTAssertEqual(session.readout?.comparison?.difference, 1 / scale)
@@ -436,7 +448,7 @@ final class DesktopMeterTests: XCTestCase {
         }
     }
 
-    func testReturningToTheSamePixelsAfterSwitchingWindowsReusesOneImagePerState() async throws {
+    func testSwitchingWindowsUpdatesOneBackdropWithoutLosingLinesOrCalibration() async throws {
         let model = RulerModel()
         model.snap = false
         let session = LiveMeasurement(model: model)
@@ -468,9 +480,10 @@ final class DesktopMeterTests: XCTestCase {
         let board = model.board
         XCTAssertEqual(session.ink(on: screen).count, 30)
         XCTAssertEqual(session.readout?.comparison?.difference, 0.5)
-        XCTAssertEqual(board.pictures.count, 2)
-        XCTAssertEqual(model.usedBytes, 2 * 240 * 360 * 4)
-        XCTAssertEqual(board.journal.readings.map(\.source), (0..<30).map { board.pictures[$0 % 2].id })
+        XCTAssertEqual(board.pictures.count, 1)
+        XCTAssertEqual(model.usedBytes, 240 * 360 * 4)
+        XCTAssertEqual(Set(board.journal.readings.map(\.source)), [board.currentID])
+        XCTAssertEqual(board.current.raster.hex(at: CGPoint(x: 239, y: 359)), "#000000")
         board.undo()
         XCTAssertEqual(session.readout?.length, 26)
         board.redo()
@@ -479,7 +492,7 @@ final class DesktopMeterTests: XCTestCase {
         save.chooseGroup()
         let selection = try MeasurementSet(board, unit: .point, including: save.included, lines: save.selectedLines)
         let reopened = try MeasurementSet(data: selection.encode())
-        XCTAssertEqual(reopened.pictures.count, 2)
+        XCTAssertEqual(reopened.pictures.count, 1)
         XCTAssertEqual(reopened.journal.readings.map(\.line.length), (0..<30).map { $0 % 2 == 0 ? 52 : 53 })
         XCTAssertEqual(reopened.journal.fixedID, 1)
     }

@@ -38,6 +38,12 @@ struct Picture: Identifiable, Sendable {
         return false
     }
 
+    func withPixels(from frame: Raster) -> Self {
+        var next = self
+        if kind == .capture, frame.size == raster.size { next.raster = frame }
+        return next
+    }
+
     var sizeLabel: String { "\(raster.width) × \(raster.height) px" }
     var densityLabel: String { Readout.number(calibration.pixelsPerPoint) + "×" }
 }
@@ -129,6 +135,15 @@ final class Board: Identifiable {
             pictures[index].scaleState = after
         }
         if !changes.isEmpty { history.record(.scales(changes)) }
+    }
+
+    /// The image changes independently of geometric undo. Never keep old
+    /// full-display frames in the edit history or overwrite an imported image.
+    func updateBackdrop(for source: UUID, with frame: Raster) {
+        guard let i = pictures.firstIndex(where: { $0.id == source }),
+              pictures[i].kind == .capture, pictures[i].raster.size == frame.size,
+              pictures[i].raster !== frame else { return }
+        pictures[i].raster = frame
     }
 
     func append(_ picture: Picture, select: Bool = true) {

@@ -64,7 +64,7 @@ final class LiveSampleTests: XCTestCase {
         XCTAssertTrue(live.studyHint.contains("One pixel apart"))
         try live.press(at: CGPoint(x: 113, y: 190), on: grid, raster: model.practice.current.raster)
         live.release(at: CGPoint(x: 195, y: 190))
-        XCTAssertFalse(live.studyHint.contains("One pixel apart"))
+        XCTAssertTrue(live.studyHint.contains("One pixel apart"))
         model.board.undo()
         XCTAssertTrue(live.studyHint.contains("One pixel apart"))
         live.clearInk()

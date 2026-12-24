@@ -74,9 +74,7 @@ final class LiveWindowTests: XCTestCase {
         XCTAssertEqual(panels.count, 1)
         let overlay = try XCTUnwrap(panels.first)
         XCTAssertEqual(overlay.frame, rect)
-        if area.width >= 1220 || area.height >= 710 {
-            XCTAssertFalse(meter.frame.intersects(rect), "The meter must not cover a small selected window")
-        }
+        XCTAssertEqual(meter.frame, originalPosition, "Starting never moves the user's meter")
         XCTAssertTrue(overlay.source.isWindow)
         XCTAssertTrue(session.windowOnly)
         XCTAssertNotEqual(overlay.frame, display.frame)

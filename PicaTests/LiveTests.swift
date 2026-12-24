@@ -171,7 +171,7 @@ final class LiveTests: XCTestCase {
         session.release(at: CGPoint(x: 50.5, y: 33))
         XCTAssertEqual(session.readout?.length, 0.5)
         XCTAssertEqual(model.personal?.journal.readings.count, 4)
-        XCTAssertEqual(session.ink(on: screen).count, 1)
+        XCTAssertEqual(session.ink(on: screen).count, 4)
     }
 
     func testLiveFaintEdgesMatchTheSavedRasterOnPaddedRowsInBothDirections() async throws {
@@ -335,7 +335,7 @@ final class LiveTests: XCTestCase {
         XCTAssertEqual(window.collectionBehavior, original)
     }
 
-    func testSaveEndsOnlyACompletedSessionAndChangedPixelsKeepIndependentSources() async throws {
+    func testEditableSetIncludesAllLinesAndOnlyLatestDesktopImage() async throws {
         let model = RulerModel()
         model.snap = false
         let session = LiveMeasurement(model: model)
@@ -357,8 +357,8 @@ final class LiveTests: XCTestCase {
         XCTAssertTrue(model.canRequestSave)
         let selection = try XCTUnwrap(model.prepareSaveSelection())
         XCTAssertNil(model.live)
-        XCTAssertEqual(selection.board.pictures.count, 2)
-        XCTAssertEqual(selection.selectedLines, [2])
+        XCTAssertEqual(selection.board.pictures.count, 1)
+        XCTAssertEqual(selection.selectedLines, [1, 2])
         XCTAssertEqual(selection.included.count, 1)
         XCTAssertNil(model.pendingSave)
         XCTAssertTrue(model.ready)
@@ -518,7 +518,8 @@ final class LiveTests: XCTestCase {
             try live.press(at: CGPoint(x: 30, y: 80), on: screen, raster: white, flags: .shift)
             live.release(at: CGPoint(x: 56, y: 80))
             XCTAssertEqual(live.readout?.comparison?.difference, 1)
-            XCTAssertEqual(model.personal?.pictures.count, 2)
+            XCTAssertEqual(model.personal?.pictures.count, isWindow ? 2 : 1)
+            XCTAssertTrue(model.personal?.current.raster === white)
             live.hold(white, on: screen)
             live.end()
             XCTAssertNil(live.stillImage(on: screen))
@@ -577,7 +578,7 @@ final class LiveTests: XCTestCase {
         XCTAssertEqual(model.personal?.journal.readings.count, 2, "A click is never a zero or spurious snapped line")
         try session.press(at: last, on: screen, raster: image)
         session.release(at: CGPoint(x: 90, y: 62))
-        XCTAssertEqual(session.ink(on: screen).map(\.tag), ["C"])
+        XCTAssertEqual(session.ink(on: screen).map(\.tag), ["A", "B", "C"])
         XCTAssertEqual(model.personal?.journal.readings.count, 3)
     }
 

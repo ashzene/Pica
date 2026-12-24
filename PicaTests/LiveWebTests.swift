@@ -135,8 +135,8 @@ final class LiveWebTests: XCTestCase {
         selection.chooseGroup()
         let data = try MeasurementSet(board, unit: .css, including: selection.included, lines: selection.selectedLines).encode()
         let reopened = Board(try MeasurementSet(data: data), title: "Web")
-        XCTAssertEqual(reopened.pictures.count, 3)
-        XCTAssertEqual(reopened.pictures.map { $0.calibration.webScaleLabel }, ["125%", "125%", "125%"])
+        XCTAssertEqual(reopened.pictures.count, 2)
+        XCTAssertEqual(reopened.pictures.map { $0.calibration.webScaleLabel }, ["125%", "125%"])
         XCTAssertEqual(reopened.journal.readings.map { reopened.length($0, in: .css) }, [80, 100, 80])
         XCTAssertEqual(LiveMeasurement(model: model).pageZoomLabel, "100%")
     }
@@ -178,8 +178,8 @@ final class LiveWebTests: XCTestCase {
         let live = LiveMeasurement(model: model)
         model.live = live
         live.isStarting = false
-        let screen = try LiveScreen(id: 4, frame: CGRect(x: 0, y: 0, width: 130, height: 60), scale: 2)
         for shade: CGFloat in [0, 1] {
+            let screen = try LiveScreen(id: 4 + UInt32(shade), frame: CGRect(x: 0, y: 0, width: 130, height: 60), scale: 2)
             let image = try Raster(width: 260, height: 120) {
                 $0.setFillColor(gray: shade, alpha: 1)
                 $0.fill(CGRect(x: 0, y: 0, width: 260, height: 120))

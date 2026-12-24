@@ -9,6 +9,7 @@ final class LiveEditingTests: XCTestCase {
         let set = try Measurements(model)
         try set.drag(row: 0, width: 26)
         model.board.setReference(1)
+        set.session.clearInk()
         try set.drag(row: 1, width: 26.5)
         try set.drag(row: 2, width: 20, adding: true)
         model.liveControl.finish()
@@ -33,10 +34,12 @@ final class LiveEditingTests: XCTestCase {
         XCTAssertFalse(SaveSelection(model.board).canChooseGroup)
     }
 
-    func testGroupSaveOnlyAddsChangedScreenshotsAfterAnExplicitChoice() async throws {
+    func testWindowOnlyGroupSaveAddsChangedScreenshotsAfterAnExplicitChoice() async throws {
         let model = RulerModel()
         let set = try Measurements(model)
+        set.session.windowOnly = true
         try set.drag(row: 0, width: 26)
+        set.session.clearInk()
         for (i, distance) in [26.5, 20.0].enumerated() {
             let frame = try Raster(width: 320, height: 200) { context in
                 context.setFillColor(CGColor(gray: CGFloat(i), alpha: 1))
@@ -291,7 +294,7 @@ final class LiveEditingTests: XCTestCase {
         XCTAssertEqual(set.session.ink(on: left).first?.line.length, 20)
     }
 
-    func testUndoAfterDeletingAllAndDrawingNewABPreservesOriginalGroupBoundary() async throws {
+    func testUndoAfterDeletingAllAndDrawingNewABPreservesBothSequences() async throws {
         let model = RulerModel()
         let set = try Measurements(model)
         try set.drag(row: 0, width: 26)
@@ -301,16 +304,16 @@ final class LiveEditingTests: XCTestCase {
         XCTAssertTrue(set.session.removeVisibleLine(1))
         try set.drag(row: 2, width: 20)
         try set.drag(row: 3, width: 10)
-        XCTAssertEqual(set.tags, ["B"])
+        XCTAssertEqual(set.tags, ["A", "B"])
         for _ in 0..<4 { model.board.undo() }
         XCTAssertEqual(set.tags, ["A", "B"])
         XCTAssertEqual(set.session.readout?.comparison?.difference, 0.5)
         for _ in 0..<4 { model.board.redo() }
-        XCTAssertEqual(set.tags, ["B"])
+        XCTAssertEqual(set.tags, ["A", "B"])
         XCTAssertEqual(set.session.readout?.length, 10)
     }
 
-    func testUndoAnUnshiftedDragRecoversTheVisibleGroupAndReference() async throws {
+    func testUndoAndRedoKeepAllUnmodifiedDragsAndReferenceVisible() async throws {
         let model = RulerModel()
         let set = try Measurements(model)
         try set.drag(row: 0, width: 26)
@@ -319,14 +322,14 @@ final class LiveEditingTests: XCTestCase {
         try set.session.press(at: a, on: set.screen, raster: set.raster)
         set.session.release(at: a)
         try set.drag(row: 2, width: 20)
-        XCTAssertEqual(set.tags, ["C"])
+        XCTAssertEqual(set.tags, ["A", "B", "C"])
         model.board.undo()
         XCTAssertEqual(set.tags, ["A", "B"])
         XCTAssertEqual(set.session.readout?.reading.tag, "B")
         XCTAssertEqual(set.session.readout?.comparison?.reference, "A")
         XCTAssertEqual(set.session.readout?.comparison?.difference, 0.5)
         model.board.redo()
-        XCTAssertEqual(set.tags, ["C"])
+        XCTAssertEqual(set.tags, ["A", "B", "C"])
         model.board.undo()
         try set.drag(row: 3, width: 41, adding: true)
         XCTAssertEqual(set.tags, ["A", "B", "C"])

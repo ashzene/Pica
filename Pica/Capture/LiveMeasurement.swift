@@ -55,10 +55,7 @@ final class LiveMeasurement {
         sources[study.currentID] = screen
         firstSource = study.currentID
         // Seed the existing inset and preserve any edits the learner has made.
-        let mark = Mark(screen: screen, group: 0)
-        var seed = Dictionary(uniqueKeysWithValues: study.visible.map { ($0.id, mark) })
-        if study.journal.nextID > 1 { seed[study.journal.nextID - 1] = mark }
-        marks[study.journal.sequenceID] = seed
+        marks[study.journal.sequenceID] = Dictionary(uniqueKeysWithValues: study.visible.map { ($0.id, screen) })
     }
 
     private struct Gesture {
@@ -68,7 +65,6 @@ final class LiveMeasurement {
         let picture: Picture
         let press: CGPoint
         let start: SnapResult
-        var keep: Bool
         let gap: Bool
         var clickedID: Int?
         let clickRadius: CGFloat
@@ -112,26 +108,17 @@ final class LiveMeasurement {
     }
 
     /// Keep only the position of each live line, never another copy of its image.
-    /// Undo restores the journal's nextID, including after a new group hid the old one.
-    private struct Mark {
-        let screen: LiveScreen
-        let group: Int
-    }
-    private var marks: [UUID: [Int: Mark]] = [:]
-
-    private var group: Int? {
-        guard let journal = workingBoard?.journal else { return nil }
-        return marks[journal.sequenceID]?[journal.nextID - 1]?.group
-    }
+    // A live line stays on its display until a clear, a deletion or the end
+    // of the session. Undo can reuse a letter in a different journal sequence.
+    private var marks: [UUID: [Int: LiveScreen]] = [:]
 
     private func visibleScreen(for id: Int) -> LiveScreen? {
-        guard let series = workingBoard?.journal.sequenceID,
-              let mark = marks[series]?[id], mark.group == group else { return nil }
-        return mark.screen
+        guard let series = workingBoard?.journal.sequenceID else { return nil }
+        return marks[series]?[id]
     }
 
-    // A user can switch back and forth between windows while keeping marks.
-    // Only share exact pixels from the same display in this live session.
+    // Each desktop display has one backing picture. Keep the same ID so
+    // every committed line keeps its coordinates and its scale.
     private var sources: [UUID: LiveScreen] = [:]
     // The first image is the anchor for Undo and Redo. Unlike the latest
     // frame on a display, it does not change if the page animates.
@@ -181,7 +168,6 @@ final class LiveMeasurement {
     }
     var inspecting = false
     var power: Int { inspecting ? min(64, model.lensPower * 2) : model.lensPower }
-    var keepsPrevious: Bool { choosingEnd || (gesture?.keep ?? true) }
     var activeScreen: LiveScreen? { gesture?.screen ?? lens?.screen }
     var focus: CGPoint? { gesture?.tip.point ?? lens?.source.point }
     var draft: Reading? { previewing && gesture?.clickedID == nil ? readout?.reading : nil }
@@ -423,8 +409,9 @@ final class LiveMeasurement {
         guard !sources.isEmpty, let board = workingBoard else { return nil }
         let zoom = pageZoom
         return board.pictures.last { picture in
-            sources[picture.id] == screen && picture.calibration.pixelsPerPoint == screen.scale &&
-            picture.calibration.browserZoom == zoom && picture.raster.matches(raster)
+            guard sources[picture.id] == screen else { return false }
+            return isDesktop || (picture.calibration.pixelsPerPoint == screen.scale &&
+                picture.calibration.browserZoom == zoom && picture.raster.matches(raster))
         }
     }
 
@@ -437,9 +424,6 @@ final class LiveMeasurement {
                 outside = true
                 return
             }
-            // Shift on either click appends. Until the second click the
-            // previous group remains visible, even if Shift wasn't held yet.
-            if flags.contains(.shift) { gesture?.keep = true }
             gesture?.phase = .confirmingEnd
             drag(to: position, flags: flags)
             return
@@ -468,7 +452,9 @@ final class LiveMeasurement {
             guard screen == studyScreen, raster === model.practice.current.raster else { throw PictureError.differentScale }
             picture = model.practice.current
         } else if let previous = matchingPicture(raster, on: screen) {
-            picture = previous
+            // Stage the pixels until the second click. Cancelling, hovering
+            // and clicking a reference must never replace a saved backdrop.
+            picture = previous.withPixels(from: raster)
         } else {
             picture = Picture(name: screen.isWindow ? "Window" : "Display", raster: raster, kind: .capture,
                               calibration: Calibration(pixelsPerPoint: screen.scale, browserZoom: pageZoom),
@@ -483,7 +469,7 @@ final class LiveMeasurement {
         let plain = flags.isDisjoint(with: [.shift, .option, .control])
         let radius: CGFloat = !plain ? 0 : (label != nil ? 3 : (onStroke ? 2 : 0))
         gesture = Gesture(screen: screen, picture: picture, press: position, start: point,
-                          keep: flags.contains(.shift), gap: gapHeld,
+                          gap: gapHeld,
                           clickedID: gapHeld || !plain ? nil : (label ?? nearest?.id), clickRadius: radius, tip: end)
     }
 
@@ -527,8 +513,9 @@ final class LiveMeasurement {
             guard studyScreen == nil, model.accept(completed.picture, select: false) else { return }
             sources[completed.picture.id] = completed.screen
             if firstSource == nil { firstSource = completed.picture.id }
+        } else if isDesktop {
+            workingBoard?.updateBackdrop(for: completed.picture.id, with: completed.picture.raster)
         }
-        let keepGroup = completed.keep ? group : nil
         if completed.gap { keptGap = true }
         let line = Segment(start: completed.start.point, end: completed.tip.point)
         if studyScreen != nil, let index = missingInset,
@@ -538,8 +525,7 @@ final class LiveMeasurement {
             model.board.add(line, on: completed.picture.id)
         }
         if let id = model.board.selected?.id {
-            let mark = Mark(screen: completed.screen, group: keepGroup ?? id)
-            marks[model.board.journal.sequenceID, default: [:]][id] = mark
+            marks[model.board.journal.sequenceID, default: [:]][id] = completed.screen
             lastDrop = (id, position)
         }
     }

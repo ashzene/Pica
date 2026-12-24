@@ -281,7 +281,7 @@ struct LiveRuler {
         if let meter { pen.occupied.append(meter.insetBy(dx: -6, dy: -6)) }
         let draft = screen == session.activeScreen ? session.draft : nil
         let adding = (draft?.line.length ?? 0) > 0
-        var readings = session.keepsPrevious || !adding ? session.ink(on: screen) : []
+        var readings = session.ink(on: screen)
         if let draft, adding { readings.append(draft) }
         pen.protect(readings)
         let selected = session.readout?.reading.id

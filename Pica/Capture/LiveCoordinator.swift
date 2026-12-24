@@ -200,18 +200,6 @@ final class LiveCoordinator: NSObject {
     private func present(_ session: LiveMeasurement) {
         guard model.live === session, let window = model.mainWindow else { return }
         model.meter.setFloatingLevel(in: window, measuring: true)
-        if let target = feeds.first?.screen, target.isWindow, let area = window.screen?.visibleFrame {
-            let original = window.frame
-            let next = WindowPlacement.avoiding(target.frame, meter: original, within: area)
-            if next != original {
-                window.setFrame(next, display: true)
-                temporaryPlacement = (original, window.frame)
-            }
-        } else if session.isDesktop, window.frame.contains(NSEvent.mouseLocation) {
-            // A meter covering the pointer would suppress the very first
-            // sample. Leave the user's placement alone once tracking starts.
-            moveMeter()
-        }
         if let preferencesWindow { attachSettings(preferencesWindow) }
         let panelScreen = NSScreen.underPointer?.screenID
         if let study = session.studyScreen {

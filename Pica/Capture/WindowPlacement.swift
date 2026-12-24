@@ -30,32 +30,6 @@ enum WindowPlacement {
         return try LiveScreen(id: display.id, frame: fitted, scale: scale, isWindow: true)
     }
 
-    /// Keep the meter where the user left it unless it covers the selection.
-    /// Prefer the closest side, even when no side can fit its full width.
-    static func avoiding(_ target: CGRect, meter: CGRect, within area: CGRect) -> CGRect {
-        guard meter.intersects(target), area.contains(meter) else { return meter }
-        let gap: CGFloat = 16
-        let positions = [
-            CGPoint(x: target.maxX + gap, y: meter.minY),
-            CGPoint(x: target.minX - gap - meter.width, y: meter.minY),
-            CGPoint(x: meter.minX, y: target.minY - gap - meter.height),
-            CGPoint(x: meter.minX, y: target.maxY + gap)
-        ]
-        let choices = positions.map { p in
-            let x = min(area.maxX - meter.width, max(area.minX, p.x))
-            let y = min(area.maxY - meter.height, max(area.minY, p.y))
-            return CGRect(origin: CGPoint(x: x, y: y), size: meter.size)
-        }
-        func overlap(_ frame: CGRect) -> CGFloat {
-            let shared = frame.intersection(target)
-            return shared.isNull ? 0 : shared.width * shared.height
-        }
-        return ([meter] + choices).min { a, b in
-            let x = overlap(a), y = overlap(b)
-            return x == y ? a.origin.distance(to: meter.origin) < b.origin.distance(to: meter.origin) : x < y
-        } ?? meter
-    }
-
     @MainActor
     static func grid(for filter: SCContentFilter) throws -> LiveScreen {
         guard filter.style == .window, let top = NSScreen.screens.first?.frame.maxY else {
