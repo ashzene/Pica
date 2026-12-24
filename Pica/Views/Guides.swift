@@ -169,14 +169,15 @@ struct QuickGuide: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
                     if page == 0 {
-                        note("Two clicks", "Click the start, then the end. Pica aligns the line horizontally or vertically. Right-click or press Delete to cancel the first point. Drag to measure at any angle. Hold Shift on either click or when starting a drag to add a line. Click a line or its label to change the reference.")
+                        note("Two clicks", "Click a start and an end to measure the nearest horizontal or vertical distance. Drag for any angle. Measure again to add a line. Click a line or label to pin the reference. Right-click or Delete cancels the start.")
                         note("Fine-tune a live line", "Move to a line and use the arrows to adjust its end. Tab switches ends. You can also right-click a line or its number and choose Adjust Start or Adjust End. The loupe uses the original pixels until you move the pointer. Use Delete for one line or Command-Z to undo.")
+                        note("Save a screen image", "While measuring, ⌘S saves the full display with its lines and readings to Pica Library. Open the library with ⌘3 to copy, edit or export a PNG. Esc clears the screen. Unsaved groups stay in the workspace until closed or until you quit.")
                         note("Look closer", "Press Command-Plus or Command-Minus to change the zoom. Hold Z to see the pixels next to the pointer, even during a drag. Press L to keep that loupe open. On crowded windows use the meter. T moves it out of the way.")
-                        note("Switch to other apps", "Press ⌃⌥L to use other apps while keeping your lines visible. Press it again to measure. While another app is active, return to Pica before pressing Esc or click Done in the meter.")
+                        note("Switch to other apps", "Press Control + Option + L to click through the lines. Press it again to measure. To clear the screen, click Clear & Exit or press Esc in Pica.")
                         note("Hold a moving image", "Pica holds the image between clicks or during a drag. Press F to hold it for several lines. Switching to another app restores the live image.")
                         note("Browser zoom", "Choose a web unit. Click the unit next to the reading and match Page to your browser’s zoom. Use ⌘I after measuring for a custom ratio.")
                         note("Finish a live measurement", "Hold Option to ignore snapping or press Control during a drag to lock an axis. Space clears the labels and lines from the screen. Esc stops the preview and restores normal clicks. Completed lines stay in memory.")
-                        note("Start in the meter", "Use the magnifiers below the preview or press Command-Plus and Command-Minus. In Settings, choose a zoom level or turn off Keep Meter on Top.")
+                        note("Start in the meter", "Use the zoom buttons in the meter or press Command-Plus and Command-Minus. In Settings, change magnification or turn off Keep Meter on Top.")
                         note("Try the spacing study", "Compare Insets measures the second gap. Open Expand to see both lines. Try dragging from the album list’s left edge to the start of the lower divider.")
                         note("Switch views", "Use Command-2 for the full canvas and comparisons. Choose Meter or press Command-1 to return to the same line.")
                         note("Change language", "Choose Language in the Pica menu or press Command-Comma to open Settings. Your measurements stay in place when you switch.")
@@ -186,7 +187,7 @@ struct QuickGuide: View {
                         note("Find a gap", "Hold G in a gap and click to keep it. For the other axis, add Option in Live Measure or Shift on a still image.")
                         note("Window to text", "A straight edge next to compact lettering can pair with the outermost stroke. Check the preview. To measure along a specific row, drag on that row.")
                         note("Compare a whole set", "Every new line compares with the previous line, even on a different image. Pin any row to compare all lines with it. Choose Set Target for a fixed length or a different gap on each axis. With three or more lines, click the largest difference to find it.")
-                        note("Keep what you need", "Press Command-S, even in full screen. Choose the images and lines to keep. Each selected image is saved in full, even if you omit a line. Reopen the local set with Command-O. Switch sets in the View menu. Nothing saves automatically.")
+                        note("Keep what you need", "Choose Save Measurement Set to keep editable images and lines. Press ⇧⌘S during desktop measurement or ⌘S in the workspace. Each selected image is saved in full. Reopen with ⌘O.")
                         note("Share measurements", "Export a marked image for the current picture or a CSV for all lines in this set. A marked image includes the original content. The spacing study stays separate.")
                     } else if page == 1 {
                         note("Points and pixels", "Pica measures the distance between boundaries. A span from x = 10 to x = 50 is 40 image pixels. At 2× it measures 20 macOS points. A backing pixel may differ from a physical screen pixel.")
@@ -227,8 +228,7 @@ struct QuickGuide: View {
         ("⌃⌥L", "Start measuring or switch mouse control from any app"),
         ("⇧⌘L", "Start measuring or switch mouse control in Pica"),
         ("F", "Hold or resume the image in Live Measure"),
-        ("Shift-click", "Keep lines when clicking either point"),
-        ("Shift-drag", "Keep existing lines and add another live line"),
+        ("Shift-drag", "Keep adding lines. Use Shift to start on top of another line."),
         ("Hold Z", "Temporarily magnify the live preview"),
         ("L", "Keep the loupe by the pointer in Live Measure"),
         ("⌘+ / ⌘−", "Zoom in or out"),
@@ -240,7 +240,8 @@ struct QuickGuide: View {
         ("⌃⌥M", "Freeze the display under the pointer"),
         ("⇧⌘F", "Expand this image for measuring"),
         ("⌘O / ⌘V", "Open or paste images or sets"),
-        ("⌘S", "Save a local measurement set"),
+        ("⌘S", "Save the marked display to Pica Library while measuring. Save an editable set in the workspace."),
+        ("⇧⌘S", "Choose images and lines for an editable set during desktop measurement"),
         ("⌘N", "Add a line using exact coordinates"),
         ("⇧⌘T", "Compare all lines with a target length"),
         ("⌘[ / ⌘]", "Move between open images"),

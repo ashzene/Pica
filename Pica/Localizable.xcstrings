@@ -958,6 +958,17 @@
         }
       }
     },
+    "Choose Save Measurement Set to keep editable images and lines. Press ⇧⌘S during desktop measurement or ⌘S in the workspace. Each selected image is saved in full. Reopen with ⌘O.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "要保留可编辑的图片和线段，选「保存测量集」。整屏测量时按 ⇧⌘S，工作区里按 ⌘S。每张选中的图片都会完整保存。按 ⌘O 重新打开。"
+          }
+        }
+      }
+    },
     "Choose Window or Display…": {
       "extractionState": "manual",
       "localizations": {
@@ -998,6 +1009,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "选择要保存在本机的完整图像和线段。"
+          }
+        }
+      }
+    },
+    "Choose images and lines for an editable set during desktop measurement": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "整屏测量时，选择图像和线段另存为可编辑的测量集"
           }
         }
       }
@@ -1046,6 +1068,17 @@
         }
       }
     },
+    "Clear & Exit": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "清屏退出"
+          }
+        }
+      }
+    },
     "Clear Measurements": {
       "extractionState": "manual",
       "localizations": {
@@ -1090,6 +1123,17 @@
         }
       }
     },
+    "Clear onscreen lines, stop the preview and return mouse control.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "清除屏幕上的线，停止预览，恢复正常点击。"
+          }
+        }
+      }
+    },
     "Click a boundary, then press arrow keys to nudge this endpoint.": {
       "extractionState": "manual",
       "localizations": {
@@ -1123,6 +1167,17 @@
         }
       }
     },
+    "Click a start and an end to measure the nearest horizontal or vertical distance. Drag for any angle. Measure again to add a line. Click a line or label to pin the reference. Right-click or Delete cancels the start.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "点起点和终点，自动量水平或垂直距离。直接拖动可量斜线。接着量就会加一条。点线段或数字固定基准。右键或 Delete 可以取消起点。"
+          }
+        }
+      }
+    },
     "Click the end point": {
       "extractionState": "manual",
       "localizations": {
@@ -1130,17 +1185,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "点击终点"
-          }
-        }
-      }
-    },
-    "Click the start, then the end. Pica aligns the line horizontally or vertically. Right-click or press Delete to cancel the first point. Drag to measure at any angle. Hold Shift on either click or when starting a drag to add a line. Click a line or its label to change the reference.": {
-      "extractionState": "manual",
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "先点起点，再点终点。线会自动对齐到水平或垂直方向。点错起点可按右键或 Delete 取消。拖动可测任意角度。点任一端或开始拖动时按住 Shift 即可加线。点线或数字更换基准，再点一次取消。"
           }
         }
       }
@@ -1163,6 +1207,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "点按以保留间距，松开 G 后再保存。"
+          }
+        }
+      }
+    },
+    "Click two more points to add a line": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "再点两下即可加线"
           }
         }
       }
@@ -1673,6 +1728,17 @@
         }
       }
     },
+    "Couldn’t save to Library. %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未能存到图库。%@"
+          }
+        }
+      }
+    },
     "Cross-display line canceled": {
       "extractionState": "manual",
       "localizations": {
@@ -1823,6 +1889,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "从相簿列表的左边缘分别拖到两条分隔线的起点。"
+          }
+        }
+      }
+    },
+    "Drag from the left edge to the lower divider.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "从左边缘拖到下方分隔线的起点。"
           }
         }
       }
@@ -2355,6 +2432,17 @@
         }
       }
     },
+    "Finish the line before saving.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请先确定终点，再保存图片。"
+          }
+        }
+      }
+    },
     "Finish the line or press Esc before saving.": {
       "extractionState": "manual",
       "localizations": {
@@ -2746,17 +2834,6 @@
         }
       }
     },
-    "Hold Shift to add a line": {
-      "extractionState": "manual",
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "按住 Shift 加线"
-          }
-        }
-      }
-    },
     "Hold This Frame": {
       "extractionState": "manual",
       "localizations": {
@@ -3043,24 +3120,13 @@
         }
       }
     },
-    "Keep existing lines and add another live line": {
+    "Keep adding lines. Use Shift to start on top of another line.": {
       "extractionState": "manual",
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "保留屏幕上的线，再量一条"
-          }
-        }
-      }
-    },
-    "Keep lines when clicking either point": {
-      "extractionState": "manual",
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "点击起点或终点时保留已有线段"
+            "value": "直接再量一条即可保留前面的线。要从已有线段上起笔，可按住 Shift。"
           }
         }
       }
@@ -3523,6 +3589,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "先量出一段已知距离，打开「图像比例」，填入它的实际长度并点按「完成」。不同来源的图像需要分别校准。"
+          }
+        }
+      }
+    },
+    "Measure a line first.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "先画一条线，再按 ⌘S 保存。"
           }
         }
       }
@@ -4051,6 +4128,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "未选择线段"
+          }
+        }
+      }
+    },
+    "No screen image yet. Try again.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "还没有收到屏幕画面，请稍后重试。"
           }
         }
       }
@@ -4616,24 +4704,13 @@
         }
       }
     },
-    "Press Command-S, even in full screen. Choose the images and lines to keep. Each selected image is saved in full, even if you omit a line. Reopen the local set with Command-O. Switch sets in the View menu. Nothing saves automatically.": {
+    "Press Control + Option + L to click through the lines. Press it again to measure. To clear the screen, click Clear & Exit or press Esc in Pica.": {
       "extractionState": "manual",
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "在小窗、画布或全屏中按 ⌘S，选择要保留的图像和线段。即使不选某条线，它下面的图像内容也会完整保存。按 ⌘O 可重新打开本机测量集。在「显示」菜单中切换测量集。Pica 不会自动保存测量集。"
-          }
-        }
-      }
-    },
-    "Press ⌃⌥L to use other apps while keeping your lines visible. Press it again to measure. While another app is active, return to Pica before pressing Esc or click Done in the meter.": {
-      "extractionState": "manual",
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "按 ⌃⌥L 保留线段并操作其他 App，再按一次继续测量。其他 App 在前台时，先切回 Pica 再按 Esc，也可以点小窗的「完成」。"
+            "value": "按 Control + Option + L 就能点线条下面的按钮。再按一次继续测量。点「清屏退出」或在 Pica 中按 Esc 可以清掉所有线。"
           }
         }
       }
@@ -5067,6 +5144,17 @@
         }
       }
     },
+    "Save Screen to Library": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "将整屏测量存到图库"
+          }
+        }
+      }
+    },
     "Save a local copy of this entire image and its scale.": {
       "extractionState": "manual",
       "localizations": {
@@ -5078,13 +5166,35 @@
         }
       }
     },
-    "Save a local measurement set": {
+    "Save a screen image": {
       "extractionState": "manual",
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "将测量集保存到本机"
+            "value": "保存整屏图片"
+          }
+        }
+      }
+    },
+    "Save the full display and all its lines to Pica Library. Keep measuring afterward.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "把整个屏幕、线段和读数存到 Pica 图库，保存后可以继续测量。"
+          }
+        }
+      }
+    },
+    "Save the marked display to Pica Library while measuring. Save an editable set in the workspace.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "测量时把整屏图和线段存到 Pica 图库。在工作区保存可编辑的测量集。"
           }
         }
       }
@@ -5096,6 +5206,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "保存这张图像和当前可见的测量线。"
+          }
+        }
+      }
+    },
+    "Save to Library": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "存到图库"
           }
         }
       }
@@ -5133,6 +5254,17 @@
         }
       }
     },
+    "Saved to Library": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已存到图库"
+          }
+        }
+      }
+    },
     "Saving set…": {
       "extractionState": "manual",
       "localizations": {
@@ -5140,6 +5272,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "正在保存测量集…"
+          }
+        }
+      }
+    },
+    "Saving to Library…": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在存到图库…"
           }
         }
       }
@@ -5316,39 +5459,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "按住 Shift 拖动"
-          }
-        }
-      }
-    },
-    "Shift-drag from the left edge to the lower divider.": {
-      "extractionState": "manual",
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "按住 Shift，从相簿左边缘拖到下方分隔线的起点。"
-          }
-        }
-      }
-    },
-    "Shift-drag from the left edge to the upper divider.": {
-      "extractionState": "manual",
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "按住 Shift，从相簿左边缘拖到上方分隔线的起点。"
-          }
-        }
-      }
-    },
-    "Shift-drag to add a line": {
-      "extractionState": "manual",
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "按住 Shift 拖动可加线"
           }
         }
       }
@@ -6585,13 +6695,13 @@
         }
       }
     },
-    "Use the magnifiers below the preview or press Command-Plus and Command-Minus. In Settings, choose a zoom level or turn off Keep Meter on Top.": {
+    "Use the zoom buttons in the meter or press Command-Plus and Command-Minus. In Settings, change magnification or turn off Keep Meter on Top.": {
       "extractionState": "manual",
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "点预览下方的放大镜或按 ⌘+ 和 ⌘− 调整倍率。在设置里可以选择倍率或关闭小窗置顶。"
+            "value": "用小窗的放大、缩小按钮或按 ⌘+、⌘− 调倍率。也可以在设置中选倍率或取消小窗置顶。"
           }
         }
       }
@@ -6757,6 +6867,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "网页单位"
+          }
+        }
+      }
+    },
+    "While measuring, ⌘S saves the full display with its lines and readings to Pica Library. Open the library with ⌘3 to copy, edit or export a PNG. Esc clears the screen. Unsaved groups stay in the workspace until closed or until you quit.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "测量时按 ⌘S，整屏画面、线段和读数就存到 Pica 图库。按 ⌘3 可以复制、编辑或导出 PNG。按 Esc 清屏后，未保存的组会留在工作区，直到手动关闭或退出 Pica。"
           }
         }
       }

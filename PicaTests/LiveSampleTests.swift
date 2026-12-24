@@ -58,7 +58,8 @@ final class LiveSampleTests: XCTestCase {
         let grid = try LiveScreen(id: 1, frame: CGRect(origin: .zero, size: SpacingStudy.size), scale: 2)
         live.useStudy(on: grid)
         live.isStarting = false
-        XCTAssertTrue(live.studyHint.contains("Shift-drag"))
+        XCTAssertTrue(live.studyHint.contains("lower divider"))
+        XCTAssertFalse(live.studyHint.contains("Shift"))
         try live.press(at: CGPoint(x: 147, y: 140), on: grid, raster: model.practice.current.raster, flags: .shift)
         live.release(at: CGPoint(x: 164, y: 140))
         XCTAssertTrue(live.studyHint.contains("One pixel apart"))

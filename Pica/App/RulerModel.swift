@@ -17,6 +17,8 @@ struct Notice: Identifiable {
 @MainActor
 final class RulerModel {
     let meter = MeterState()
+    let library: CaptureLibrary
+    var savingScreen = false
     // A desktop session does not need the exercise or its full-size raster.
     // Only a reset replaces an observed study. First access fills the cache
     // without publishing a change in the middle of a SwiftUI view update.
@@ -42,11 +44,15 @@ final class RulerModel {
     var text: AppText { resolvedLanguage == .simplifiedChinese ? .chinese : .english }
 
     init(languageDefaults: UserDefaults? = nil, preferredLanguages: [String] = Locale.preferredLanguages,
-         startOnDesktop: Bool = false) {
+         startOnDesktop: Bool = false, libraryURL: URL? = nil) {
         let defaults = languageDefaults ?? (Self.isTesting ? nil : UserDefaults.standard)
         let value = defaults?.string(forKey: InterfaceLanguage.preferenceKey) ?? ""
         let choice = InterfaceLanguage(rawValue: value) ?? .system
         self.preferences = defaults
+        let root = libraryURL ?? (Self.isTesting ?
+            FileManager.default.temporaryDirectory.appending(path: UUID().uuidString, directoryHint: .isDirectory) :
+            URL.applicationSupportDirectory.appending(path: "Pica/Library", directoryHint: .isDirectory))
+        library = CaptureLibrary(directory: root)
         self.systemLanguage = InterfaceLanguage.system.resolve(preferredLanguages)
         self.language = choice
         if startOnDesktop { meter.screen = .opening }

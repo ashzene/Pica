@@ -273,18 +273,20 @@ struct LiveRuler {
     let session: LiveMeasurement
     let screen: LiveScreen
 
-    func draw(in bounds: CGRect, avoiding meter: CGRect?, backing: CGFloat = 2) -> [(rect: CGRect, id: Int)] {
+    func draw(in bounds: CGRect, avoiding meter: CGRect?, backing: CGFloat = 2,
+              exportFrame: Raster? = nil) -> [(rect: CGRect, id: Int)] {
+        let exporting = exportFrame != nil
         var labels = [(rect: CGRect, id: Int)]()
         let model = session.model
         let viewport = Viewport(size: screen.pixels, bounds: bounds, scale: 1 / screen.scale, origin: .zero)
         var pen = Annotations(viewport: viewport, bounds: bounds, labelFontSize: 13, alignCallouts: true)
         if let meter { pen.occupied.append(meter.insetBy(dx: -6, dy: -6)) }
-        let draft = screen == session.activeScreen ? session.draft : nil
+        let draft = !exporting && screen == session.activeScreen ? session.draft : nil
         let adding = (draft?.line.length ?? 0) > 0
         var readings = session.ink(on: screen)
         if let draft, adding { readings.append(draft) }
         pen.protect(readings)
-        let selected = session.readout?.reading.id
+        let selected = exporting ? session.workingBoard?.selected?.id : session.readout?.reading.id
         let details = readings.map { item -> String in
             let value = session.value(for: item)
             var detail = model.caption(value.length, estimated: false)
@@ -300,11 +302,11 @@ struct LiveRuler {
             fontSize: pen.labelFontSize, in: bounds, avoiding: pen.occupied) : [:]
         for (index, item) in readings.enumerated() {
             let isDraft = item.id == draft?.id
-            let adjusting = item.id == session.adjustedLine?.id
-            let active = isDraft || adjusting || item.id == session.highlighted
+            let adjusting = !exporting && item.id == session.adjustedLine?.id
+            let active = !exporting && (isDraft || adjusting || item.id == session.highlighted)
             let fixed = session.workingBoard?.journal.fixedID == item.id
             let color = fixed ? Ink.orange : (active || item.id == selected ? Ink.blue : Ink.graphite)
-            pen.raster = readings.count <= 100 ? session.sourcePicture(for: item)?.raster : nil
+            pen.raster = readings.count <= 100 ? (exportFrame ?? session.sourcePicture(for: item)?.raster) : nil
             let count = pen.occupied.count
             let slot = columns[index]
             if let slot {
@@ -317,6 +319,9 @@ struct LiveRuler {
                      active: adjusting ? model.board.activeEnd : (active ? .end : nil), handles: active)
             if pen.occupied.count > count, let rect = pen.occupied.last, !isDraft { labels.append((rect, item.id)) }
         }
+        // The saved image contains the measured geometry, labels and deltas.
+        // Keep the cursor, selection handles and transient magnifiers off it.
+        if exporting { return labels }
         if let index = session.missingInset, !session.previewing {
             let inset = SpacingStudy.measure(index, on: model.practice.current.raster)
             // These marks show where to aim. They must never become clickable readings.

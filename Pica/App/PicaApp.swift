@@ -23,9 +23,13 @@ struct PicaApp: App {
             Preferences(model: model)
                 .environment(\.locale, model.text.locale)
         }
-        MenuBarExtra("Pica", systemImage: "ruler") {
+        MenuBarExtra {
             MenuBarControls(model: model)
                 .environment(\.locale, model.text.locale)
+        } label: {
+            Image(nsImage: MenuRuler.image)
+                .renderingMode(.template)
+                .accessibilityLabel(Text(verbatim: "Pica"))
         }
     }
 }
@@ -56,6 +60,8 @@ struct MenuBarControls: View {
                 Button(model.text(live.passesClicks ? "Resume Measuring" : "Use Other Apps") +
                        (model.liveShortcutRegistered ? "     ⌃⌥L" : "")) { model.liveControl.toggle() }
                     .disabled(live.isStarting)
+                Button(model.text("Save Screen to Library") + "     ⌘S") { model.liveControl.saveScreen() }
+                    .disabled(!model.canSaveScreen)
             }
             Button(model.text("End Live Measure")) { model.liveControl.finish() }
             Button(model.text("Move Meter")) { model.liveControl.moveMeter() }
@@ -108,11 +114,18 @@ struct PicaCommands: Commands {
                 .keyboardShortcut("m", modifiers: [.command, .shift]).disabled(!model.ready)
             CaptureDelay(model: model).disabled(!model.ready)
             Divider()
-            Button(model.text("Save Measurement Set…")) { model.saveMeasurementSet() }
-                .keyboardShortcut("s").disabled(!model.canRequestSave)
-            Button(model.text("Export Marked Image…")) { model.save(csv: false) }
-                .keyboardShortcut("s", modifiers: [.command, .shift])
-                .disabled(!canEdit || board.visible.isEmpty)
+            if model.live?.isDesktop == true {
+                Button(model.text("Save Screen to Library")) { model.liveControl.saveScreen() }
+                    .keyboardShortcut("s").disabled(!model.canSaveScreen)
+                Button(model.text("Save Measurement Set…")) { model.saveMeasurementSet() }
+                    .keyboardShortcut("s", modifiers: [.command, .shift]).disabled(!model.canRequestSave)
+            } else {
+                Button(model.text("Save Measurement Set…")) { model.saveMeasurementSet() }
+                    .keyboardShortcut("s").disabled(!model.canRequestSave)
+                Button(model.text("Export Marked Image…")) { model.save(csv: false) }
+                    .keyboardShortcut("s", modifiers: [.command, .shift])
+                    .disabled(!canEdit || board.visible.isEmpty)
+            }
             Button(model.text("Export Measurements…")) { model.save(csv: true) }
                 .keyboardShortcut("e", modifiers: [.command, .shift])
                 .disabled(!canEdit || board.journal.readings.isEmpty)

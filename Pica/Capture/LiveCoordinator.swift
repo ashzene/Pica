@@ -299,6 +299,31 @@ final class LiveCoordinator: NSObject {
         tick()
     }
 
+    func requestSaveScreen() {
+        if model.canSaveScreen { saveScreen() }
+        else if !model.isSaving {
+            model.announce(model.text(model.live?.previewing == true ?
+                "Finish the line before saving." : "Measure a line first."), symbol: "info.circle")
+        }
+    }
+
+    func saveScreen() {
+        guard model.canSaveScreen, let session = model.live,
+              let screen = session.screenToSave(at: NSEvent.mouseLocation),
+              let feed = feeds.first(where: { $0.screen == screen }) else { return }
+        do {
+            guard let frame = try session.stillImage(on: screen) ?? feed.latest()?.snapshot() else {
+                model.announce(model.text("No screen image yet. Try again."), symbol: "exclamationmark.triangle")
+                return
+            }
+            let shot = try MarkedScreen(session, screen: screen, frame: frame)
+            model.writeScreen(shot)
+        } catch {
+            model.announce(model.text("Couldn’t save to Library. %@", model.text.errorMessage(error)),
+                           symbol: "exclamationmark.triangle")
+        }
+    }
+
     func moveMeter() {
         guard let window = model.mainWindow,
               let area = (NSScreen.underPointer ?? window.screen)?.visibleFrame else { return }
@@ -407,7 +432,7 @@ final class LiveCoordinator: NSObject {
     }
 
     func handle(_ event: NSEvent) -> Bool {
-        guard let session = model.live else { return false }
+        guard NSApp.modalWindow == nil, let session = model.live else { return false }
         if event.type == .flagsChanged {
             if session.dragging {
                 session.drag(to: NSEvent.mouseLocation, flags: event.modifierFlags)
@@ -423,6 +448,11 @@ final class LiveCoordinator: NSObject {
         }
         if event.keyCode == 53 { finish(); return true }
         if let preferencesWindow, event.window === preferencesWindow { return false }
+        if session.isDesktop, key == "s", event.modifierFlags.contains(.command),
+           event.modifierFlags.isDisjoint(with: [.control, .option, .shift]) {
+            if !event.isARepeat { requestSaveScreen() }
+            return true
+        }
         if session.passesClicks { return false }
         if !event.isARepeat, (event.keyCode == 51 || event.keyCode == 117), session.cancelStartPoint() {
             refresh()

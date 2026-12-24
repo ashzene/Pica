@@ -32,20 +32,33 @@ struct LiveMeter: View {
     let live: LiveMeasurement
 
     var body: some View {
-        HStack(spacing: 18) {
-            VStack(spacing: 5) {
+        VStack(spacing: 0) {
+            HStack(spacing: 17) {
                 LiveAperture(model: model, live: live)
-                    .frame(width: 142, height: 103)
+                    .frame(width: 142, height: 96)
                     .clipShape(.rect(cornerRadius: 9))
                     .overlay {
                         RoundedRectangle(cornerRadius: 9)
                             .strokeBorder(.separator, lineWidth: 0.5).allowsHitTesting(false)
                     }
-                zoom
-            }.frame(width: 142)
-            LiveValues(model: model, live: live)
+                VStack(alignment: .leading, spacing: 3) {
+                    LiveValues(model: model, live: live)
+                    zoom
+                }.frame(height: 96)
+            }
+            .padding(.horizontal, 16)
+            .frame(height: 114)
+            Divider()
+            if live.isDesktop {
+                MeterActions(model: model, live: live)
+            } else {
+                HStack {
+                    Text("Esc to exit")
+                    Spacer()
+                    Button("Save Measurement Set…") { model.saveMeasurementSet() }.disabled(!model.canRequestSave)
+                }.padding(.horizontal, 16).frame(height: 54)
+            }
         }
-        .padding(.horizontal, 16)
         .frame(width: MeterState.desktopSize.width, height: MeterState.desktopSize.height)
             .background(MeterWindowLink(model: model))
             .onChange(of: model.snap) { model.liveControl.refresh() }

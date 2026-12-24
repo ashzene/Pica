@@ -25,29 +25,20 @@ struct LiveValues: View {
 
     var body: some View {
         let sample = live.readout
-        VStack(alignment: .leading, spacing: 0) {
-            VStack(alignment: .leading, spacing: 6) {
-                if let sample, !live.twoPointLine || sample.length != 0 {
-                    value(sample)
-                    comparison(sample)
-                } else {
-                    Text(prompt)
-                        .font(.system(size: 18, weight: .semibold))
-                        .lineLimit(1).minimumScaleFactor(0.78)
-                    Text(instruction)
-                        .foregroundStyle(.secondary)
-                        .lineLimit(2).fixedSize(horizontal: false, vertical: true)
-                }
-            }
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
-            if live.isDesktop {
-                routeMouse
+        VStack(alignment: .leading, spacing: 4) {
+            if let sample, !live.twoPointLine || sample.length != 0 {
+                value(sample)
+                comparison(sample)
             } else {
-                Text("Esc to exit").font(.callout).foregroundStyle(.secondary)
+                Text(prompt)
+                    .font(.system(size: 18, weight: .semibold))
+                    .lineLimit(1).minimumScaleFactor(0.78)
+                Text(instruction)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(2).fixedSize(horizontal: false, vertical: true)
             }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .frame(height: 115)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
     }
 
     private var prompt: String {
@@ -66,23 +57,6 @@ struct LiveValues: View {
         if live.choosingEnd { return model.text("Snaps to horizontal or vertical.") }
         if live.hoveringGap { return model.text("Release G to cancel.") }
         return model.text("Or drag to measure at any angle.")
-    }
-
-    private var routeMouse: some View {
-        let action = model.text(live.passesClicks ? "Resume Measuring" : "Use Other Apps")
-        return Button { model.liveControl.toggle() } label: {
-            HStack(spacing: 6) {
-                Image(systemName: live.passesClicks ? "ruler" : "cursorarrow")
-                Text(action).lineLimit(1).minimumScaleFactor(0.8)
-                if model.liveShortcutRegistered {
-                    Text(verbatim: "⌃⌥L").font(.callout).foregroundStyle(.secondary)
-                }
-            }
-        }
-        .accessibilityLabel(action)
-        .help(model.text(live.passesClicks ? "Measure again without removing your lines." :
-                         "Keep the lines visible and let clicks reach other apps."))
-        .disabled(live.isStarting)
     }
 
     private func value(_ sample: LiveReadout) -> some View {
@@ -129,7 +103,7 @@ struct LiveValues: View {
         } else if live.passesClicks {
             Text("Clicks go to the app below.").foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.78)
         } else {
-            Text("Hold Shift to add a line").foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.78)
+            Text("Click two more points to add a line").foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.78)
         }
     }
 

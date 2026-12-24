@@ -29,10 +29,18 @@ struct MeasurementSet: Sendable {
     var byteCount: Int { pictures.reduce(0) { $0 + $1.raster.byteCount } }
 
     @MainActor
-    init(_ board: Board, unit: RulerUnit, including ids: Set<UUID>, lines: Set<Int>? = nil) throws {
+    init(_ board: Board, unit: RulerUnit, including ids: Set<UUID>, lines: Set<Int>? = nil,
+         currentFrame: Raster? = nil) throws {
         let included = board.pictures.filter { ids.contains($0.id) }
         guard let first = included.first else { throw MeasurementFileError.empty }
-        pictures = included
+        if let currentFrame {
+            guard included.count == 1, first.kind == .capture, first.raster.size == currentFrame.size else {
+                throw PictureError.differentScale
+            }
+            pictures = [first.withPixels(from: currentFrame)]
+        } else {
+            pictures = included
+        }
         let current = ids.contains(board.currentID) ? board.currentID : first.id
         currentID = current
         var journal = board.journal

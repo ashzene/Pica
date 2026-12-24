@@ -11,7 +11,7 @@ final class MeterState {
     @ObservationIgnored var askedForScreen = false
     static let width: CGFloat = 452
     static let height: CGFloat = 188
-    static let desktopSize = CGSize(width: 376, height: 148)
+    static let desktopSize = CGSize(width: 376, height: 169)
     static let expanded = CGSize(width: 1080, height: 666)
     /// Fit is the first stop. Every other stop is in display pixels per source pixel.
     static let powers: [CGFloat] = [0, 2, 4, 6, 8, 12, 16, 20, 24, 32, 48, 64]

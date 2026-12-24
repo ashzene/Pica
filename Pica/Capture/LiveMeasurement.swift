@@ -327,6 +327,14 @@ final class LiveMeasurement {
         workingBoard?.journal.readings.filter { visibleScreen(for: $0.id) == screen } ?? []
     }
 
+    /// Never save a different, unmarked desktop just because the pointer
+    /// crossed on its way to the Save button. Prefer the last measured one.
+    func screenToSave(at pointer: CGPoint) -> LiveScreen? {
+        guard isDesktop, canSave, let readings = workingBoard?.journal.readings else { return nil }
+        let visible = readings.reversed().compactMap { visibleScreen(for: $0.id) }
+        return visible.first(where: { NSMouseInRect(pointer, $0.frame, false) }) ?? visible.first
+    }
+
     var readout: LiveReadout? {
         guard !outside else { return nil }
         if let gesture {

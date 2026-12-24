@@ -71,7 +71,7 @@ final class LiveEditingTests: XCTestCase {
     func testPracticeOffersRealLiveGesturesWithoutDesktopAccess() async throws {
         let action = "Try Live Measure on the Sample"
         XCTAssertNotEqual(AppText.chinese(action), AppText.english(action))
-        let help = "Shift-drag from the left edge to the lower divider."
+        let help = "Drag from the left edge to the lower divider."
         XCTAssertNotEqual(AppText.chinese(help), AppText.english(help))
     }
 

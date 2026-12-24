@@ -42,8 +42,7 @@ extension LiveMeasurement {
 
     var studyHint: String {
         if let index = missingInset {
-            if index == 1 { return model.text("Shift-drag from the left edge to the lower divider.") }
-            if hasInk { return model.text("Shift-drag from the left edge to the upper divider.") }
+            if index == 1 { return model.text("Drag from the left edge to the lower divider.") }
             return model.text("Drag from the left edge to the upper divider.")
         }
         return model.text("One pixel apart. Click a line to compare, or press Esc to finish.")

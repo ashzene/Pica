@@ -54,9 +54,11 @@ struct Workbench: View {
                                 HStack(spacing: 8) {
                                     liveMenu(live)
                                     if model.hasDocument { expandButton }
-                                    Button("Done") { model.liveControl.finish() }
-                                        .accessibilityLabel(model.text("Done"))
-                                        .help("End live measurement (Esc)")
+                                    if !live.isDesktop {
+                                        Button("Done") { model.liveControl.finish() }
+                                            .accessibilityLabel(model.text("Done"))
+                                            .help("End live measurement (Esc)")
+                                    }
                                 }.fixedSize()
                             }
                         } else if model.meter.screen == .workspace {
@@ -144,7 +146,8 @@ struct Workbench: View {
             HStack(spacing: 8) {
                 if model.isReading || model.isSaving || model.isCapturing {
                     ProgressView().controlSize(.small)
-                    Text(model.text(model.isReading ? "Opening files…" : (model.isSaving ? "Saving set…" : "Waiting for capture…")))
+                    Text(model.text(model.isReading ? "Opening files…" : (model.isSaving ?
+                        (model.savingScreen ? "Saving to Library…" : "Saving set…") : "Waiting for capture…")))
                     if model.waitingForTimer {
                         Button("Cancel") { model.capture.cancelPending() }.controlSize(.small)
                     }
@@ -156,7 +159,8 @@ struct Workbench: View {
             .font(.callout)
             .padding(.horizontal, 14).padding(.vertical, 8)
             .background(.regularMaterial, in: Capsule())
-            .shadow(color: .black.opacity(0.1), radius: 5, y: 2).padding(.bottom, 13)
+            .shadow(color: .black.opacity(0.1), radius: 5, y: 2)
+            .padding(.bottom, model.live?.isDesktop == true ? 60 : 13)
             .allowsHitTesting(model.isCapturing)
         }
     }

@@ -98,6 +98,43 @@ final class DesktopMeterTests: XCTestCase {
         }
     }
 
+    func testLiveScreenSaveIsExplicitKeepsLinesAndDoesNotOpenPanelForDraft() async throws {
+        try await withDisplay { model, panel, _ in
+            let live = try XCTUnwrap(model.live)
+            let session = model.liveControl
+            let store = model.library.store
+            defer { try? FileManager.default.removeItem(at: store.directory) }
+            session.saveScreen()
+            XCTAssertNil(model.pendingSave)
+            try click(panel, x: 40, y: 100)
+            session.saveScreen()
+            XCTAssertNil(model.pendingSave)
+            try click(panel, x: 87, y: 104)
+            try click(panel, x: 40, y: 52)
+            try click(panel, x: 90, y: 52)
+            XCTAssertEqual(live.ink(on: panel.source).count, 2)
+            XCTAssertTrue(try store.list().isEmpty)
+            let save = try XCTUnwrap(NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: .command,
+                timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: panel.windowNumber, context: nil,
+                characters: "s", charactersIgnoringModifiers: "s", isARepeat: false, keyCode: 1))
+            XCTAssertTrue(session.handle(save))
+            let success = await model.pendingSave?.value
+            XCTAssertEqual(success, true)
+            XCTAssertEqual(try store.list(), model.library.items)
+            XCTAssertEqual(model.library.items.count, 1)
+            XCTAssertEqual(model.toast, model.text("Saved to Library"))
+            let escape = try XCTUnwrap(NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: [],
+                timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: panel.windowNumber, context: nil,
+                characters: "\u{1B}", charactersIgnoringModifiers: "\u{1B}", isARepeat: false, keyCode: 53))
+            XCTAssertTrue(model.live === live)
+            XCTAssertTrue(panel.isVisible)
+            XCTAssertEqual(live.ink(on: panel.source).map(\.line.length), [47, 50].map { $0 * panel.source.scale })
+            XCTAssertTrue(session.handle(escape))
+            XCTAssertFalse(panel.isVisible)
+            XCTAssertNil(model.live)
+        }
+    }
+
     func testPanelAcceptsTwoSeparateClicksThenShiftClicksAndALineClick() async throws {
         try await withDisplay { model, panel, _ in
             let session = try XCTUnwrap(model.live)
