@@ -70,7 +70,8 @@ private final class LiveOutput: NSObject, SCStreamOutput, SCStreamDelegate, @unc
 final class LiveFeed {
     private let stream: SCStream
     private let output: LiveOutput
-    private var stopped = false
+    private enum Phase { case ready, starting, running, stopped }
+    private var phase = Phase.ready
     var screen: LiveScreen { output.screen }
 
     init(filter: SCContentFilter, screen: LiveScreen) throws {
@@ -97,20 +98,33 @@ final class LiveFeed {
     }
 
     func start() async throws {
-        guard !stopped else { throw CancellationError() }
-        try await stream.startCapture()
-        if stopped || Task.isCancelled {
+        guard phase == .ready else { throw CancellationError() }
+        phase = .starting
+        do {
+            try await stream.startCapture()
+        } catch {
+            phase = .stopped
+            output.close()
+            throw error
+        }
+        // stop() can run during the await. Only the successful start owns
+        // the matching stop until the stream is handed to the coordinator.
+        if phase == .stopped || Task.isCancelled {
+            phase = .stopped
+            output.close()
             try? await stream.stopCapture()
             throw CancellationError()
         }
+        phase = .running
     }
 
     func latest() throws -> LiveFrame? { try output.latest() }
 
     func stop() {
-        guard !stopped else { return }
-        stopped = true
+        guard phase != .stopped else { return }
+        let wasRunning = phase == .running
+        phase = .stopped
         output.close()
-        stream.stopCapture { _ in }
+        if wasRunning { stream.stopCapture { _ in } }
     }
 }

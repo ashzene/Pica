@@ -9,6 +9,7 @@ final class LiveCoordinator: NSObject {
     private weak var preferencesWindow: NSWindow?
     private var panels: [LivePanel] = []
     private var feeds: [LiveFeed] = []
+    private var displayLayout: [LiveScreen] = []
     private var startup: Task<Void, Never>?
     private var timer: Timer?
     private var popupTimer: Task<Void, Never>?
@@ -132,10 +133,9 @@ final class LiveCoordinator: NSObject {
             // The ruler, its labels and the magnified pixels must never feed back
             // into either the preview or a measurement saved by the user.
             guard !own.isEmpty else { throw CaptureError.displayUnavailable }
-            return try NSScreen.screens.map { screen in
-                guard let id = screen.screenID, let display = content.displays.first(where: { $0.displayID == id })
+            return try Self.currentDisplays().map { grid in
+                guard let display = content.displays.first(where: { $0.displayID == grid.id })
                 else { throw CaptureError.displayUnavailable }
-                let grid = try LiveScreen(id: id, frame: screen.frame, scale: screen.backingScaleFactor)
                 let filter = SCContentFilter(display: display, excludingApplications: own, exceptingWindows: [])
                 filter.includeMenuBar = true
                 return try LiveFeed(filter: filter, screen: grid)
@@ -168,6 +168,7 @@ final class LiveCoordinator: NSObject {
 
     private func startSession(_ input: Input) {
         guard model.ready else { return }
+        displayLayout = (try? Self.currentDisplays()) ?? []
         let session = LiveMeasurement(model: model)
         model.meter.tracking = nil
         model.toast = nil
@@ -469,6 +470,7 @@ final class LiveCoordinator: NSObject {
         panels.removeAll()
         for feed in feeds { feed.stop() }
         feeds.removeAll()
+        displayLayout.removeAll()
         if session.windowOnly { model.capture.endLiveWindow() }
         lastPoint = nil
         lastFrame = nil
@@ -512,18 +514,25 @@ final class LiveCoordinator: NSObject {
 
     @objc private func stop() { finish() }
 
+    static func currentDisplays() throws -> [LiveScreen] {
+        try NSScreen.screens.map { screen in
+            guard let id = screen.screenID else { throw CaptureError.displayUnavailable }
+            return try LiveScreen(id: id, frame: screen.frame, scale: screen.backingScaleFactor)
+        }
+    }
+
     @objc private func displaysChanged() {
-        // macOS can send this notification when only the usable area changes.
-        // Only keep marks when the underlying pixel grids still match exactly.
-        let screens = NSScreen.screens
-        guard let session = model.live, session.isDesktop, !session.isStarting,
-              screens.count == feeds.count, feeds.allSatisfy({ feed in
-                  let grid = feed.screen
-                  return screens.contains {
-                      $0.screenID == grid.id && $0.frame == grid.frame && $0.backingScaleFactor == grid.scale
-                  }
-              }) else { finish(); return }
-        refresh()
+        checkDisplays((try? Self.currentDisplays()) ?? [])
+    }
+
+    /// The Dock and menu bar can change the usable area before a stream has
+    /// even returned its first frame. Compare the actual desktop grids from
+    /// launch, independent of the number or bounds of capture sources.
+    func checkDisplays(_ current: [LiveScreen]) {
+        guard let session = model.live else { return }
+        guard !current.isEmpty, current.count == displayLayout.count,
+              displayLayout.allSatisfy(current.contains) else { finish(); return }
+        if !session.isStarting { refresh() }
     }
 
     @objc private func switchApplications() {

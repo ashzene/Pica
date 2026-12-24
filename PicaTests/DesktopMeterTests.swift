@@ -5,6 +5,55 @@ import XCTest
 
 @MainActor
 final class DesktopMeterTests: XCTestCase {
+    func testUnchangedScreenNotificationDoesNotSilentlyAbortTheFirstFrame() async throws {
+        let model = RulerModel()
+        model.liveControl.start {
+            try await Task.sleep(for: .seconds(10))
+            return []
+        }
+        defer { model.liveControl.finish() }
+        let pending = try XCTUnwrap(model.live)
+        XCTAssertTrue(pending.isStarting)
+        NotificationCenter.default.post(name: NSApplication.didChangeScreenParametersNotification, object: NSApp)
+        XCTAssertTrue(model.live === pending)
+        XCTAssertNil(model.notice)
+    }
+
+    func testUnchangedScreenNotificationKeepsTheVisibleRulerAndItsFirstPoint() async throws {
+        try await withDisplay { model, panel, _ in
+            let session = try XCTUnwrap(model.live)
+            try click(panel, x: 50, y: 80)
+            XCTAssertTrue(session.choosingEnd)
+            NotificationCenter.default.post(name: NSApplication.didChangeScreenParametersNotification, object: NSApp)
+            XCTAssertTrue(session === model.live)
+            XCTAssertTrue(panel.isVisible)
+            guard panel.isVisible else { return }
+            try click(panel, x: 76, y: 80)
+            XCTAssertEqual(session.readout?.length, 26)
+        }
+    }
+
+    func testRealChangesToPixelGridCancelStartupEvenWhenThePointSizeIsUnchanged() async throws {
+        let original = try LiveCoordinator.currentDisplays()
+        let first = try XCTUnwrap(original.first)
+        let moved = try LiveScreen(id: first.id, frame: first.frame.offsetBy(dx: -1, dy: 0), scale: first.scale)
+        let scaled = try LiveScreen(id: first.id, frame: first.frame, scale: first.scale / 2)
+        let other = try LiveScreen(id: first.id &+ 15, frame: first.frame, scale: first.scale)
+        for altered in [[], [moved], [scaled], [other]] {
+            let model = RulerModel()
+            model.liveControl.start {
+                try await Task.sleep(for: .seconds(10))
+                return []
+            }
+            let pending = try XCTUnwrap(model.live)
+            model.liveControl.checkDisplays(Array(original.reversed()))
+            XCTAssertTrue(pending === model.live)
+            model.liveControl.checkDisplays(altered + Array(original.dropFirst()))
+            XCTAssertNil(model.live)
+            XCTAssertTrue(model.sets.isEmpty)
+        }
+    }
+
     func testTwoClicksProjectToNearestAxisAndRetainFirstFrame() async throws {
         let model = RulerModel()
         let session = LiveMeasurement(model: model)

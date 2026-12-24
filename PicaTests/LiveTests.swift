@@ -43,12 +43,19 @@ final class LiveTests: XCTestCase {
         window.contentView = NSHostingView(rootView: Workbench(model: model))
         window.orderBack(nil)
         defer { window.orderOut(nil); window.close() }
-        try await Task.sleep(for: .milliseconds(120))
+        for _ in 0..<100 {
+            if model.workCanvas?.window === window { break }
+            try await Task.sleep(for: .milliseconds(15))
+        }
         let original = try XCTUnwrap(model.workCanvas)
+        XCTAssertTrue(original.window === window)
         let session = LiveMeasurement(model: model)
         session.isStarting = false
         model.live = session
-        try await Task.sleep(for: .milliseconds(120))
+        for _ in 0..<100 {
+            if original.window == nil, model.canvas == nil { break }
+            try await Task.sleep(for: .milliseconds(15))
+        }
         XCTAssertNil(original.window)
         XCTAssertNil(model.canvas)
         let screen = try LiveScreen(id: 1, frame: CGRect(x: 0, y: 0, width: 90, height: 90), scale: 2)
@@ -56,7 +63,10 @@ final class LiveTests: XCTestCase {
         try session.press(at: CGPoint(x: 25, y: 20), on: screen, raster: raster)
         session.release(at: CGPoint(x: 51, y: 20))
         model.liveControl.finish()
-        try await Task.sleep(for: .milliseconds(120))
+        for _ in 0..<100 {
+            if let canvas = model.canvas, canvas.window === window, window.firstResponder === canvas { break }
+            try await Task.sleep(for: .milliseconds(15))
+        }
         let current = try XCTUnwrap(model.canvas)
         XCTAssertTrue(current.window === window)
         XCTAssertTrue(current === window.firstResponder)
