@@ -93,8 +93,7 @@ extension RulerModel {
                 announce(text("Saved to Library"))
                 return true
             } catch {
-                announce(text("Couldn’t save to Library. %@", text.errorMessage(error)),
-                         symbol: "exclamationmark.triangle")
+                announce(text.libraryError(error), symbol: "exclamationmark.triangle", duration: .seconds(5))
                 return false
             }
         }

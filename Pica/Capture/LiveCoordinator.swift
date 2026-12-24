@@ -424,8 +424,7 @@ final class LiveCoordinator: NSObject {
             let shot = try MarkedScreen(session, screen: screen, frame: frame)
             model.writeScreen(shot)
         } catch {
-            model.announce(model.text("Couldn’t save to Library. %@", model.text.errorMessage(error)),
-                           symbol: "exclamationmark.triangle")
+            model.announce(model.text.libraryError(error), symbol: "exclamationmark.triangle", duration: .seconds(5))
         }
     }
 

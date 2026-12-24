@@ -383,12 +383,12 @@ final class RulerModel {
         sheet = newSheet
     }
 
-    func announce(_ message: String, symbol: String = "checkmark") {
+    func announce(_ message: String, symbol: String = "checkmark", duration: Duration = .seconds(1.7)) {
         toastTask?.cancel()
         toastSymbol = symbol
         toast = message
         toastTask = Task { @MainActor [weak self] in
-            do { try await Task.sleep(for: .seconds(1.7)) } catch { return }
+            do { try await Task.sleep(for: duration) } catch { return }
             self?.toast = nil
         }
     }

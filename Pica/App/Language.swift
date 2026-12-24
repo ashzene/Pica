@@ -54,6 +54,18 @@ struct AppText: Sendable {
         return error.localizedDescription
     }
 
+    func libraryError(_ error: Error) -> String {
+        let root = error as NSError
+        let causes = [root, root.userInfo[NSUnderlyingErrorKey] as? NSError].compactMap { $0 }
+        if causes.contains(where: {
+            ($0.domain == NSCocoaErrorDomain && $0.code == CocoaError.fileWriteOutOfSpace.rawValue) ||
+            ($0.domain == NSPOSIXErrorDomain && $0.code == Int(ENOSPC))
+        }) {
+            return self("Not enough disk space to save. Free up space, then press ⌘S to retry.")
+        }
+        return self("Couldn’t save to Library. %@", errorMessage(error))
+    }
+
     func color(_ value: String) -> String {
         value == "Clear" ? self("Clear") : value
     }

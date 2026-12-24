@@ -4,6 +4,46 @@ import XCTest
 
 @MainActor
 final class LibraryTests: XCTestCase {
+    func testAnUnwritableLibraryDoesNotLoseLinesOrClaimToHaveSaved() async throws {
+        let folder = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+        let libraryURL = folder.appending(path: "Library")
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let model = RulerModel(preferredLanguages: ["zh-Hans"], libraryURL: libraryURL)
+        let current = try shot(on: model)
+        let journal = model.board.journal
+        let obstacle = Data("unrelated file".utf8)
+        try obstacle.write(to: libraryURL)
+        model.writeScreen(current)
+        let failed = await model.pendingSave?.value
+        XCTAssertEqual(failed, false)
+        XCTAssertEqual(model.toastSymbol, "exclamationmark.triangle")
+        XCTAssertFalse(model.isSaving)
+        XCTAssertTrue(model.library.items.isEmpty)
+        XCTAssertEqual(model.board.journal, journal)
+        XCTAssertEqual(try Data(contentsOf: libraryURL), obstacle)
+        try FileManager.default.removeItem(at: libraryURL)
+        model.writeScreen(current)
+        let retried = await model.pendingSave?.value
+        XCTAssertEqual(retried, true)
+        XCTAssertEqual(try model.library.store.list().count, 1)
+        let reopened = try model.library.store.load(XCTUnwrap(model.library.selectedItem))
+        XCTAssertEqual(try reopened.png(), try current.png())
+    }
+
+    func testFullDiskMessageSuggestsRetryAndDoesNotMentionTheWorkspaceBudget() {
+        let disk = POSIXError(.ENOSPC)
+        let wrapped = NSError(domain: NSCocoaErrorDomain, code: CocoaError.fileWriteUnknown.rawValue,
+                              userInfo: [NSUnderlyingErrorKey: disk])
+        for error in [disk as Error, wrapped as Error, CocoaError(.fileWriteOutOfSpace)] {
+            let message = AppText.chinese.libraryError(error)
+            XCTAssertTrue(message.contains("磁盘空间不足"))
+            XCTAssertTrue(message.contains("⌘S"))
+            XCTAssertFalse(message.contains("384"))
+            XCTAssertTrue(AppText.english.libraryError(error).contains("disk space"))
+        }
+    }
+
     private func shot(on model: RulerModel, offset: CGFloat = 0) throws -> MarkedScreen {
         let live = LiveMeasurement(model: model)
         live.isStarting = false

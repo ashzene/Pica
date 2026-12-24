@@ -4495,6 +4495,17 @@
         }
       }
     },
+    "Not enough disk space to save. Free up space, then press ⌘S to retry.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "磁盘空间不足，未存入图库。腾出空间后按 ⌘S 重试。"
+          }
+        }
+      }
+    },
     "Nudge by the selected step (default 1 px)": {
       "extractionState": "manual",
       "localizations": {
