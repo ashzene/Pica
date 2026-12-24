@@ -6,12 +6,12 @@
 
 选 **Build 12**。在「小窗、深色、展开、测量、Toss、语言」之间切换。单击预览能看原图。这里是构建时的测试截图。改完工程后在 Xcode 里按 ⌘R 查看运行效果。
 
-- 点「打开 Build 12」。按 macOS 提示允许 Pica 录屏，小窗就会[放大鼠标下的画面](../Deliverables/Checks/hover.png)。本地签名更新后可能需要重新授权。在「已经允许了？」里点「在访达中显示此版本」可以确认正在运行的副本。原来的 [Build 11](../Deliverables/Build%2011/Pica.app) 和[工程包](../Deliverables/Build%2011/Pica-Local.zip)已经归档。
-- [点一次起点](../Deliverables/Checks/first.png)，移动鼠标看[对齐方向和距离](../Deliverables/Checks/end.png)，点终点确认。量斜线就拖动。点错起点按 Delete 或右键取消。
-- 点任一端或开始拖动时按住 Shift 加线。默认和上一条比，点线或数字换基准，再点一次取消。[查看三条线](../Deliverables/Checks/group3.png)。
-- 按 ⌃⌥L 或点「操作其他 App」进入[穿透状态](../Deliverables/Checks/through.png)。线留在屏幕原位，可以直接点下面的控件。再按一次继续测量。切到别的 App 时也会自动放行。在 Pica 内按 Esc 或点「完成」清屏并停止预览。⌘2 展开比较，⌘1 收回。
+- 点「打开 Build 12」。按 macOS 提示允许 Pica 录屏，小窗就会[放大鼠标下的画面](../Deliverables/Checks/desktop-ready.png)。本地签名更新后可能需要重新授权。在「已经允许了？」里点「在访达中显示此版本」可以确认正在运行的副本。原来的 [Build 11](../Deliverables/Build%2011/Pica.app) 和[工程包](../Deliverables/Build%2011/Pica-Local.zip)已经归档。
+- [点一次起点](../Deliverables/Checks/first.png)，移动鼠标看[对齐方向和距离](../Deliverables/Checks/desktop-end.png)，点终点确认。量斜线就拖动。点错起点按 Delete 或右键取消。
+- 点任一端或开始拖动时按住 Shift 加线。默认和上一条比，点线或数字换基准，再点一次取消。[查看三条线](../Deliverables/Checks/desktop-group.png)。
+- 按 ⌃⌥L 或点「操作其他 App」进入[穿透状态](../Deliverables/Checks/desktop-pass-dark.png)。线留在屏幕原位，可以直接点下面的控件。再按一次继续测量。切到别的 App 时也会自动放行。在 Pica 内按 Esc 或点「完成」清屏并停止预览。⌘2 展开比较，⌘1 收回。
 - 放大镜按钮或 ⌘+ 和 ⌘− 调倍率。按住 Z 在[指针旁临时放大](../Deliverables/Checks/pointer-drag.png)，松开复原。L 切换常驻，F 定格或恢复。方向键微调，Tab 换端点，⌘Z 撤销。按 ⌘, 打开设置，可选倍率、精度、置顶和「语言 / Language」。
-- 想先练习，可以从「帮助」打开示例，或试着量出[三行练习图](Pica-Guide.html#target)里 1 px 的差别。
+- 想先练习，可以从「帮助」打开示例，或试着量出[三行练习图](Pica-Guide.html#target)里 1 px 的差别。按 ⌘O 打开[四条实测线](../Deliverables/Pica-Desktop-Study.picaset)，按 ⇧Z [放大所有线段](../Deliverables/Checks/desktop-review.png)，点 B 可以看到[多了半个点](../Deliverables/Checks/pair.png)。
 - 保存时按 ⌘S，用每行右侧的小眼睛预览。需要把这次留下的几条线一起保存，可以选「刚量的组」。每张勾选的图像都会完整写入。
 - 想改中文，选「语言」再点「编辑翻译」。Xcode 打开后选择简体中文，搜索要改的词。保留原文中的 `%@` 和带数字的占位符，它们会在运行时显示实际的读数或名称。
 - 想亲手量 Toss，选「Toss」再点「打开测量集」。Pica 会载入[这四张截图和 16 条线](../Deliverables/Toss%20230%20%E4%B8%AD%E6%96%87.picaset)。用 ⌘[ 和 ⌘] 换图，按 U 切换单位。样本预期上下各 26 pt、左右各 20 pt。想另存自己的改动时按 ⌘S。[原样本](../Deliverables/Toss%20230.picaset)仍保留英文线名。

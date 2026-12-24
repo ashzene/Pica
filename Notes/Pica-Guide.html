@@ -354,12 +354,12 @@ footer .wrap { min-height:86px }
   <article id="start">
     <h2>打开 Pica，点两次就能量</h2>
     <div class="body">
-      <p>Build 12 打开后会向 macOS 申请录屏权限。允许后，<a href="../Deliverables/Checks/hover.png">小窗左边</a>会放大鼠标下的画面。需要换中文时，按 <kbd>⌘,</kbd>，选 <strong>语言 / Language → 简体中文</strong>。</p>
+      <p>Build 12 打开后会向 macOS 申请录屏权限。允许后，<a href="../Deliverables/Checks/desktop-ready.png">小窗左边</a>会放大鼠标下的画面。需要换中文时，按 <kbd>⌘,</kbd>，选 <strong>语言 / Language → 简体中文</strong>。</p>
       <ol>
         <li><strong>点一下起点。</strong>从空白一侧靠近窗口边缘。看准放大图里的十字线，点一下。<a href="../Deliverables/Checks/first.png">小窗会提示你点终点</a>。点错了就按右键或 <kbd>Delete</kbd> 取消这次起点。</li>
-        <li><strong>移到另一边，再点一下。</strong>往右或左移动，尺子量水平距离。往上或下移动就量垂直距离。<a href="../Deliverables/Checks/end.png">预览会告诉你方向和长度</a>。要量斜线就从起点按住鼠标左键拖到终点。</li>
-        <li><strong>留住它，再量一条。</strong>点任一端或开始拖动时按住 <kbd>Shift</kbd>。默认 B 和 A 比，C 和 B 比。点 A 或它的数字，<a href="../Deliverables/Checks/pinned.png">其余线都改和 A 比</a>。再点一次取消基准。忘记按 Shift 时，用 <kbd>⌘Z</kbd> 找回前一组。</li>
-        <li><strong>让鼠标穿过线段。</strong>按 <kbd>⌃⌥L</kbd> 或点「操作其他 App」。线留在屏幕原位，可以直接点线下的按钮。切到别的 App 时也会自动放行。<a href="../Deliverables/Checks/through.png">小窗仍跟随鼠标</a>。再按一次快捷键恢复测量。</li>
+        <li><strong>移到另一边，再点一下。</strong>往右或左移动，尺子量水平距离。往上或下移动就量垂直距离。<a href="../Deliverables/Checks/desktop-end.png">预览会告诉你方向和长度</a>。要量斜线就从起点按住鼠标左键拖到终点。</li>
+        <li><strong>留住它，再量一条。</strong>点任一端或开始拖动时按住 <kbd>Shift</kbd>。默认 B 和 A 比，C 和 B 比。点 A 或它的数字，<a href="../Deliverables/Checks/desktop-group.png">其余线都改和 A 比</a>。再点一次取消基准。忘记按 Shift 时，用 <kbd>⌘Z</kbd> 找回前一组。</li>
+        <li><strong>让鼠标穿过线段。</strong>按 <kbd>⌃⌥L</kbd> 或点「操作其他 App」。线留在屏幕原位，可以直接点线下的按钮。切到别的 App 时也会自动放行。<a href="../Deliverables/Checks/desktop-pass-dark.png">小窗仍跟随鼠标</a>。再按一次快捷键恢复测量。</li>
         <li><strong>结束测量。</strong>在 Pica 中按 <kbd>Esc</kbd> 或点「完成」，清除所有屏幕标线并停止预览。别的 App 在前台时，先按 <kbd>⌃⌥L</kbd> 回来。之前的读数还在内存里，按 <kbd>⌘2</kbd> 展开复查，按 <kbd>⌘1</kbd> 回到图片小窗。空格只清屏，保留实时预览。</li>
       </ol>
       <p class="note">录屏权限覆盖整个桌面。Pica 不采集声音。点击穿透时仍在读取屏幕，结束后才会停止。打开本地图片或测量集可以直接复查文件。睡眠、隐藏 Pica、切换系统用户或显示器布局改变时会结束共享。</p>
@@ -389,6 +389,7 @@ footer .wrap { min-height:86px }
         </figcaption>
       </figure>
       <p class="note">放大网页或用 1× 屏幕时，网页上的间隙会经过缩放。想排除缩放影响或免去录屏授权，可以下载原图，按 <kbd>⌘O</kbd> 在 Pica 里打开。按 <kbd>⌘I</kbd> 确认图像比例为 2×。在静态图上直接拖动就能加线，点列表的图钉换基准。</p>
+      <p>也可以用 <kbd>⌘O</kbd> 打开 <a href="../Deliverables/Pica-Desktop-Study.picaset">Build 12 的四条实测线</a>。按 <kbd>⇧Z</kbd> <a href="../Deliverables/Checks/desktop-review.png">一起放大这四条线</a>。这是测试窗口里的三道横向间距和一条竖向间距。点 B 看<a href="../Deliverables/Checks/pair.png">多出来的半个点</a>，再把 B 设为基准。C 应比 B 短 6.5 pt，D 应比 B 长 19.5 pt。按 <kbd>U</kbd> 切成 px 再核对一次。</p>
       <h3>找出变宽的那一次</h3>
       <p>用 <kbd>⌘O</kbd> 打开 <a href="../Deliverables/Pica-Window-Study.picaset">从 Build 11 保存的五条线</a>。这是用 Pica 从同一个测试窗口量到的三张图。最初量了 A、B、C。窗口里的空隙变宽后，在 B 的位置量了 D。恢复原状后又量了 E。</p>
       <p>在列表里把 B 设为基准。点 D 再点 E，看看哪个读数回到了原来的位置。按 <kbd>U</kbd> 换成 px，D 比 B 多 3 px，E 和 B 一样长。再次按 <kbd>U</kbd>，用示例预设的 125% 网页缩放换算，这 3 px 相当于 1.2 CSS px。</p>
@@ -416,7 +417,7 @@ footer .wrap { min-height:86px }
         <dl>
           <div><dt>L / S / H</dt><dd>依次切换放大镜、吸附和标签。设置里可以调吸附距离，放大镜可以从 4× 调到 64×。</dd></div>
           <div><dt>⌘E</dt><dd>并排检查两端的像素，点网格或输入精确坐标。Tab 在画布上切换活动端点。</dd></div>
-          <div><dt>F / Z</dt><dd>适应窗口或放大选中线段。放大画布不影响测量。按住空格拖动平移。</dd></div>
+          <div><dt>F / Z / ⇧Z</dt><dd>按 F 看全图，按 Z 看选中的一条，按 ⇧Z 一起看本图中的所有线段。也可以点窗口下方的缩放菜单。放大画布不改变测量值。按住空格拖动平移。</dd></div>
           <div><dt>⇧⌘F</dt><dd>全屏检查当前图片。按 T 移开浮条，Return 完成线段或回到原窗口，Esc 取消当前操作或退出浮条。</dd></div>
           <div><dt>⌘C</dt><dd>复制读数。⇧⌘C 复制起止点和比较详情，⌥⌘C 复制完整表格。编辑文字时仍可复制选中的文字。</dd></div>
           <div><dt>⌘Z / ⇧⌘Z</dt><dd>撤销或重做。想重新练习，在「帮助」里选「重置间距练习」。</dd></div>
@@ -424,7 +425,7 @@ footer .wrap { min-height:86px }
       </details>
       <details>
         <summary>⌘S 会保存什么？</summary>
-        <p>每条实时测量都保留所在显示器的整帧画面。Pica 把这些图和测量保留在内存中。按 <kbd>⌘S</kbd> 后停止共享，默认只勾选当前图。点「图像」选择其他截图，点「线段」选要保留的线。只有一张图时会直接列出线段。</p>
+        <p>每条实时测量都保留所在显示器的整帧画面。Pica 把这些图和测量保留在内存中。同一次测量中，回到同一显示器上的相同画面时，多条线可以共用一张图。画面里只要有一个像素变了，就会保留另一张图。页面不停变化时，按 <kbd>F</kbd> 定格再量。按 <kbd>⌘S</kbd> 后停止共享，默认只勾选当前图。点「图像」选择其他截图，点「线段」选要保留的线。只有一张图时会直接列出线段。</p>
         <p>点<a href="../Deliverables/Checks/save-images.png">小眼睛</a>预览原图。线段旁的小眼睛会<a href="../Deliverables/Checks/save-preview.png">标出这条线</a>。按 <kbd>Esc</kbd> 收起预览，勾选状态不变。想留最新一组，点<a href="../Deliverables/Checks/save-live-group.png">「刚量的组」</a>。它会一起选中这些线用到的完整截图。已经和默认选择相同时，这个按钮会省略。保存前检查图片和线段的数量。</p>
         <p><strong>选中的每张图都会完整写入。</strong>取消某条线不会遮挡下面的内容。文件还包含图片名称、换算比例、原始坐标、单位和比较设置。没有勾选的图片和线段、原文件路径和撤销记录不会写进 <code>.picaset</code>。如果排除了图钉所指的线，副本恢复和上一条比较。</p>
         <p>用 <kbd>⌘O</kbd> 重新打开文件，它会成为独立的测量集。若要清掉内存中的个人图片，用左下角图片菜单的「移除所有图像…」。磁盘上的副本仍在。另行导出 PNG 也会包含整张图，CSV 包含当前集合的所有线段。</p>
