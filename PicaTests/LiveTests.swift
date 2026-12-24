@@ -211,7 +211,7 @@ final class LiveTests: XCTestCase {
 
     func testHelpExplainsBothShiftGesturesAndZoomInBothLanguages() async throws {
         let shortcuts = Dictionary(uniqueKeysWithValues: QuickGuide.keys)
-        for key in ["⇧⌘L", "Shift-drag", "Hold Z", "⌘+ / ⌘−", "Shift", "Space", "Esc"] {
+        for key in ["⌃⌥L", "⇧⌘L", "Shift-click", "Shift-drag", "Hold Z", "⌘+ / ⌘−", "Shift", "Space", "Esc"] {
             let description = try XCTUnwrap(shortcuts[key], key)
             XCTAssertNotEqual(AppText.chinese(description), AppText.english(description), key)
         }
@@ -236,7 +236,7 @@ final class LiveTests: XCTestCase {
             result.layoutIfNeeded()
             return result
         }
-        let main = window(LiveMeter(model: model, live: session), size: CGSize(width: 452, height: 188))
+        let main = window(LiveMeter(model: model, live: session), size: MeterState.desktopSize)
         let settings = window(Preferences(model: model), size: CGSize(width: 470, height: 600))
         defer { settings.close(); main.close() }
         XCTAssertTrue(model.mainWindow === main)

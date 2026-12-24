@@ -169,7 +169,7 @@ struct Workbench: View {
     }
 
     private var liveHint: String {
-        model.text("Follow the pointer and drag to measure (%@)", model.liveShortcutRegistered ? "⌃⌥L" : "⇧⌘L")
+        model.text("Click two points or drag anywhere on screen (%@)", model.liveShortcutRegistered ? "⌃⌥L" : "⇧⌘L")
     }
 
     private var liveButton: some View {

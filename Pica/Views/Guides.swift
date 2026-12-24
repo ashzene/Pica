@@ -169,10 +169,10 @@ struct QuickGuide: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
                     if page == 0 {
-                        note("Two clicks", "Click at the start and end. Pica chooses the closer horizontal or vertical axis. Drag for a diagonal. Hold Shift at the start to add a line. Click a line or its label to use it as the reference.")
+                        note("Two clicks", "Click the start, then the end. Pica aligns the line horizontally or vertically. Right-click or press Delete to cancel the first point. Drag to measure at any angle. Hold Shift on either click or when starting a drag to add a line. Click a line or its label to change the reference.")
                         note("Fine-tune a live line", "Move to a line and use the arrows to adjust its end. Tab switches ends. You can also right-click a line or its number and choose Adjust Start or Adjust End. The loupe uses the original pixels until you move the pointer. Use Delete for one line or Command-Z to undo.")
                         note("Look closer", "Press Command-Plus or Command-Minus to change the zoom. Hold Z to see the pixels next to the pointer, even during a drag. Press L to keep that loupe open. On crowded windows use the meter. T moves it out of the way.")
-                        note("Switch to other apps", "Keep the lines on screen and use the mouse in other apps. Press ⌃⌥L again to continue measuring. The meter still follows the pointer.")
+                        note("Switch to other apps", "Press ⌃⌥L to use other apps while keeping your lines visible. Press it again to measure. While another app is active, return to Pica before pressing Esc or click Done in the meter.")
                         note("Hold a moving image", "Pica holds the image between clicks or during a drag. Press F to hold it for several lines. Switching to another app restores the live image.")
                         note("Browser zoom", "Choose a web unit. Click the unit next to the reading and match Page to your browser’s zoom. Use ⌘I after measuring for a custom ratio.")
                         note("Finish a live measurement", "Hold Option to ignore snapping or press Control during a drag to lock an axis. Space clears the labels and lines from the screen. Esc stops the preview and restores normal clicks. Completed lines stay in memory.")
@@ -227,6 +227,7 @@ struct QuickGuide: View {
         ("⌃⌥L", "Start measuring or switch mouse control from any app"),
         ("⇧⌘L", "Start measuring or switch mouse control in Pica"),
         ("F", "Hold or resume the image in Live Measure"),
+        ("Shift-click", "Keep lines when clicking either point"),
         ("Shift-drag", "Keep existing lines and add another live line"),
         ("Hold Z", "Temporarily magnify the live preview"),
         ("L", "Keep the loupe by the pointer in Live Measure"),
@@ -249,7 +250,7 @@ struct QuickGuide: View {
         ("Option", "Temporarily disable snapping"),
         ("⌘ drag", "Start a new line on an existing handle"),
         ("Tab", "Switch the active endpoint"),
-        ("Delete", "Remove one line. Undo with ⌘Z."),
+        ("Delete", "Cancel a pending first point or delete a line"),
         ("Arrows", "Nudge by the selected step (default 1 px)"),
         ("⇧ / ⌥ arrows", "Move by ten pixels or half a pixel"),
         ("S / L / H", "Toggle snap, loupe or labels on still images"),

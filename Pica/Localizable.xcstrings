@@ -815,6 +815,17 @@
         }
       }
     },
+    "Cancel a pending first point or delete a line": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "取消起点或删除一条线"
+          }
+        }
+      }
+    },
     "Canvas zoom. Measurements stay at the original scale.": {
       "extractionState": "manual",
       "localizations": {
@@ -1112,17 +1123,6 @@
         }
       }
     },
-    "Click at the start and end. Pica chooses the closer horizontal or vertical axis. Drag for a diagonal. Hold Shift at the start to add a line. Click a line or its label to use it as the reference.": {
-      "extractionState": "manual",
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "先点起点，再点终点。Pica 会选更接近的水平或垂直方向。量斜线时直接拖动。按住 Shift 再点起点可以加线。点线或数字设为基准，再点一次取消。"
-          }
-        }
-      }
-    },
     "Click the end point": {
       "extractionState": "manual",
       "localizations": {
@@ -1130,6 +1130,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "点击终点"
+          }
+        }
+      }
+    },
+    "Click the start, then the end. Pica aligns the line horizontally or vertically. Right-click or press Delete to cancel the first point. Drag to measure at any angle. Hold Shift on either click or when starting a drag to add a line. Click a line or its label to change the reference.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "先点起点，再点终点。线会自动对齐到水平或垂直方向。点错起点可按右键或 Delete 取消。拖动可测任意角度。点任一端或开始拖动时按住 Shift 即可加线。点线或数字更换基准，再点一次取消。"
           }
         }
       }
@@ -1163,6 +1174,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "点击起点和终点"
+          }
+        }
+      }
+    },
+    "Click two points or drag anywhere on screen (%@)": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在屏幕上点两次或拖动即可测量（%@）"
           }
         }
       }
@@ -2427,17 +2449,6 @@
         }
       }
     },
-    "Follow the pointer and drag to measure (%@)": {
-      "extractionState": "manual",
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "跟随指针，拖动测量（%@）"
-          }
-        }
-      }
-    },
     "For other ratios, press ⌘I after measuring.": {
       "extractionState": "manual",
       "localizations": {
@@ -3043,13 +3054,13 @@
         }
       }
     },
-    "Keep the lines on screen and use the mouse in other apps. Press ⌃⌥L again to continue measuring. The meter still follows the pointer.": {
+    "Keep lines when clicking either point": {
       "extractionState": "manual",
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "保留屏幕上的线段，用鼠标正常操作其他 App。再次按 ⌃⌥L 继续测量。小窗始终跟随指针。"
+            "value": "点击起点或终点时保留已有线段"
           }
         }
       }
@@ -4292,7 +4303,7 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "也可以直接拖动量斜线"
+            "value": "拖动可测任意角度"
           }
         }
       }
@@ -4616,6 +4627,17 @@
         }
       }
     },
+    "Press ⌃⌥L to use other apps while keeping your lines visible. Press it again to measure. While another app is active, return to Pica before pressing Esc or click Done in the meter.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "按 ⌃⌥L 保留线段并操作其他 App，再按一次继续测量。其他 App 在前台时，先切回 Pica 再按 Esc，也可以点小窗的「完成」。"
+          }
+        }
+      }
+    },
     "Preview %@": {
       "extractionState": "manual",
       "localizations": {
@@ -4821,17 +4843,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "松开 G 取消"
-          }
-        }
-      }
-    },
-    "Remove one line. Undo with ⌘Z.": {
-      "extractionState": "manual",
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "删除一条线，可用 ⌘Z 撤销。"
           }
         }
       }
@@ -5283,6 +5294,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "分享测量结果"
+          }
+        }
+      }
+    },
+    "Shift-click": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shift 点按"
           }
         }
       }
@@ -6250,7 +6272,7 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "在系统设置中允许 Pica 录屏，就能在整个屏幕上放大和测量。"
+            "value": "在系统设置中允许 Pica 录屏，即可测量整个屏幕。"
           }
         }
       }

@@ -28,7 +28,7 @@ struct DesktopStandby: View {
                 }.padding(.horizontal, 21)
             case .opening, .requesting:
                 HStack(spacing: 10) {
-                    ProgressView().controlSize(.small)
+                    if model.meter.screen == .requesting { ProgressView().controlSize(.small) }
                     Text(model.text(model.meter.screen == .opening ? "Starting live preview…" : "Waiting for screen access…"))
                         .foregroundStyle(.secondary)
                 }
