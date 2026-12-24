@@ -1,18 +1,21 @@
 # Pica
 
-**macOS 屏幕尺 · Build 12**
+**macOS 屏幕尺 · Build 13**
 
-打开 Pica，按 macOS 提示允许录屏。小窗会放大指针下的画面。直接点起点和终点量水平或垂直间距，量斜线就按住左键拖动。点错起点可按右键或 Delete 取消。
+正常打开 Pica，按 macOS 提示允许录屏。小窗会放大指针下的画面，开始测量时留在原位。点起点、点终点，Pica 自动取更接近的水平或垂直方向。要量斜线就按住左键拖动。点错起点按 Delete 或右键取消。
 
 | 想做什么 | 操作 |
 | --- | --- |
-| 多量几条 | 点任一端或开始拖动时按住 **Shift**。默认和上一条比较，点线或数字选基准，再点一次取消。 |
+| 连续测量 | 直接点两下或拖动就能加线。默认和上一条比较。点线或数字设为基准，再点一次取消。想从旧线上起笔，按住 Shift 再点。 |
 | 保留线段去操作别的窗口 | 按 **⌃⌥L** 或点「操作其他 App」。鼠标可以穿过线段，再按一次继续测量。切到其他 App 时自动放行。 |
 | 看清边缘 | 点放大镜或按 **⌘+ / ⌘−**，按住 **Z** 临时放大。**⌘,** 可选倍率、精度、置顶与语言。 |
-| 清屏 | 在 Pica 里按 **Esc** 或点「完成」，清掉屏幕上的线并结束预览。其他 App 在前台时，先按 **⌃⌥L** 回来。 |
-| 展开或保存 | **⌘2** 展开对比，按 **⇧Z** 一起看本图的所有线，按 **⌘1** 回到小窗。按 **⌘S** 选图和线段，确认后才会写入本地文件。入选图片会整张保存。 |
+| 量菜单栏弹窗 | 先点「操作其他 App」，打开顶部小窗，移回 Pica，点「测量弹窗」。如果菜单一碰就收，先点「3 秒定格」，再打开菜单，量完点「恢复实时」。 |
+| 存到图库 | 测量时点「存到图库」或在 Pica 按 **⌘S**，把当前一整屏及其可见标线、读数存到 Pica。**⌘3** 打开图库，**⌘C** 复制原尺寸标注图，**⇧⌘S** 导出 PNG。 |
+| 清屏 | 在 Pica 按 **Esc** 或点「清屏退出」。下组从 A 开始。其他 App 在前台时，可按 **⌃⌥L** 回来。 |
+| 回看或修改 | 按 **⌘2** 展开，点左下角组名切换。按 **⇧Z** 看本图的所有线，**⌘1** 回到小窗。旧组保留到手动关闭或退出 Pica。回看屏幕或编辑图库副本时，**⌘S** 另存一版。 |
+| 保存可编辑文件 | 桌面测量和回看时按 **⇧⌘S**，可手动选图、选线，另存为本地 `.picaset`。打开外部文件后按 **⌘S** 可保存测量集。 |
 
-没有录屏权限也能从「帮助」打开练习，或按 **⌘O** 打开截图和测量集。打开本地文件时不会自动启动桌面预览。
+截图会包含整块显示器上其他 App 的可见内容。切到「操作其他 App」时仍在预览。没有录屏权限也能从「帮助」打开练习，或按 **⌘O** 打开截图和测量集。从访达直接打开文件时，Pica 不会自动开启桌面预览。
 
 Pica is a desktop ruler for macOS. Click two points, drag a diagonal, or compare a group of insets over several windows. Under **Pica → 语言 / Language** or **Settings** (⌘,), choose Simplified Chinese, English or Follow System. The preference stays on this Mac. System dialogs follow macOS.
 
@@ -32,15 +35,17 @@ Opening an image or measurement set directly in Finder opens the file without st
 | --- | --- |
 | Align a line | Click the start. Move toward the other edge to preview a horizontal or vertical distance. Click to finish. Right-click or press Delete to discard a pending start. |
 | Measure at an angle | Press and drag with the left button. Release to keep a nonzero line. Both gestures use the pixels from the first press. Keep both points on the same display. You can compare separate lines from different displays. |
-| Compare | Hold Shift on either click or when starting a drag. Hover to see a difference. Each new line compares to the previous one. Click a line or number to pin it. Click again to unpin. A plain measurement begins a new visible group. Undo with **⌘Z**. |
+| Compare | Measure again to add a line. Each new line compares to the previous one. Click a line or number to pin it, then click again to unpin. Hold Shift to start on an existing line. Undo with **⌘Z**. |
 | Use another app | **⌃⌥L** or **Use Other Apps** lets the pointer pass through the marks. The meter continues to follow it. Switching apps also turns on click-through. Press **⌃⌥L** again or click **Resume Measuring** to add or select lines. |
 | Magnify | Use the buttons under the preview, **⌘+ / ⌘−** or Settings for 4× to 64×. Hold **Z** to double the zoom up to 64× and see pixels near the pointer. **L** toggles that loupe. **T** moves the meter. |
 | Hold a frame | **F** holds the current display for several measurements. Press again to resume. Switching to click-through releases the held image. Live capture continues in either mode. |
-| Measure a gap | Hold **G** in the space and click. Add Option for the other axis, Shift to keep the group. Near text and a straight edge, the preview can follow the outer stroke onto a nearby row. Drag directly for a specific row. |
+| Measure a gap | Hold **G** in the space and click. Add Option for the other axis. With text near a straight edge, the preview can follow the outer stroke onto a nearby row. Drag for a specific row. |
 | Correct an endpoint | Hover over the line or number. Arrows move the end in original pixels. **Tab** switches ends. A right-click offers both ends, reference, copy and deletion. **Delete** removes a line. **⌘Z** undoes an edit. |
 | Control the guides | **S** toggles snapping. Option temporarily bypasses it. During a drag, Control locks an axis. **H** toggles labels. Space clears the onscreen marks and keeps the readings. |
 | Switch units | **U** cycles pt, px and CSS px. For CSS px, rem and pc, set **Page** to match browser zoom. The default is 100%. Changes apply to this session’s captures together. Undo with **⌘Z**. |
-| Finish | **Esc** in Pica or **Done** clears the screen and stops the preview. Other apps keep their own Esc key. With another app in front, use **⌃⌥L** first. Use **⌘2** to review measurements still in memory, **⌘1** to return to the meter. |
+| Measure a menu | Click **Use Other Apps**, open the status item and move back over Pica. When its preview appears, click **Measure Popup**. For a menu that dismisses on any outside click, choose **Freeze in 3s** before opening it, or press **⌃⌥M** while it is open. The frozen pixels stay available even if the app closes its own menu. Choose **Go Live** to resume. |
+| Save | Click **Save to Library** or press **⌘S** in Pica to keep the marked display without ending the session. Use **⌘3** for Pica Library. |
+| Finish | **Esc** in Pica or **Clear & Exit** removes the marks and stops the preview. Other apps keep their own Esc key. With another app in front, use **⌃⌥L** first. The next group starts at A. Use **⌘2** to review old groups and the menu at the bottom left to switch. Press **⌘1** to return to the meter. |
 
 **⌃⌥L** also starts a stopped meter. If the shortcut is taken, use the menu bar ruler or press **⇧⌘L** in Pica. The global shortcuts for measuring and freezing the display can be disabled separately in Settings. They pause while VoiceOver is active or a modal panel is open. Hiding Pica, sleep, a user switch or a changed display layout ends the session. The meter floats above the live overlay. **Keep Meter on Top** controls its level outside live mode.
 
@@ -67,8 +72,8 @@ Imported images live in separate measurement sets.
 | Zoom in on measurements | In the expanded canvas, **Z** frames the selected line, **⇧Z** frames all lines on the current image and **F** fits the full image. The zoom menu also offers these commands. |
 | Compare a group | New lines compare with their predecessors across images. Pin a row or press R for a shared reference. ⇧⌘T sets a target, optionally one per axis. Paired targets skip diagonals. With three or more lines and a target or pinned reference, click the largest difference to find its line. |
 | Choose precision | **Measure → Precision** sets 0–6 decimal places, trailing zeros and a ¼, ½, 1 or 10 px arrow step. Shift-arrow moves by 10 px and Option-arrow by ½ px. |
-| Keep work | ⌘S saves a local copy, including from full screen. ⌘O opens a saved copy in a separate set. Switch sets in **View → Measurement Sets**. |
-| Copy or export | ⌘C copies the readout, ⇧⌘C copies details, ⌥⌘C copies the table. ⇧⌘E exports all lines as CSV. ⇧⌘S exports the entire current image with marks as PNG. |
+| Keep work | **⌘S** in a desktop group or an edited library copy adds a new library item. For an editable file, use **⇧⌘S**. Imported documents and full-screen still-image inspection use **⌘S** for a file. **⌘O** reopens a saved set separately. |
+| Copy or export | **⌘C** copies the readout, **⇧⌘C** copies details and **⌥⌘C** copies the table. **⇧⌘E** exports the table as CSV. Choose **File → Export Marked Image** for a PNG. |
 
 ## What a number means
 
@@ -80,9 +85,15 @@ Imported images live in separate measurement sets.
 
 ## Files and privacy
 
-The desktop mode reads the connected displays and excludes Pica’s windows. The live stream omits the cursor, microphone and audio. Permission covers the desktop, including content visible from other apps. Hovering alone adds no pictures to your set. A finished measurement keeps the **entire measured display image** in memory for inspection. Returning to exactly the same pixels on the same display in one session can reuse an image. A one-pixel change keeps a separate image. Freeze Screen takes one still frame. Pica remembers control preferences. Personal images stay in memory until you save or export a copy. Choose Forget All to release them, or quit Pica.
+Desktop mode reads the connected displays and excludes Pica’s own windows. Screen recording permission covers visible content from other apps. Pica omits the cursor and audio. Switching mouse control keeps the preview running. Use **Esc** in Pica or **Clear & Exit** to stop it.
 
-Press **⌘S** after finishing a line. This ends live sharing and opens the save panel with the current picture selected. If **Last Group** is available, it selects the most recent onscreen group and all images those lines need. Use **Images** and **Lines** for individual choices. The eye beside a row previews the original image without changing the selection. Escape closes the preview. A selected image is saved **in full**. Removing a line cannot conceal the content beneath it.
+A group holds the latest measured frame for each display and all the lines placed on it. A new line can change the backdrop under older lines. Press **F** to hold an image for several measurements. A new group is created only on the first completed line after restarting. Earlier groups stay editable in memory, using lossless compression for inactive screen images. Close a group or quit to release its unsaved contents. Pica remembers control preferences.
+
+**⌘S** while measuring keeps one full display, including visible content from other apps and the lines drawn on it. Pica uses the marked display under the pointer, falling back to the most recently measured display. A held frame takes priority. In review it uses the displayed image without reading the desktop. Check for personal information before sharing. Hiding a line leaves the image beneath it intact.
+
+**Pica Library** opens only on request with **⌘3**. It lives in Application Support inside the app sandbox. Each item contains an editable copy, a transparent layer for the marks, a thumbnail and a local index entry. Use **⌘C** for a full-resolution annotated image, **⇧⌘S** to export a PNG with the Desktop preselected, or **Edit Copy** to change measurements without overwriting the saved version. Library items survive quitting. Deleting a saved item requires confirmation.
+
+**⇧⌘S** during desktop measurement or review opens the editable-file workflow. It ends live sharing. The current picture starts selected. When available, **Last Group** includes the most recent onscreen lines and their images. Use **Images** and **Lines** for individual choices. The eye beside a row previews the original image. Escape closes that preview. A selected image is saved **in full**.
 
 Choose a local destination to avoid a synced copy. A `.picaset` contains normalized sRGB PNG images, names, scales, line geometry, unit and comparison settings. Original file paths and undo history are omitted. Excluding a pinned line makes the copy compare with the previous line. Reopening the file creates a separate set. Pica finishes a confirmed save before quitting. If the save fails, it stays open so you can try again.
 
@@ -102,6 +113,6 @@ With the Pica scheme, press **⌘U** to run the tests. The window capture test u
 | What makes the pointer snap? | [Edges](Pica/Core/Snap.swift), [midpoints](Pica/Core/Midpoint.swift), [gaps](Pica/Core/Gap.swift) and [visible type margins](Pica/Core/InkMargin.swift) |
 | How are lines compared across screenshots? | [Journal](Pica/Core/Journal.swift) and [board](Pica/Core/Board.swift) |
 | How does capture handle display scale? | [Capture coordinator](Pica/Capture/CaptureCoordinator.swift) and [viewport](Pica/Core/Viewport.swift) |
-| What is saved? | [Save selection](Pica/Views/SaveSet.swift), [read-only preview](Pica/Views/SavePreview.swift) and [file format](Pica/Core/MeasurementSet.swift) |
+| What is saved? | [Screen and annotations](Pica/App/MarkedScreen.swift), [local library](Pica/App/LibraryStore.swift), [copy and export](Pica/App/CaptureLibrary.swift), [group switching](Pica/App/WorkspaceSet.swift), [save selection](Pica/Views/SaveSet.swift) and [file format](Pica/Core/MeasurementSet.swift) |
 
 Optional reading includes Apple’s [backing scale](https://developer.apple.com/documentation/appkit/nsscreen/backingscalefactor) and [point-to-pixel ratio](https://developer.apple.com/documentation/screencapturekit/sccontentfilter/pointpixelscale), [CSS absolute lengths](https://www.w3.org/TR/css-values-4/#absolute-lengths) and [browser pixel ratios](https://developer.mozilla.org/en-US/docs/Web/API/Window/devicePixelRatio). The app works offline.

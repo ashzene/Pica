@@ -5606,17 +5606,6 @@
         }
       }
     },
-    "Save a desktop group or an edited copy to the library. Save other documents to a file.": {
-      "extractionState": "manual",
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "将当前测量组的截图或编辑副本存入图库。其他文档保存为文件。"
-          }
-        }
-      }
-    },
     "Save a local copy of this entire image and its scale.": {
       "extractionState": "manual",
       "localizations": {
@@ -5650,13 +5639,24 @@
         }
       }
     },
-    "Save an editable file while measuring or reviewing a screen": {
+    "Save an editable set while measuring or reviewing a screen. In Pica Library, export a PNG.": {
       "extractionState": "manual",
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "测量或回看屏幕时，选择图像和线段另存为可编辑文件"
+            "value": "测量或回看屏幕时，选择图像和线段另存为可编辑文件。在图库中导出 PNG。"
+          }
+        }
+      }
+    },
+    "Save the current display or an edited copy to Pica Library. Save imported documents to a file.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "将当前屏幕的标注图或编辑副本存到 Pica 图库。外部文档存到文件。"
           }
         }
       }

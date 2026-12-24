@@ -16,6 +16,8 @@ This is a working prototype and a record of its development. OpenAI Codex wrote 
 - They described difficulty seeing fine boundaries and requested an always-on-top option, magnification buttons, a keyboard shortcut and manual zoom in Settings.
 - After trying Build 11, they asked for immediate screen permission on launch, a live view across the desktop, a small instruction in place of the example and fewer choices in the meter.
 - They proposed measuring with two clicks and automatically choosing the closest horizontal or vertical direction. They wanted to keep the drag gesture, switch mouse control with a shortcut, leave measurements visible over other apps and clear every mark with Escape.
+- After using Build 12, the student asked for continuous measurements without a modifier, a stationary meter, a clearer menu bar ruler and visible help for saving and operating other apps. They reported the workspace memory warning and the difficulty of measuring Toss and Pin popovers.
+- They chose one current image per display, a fresh group after Escape and an editable history until they close a group. They chose a separate, normally hidden local library as the destination for Command-S. Desktop export is a separate action.
 
 These statements describe product direction. The student has not claimed to have written the code, performed the automated checks or independently validated this version.
 
@@ -32,6 +34,7 @@ OpenAI Codex, including a separate Codex research pass on Apple design guidance,
 - For Build 11, Codex chose and implemented the single-window picker, live sample, optional global shortcut, frame hold, keyboard adjustments, pointer loupe, dense label layout, page zoom, visible-stroke detection, save previews and group selection. Codex also built the test windows, generated the synthetic samples and conducted the local pointer and keyboard trials. The student confirmed screen access on their Mac.
 - For Build 12, Codex implemented launch and file-open behavior, two-click projection and snapping, Shift on either click, the click-through overlay, the revised compact window and tests. Codex chose Control-Option-L for the switch and kept Escape local to Pica so other apps retain keyboard control. It also wrote the test fixtures and measured the displays and window behavior described in the local notes.
 - Codex also chose the shape checks for detached accents, exact-image reuse within a display session, label and leader placement in review, and Shift-Z to frame all lines on the current image.
+- For Build 13, Codex implemented the new mouse behavior, meter and status icon, in-memory group compression, marked-screen renderer, private library, export and editing workflow. Codex designed the nonactivating panel, the temporary popup preview and the three-second freeze option. Codex wrote the checks using controlled windows and Toss samples.
 - Drafted the app copy, help, documentation, companion exercises, design notes, project background based on the student's description and this disclosure. No application essay is included.
 
 The macOS app performs its calculations locally. It does not call an AI model or remote service at runtime.
