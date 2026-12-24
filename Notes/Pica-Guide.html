@@ -352,28 +352,26 @@ footer .wrap { min-height:86px }
     </figcaption>
   </figure>
   <article id="start">
-    <h2>第一次量，从两条线开始</h2>
+    <h2>打开 Pica，点两次就能量</h2>
     <div class="body">
-      <p>Build 11 默认跟随系统。按 <kbd>⌘,</kbd> 进设置，选 <strong>语言 / Language → 简体中文</strong>。切换时，原图、线段、比较基准和精度都会保留。下次打开 Pica 会记住你的选择。</p>
+      <p>Build 12 打开后会向 macOS 申请录屏权限。允许后，<a href="../Deliverables/Checks/hover.png">小窗左边</a>会放大鼠标下的画面。需要换中文时，按 <kbd>⌘,</kbd>，选 <strong>语言 / Language → 简体中文</strong>。</p>
       <ol>
-        <li><strong>先试一次。</strong>打开 Pica，点小窗「实时测量」旁的箭头，选「在示例图上试量」。这一步不读取屏幕。左上角显示「试量示例」，<a href="../Deliverables/Checks/study-start.png">第一条线 A</a> 已经量好。</li>
-        <li><strong>亲手量 B。</strong>按住 <kbd>Shift</kbd>，从白色相册左边缘拖到下面那条分隔线的起点。两边的橙色提示会帮你瞄准。松开鼠标后再松开 Shift。也可以在空白处按住 <kbd>Shift</kbd> 和 <kbd>G</kbd>，确认预览后点一下。</li>
-        <li><strong>消掉一个像素。</strong>A 是 16 pt，B 是 16.5 pt。按 <kbd>U</kbd> 切到 px，看到 32 和 33。默认步长下，指针留在 B，按一下 <kbd>←</kbd>，差值应该回到 0。按 <kbd>⌘Z</kbd> 撤销这次微调。</li>
-        <li><strong>换一次基准。</strong>点 B 或它的数字，A 现在比 B 短 1 px。再按住 Shift 画 C、D，它们都和 B 比。再点一次 B，就恢复每条线和上一条比。按 <kbd>Esc</kbd> 退出试量。</li>
+        <li><strong>点一下起点。</strong>从空白一侧靠近窗口边缘。看准放大图里的十字线，点一下。<a href="../Deliverables/Checks/first.png">小窗会提示你点终点</a>。点错了就按右键或 <kbd>Delete</kbd> 取消这次起点。</li>
+        <li><strong>移到另一边，再点一下。</strong>往右或左移动，尺子量水平距离。往上或下移动就量垂直距离。<a href="../Deliverables/Checks/end.png">预览会告诉你方向和长度</a>。要量斜线就从起点按住鼠标左键拖到终点。</li>
+        <li><strong>留住它，再量一条。</strong>点任一端或开始拖动时按住 <kbd>Shift</kbd>。默认 B 和 A 比，C 和 B 比。点 A 或它的数字，<a href="../Deliverables/Checks/pinned.png">其余线都改和 A 比</a>。再点一次取消基准。忘记按 Shift 时，用 <kbd>⌘Z</kbd> 找回前一组。</li>
+        <li><strong>让鼠标穿过线段。</strong>按 <kbd>⌃⌥L</kbd> 或点「操作其他 App」。线留在屏幕原位，可以直接点线下的按钮。切到别的 App 时也会自动放行。<a href="../Deliverables/Checks/through.png">小窗仍跟随鼠标</a>。再按一次快捷键恢复测量。</li>
+        <li><strong>结束测量。</strong>在 Pica 中按 <kbd>Esc</kbd> 或点「完成」，清除所有屏幕标线并停止预览。别的 App 在前台时，先按 <kbd>⌃⌥L</kbd> 回来。之前的读数还在内存里，按 <kbd>⌘2</kbd> 展开复查，按 <kbd>⌘1</kbd> 回到图片小窗。空格只清屏，保留实时预览。</li>
       </ol>
-      <p>如果已经试过，先在「帮助」里选「重置间距练习」再开始。想先看答案，点小窗的「比较缩进」即可。<kbd>⌘2</kbd> 展开画布和列表，<kbd>⌘1</kbd> 收回小窗。两种视图共用选中的线、基准和撤销记录。</p>
-      <h3>直接在屏幕上量</h3>
-      <p>只看一个 App 的窗口，点「实时测量」旁的箭头，选<strong>「只量一个窗口…」</strong>。在 macOS 里选要共享的窗口。在出现的画面内拖动，Pica 会按原始倍率测量。如果改变了原窗口尺寸，需要重新选择，避免缩放后继续沿用旧读数。</p>
-      <p>想量整个桌面，点「实时测量」，或在 Pica 按 <kbd>⇧⌘L</kbd>。需要你在 macOS 中允许录屏。Pica 运行时，在其他 App 按 <kbd>⌃⌥L</kbd> 也能开始或结束实时测量。两个全局快捷键都能在设置里关闭。开启旁白时会暂停。</p>
-      <ol>
-        <li><strong>留下一条线。</strong>按住左键拖动，松开。拖动中画面会停住，起终点都用按下时的同一帧。一条线的两端要在同一块屏幕上。视频或动画看不清时，点暂停或按 <kbd>F</kbd>，在同一帧上连量几处。再按一次恢复。<a href="../Deliverables/Checks/held-live.png">定格</a>期间仍在共享。</li>
-        <li><strong>再量几条。</strong>按住 <kbd>Shift</kbd> 开始下一次拖动。默认 B 和 A 比、C 和 B 比。点 A 或它旁边的数字，B 和 C 就都和 A 比。再点一次 A 恢复默认。<a href="../Deliverables/Checks/group3.png">查看三条线</a>或<a href="../Deliverables/Checks/dense-horizontal.png">一组靠得很近的线</a>。</li>
-        <li><strong>看清边界。</strong>按住 <kbd>Z</kbd> 在<a href="../Deliverables/Checks/pointer-drag.png">指针旁临时放大</a>，松手还原。按 <kbd>L</kbd> 让放大镜常驻，再按一次收起。窗口太挤时，放大图只显示在小窗里。用小窗左下角的按钮或 <kbd>⌘+</kbd> 和 <kbd>⌘−</kbd> 改倍率。按 <kbd>⌘,</kbd> 打开<a href="../Deliverables/Checks/settings.png">设置</a>，在 4× 至 64× 之间选一档。小窗默认置顶，挡住目标时按 <kbd>T</kbd> 移开。</li>
-        <li><strong>只改一条。</strong>指向要改的线或数字，按方向键<a href="../Deliverables/Checks/pointer-adjust.png">微调终点</a>。<kbd>Tab</kbd> 切换起终点。右键点线也能选要调整的一端。<kbd>Delete</kbd> 删除这一条。按 <kbd>H</kbd> 隐藏或恢复标注。</li>
-        <li><strong>换一组或退出。</strong>直接拖动会换一组。忘记按 Shift 时，按 <kbd>⌘Z</kbd> 找回原来那组。空格只清掉屏幕标注。按 <kbd>Esc</kbd> 结束共享并恢复正常点击。测量还在，按 <kbd>⌘2</kbd> 展开复查。</li>
-      </ol>
-      <p>用 <kbd>U</kbd> 在 pt、px 和 CSS px 之间切换。量网页时选 CSS px、rem 或 pc，点小窗的<a href="../Deliverables/Checks/web-125.png">页面缩放菜单</a>，改成浏览器实际倍率。默认 100%，更改会一起校正本次实时测量的图像。想单独标定某一张图，退出后按 <kbd>⌘I</kbd>。</p>
-      <p class="note">Pica 不采集声音。切换 App、桌面或睡眠都会结束实时测量。换版本后即使开关显示已开，系统也可能要求重新确认。点「已经允许了？」和「在访达中显示此版本」，找到正在运行的 Pica。在「系统设置 → 隐私与安全性 → 录屏与系统录音」里检查这一份。若系统提示重新打开 Pica，先按 <kbd>⌘S</kbd> 保存想保留的测量。也可以直接用「只量一个窗口…」或打开截图。<a href="https://support.apple.com/zh-cn/guide/mac-help/mchld6aa7d23/mac">查看 Apple 的说明</a></p>
+      <p class="note">录屏权限覆盖整个桌面。Pica 不采集声音。点击穿透时仍在读取屏幕，结束后才会停止。打开本地图片或测量集可以直接复查文件。睡眠、隐藏 Pica、切换系统用户或显示器布局改变时会结束共享。</p>
+      <h3>看清边缘，消掉半个点</h3>
+      <p>点放大镜或用 <kbd>⌘+</kbd> 和 <kbd>⌘−</kbd> 调倍率。按住 <kbd>Z</kbd> 在<a href="../Deliverables/Checks/pointer-drag.png">指针旁临时放大</a>，松开恢复。按 <kbd>L</kbd> 切换常驻。按 <kbd>T</kbd> 把小窗挪开。在设置里可以选择倍率、精度、小窗置顶和快捷键。</p>
+      <p>两次点击之间、拖动期间都会<a href="../Deliverables/Checks/held-live.png">保持同一帧</a>。在同一块屏幕上完成一条线，再换另一块屏幕量一条来比较。想连续量同一帧就按 <kbd>F</kbd>，再按一次恢复。切到穿透模式也会恢复实时画面。</p>
+      <p>指向线段或它旁边的数字，按方向键<a href="../Deliverables/Checks/nudge-end.png">微调终点</a>，按 <kbd>Tab</kbd> 换端点。右键点线也可以选要调整的一端。<kbd>Delete</kbd> 删除一条线，<kbd>⌘Z</kbd> 撤销。</p>
+      <p>按 <kbd>U</kbd> 在 pt、px 和 CSS px 之间切换。选 CSS px、rem 或 pc 后，点读数旁的单位，把<a href="../Deliverables/Checks/web-125.png">页面缩放</a>调到和浏览器一样。默认是 100%。改动会一起校正这次测量的图像。自定义比例请在结束后按 <kbd>⌘I</kbd>。</p>
+      <p>按 <kbd>⇧⌘L</kbd> 可以在 Pica 内开始或切换。<kbd>⌃⌥L</kbd> 是全局快捷键，可在设置里关闭。旁白开启或快捷键被占用时，请用小窗按钮或菜单栏的尺子。不同本地版本可能需要重新授权。点「已经允许了？」和「在访达中显示此版本」，确认系统允许的是正在运行的副本。</p>
+      <h3>不共享桌面也可以练习</h3>
+      <p>先按 <kbd>Esc</kbd> 结束实时预览。在「帮助」里选「重置间距练习」，再选「在示例图上试量」。<a href="../Deliverables/Checks/study-start.png">第一条线 A</a> 是从白色相册左边缘到上方分隔线起点的距离。按住 <kbd>Shift</kbd>，点左边缘，再点下方分隔线的起点。</p>
+      <p>A 是 16 pt，B 是 16.5 pt。按 <kbd>U</kbd> 切换为 32 和 33 px。保持默认步长，指针留在 B 上，按一次 <kbd>←</kbd>，差值回到 0。按 <kbd>⌘Z</kbd> 撤销。你也可以按住 <kbd>G</kbd> 预览空隙，然后点击确认。</p>
       <h3 id="target">亲手量出 1 px 的差别</h3>
       <p>在 2× 屏幕上把浏览器缩放调到 100%，在 Pica 里选 px。横着量 A 行两块深色之间的空隙，按住 <kbd>Shift</kbd> 再分别量 B 和 C。B 比 A 多 1 px，C 比 B 少 13 px。点 A 那条线，C 就会显示比 A 少 12 px。按住 <kbd>Z</kbd> 放大，检查读数有没有变。</p>
       <figure class="gap-study">
@@ -392,12 +390,12 @@ footer .wrap { min-height:86px }
       </figure>
       <p class="note">放大网页或用 1× 屏幕时，网页上的间隙会经过缩放。想排除缩放影响或免去录屏授权，可以下载原图，按 <kbd>⌘O</kbd> 在 Pica 里打开。按 <kbd>⌘I</kbd> 确认图像比例为 2×。在静态图上直接拖动就能加线，点列表的图钉换基准。</p>
       <h3>找出变宽的那一次</h3>
-      <p>用 <kbd>⌘O</kbd> 打开 <a href="../Deliverables/Pica-Window-Study.picaset">五条线的单窗示例</a>。这是用 Pica 从同一个测试窗口量到的三张图。最初量了 A、B、C。窗口里的空隙变宽后，在 B 的位置量了 D。恢复原状后又量了 E。</p>
+      <p>用 <kbd>⌘O</kbd> 打开 <a href="../Deliverables/Pica-Window-Study.picaset">从 Build 11 保存的五条线</a>。这是用 Pica 从同一个测试窗口量到的三张图。最初量了 A、B、C。窗口里的空隙变宽后，在 B 的位置量了 D。恢复原状后又量了 E。</p>
       <p>在列表里把 B 设为基准。点 D 再点 E，看看哪个读数回到了原来的位置。按 <kbd>U</kbd> 换成 px，D 比 B 多 3 px，E 和 B 一样长。再次按 <kbd>U</kbd>，用示例预设的 125% 网页缩放换算，这 3 px 相当于 1.2 CSS px。</p>
       <h3>拿自己的窗口试试</h3>
       <p>用 <kbd>⌘O</kbd> 打开 <a href="../Deliverables/Toss%20230%20%E4%B8%AD%E6%96%87.picaset">Toss 230 中文测量集</a>。四张图分别是浅色和深色的 1×、2× 截图。点列表里的上、下、左、右边距，核对上下各 26 pt、左右各 20 pt。检查图像时，切换单位能看出同一段间距在两种倍率下各有多少像素。</p>
       <p>按 <kbd>⌘O</kbd> 选一张或多张截图，也可以拖进窗口或粘贴。用 <kbd>⌘[</kbd> 和 <kbd>⌘]</kbd> 翻图。选中列表里的一条线，就会回到它所在的图片。只核对一个已知尺寸时，用 <kbd>⇧⌘T</kbd> 设目标，水平和垂直也能各有一个目标值。</p>
-      <p>想定格一个菜单，把指针移到目标屏幕，按 <kbd>⌃⌥M</kbd>。若快捷键被占用，从菜单栏的尺子进入。只需要一张静态图，也可以在「实时测量」菜单里选「选择窗口或显示器…」。点「完成」回到小窗。</p>
+      <p>想定格一个菜单，先结束实时测量。把指针移到目标屏幕，按 <kbd>⌃⌥M</kbd>。若快捷键被占用，从菜单栏的尺子进入。在图片工作区的捕捉菜单里也能选「选择窗口或显示器…」。点「完成」回到小窗。</p>
       <details>
         <summary>怎样吸附字边、两条线的中点或空隙？</summary>
         <p>从空白处靠近笔画，按住 <kbd>Z</kbd> 看<a href="../Deliverables/Checks/pointer-type.png">放大的字边</a>。在直边与较小的文字之间按住 <kbd>G</kbd>，Pica 会尝试找到向外伸得最远的笔画，把整条线移到那一行。看过预览再点一下确认。指针正对冒号中间的空白时，试着往一个点靠近些。只想量某一行就沿那一行拖动。按住 <kbd>⌥</kbd> 暂停吸附，拖动中按住 <kbd>Control</kbd> 锁方向。静态图上用 Shift 锁方向。</p>
@@ -426,7 +424,7 @@ footer .wrap { min-height:86px }
       </details>
       <details>
         <summary>⌘S 会保存什么？</summary>
-        <p>实时测量的依据是完整窗口或整块屏幕。Pica 把这些图和测量保留在内存中。按 <kbd>⌘S</kbd> 后停止共享，默认只勾选当前图。点「图像」选择其他截图，点「线段」选要保留的线。只有一张图时会直接列出线段。</p>
+        <p>每条实时测量都保留所在显示器的整帧画面。Pica 把这些图和测量保留在内存中。按 <kbd>⌘S</kbd> 后停止共享，默认只勾选当前图。点「图像」选择其他截图，点「线段」选要保留的线。只有一张图时会直接列出线段。</p>
         <p>点<a href="../Deliverables/Checks/save-images.png">小眼睛</a>预览原图。线段旁的小眼睛会<a href="../Deliverables/Checks/save-preview.png">标出这条线</a>。按 <kbd>Esc</kbd> 收起预览，勾选状态不变。想留最新一组，点<a href="../Deliverables/Checks/save-live-group.png">「刚量的组」</a>。它会一起选中这些线用到的完整截图。已经和默认选择相同时，这个按钮会省略。保存前检查图片和线段的数量。</p>
         <p><strong>选中的每张图都会完整写入。</strong>取消某条线不会遮挡下面的内容。文件还包含图片名称、换算比例、原始坐标、单位和比较设置。没有勾选的图片和线段、原文件路径和撤销记录不会写进 <code>.picaset</code>。如果排除了图钉所指的线，副本恢复和上一条比较。</p>
         <p>用 <kbd>⌘O</kbd> 重新打开文件，它会成为独立的测量集。若要清掉内存中的个人图片，用左下角图片菜单的「移除所有图像…」。磁盘上的副本仍在。另行导出 PNG 也会包含整张图，CSV 包含当前集合的所有线段。</p>
@@ -475,9 +473,10 @@ footer .wrap { min-height:86px }
     <h2>准备参加 2027 年挑战</h2>
     <div class="body">
       <p><strong>目前这份工程适合学习与复核，直接提交有较高的资格风险。</strong> Apple 允许在具体任务上使用 AI，要求完整披露。申请人必须独立创作，能说明实质性的个人贡献和技术理解。每一道必答题都要亲自写。是否符合规则由 Apple 判断。</p>
-      <p>Build 11 是日常使用的双语分支。<a href="../Deliverables/Build%208/Pica-SSC-Review.zip">Build 8 英文复核包</a>单独保存。把双语界面切到 English 仍会保留工程中的中文资源。</p>
+      <p>Build 12 是日常使用的双语分支。<a href="../Deliverables/Build%208/Pica-SSC-Review.zip">Build 8 英文复核包</a>单独保存。把双语界面切到 English 仍会保留工程中的中文资源。</p>
       <h3>已经能说明的分工</h3>
       <p>你提出了核对自己应用和学习网页布局的需求，选择保留自由拖动、按键测空隙、直接找字边和两线中点。你确定了默认和上一条比较、随时更换基准、手动选图选线保存和可调精度。看过第一版后，你决定平时只保留像数码测色计一样的小窗，需要比较时再展开原来的画布。你还选择了从 Build 8 分支制作可以切换语言的版本。在试用反馈中，你明确了左键拖动、松手留线、Shift 追加、点击换基准和 Esc 退出的操作顺序，也提出了看清细小边缘需要的放大按钮、快捷键、倍率设置和小窗置顶。</p>
+      <p>用过 Build 11 后，你提出启动直接申请整屏权限，小窗只提示下一步。你还提出用两次点选自动对齐水平或垂直方向，拖动可以量斜线，操作其他窗口时保留线段，用快捷键切换鼠标控制，按 Esc 清掉所有屏幕标线。</p>
       <p>Codex 完成了这一版的 Swift 实现、中英文翻译、图标和示例图绘制、算法调试、自动化测试、资料整理和打包。Toss 的实测也由 Codex 执行。不能把这些工作写成自己独立完成的实现或实验。具体范围见<a href="../AI-Usage.md">项目 AI 使用记录</a>。</p>
       <h3>可以亲自做的一次实验</h3>
       <p>自己挑两张有权使用的截图，先标出你认为应该量的像素，再实际测量。试着找到一处 Pica 吸错边的情况，画出你希望的结果。解释为何应选那一条边，亲自修改或实现对应规则，再换一张图验证。保留你的草图、代码改动和前后记录。仅填写下方记录并不能证明工程是你独立完成的。</p>
