@@ -100,7 +100,13 @@ extension RulerModel {
         // Opening even a damaged file is never a request to see the desktop.
         if meter.screen != .workspace { meter.screen = .stopped }
         incoming.append(contentsOf: inputs)
-        guard !isReading else { return }
+        drainImports()
+    }
+
+    /// Opening an editable library copy also uses the reader. Finder can
+    /// send more files during that decode, even if there is no import task yet.
+    func drainImports() {
+        guard !isReading, !incoming.isEmpty else { return }
         isReading = true
         Task { @MainActor in
             defer { isReading = false }

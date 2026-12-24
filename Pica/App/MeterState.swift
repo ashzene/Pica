@@ -130,6 +130,7 @@ extension RulerModel {
             meter.screen = .workspace
         }
         meter.compact = compact
+        if !compact, backgroundMeter.panel != nil { showMain() }
     }
 
     /// A toolbar click must not discard a two-click measurement in progress.

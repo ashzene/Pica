@@ -103,6 +103,7 @@ struct Workbench: View {
             if model.live == nil, let window = model.mainWindow {
                 model.meter.present(in: window, restore: false)
             }
+            model.backgroundMeter.sync(active: NSApp.isActive)
         }
         .navigationTitle(windowTitle)
         .navigationSubtitle(model.sets.count > 1 && !model.isPractice && !model.meter.compact ? model.setName(board) : "")

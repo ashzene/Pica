@@ -188,7 +188,10 @@ extension RulerModel {
         guard !inOverlay, !isSaving, !isReading, !isCapturing, live?.dragging != true,
               workCanvas?.anchor == nil, sheet == nil else { throw CancellationError() }
         isReading = true
-        defer { isReading = false }
+        defer {
+            isReading = false
+            drainImports()
+        }
         let store = library.store
         let file = try await Task.detached(priority: .userInitiated) { try store.load(item).set }.value
         try Task.checkCancellation()

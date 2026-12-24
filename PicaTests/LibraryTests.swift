@@ -153,4 +153,28 @@ final class LibraryTests: XCTestCase {
         XCTAssertEqual(before.journal.fixedID, 1)
         XCTAssertEqual(try store.list(), [item])
     }
+
+    func testFinderOpenDuringLibraryDecodeIsDrainedAfterTheCopy() async throws {
+        let model = RulerModel()
+        let store = model.library.store
+        defer { try? FileManager.default.removeItem(at: store.directory) }
+        let captured = try shot(on: model)
+        let item = try store.insert(captured)
+        try await model.library.reload()
+        let file = store.directory.appending(path: "From Finder.picaset")
+        try captured.set.encode().write(to: file)
+        let request = Task { @MainActor in
+            XCTAssertTrue(model.isReading)
+            model.load(files: [file])
+        }
+        try await model.editLibraryItem(item)
+        await request.value
+        for _ in 0..<150 where model.isReading { try await Task.sleep(for: .milliseconds(10)) }
+        XCTAssertFalse(model.isReading)
+        XCTAssertTrue(model.incoming.isEmpty)
+        XCTAssertEqual(model.sets.count, 3)
+        XCTAssertEqual(model.board.title, "From Finder")
+        XCTAssertEqual(model.board.journal.readings.count, 3)
+        XCTAssertNil(model.notice)
+    }
 }

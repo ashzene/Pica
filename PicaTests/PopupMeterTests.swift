@@ -3,6 +3,27 @@ import XCTest
 @testable import Pica
 
 @MainActor final class PopupMeterTests: XCTestCase {
+    func testExpandingFromAnInactivePanelRestoresTheWorkspaceBeforeReturning() async throws {
+        let model = RulerModel()
+        XCTAssertTrue(model.accept(model.practice.current))
+        model.meter.screen = .stopped
+        let window = NSWindow(contentRect: CGRect(x: 40, y: 140, width: 376, height: 170),
+                              styleMask: [.titled, .closable], backing: .buffered, defer: false)
+        window.isReleasedWhenClosed = false
+        model.mainWindow = window
+        window.orderBack(nil)
+        defer { model.backgroundMeter.dismiss(); window.close() }
+        model.backgroundMeter.sync(active: false)
+        XCTAssertEqual(window.alphaValue, 0)
+        XCTAssertNotNil(model.backgroundMeter.panel)
+        model.showMeter(false)
+        XCTAssertNil(model.backgroundMeter.panel)
+        XCTAssertEqual(window.alphaValue, 1)
+        XCTAssertFalse(window.ignoresMouseEvents)
+        XCTAssertFalse(model.meter.compact)
+        XCTAssertEqual(model.meter.screen, .workspace)
+    }
+
     func testStatusItemDetectionUsesTheCorrectDisplayAndIgnoresRegularWindows() throws {
         let main = try LiveScreen(id: 10, frame: CGRect(x: 0, y: 0, width: 1728, height: 1117), scale: 2)
         let left = try LiveScreen(id: 11, frame: CGRect(x: -1440, y: 400, width: 1440, height: 900), scale: 1)
