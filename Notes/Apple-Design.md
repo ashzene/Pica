@@ -8,21 +8,22 @@
 | --- | --- |
 | [数码测色计](https://support.apple.com/zh-cn/guide/digital-color-meter/welcome/mac)把指针下的颜色和数值并排显示，允许锁定取样位置后再拷贝。 | [小窗](../Pica/Views/Meter.swift)左边是可操作的放大区，右边是长度、差值和原图坐标。从小窗开始测屏幕时，在定格图右侧显示跟随指针更新的[像素格](../Pica/Views/PixelLoupe.swift)。 |
 | [预览](https://support.apple.com/zh-cn/guide/preview/prvw9c94f0a4/mac)在 PDF 裁剪检查器中显示选区尺寸并允许切换单位。选中注解列表中的一项，文稿会显示对应注解。 | 从[测量列表](../Pica/Views/Inspector.swift)选中 B 时，画布定位到 B 所在的图和线。跨图比较时保留来源，让人看出基准 A 属于哪幅图。 |
-| [截屏](https://support.apple.com/zh-cn/guide/mac-help/mh26782/mac)用一排工具选择捕捉对象，把定时器等放进“选项”。 | 让延时留在捕捉菜单。[全屏工具条](../Pica/Views/ScreenRuler.swift)仅保留当下需要的读数和操作，突出“完成”，允许把工具条移开。 |
+| [截屏](https://support.apple.com/zh-cn/guide/mac-help/mh26782/mac)用一排工具选择捕捉对象，把定时器等放进“选项”。 | 把常用的「3 秒定格」放在倍率旁边。[全屏工具条](../Pica/Views/ScreenRuler.swift)仅保留当下需要的读数和操作，突出“完成”，允许把工具条移开。 |
 
 ## 在其他 App 上量一条边
 
-打开 [Pica 小窗](../Deliverables/Checks/hover.png)即向系统申请整屏权限。获准后，指针下的像素直接显示在左边，右边只告诉你下一步。点下起点，画面停在这一帧。移动鼠标预览水平或垂直间距，点终点确认。直接拖动可以量斜线。按 F 定格整帧，方便反复量相邻的间距。需要练习时从「帮助」打开。
+打开 [Pica 小窗](../Deliverables/Checks/desktop-ready.png)即向系统申请整屏权限。获准后，指针下的像素直接显示在左边，右边只告诉你下一步。点下起点，画面停在这一帧。移动鼠标预览水平或垂直间距，点终点确认。直接拖动可以量斜线。按 F 定格整帧，方便反复量相邻的间距。需要练习时从「帮助」打开。
 
 - **让鼠标回到原来的 App。** 点「操作其他 App」或按 ⌃⌥L，屏幕上的线保留，鼠标点击穿过它们。切换到其他 App 时也会放行，并解除临时定格。再次按 ⌃⌥L 恢复测量。在 Pica 中按 Esc 清屏并停止预览。
 
+- **保住弹窗的画面。** 当鼠标可以操作其他应用时，Pica 用[不激活应用的小窗](../Pica/App/BackgroundMeter.swift)显示同一组控件。手离开状态栏移回 Pica 时，左侧临时显示[弹窗缩略图](../Deliverables/Checks/popup.png)。点「测量弹窗」后在定格画面上操作。打开菜单后立刻按 ⌃⌥M 也能定格。[Apple 对临时弹出窗口的说明](https://developer.apple.com/documentation/appkit/nspopover/behavior-swift.enum/transient)指出其他交互也可能使窗口消失。第三方应用依然控制自己的菜单。
 - **看清边界。** 放大图固定在小窗，让指针附近留给原图。按住 Z 时可直接在[指针附近查看像素](../Deliverables/Checks/pointer-drag.png)。这块区域与小窗共用同一份像素，空间狭小就只保留小窗。喜欢它一直跟着指针时，按 L。
-- **分清多条短线。** [十二条线的例子](../Deliverables/Checks/dense-horizontal.png)把数字错开到两列，数字和测量线都能点击。刚松手的一小段抖动仍显示刚量的线。用方向键微调时，预览跟着端点。
-- **核对再存。** 选中一条线之前可以先看[原图上它的位置](../Deliverables/Checks/save-preview.png)。眼睛按钮只预览。显示、隐藏或关闭预览都不改变勾选项。系统保存窗口保持亲自确认保存的最后一步。
+- **分清多条短线。** [Build 12 的十二条线示例](../Deliverables/Build%2012/Checks/dense-horizontal.png)把数字错开到两列，数字和测量线都能点击。刚松手的一小段抖动仍显示刚量的线。用方向键微调时，预览跟着端点。
+- **把保存和导出分开。** 小窗底排直接写出「存到图库 ⌘S」「操作其他 App ⌃⌥L」「清屏退出 Esc」。从标题栏或按 ⌘3 打开[图库](../Deliverables/Checks/gallery-2.png)。先看整张图，按 ⌘C 复制或另存 PNG。另存可编辑文件时，可以勾选图片和线段。每张选中的截图都会完整写入。
 
 ## 窗口和检查器
 
-- **先量，再展开比较。** 屏幕小窗采用 376 × 148 pt 内容区。左侧 142 × 103 pt 的原像素放大图下方是倍率按钮。右侧从操作提示切换成读数，点单位调整显示方式。⌘2 展开看完整画面和多条线，⌘1 回到图片小窗。[两种视图共用一套测量数据](../Pica/App/MeterState.swift)，分别保留位置和缩放。实时测量时小窗始终在线段上方，停止后可以选择是否置顶。
+- **先量，再展开比较。** 屏幕小窗采用 376 × 169 pt 内容区。左侧是 142 × 96 pt 放大图，右侧从操作提示切换成读数。倍率和定格操作始终留在读数下方。点单位调整显示方式。⌘2 展开看完整画面和多条线，⌘1 回到图片小窗。[两种视图共用一套测量数据](../Pica/App/MeterState.swift)，分别保留位置和缩放。实时测量时小窗始终在线段上方，停止后可以选择是否置顶。
 - **放大与测量分开。** 小窗中的 4× 表示每个原图像素沿单轴占用 4 个显示背板像素。换屏会重新计算显示比例。图本身的点倍率决定 32 px 是否等于 16 pt。拖动手柄前后可以按 ⌘E 查看两端坐标。
 - **标题跟着内容走。** [Apple 工具栏指南](https://developer.apple.com/design/human-interface-guidelines/toolbars)建议用窗口内容命名，展示了“备忘录”窄窗时的自动收纳行为。[主窗口](../Pica/Views/Workbench.swift)用当前图名作标题，多集合时用副标题区分。吸附与放大镜成组，检查器开关靠右独立放置，低频操作允许系统收起。[WWDC25 的工具栏分组示范](https://developer.apple.com/videos/play/wwdc2025/323/?time=469)
 - **把空间留给图片。** [Keynote 的检查器](https://developer.apple.com/videos/play/wwdc2023/10161/)随所选对象更新，SwiftUI 支持收起和调整列宽。Pica 可保留原生检查器，顶部显示选中线和差值，中间滚动比较各线，底部微调端点。[访达的状态栏](https://developer.apple.com/design/human-interface-guidelines/windows#macOS)只展示少量上下文信息。Pica 底栏可显示图像尺寸、比例和缩放，切换集合与校准也应能从主菜单进入。

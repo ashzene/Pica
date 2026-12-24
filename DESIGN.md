@@ -58,11 +58,11 @@ spacing:
 components:
   desktop-content:
     width: "376px"
-    height: "148px"
+    height: "169px"
     padding: "0 16px"
   desktop-aperture:
     width: "142px"
-    height: "103px"
+    height: "96px"
     rounded: "9px"
   meter-content:
     width: "452px"
@@ -184,7 +184,7 @@ Keep the sign, value and unit together. Let secondary pixels or percentages wrap
 Dimensions in the token preview use one CSS pixel per Mac layout point. Source pixels, display backing pixels and calibrated points are separate quantities. A 4× meter draws each source pixel four backing pixels wide, regardless of display density.
 
 - **Still image meter.** The fixed content size excludes the native toolbar. Use the left column for the editable aperture and its zoom controls. Across a 19 pt gap, align the line menu, length, comparison, original X/Y coordinates and endpoint controls. The meter floats by default and can return to normal window level.
-- **Live Measure.** Use a 142 × 103 pt aperture in a 376 × 148 pt content area. Leave 16 pt at the sides and 18 pt between the aperture and text. Update the sampled pixels as the pointer moves. Put the controls above the transparent drawing surface. Show the projected endpoint after a click. Keep marks on release, append with Shift and show signed differences. When clicks pass through, keep the marks visible while the underlying app receives input. The orange reference also carries a text label. Both that label and the stroke accept a click. Keep the meter clear of screen labels and let T move it. For close parallel lines, distribute labels between two columns with separate hit areas and short leaders.
+- **Live Measure.** Use a 142 × 96 pt aperture in a 376 × 169 pt content area. Leave 16 pt at the sides and 17 pt between the aperture and text. Update the sampled pixels as the pointer moves. Put the controls above the transparent drawing surface. Show the projected endpoint after a click. Keep marks on release and show signed differences. Append each new line. Shift starts a line over a previous mark. When clicks pass through, keep the marks visible while the underlying app receives input. The orange reference also carries a text label. Both that label and the stroke accept a click. Keep the meter where the user left it. T moves it on request. For close parallel lines, distribute labels between two columns with separate hit areas and short leaders.
 - **Expanded workspace.** Expand with ⌘2 and return with ⌘1. The first expanded frame targets 1080 × 666 pt and stays within the visible display. The canvas column has a 510 × 465 pt minimum. Allow 21 pt for optional rulers at the top and left, then inset the fitted image. Place the dismissible study hint above the footer.
 - **Inspector.** Open the native trailing inspector on expansion. Its column ranges from 282 to 400 pt, ideally 302 pt. Keep the reading above a scrolling list and the endpoints below it. Show both endpoint crops when the inspector is at least 280 × 585 pt, the loupe is enabled and the set has at most three lines. Otherwise show coordinate rows.
 - **Frozen screen.** With the compact meter and loupe enabled, put the reading and pixel grid at the trailing corner. Otherwise center a single control bar. Move either overlay between the top and bottom with T.
@@ -207,7 +207,11 @@ Draw a short perpendicular tick at each end of a line. For spans longer than 10 
 
 ### Meter and toolbar
 
-Request desktop permission on launch. Once approved, begin tracking without a source picker. Give the next action in the space that will hold the number. Leave a button for switching mouse control under the reading. Put secondary tools in More, add Expand when there is work to review and leave Done in the toolbar. A click at each end chooses the nearest axis. A drag permits any angle. F holds a frame and T moves the meter. Practice is available through Help. The still-image aperture accepts direct edits. The live zoom stops are 4×, 6×, 8×, 12×, 16×, 20×, 24×, 32×, 48× and 64×. Hold Z to magnify temporarily beside the cursor. L pins this option. Place the extra loupe clear of the meter, pointer and numbers. Omit it when the window is too small for safe placement. The still view also offers Fit and 2×. With no selected line, show the fitted image and an em dash. Disable actions that require a committed line during a draft.
+Request desktop permission on launch. Once approved, begin tracking without a source picker. Give the next action in the space that will hold the number. Place Save to Library, Use Other Apps and Clear & Exit in the footer with their active shortcuts. Add Library and More to the toolbar. Include Expand when there is work to review. Show a menu preview only when the pointer enters the meter over an eligible display. Offer Measure Popup in place of Resume, then Go Live when frozen. A click at each end chooses the nearest axis. A drag permits any angle. F holds a frame and T moves the meter. Practice is available through Help. The still-image aperture accepts direct edits. The live zoom stops are 4×, 6×, 8×, 12×, 16×, 20×, 24×, 32×, 48× and 64×. Hold Z to magnify temporarily beside the cursor. L pins this option. Place the extra loupe clear of the meter, pointer and numbers. Omit it when the window is too small for safe placement. The still view also offers Fit and 2×. With no selected line, show the fitted image and an em dash. Disable actions that require a committed line during a draft.
+
+### Library
+
+Use a separate window that opens on request. Show previous captures as thumbnails beside the full marked image. Keep Copy and Export available at compact widths and expose keyboard equivalents. Edit Copy preserves the selected original. Only an explicit Save creates a library entry.
 
 ### Inspector and comparison list
 
