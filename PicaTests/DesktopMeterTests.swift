@@ -320,4 +320,64 @@ final class DesktopMeterTests: XCTestCase {
         XCTAssertEqual(session.readout?.reading.line.length, 10)
         XCTAssertEqual(session.ink(on: second).map(\.tag), ["A"])
     }
+
+    func testStoppedMeterCanReviewTheLastSetButNeverFallsBackToAPracticeLine() async throws {
+        let model = RulerModel(startOnDesktop: true)
+        let session = LiveMeasurement(model: model)
+        let screen = try LiveScreen(id: 11, frame: CGRect(x: 0, y: 0, width: 90, height: 60), scale: 2)
+        let pixels = try Raster(width: 180, height: 120) { _ in }
+        model.activateMeter(permission: .init(check: { true }, request: { false })) {
+            session.isStarting = false
+            model.live = session
+        }
+        XCTAssertFalse(model.hasDocument)
+        XCTAssertNil(model.prepareSaveSelection())
+        let start = CGPoint(x: 12, y: 21)
+        let end = CGPoint(x: 44.5, y: 24)
+        try session.press(at: start, on: screen, raster: pixels)
+        session.release(at: start)
+        try session.press(at: end, on: screen, raster: pixels)
+        session.release(at: end)
+        XCTAssertTrue(model.hasDocument)
+        model.liveControl.finish()
+        XCTAssertEqual(model.meter.screen, .stopped)
+        XCTAssertFalse(session.hasInk)
+        XCTAssertEqual(model.personal?.selected?.line.length, 65)
+        model.showMeter(false)
+        XCTAssertFalse(model.meter.compact)
+        XCTAssertEqual(model.meter.screen, .workspace)
+        XCTAssertTrue(model.board.current.raster === pixels)
+        model.closeSet()
+        XCTAssertNil(model.prepareSaveSelection())
+        XCTAssertFalse(model.hasDocument)
+        model.showStudy()
+        XCTAssertEqual(model.board.current.kind, .practice)
+        XCTAssertEqual(model.board.selected?.line.length, 32)
+        model.resetStudy()
+        XCTAssertEqual(model.board.journal.readings.count, 1)
+    }
+
+    func testDesktopLaunchAndFirstPersonalLineDoNotBuildThePracticeImage() async throws {
+        let model = RulerModel(startOnDesktop: true)
+        model.language = .simplifiedChinese
+        model.activateMeter(permission: .init(check: { true }, request: { XCTFail(); return false })) {}
+        let session = LiveMeasurement(model: model)
+        model.live = session
+        let screen = try LiveScreen(id: 1, frame: CGRect(x: 0, y: 0, width: 110, height: 90), scale: 2)
+        let raster = try Raster(width: 220, height: 180) { _ in }
+        let a = CGPoint(x: 7, y: 12), b = CGPoint(x: 25.5, y: 13)
+        try session.press(at: a, on: screen, raster: raster)
+        session.release(at: a)
+        session.drag(to: b)
+        XCTAssertEqual(session.readout?.length, 18.5)
+        try session.press(at: b, on: screen, raster: raster)
+        session.release(at: b)
+        XCTAssertEqual(model.board.selected?.line.length, 37)
+        model.liveControl.finish()
+        XCTAssertNil(model.loadedStudy)
+        model.showStudy()
+        XCTAssertTrue(model.board === model.loadedStudy)
+        XCTAssertEqual(model.board.current.kind, .practice)
+        XCTAssertEqual(model.personal?.selected?.line.length, 37)
+    }
 }

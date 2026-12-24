@@ -377,7 +377,7 @@ final class LiveMeasurement {
 
     func value(for reading: Reading) -> LiveReadout {
         var journal = workingBoard?.journal ?? Journal()
-        if workingBoard == nil, let target = model.practice.journal.target { journal.useTarget(target) }
+        if workingBoard == nil, let target = model.loadedStudy?.journal.target { journal.useTarget(target) }
         func scale(_ id: UUID) -> Calibration? {
             if id == previewID, let lens {
                 return studyScreen == nil ? Calibration(pixelsPerPoint: lens.screen.scale, browserZoom: pageZoom)

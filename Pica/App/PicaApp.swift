@@ -118,21 +118,21 @@ struct PicaCommands: Commands {
                 .disabled(!canEdit || board.journal.readings.isEmpty)
         }
         CommandGroup(replacing: .undoRedo) {
-            Button(model.text(board.history.undoScale && model.sheet == nil ? "Undo Image Scale" : "Undo")) {
+            Button(model.text(canEditLive && board.history.undoScale && model.sheet == nil ? "Undo Image Scale" : "Undo")) {
                 if !sendToEditor(Selector(("undo:"))) { model.canvas?.cancelDraft(); board.undo() }
-            }.keyboardShortcut("z").disabled((!board.canUndo && model.sheet == nil) || !canEditLive)
-            Button(model.text(board.history.redoScale && model.sheet == nil ? "Redo Image Scale" : "Redo")) {
+            }.keyboardShortcut("z").disabled(!canEditLive || (!board.canUndo && model.sheet == nil))
+            Button(model.text(canEditLive && board.history.redoScale && model.sheet == nil ? "Redo Image Scale" : "Redo")) {
                 if !sendToEditor(Selector(("redo:"))) { model.canvas?.cancelDraft(); board.redo() }
-            }.keyboardShortcut("z", modifiers: [.command, .shift]).disabled((!board.canRedo && model.sheet == nil) || !canEditLive)
+            }.keyboardShortcut("z", modifiers: [.command, .shift]).disabled(!canEditLive || (!board.canRedo && model.sheet == nil))
         }
         // Leave standard editing actions on the AppKit responder chain, including
         // native open/save panels, text fields and their field editors.
         CommandGroup(after: .pasteboard) {
             Divider()
             Button(model.text("Copy Details")) { model.copy(.detail) }.keyboardShortcut("c", modifiers: [.command, .shift])
-                .disabled(board.selected == nil || model.sheet != nil || !canEditLive)
+                .disabled(!canEditLive || board.selected == nil || model.sheet != nil)
             Button(model.text("Copy Table")) { model.copy(.table) }.keyboardShortcut("c", modifiers: [.command, .option])
-                .disabled(board.journal.readings.isEmpty || model.sheet != nil || !canEditLive)
+                .disabled(!canEditLive || board.journal.readings.isEmpty || model.sheet != nil)
             Button(model.text("Copy Pixel Color")) { model.copy(.color) }.keyboardShortcut("k", modifiers: [.command, .shift])
                 .disabled(model.sheet != nil || (!model.hasDocument && model.live == nil))
             Divider()
@@ -151,11 +151,11 @@ struct PicaCommands: Commands {
                 .keyboardShortcut("e").disabled(!canEdit || board.selected == nil)
             Button(model.text("Start at Midpoint")) { model.canvas?.beginAtMidpoint() }.disabled(!model.hasDocument || board.selected == nil || model.sheet != nil || model.live != nil)
             Button(model.text("Use Selected as Reference")) { board.setReference(board.selected?.id) }
-                .disabled(board.selected == nil || model.sheet != nil || !canEditLive)
+                .disabled(!canEditLive || board.selected == nil || model.sheet != nil)
             Button(model.text("Set Target Length…")) { model.show(.target) }
                 .keyboardShortcut("t", modifiers: [.command, .shift]).disabled(!canEdit)
             Button(model.text("Compare with Previous")) { board.setReference(nil) }
-                .disabled((board.journal.fixedID == nil && board.journal.target == nil) || !canEditLive)
+                .disabled(!canEditLive || (board.journal.fixedID == nil && board.journal.target == nil))
             Divider()
             Toggle(model.text("Snap to Edges and Midpoints"), isOn: $model.snap)
             if model.live != nil {

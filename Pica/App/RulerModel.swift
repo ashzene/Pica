@@ -17,7 +17,18 @@ struct Notice: Identifiable {
 @MainActor
 final class RulerModel {
     let meter = MeterState()
-    var practice: Board
+    // A desktop session does not need the exercise or its full-size raster.
+    // Only a reset replaces an observed study. First access fills the cache
+    // without publishing a change in the middle of a SwiftUI view update.
+    @ObservationIgnored private(set) var loadedStudy: Board?
+    var practice: Board {
+        access(keyPath: \.practice)
+        if let loadedStudy { return loadedStudy }
+        let study = SpacingStudy.make(text: text)
+        loadedStudy = study
+        return study
+    }
+
     @ObservationIgnored private let preferences: UserDefaults?
     private var systemLanguage: InterfaceLanguage
     var language: InterfaceLanguage {
@@ -38,7 +49,6 @@ final class RulerModel {
         self.preferences = defaults
         self.systemLanguage = InterfaceLanguage.system.resolve(preferredLanguages)
         self.language = choice
-        self.practice = SpacingStudy.make(text: choice.resolve(preferredLanguages) == .simplifiedChinese ? .chinese : .english)
         if startOnDesktop { meter.screen = .opening }
     }
 
@@ -52,7 +62,7 @@ final class RulerModel {
         guard previous != resolvedLanguage else { return }
         toastTask?.cancel()
         toast = nil
-        practice.translateStudy(SpacingStudy.raster(text: text))
+        loadedStudy?.translateStudy(SpacingStudy.raster(text: text))
     }
     private(set) var sets: [Board] = []
     var personal: Board? { sets.last }
@@ -314,7 +324,7 @@ final class RulerModel {
     func resetStudy() {
         meter.screen = .workspace
         if !isPractice { personal?.savedUnit = unit }
-        practice = SpacingStudy.make(text: text)
+        withMutation(keyPath: \.practice) { loadedStudy = SpacingStudy.make(text: text) }
         isPractice = true
         showingTips = true
         unit = .point
@@ -385,7 +395,7 @@ final class RulerModel {
             personal.append(unique)
         } else {
             let newBoard = Board(unique)
-            if let goal = practice.journal.target { newBoard.setTarget(goal) }
+            if let goal = loadedStudy?.journal.target { newBoard.setTarget(goal) }
             sets.append(newBoard)
         }
         isPractice = false
@@ -408,8 +418,8 @@ final class RulerModel {
     }
 
     func activate(_ next: Board) {
+        if hasDocument { board.savedUnit = unit }
         meter.screen = .workspace
-        board.savedUnit = unit
         sets.removeAll { $0 === next }
         sets.append(next)
         unit = next.savedUnit
