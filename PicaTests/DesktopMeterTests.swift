@@ -399,4 +399,40 @@ final class DesktopMeterTests: XCTestCase {
         XCTAssertTrue(delegate.applicationShouldHandleReopen(NSApp, hasVisibleWindows: false))
         XCTAssertEqual(model.meter.screen, .stopped)
     }
+
+    func testShiftAtEitherClickAddsAcrossAxesAndTheFirstRowStaysPinned() async throws {
+        for scale: CGFloat in [1, 2] {
+            let model = RulerModel(startOnDesktop: true)
+            let session = LiveMeasurement(model: model)
+            let screen = try LiveScreen(id: 12, frame: CGRect(x: 0, y: 0, width: 320, height: 240), scale: scale)
+            let raster = try Raster(width: Int(screen.pixels.width), height: Int(screen.pixels.height)) { c in
+                c.setFillColor(CGColor(gray: 1, alpha: 1))
+                c.fill(CGRect(origin: .zero, size: screen.pixels))
+                c.setFillColor(CGColor(gray: 0, alpha: 1))
+                c.fill(CGRect(x: 40 * scale, y: 70 * scale, width: 26 * scale, height: 100 * scale))
+                c.fill(CGRect(x: 120 * scale, y: 70 * scale, width: 100 * scale, height: 26 * scale + 1))
+            }
+            func click(_ x: CGFloat, _ y: CGFloat, _ flags: NSEvent.ModifierFlags = []) throws {
+                let p = CGPoint(x: x, y: y)
+                try session.press(at: p, on: screen, raster: raster, flags: flags)
+                session.release(at: p, flags: flags)
+            }
+            try click(41, 125)
+            try click(64, 121)
+            XCTAssertEqual(session.readout?.length, 26)
+            try click(50, 125)
+            XCTAssertEqual(model.personal?.journal.fixedID, 1)
+            try click(160, 68)
+            XCTAssertTrue(session.keepsPrevious)
+            try click(155, 97, .shift)
+            XCTAssertEqual(session.readout?.length, 26 + 1 / scale)
+            XCTAssertEqual(session.readout?.comparison?.difference, 1 / scale)
+            XCTAssertEqual(session.ink(on: screen).map(\.tag), ["A", "B"])
+            try click(263, 110, .shift)
+            try click(265, 78)
+            XCTAssertEqual(session.ink(on: screen).map(\.tag), ["A", "B", "C"])
+            XCTAssertEqual(session.readout?.comparison?.difference, 6)
+            XCTAssertEqual(model.personal?.journal.fixedID, 1)
+        }
+    }
 }

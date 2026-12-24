@@ -68,7 +68,7 @@ final class LiveMeasurement {
         let picture: Picture
         let press: CGPoint
         let start: SnapResult
-        let keep: Bool
+        var keep: Bool
         let gap: Bool
         var clickedID: Int?
         let clickRadius: CGFloat
@@ -179,7 +179,7 @@ final class LiveMeasurement {
     }
     var inspecting = false
     var power: Int { inspecting ? min(64, model.lensPower * 2) : model.lensPower }
-    var keepsPrevious: Bool { gesture?.keep ?? true }
+    var keepsPrevious: Bool { choosingEnd || (gesture?.keep ?? true) }
     var activeScreen: LiveScreen? { gesture?.screen ?? lens?.screen }
     var focus: CGPoint? { gesture?.tip.point ?? lens?.source.point }
     var draft: Reading? { previewing && gesture?.clickedID == nil ? readout?.reading : nil }
@@ -426,6 +426,9 @@ final class LiveMeasurement {
                 outside = true
                 return
             }
+            // Shift on either click appends. Until the second click the
+            // previous group remains visible, even if Shift wasn't held yet.
+            if flags.contains(.shift) { gesture?.keep = true }
             gesture?.phase = .confirmingEnd
             drag(to: position, flags: flags)
             return
