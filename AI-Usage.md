@@ -14,6 +14,8 @@ This is a working prototype and a record of its development. OpenAI Codex wrote 
 - They asked for a language switch and selected Build 8 as the starting point for a separate local branch.
 - They explained that the meter must follow the pointer over the desktop. They specified left-button dragging in measurement mode, keeping each line on release, Shift-dragging for a group, clicking a line for comparison and using Escape to exit.
 - They described difficulty seeing fine boundaries and requested an always-on-top option, magnification buttons, a keyboard shortcut and manual zoom in Settings.
+- After trying Build 11, they asked for immediate screen permission on launch, a live view across the desktop, a small instruction in place of the example and fewer choices in the meter.
+- They proposed measuring with two clicks and automatically choosing the closest horizontal or vertical direction. They wanted to keep the drag gesture, switch mouse control with a shortcut, leave measurements visible over other apps and clear every mark with Escape.
 
 These statements describe product direction. The student has not claimed to have written the code, performed the automated checks or independently validated this version.
 
@@ -28,6 +30,7 @@ OpenAI Codex, including a separate Codex research pass on Apple design guidance,
 - For the local Build 9 branch, implemented the language picker, translated the interface and practice artwork, and checked the effect of switching languages on editing, calibration, file contents and measurement results. The English Build 8 archive is separate.
 - For Build 10, implemented the screen streams, transparent measurement panels, floating-window behavior, live zoom and comparison controls, permission handling and tests. Codex chose the specific zoom stops and key bindings for magnification, the grouping behavior of a plain drag and the click tolerances.
 - For Build 11, Codex chose and implemented the single-window picker, live sample, optional global shortcut, frame hold, keyboard adjustments, pointer loupe, dense label layout, page zoom, visible-stroke detection, save previews and group selection. Codex also built the test windows, generated the synthetic samples and conducted the local pointer and keyboard trials. The student confirmed screen access on their Mac.
+- For Build 12, Codex implemented launch and file-open behavior, two-click projection and snapping, Shift on either click, the click-through overlay, the revised compact window and tests. Codex chose Control-Option-L for the switch and kept Escape local to Pica so other apps retain keyboard control. It also wrote the test fixtures and measured the displays and window behavior described in the local notes.
 - Drafted the app copy, help, documentation, companion exercises, design notes, project background based on the student's description and this disclosure. No application essay is included.
 
 The macOS app performs its calculations locally. It does not call an AI model or remote service at runtime.
