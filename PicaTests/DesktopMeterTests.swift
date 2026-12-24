@@ -435,4 +435,81 @@ final class DesktopMeterTests: XCTestCase {
             XCTAssertEqual(model.personal?.journal.fixedID, 1)
         }
     }
+
+    func testReturningToTheSamePixelsAfterSwitchingWindowsReusesOneImagePerState() async throws {
+        let model = RulerModel()
+        model.snap = false
+        let session = LiveMeasurement(model: model)
+        model.live = session
+        session.isStarting = false
+        let screen = try LiveScreen(id: 7, frame: CGRect(x: 0, y: 0, width: 120, height: 180), scale: 2)
+        for index in 0..<30 {
+            let alternate = index % 2 != 0
+            session.allowClicksThrough(true)
+            session.allowClicksThrough(false)
+            // Fresh allocation every time. The two views differ only at
+            // the far corner, well outside the measurement and loupe.
+            let frame = try Raster(width: 240, height: 360) { ctx in
+                ctx.setFillColor(gray: 1, alpha: 1)
+                ctx.fill(CGRect(x: 0, y: 0, width: 240, height: 360))
+                if alternate {
+                    ctx.setFillColor(gray: 0, alpha: 1)
+                    ctx.fill(CGRect(x: 239, y: 0, width: 1, height: 1))
+                }
+            }
+            let start = CGPoint(x: 18, y: 12 + index * 5)
+            let end = CGPoint(x: alternate ? 44.5 : 44, y: start.y)
+            try session.press(at: start, on: screen, raster: frame, flags: .shift)
+            session.release(at: start)
+            try session.press(at: end, on: screen, raster: frame)
+            session.release(at: end)
+            if index == 0 { model.board.setReference(1) }
+        }
+        let board = model.board
+        XCTAssertEqual(session.ink(on: screen).count, 30)
+        XCTAssertEqual(session.readout?.comparison?.difference, 0.5)
+        XCTAssertEqual(board.pictures.count, 2)
+        XCTAssertEqual(model.usedBytes, 2 * 240 * 360 * 4)
+        XCTAssertEqual(board.journal.readings.map(\.source), (0..<30).map { board.pictures[$0 % 2].id })
+        board.undo()
+        XCTAssertEqual(session.readout?.length, 26)
+        board.redo()
+        XCTAssertEqual(session.readout?.length, 26.5)
+        let save = try XCTUnwrap(model.prepareSaveSelection())
+        save.chooseGroup()
+        let selection = try MeasurementSet(board, unit: .point, including: save.included, lines: save.selectedLines)
+        let reopened = try MeasurementSet(data: selection.encode())
+        XCTAssertEqual(reopened.pictures.count, 2)
+        XCTAssertEqual(reopened.journal.readings.map(\.line.length), (0..<30).map { $0 % 2 == 0 ? 52 : 53 })
+        XCTAssertEqual(reopened.journal.fixedID, 1)
+    }
+
+    func testUndoAcrossDisplaysRestoresThePreviousPictureEvenWithIdenticalPixels() async throws {
+        let model = RulerModel()
+        model.snap = false
+        let session = LiveMeasurement(model: model)
+        model.live = session
+        session.isStarting = false
+        let left = try LiveScreen(id: 10, frame: CGRect(x: -120, y: 0, width: 120, height: 90), scale: 2)
+        let right = try LiveScreen(id: 11, frame: CGRect(x: 0, y: 0, width: 120, height: 90), scale: 2)
+        let image = try Raster(width: 240, height: 180) { _ in }
+        try session.press(at: CGPoint(x: -90, y: 30), on: left, raster: image)
+        session.release(at: CGPoint(x: -66, y: 30))
+        let board = try XCTUnwrap(model.personal)
+        let first = board.currentID
+        try session.press(at: CGPoint(x: 20, y: 30), on: right, raster: image, flags: .shift)
+        session.release(at: CGPoint(x: 46, y: 30))
+        let second = board.currentID
+        XCTAssertNotEqual(first, second)
+        XCTAssertEqual(session.readout?.comparison?.difference, 2)
+        board.undo()
+        XCTAssertEqual(board.currentID, first)
+        XCTAssertEqual(board.selected?.source, first)
+        XCTAssertEqual(session.ink(on: left).count, 1)
+        XCTAssertTrue(session.ink(on: right).isEmpty)
+        board.redo()
+        XCTAssertEqual(board.currentID, second)
+        XCTAssertEqual(board.selected?.source, second)
+        XCTAssertEqual(session.readout?.comparison?.difference, 2)
+    }
 }

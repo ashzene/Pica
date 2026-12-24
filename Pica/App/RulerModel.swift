@@ -375,7 +375,7 @@ final class RulerModel {
     }
 
     @discardableResult
-    func accept(_ picture: Picture) -> Bool {
+    func accept(_ picture: Picture, select: Bool = true) -> Bool {
         // Keep pixels available for revisiting old lines, but put a bound on peak memory.
         if usedBytes + picture.raster.byteCount > Board.imageBudget {
             showMain()
@@ -392,7 +392,7 @@ final class RulerModel {
             }
         }
         if let personal {
-            personal.append(unique)
+            personal.append(unique, select: select)
         } else {
             let newBoard = Board(unique)
             if let goal = loadedStudy?.journal.target { newBoard.setTarget(goal) }

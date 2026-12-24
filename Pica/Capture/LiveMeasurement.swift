@@ -52,8 +52,8 @@ final class LiveMeasurement {
         if !model.isPractice { model.showStudy() }
         studyScreen = screen
         let study = model.practice
-        sources[screen.id] = study.currentID
-        sessionImages = [study.currentID]
+        sources[study.currentID] = screen
+        firstSource = study.currentID
         // Seed the existing inset and preserve any edits the learner has made.
         let mark = Mark(screen: screen, group: 0)
         var seed = Dictionary(uniqueKeysWithValues: study.visible.map { ($0.id, mark) })
@@ -130,15 +130,17 @@ final class LiveMeasurement {
         return mark.screen
     }
 
-    private var sources: [CGDirectDisplayID: UUID] = [:]
+    // A user can switch back and forth between windows while keeping marks.
+    // Only share exact pixels from the same display in this live session.
+    private var sources: [UUID: LiveScreen] = [:]
     // The first image is the anchor for Undo and Redo. Unlike the latest
     // frame on a display, it does not change if the page animates.
-    private var sessionImages: [UUID] = []
+    private var firstSource: UUID?
     private var initialPageZoom: CGFloat = 1
     static let pageZoomChoices = [50, 75, 80, 90, 100, 110, 115, 120, 125, 150, 175, 200, 250, 300, 400, 500]
 
     private var sessionScale: Calibration? {
-        sessionImages.first.flatMap { workingBoard?.scale($0) }
+        firstSource.flatMap { workingBoard?.scale($0) }
     }
 
     var pageZoom: CGFloat { sessionScale?.browserZoom ?? initialPageZoom }
@@ -150,8 +152,8 @@ final class LiveMeasurement {
     func setPageZoom(percent: Int) {
         guard !isStarting, !previewing, Self.pageZoomChoices.contains(percent) else { return }
         let zoom = CGFloat(percent) / 100
-        if sessionImages.isEmpty { initialPageZoom = zoom }
-        else { workingBoard?.setPageZoom(zoom, for: Set(sessionImages)) }
+        if sources.isEmpty { initialPageZoom = zoom }
+        else { workingBoard?.setPageZoom(zoom, for: Set(sources.keys)) }
     }
 
     private(set) var outside = false
@@ -331,7 +333,7 @@ final class LiveMeasurement {
         inspecting = false
         clearInk()
         sources.removeAll()
-        sessionImages.removeAll()
+        firstSource = nil
         outside = false
     }
 
@@ -417,6 +419,15 @@ final class LiveMeasurement {
                            straighten: model.straighten, radius: model.snapRadius, lines: ink(on: screen).map(\.line))
     }
 
+    private func matchingPicture(_ raster: Raster, on screen: LiveScreen) -> Picture? {
+        guard !sources.isEmpty, let board = workingBoard else { return nil }
+        let zoom = pageZoom
+        return board.pictures.last { picture in
+            sources[picture.id] == screen && picture.calibration.pixelsPerPoint == screen.scale &&
+            picture.calibration.browserZoom == zoom && picture.raster.matches(raster)
+        }
+    }
+
     func press(at position: CGPoint, on screen: LiveScreen, raster incoming: Raster, flags: NSEvent.ModifierFlags = [],
                label: Int? = nil) throws {
         guard !passesClicks else { return }
@@ -456,9 +467,7 @@ final class LiveMeasurement {
         if let studyScreen {
             guard screen == studyScreen, raster === model.practice.current.raster else { throw PictureError.differentScale }
             picture = model.practice.current
-        } else if let id = sources[screen.id], let previous = workingBoard?.picture(id),
-           previous.calibration.pixelsPerPoint == screen.scale, previous.calibration.browserZoom == pageZoom,
-           previous.raster.matches(raster) {
+        } else if let previous = matchingPicture(raster, on: screen) {
             picture = previous
         } else {
             picture = Picture(name: screen.isWindow ? "Window" : "Display", raster: raster, kind: .capture,
@@ -514,12 +523,10 @@ final class LiveMeasurement {
             return
         }
         guard !samePoint else { return }
-        if let board = workingBoard, board.picture(completed.picture.id) != nil {
-            board.show(completed.picture.id)
-        } else {
-            guard studyScreen == nil, model.accept(completed.picture) else { return }
-            sources[completed.screen.id] = completed.picture.id
-            sessionImages.append(completed.picture.id)
+        if workingBoard?.picture(completed.picture.id) == nil {
+            guard studyScreen == nil, model.accept(completed.picture, select: false) else { return }
+            sources[completed.picture.id] = completed.screen
+            if firstSource == nil { firstSource = completed.picture.id }
         }
         let keepGroup = completed.keep ? group : nil
         if completed.gap { keptGap = true }
@@ -528,7 +535,7 @@ final class LiveMeasurement {
            SpacingStudy.matches(Reading(id: 0, source: completed.picture.id, line: line), inset: index) {
             model.board.add(line, name: SpacingStudy.names[index], studyLabel: true)
         } else {
-            model.board.add(line)
+            model.board.add(line, on: completed.picture.id)
         }
         if let id = model.board.selected?.id {
             let mark = Mark(screen: completed.screen, group: keepGroup ?? id)

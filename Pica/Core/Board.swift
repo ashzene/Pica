@@ -131,9 +131,9 @@ final class Board: Identifiable {
         if !changes.isEmpty { history.record(.scales(changes)) }
     }
 
-    func append(_ picture: Picture) {
+    func append(_ picture: Picture, select: Bool = true) {
         pictures.append(picture)
-        show(picture.id)
+        if select { show(picture.id) }
     }
 
     /// Release this buffer. Undo can still revisit every edit on the remaining pictures.
@@ -244,9 +244,16 @@ final class Board: Identifiable {
         journal = next
     }
 
-    func add(_ line: Segment, name: String = "", studyLabel: Bool = false) {
-        let id = currentID
+    /// A live measurement may land on a different image. Record the old
+    /// selection before switching, so Undo returns to the preceding line.
+    func add(_ line: Segment, on source: UUID? = nil, name: String = "", studyLabel: Bool = false) {
+        let id = source ?? currentID
+        guard id == currentID || picture(id) != nil else { return }
         change { $0.add(line, source: id, name: name, studyLabel: studyLabel) }
+        if source != nil, selected?.source == id {
+            currentID = id
+            highlightedID = nil
+        }
         activeEnd = .end
     }
 
