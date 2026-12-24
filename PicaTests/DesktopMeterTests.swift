@@ -218,6 +218,60 @@ final class DesktopMeterTests: XCTestCase {
         }
     }
 
+    func testReturningFromAStatusPopupKeepsTheFrameBeforeTheMouseDown() async throws {
+        try await withDisplay { model, panel, source in
+            let session = try XCTUnwrap(model.live)
+            let owner = model.liveControl
+            let grid = panel.source
+            var checks = 0
+            owner.findPopup = { grids in
+                XCTAssertEqual(grids, [grid])
+                checks += 1
+                return checks == 1 ? grid : nil
+            }
+            owner.toggle()
+            XCTAssertTrue(session.passesClicks)
+            XCTAssertTrue(panel.ignoresMouseEvents)
+            let inside = CGPoint(x: 55, y: 60)
+            // Toss closes itself on an outside mouse down. Its next frame
+            // can reach us before the Resume button receives mouse up.
+            owner.trackMeter(true)
+            for _ in 0..<60 { owner.trackMeter(true) }
+            XCTAssertEqual(checks, 1, "Do not poll the window list at display rate")
+            XCTAssertEqual(owner.popupPreview(on: grid)?.hex(at: inside), "#FFFFFF",
+                           "A menu can consume the entire first click. Protect it on entry.")
+            source.backgroundColor = .black
+            source.display()
+            owner.meterMouseDown()
+            XCTAssertEqual(owner.popupPreview(on: panel.source)?.hex(at: inside), "#FFFFFF")
+            XCTAssertTrue(panel.ignoresMouseEvents)
+            owner.toggle()
+            for _ in 0..<60 {
+                if try panel.feed?.latest()?.snapshot().hex(at: inside) == "#000000" { break }
+                try await Task.sleep(for: .milliseconds(20))
+            }
+            XCTAssertEqual(try panel.feed?.latest()?.snapshot().hex(at: inside), "#000000")
+            XCTAssertFalse(session.passesClicks)
+            XCTAssertTrue(session.isHoldingImage)
+            XCTAssertEqual(session.stillImage(on: panel.source)?.hex(at: inside), "#FFFFFF")
+            XCTAssertNil(owner.popupPreview(on: panel.source))
+            XCTAssertNil(model.personal, "A popup alone must not create a group.")
+            owner.toggle()
+            owner.toggle()
+            XCTAssertFalse(session.isHoldingImage, "Ordinary apps must stay live.")
+            owner.findPopup = { _ in grid }
+            owner.toggle()
+            owner.trackMeter(true)
+            XCTAssertNotNil(owner.popupPreview(on: grid))
+            owner.trackMeter(false)
+            XCTAssertNil(owner.popupPreview(on: grid), "Never show a stale picture over clickable controls.")
+            XCTAssertTrue(session.passesClicks)
+            owner.toggle()
+            XCTAssertTrue(session.isHoldingImage, "Resuming by keyboard should also protect an open status item.")
+            XCTAssertEqual(session.stillImage(on: grid)?.hex(at: inside), "#000000")
+        }
+    }
+
     func testMenuTimerYieldsMouseThenCapturesAndCanBeCanceledWithoutClearing() async throws {
         try await withDisplay { model, panel, _ in
             let live = try XCTUnwrap(model.live)

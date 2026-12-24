@@ -13,6 +13,8 @@ final class LiveCoordinator: NSObject {
     private var timer: Timer?
     private var popupTimer: Task<Void, Never>?
     private var wasPassingClicks = false
+    var findPopup: @MainActor ([LiveScreen]) -> LiveScreen? = StatusPopover.display
+    private var overMeter = false
     private var keys: Any?
     private var savedUnit: RulerUnit?
     private var temporaryPlacement: (before: CGRect, automatic: CGRect)?
@@ -35,14 +37,48 @@ final class LiveCoordinator: NSObject {
     func toggle() {
         guard let session = model.live else { begin(); return }
         guard session.isDesktop, !session.isStarting else { finish(); return }
+        if session.passesClicks, session.popupCountdown == nil,
+           let saved = session.meterPopup ?? captureStatusPopup() {
+            freeze(saved.image, on: saved.screen)
+            return
+        }
         cancelPopupTimer()
         setClickThrough(!session.passesClicks)
+    }
+
+    /// A click that closes an external status popup can reach the other app
+    /// before our button action. Keep one frame as the pointer enters Pica.
+    /// It is never shown over another app's clickable controls.
+    private func captureStatusPopup() -> (screen: LiveScreen, image: Raster)? {
+        guard let screen = findPopup(feeds.map(\.screen)),
+              let feed = feeds.first(where: { $0.screen == screen }),
+              let image = try? feed.latest()?.snapshot() else { return nil }
+        return (screen, image)
+    }
+
+    func trackMeter(_ inside: Bool) {
+        guard inside != overMeter else { return }
+        let previous = model.live?.meterPopup != nil
+        overMeter = inside
+        model.live?.meterPopup = inside ? captureStatusPopup() : nil
+        if previous || model.live?.meterPopup != nil { draw() }
+    }
+
+    func meterMouseDown() {
+        guard let session = model.live, session.passesClicks, session.popupCountdown == nil else { return }
+        trackMeter(true)
+    }
+
+    func popupPreview(on screen: LiveScreen) -> Raster? {
+        guard let popup = model.live?.meterPopup, popup.screen == screen else { return nil }
+        return popup.image
     }
 
     /// Switching input ownership must not replace the capture or its geometry.
     /// Only the drawing panels change hit testing. The meter stays interactive.
     private func setClickThrough(_ enabled: Bool) {
         guard let session = model.live, session.isDesktop, enabled != session.passesClicks else { return }
+        trackMeter(false)
         session.allowClicksThrough(enabled)
         for panel in panels { panel.ignoresMouseEvents = enabled }
         if !enabled, !panels.isEmpty {
@@ -238,6 +274,8 @@ final class LiveCoordinator: NSObject {
         guard let session = model.live else { return }
         do {
             let position = NSEvent.mouseLocation
+            trackMeter(session.passesClicks && session.popupCountdown == nil && model.mainWindow?.isVisible == true &&
+                       model.mainWindow?.frame.contains(position) == true)
             let flags = NSEvent.modifierFlags.intersection([.option, .control, .shift])
             var overSurface = false
             for panel in panels {
@@ -299,6 +337,7 @@ final class LiveCoordinator: NSObject {
             return
         }
         wasPassingClicks = session.passesClicks
+        trackMeter(false)
         session.popupCountdown = 3
         setClickThrough(true)
         popupTimer = Task { @MainActor [weak self, weak session] in
@@ -326,6 +365,7 @@ final class LiveCoordinator: NSObject {
         guard let session = model.live, session.isDesktop, !session.isStarting, !session.previewing else { return }
         cancelPopupTimer()
         if session.isHoldingImage { toggleHold(); return }
+        if let popup = session.meterPopup { freeze(popup.image, on: popup.screen); return }
         let pointer = NSEvent.mouseLocation
         let focused = panels.first { NSMouseInRect(pointer, $0.source.frame, false) }
         guard let panel = focused ?? (panels.count == 1 ? panels.first : nil) else { return }
@@ -334,11 +374,15 @@ final class LiveCoordinator: NSObject {
                 model.announce(model.text("No screen image yet. Try again."), symbol: "exclamationmark.triangle")
                 return
             }
-            setClickThrough(false)
-            session.hold(raster, on: panel.source)
-            refresh()
-            tick()
+            freeze(raster, on: panel.source)
         } catch { failed(error) }
+    }
+
+    private func freeze(_ image: Raster, on screen: LiveScreen) {
+        setClickThrough(false)
+        model.live?.hold(image, on: screen)
+        refresh()
+        tick()
     }
 
     /// Keep monitoring stream errors while an image is held. If the user
@@ -373,7 +417,7 @@ final class LiveCoordinator: NSObject {
               let screen = session.screenToSave(at: NSEvent.mouseLocation),
               let feed = feeds.first(where: { $0.screen == screen }) else { return }
         do {
-            guard let frame = try session.stillImage(on: screen) ?? feed.latest()?.snapshot() else {
+            guard let frame = try session.stillImage(on: screen) ?? popupPreview(on: screen) ?? feed.latest()?.snapshot() else {
                 model.announce(model.text("No screen image yet. Try again."), symbol: "exclamationmark.triangle")
                 return
             }
@@ -406,6 +450,7 @@ final class LiveCoordinator: NSObject {
 
     func finish() {
         cancelPopupTimer()
+        trackMeter(false)
         guard let session = model.live else { return }
         startup?.cancel()
         startup = nil

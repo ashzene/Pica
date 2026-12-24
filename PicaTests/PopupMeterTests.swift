@@ -3,6 +3,30 @@ import XCTest
 @testable import Pica
 
 @MainActor final class PopupMeterTests: XCTestCase {
+    func testStatusItemDetectionUsesTheCorrectDisplayAndIgnoresRegularWindows() throws {
+        let main = try LiveScreen(id: 10, frame: CGRect(x: 0, y: 0, width: 1728, height: 1117), scale: 2)
+        let left = try LiveScreen(id: 11, frame: CGRect(x: -1440, y: 400, width: 1440, height: 900), scale: 1)
+        func row(_ level: NSWindow.Level, _ x: CGFloat, _ y: CGFloat,
+                 w: CGFloat = 320, h: CGFloat = 178, pid: Int = 20, opacity: Double = 1) -> [String: Any] {
+            [kCGWindowOwnerPID as String: NSNumber(value: pid), kCGWindowLayer as String: level.rawValue,
+             kCGWindowAlpha as String: NSNumber(value: opacity),
+             kCGWindowBounds as String: CGRect(x: x, y: y, width: w, height: h).dictionaryRepresentation]
+        }
+        func popup(_ windows: [[String: Any]]) -> LiveScreen? {
+            StatusPopover.locate(in: [main, left], top: main.frame.maxY, windows: windows, excluding: 10)
+        }
+        let ignored = [
+            row(.statusBar, 0, 0, w: 1728, h: 33), row(.statusBar, 980, 0, w: 22, h: 33),
+            row(.statusBar, 1280, 33, pid: 10), row(.normal, 970, 33), row(.floating, 1200, 33),
+            row(.popUpMenu, 145, 602), row(.popUpMenu, 980, 33, opacity: 0),
+            row(.mainMenu, 0, 0, w: 1728, h: 1117)
+        ]
+        XCTAssertNil(popup(ignored))
+        XCTAssertEqual(popup(ignored + [row(.statusBar, 980, 33)]), main)
+        XCTAssertEqual(popup(ignored + [row(.popUpMenu, -455, -159)]), left)
+        XCTAssertEqual(popup([row(.mainMenu, 100, 33), row(.statusBar, -588, -160)]), main)
+    }
+
     func testUsingTheMeterWhileAnotherAppIsFrontDoesNotTakeItsKeyWindow() async throws {
         let model = RulerModel()
         model.meter.screen = .stopped

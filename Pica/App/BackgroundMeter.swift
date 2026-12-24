@@ -88,14 +88,21 @@ import SwiftUI
 }
 
 @MainActor final class MeterPanel: NSPanel {
+    private weak var coordinator: LiveCoordinator?
     override var canBecomeMain: Bool { false }
     override var canBecomeKey: Bool { false }
+
+    override func sendEvent(_ event: NSEvent) {
+        if event.type == .leftMouseDown { coordinator?.meterMouseDown() }
+        super.sendEvent(event)
+    }
 
     init(model: RulerModel, frame: CGRect) {
         let rect = CGRect(origin: frame.origin, size: MeterState.desktopSize)
         super.init(contentRect: rect,
                    styleMask: [.titled, .closable, .miniaturizable, .fullSizeContentView, .nonactivatingPanel],
                    backing: .buffered, defer: false)
+        coordinator = model.liveControl
         becomesKeyOnlyIfNeeded = true
         hidesOnDeactivate = false
         isReleasedWhenClosed = false

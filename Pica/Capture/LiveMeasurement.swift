@@ -91,6 +91,7 @@ final class LiveMeasurement {
     /// Hold just one grid, independently of the stream. A held image
     /// joins the workspace only when a nonempty line is committed.
     private var held: (screen: LiveScreen, image: Raster)?
+    var meterPopup: (screen: LiveScreen, image: Raster)?
     var popupCountdown: Int?
     var isHoldingImage: Bool { held != nil }
     var canHoldImage: Bool { studyScreen == nil && !isStarting && !previewing && !passesClicks }
@@ -160,6 +161,7 @@ final class LiveMeasurement {
     func allowClicksThrough(_ enabled: Bool) {
         guard isDesktop, enabled != passesClicks else { return }
         passesClicks = enabled
+        meterPopup = nil
         gesture = nil
         held = nil
         adjustment = nil
@@ -311,6 +313,7 @@ final class LiveMeasurement {
     }
 
     func end() {
+        meterPopup = nil
         popupCountdown = nil
         if hasMeasurements, let board = workingBoard {
             board.lastLiveGroup = Set(board.journal.readings.compactMap {

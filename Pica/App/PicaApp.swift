@@ -66,7 +66,7 @@ struct MenuBarControls: View {
     var body: some View {
         if let live = model.live {
             if live.isDesktop {
-                Button(model.text(live.passesClicks ? "Resume Measuring" : "Use Other Apps") +
+                Button(MeterAction.switchMouse.title(through: live.passesClicks, popup: live.meterPopup != nil, text: model.text) +
                        (model.liveShortcutRegistered ? "     ⌃⌥L" : "")) { model.liveControl.toggle() }
                     .disabled(live.isStarting)
                 Button(model.text(live.isHoldingImage ? "Go Live" :

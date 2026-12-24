@@ -209,7 +209,7 @@ private final class LiveSurface: NSView {
 
     override func draw(_ dirtyRect: NSRect) {
         NSGraphicsContext.current?.cgContext.clear(dirtyRect)
-        if feed != nil, let image = session.stillImage(on: source) ?? windowRaster,
+        if feed != nil, let image = session.stillImage(on: source) ?? owner?.popupPreview(on: source) ?? windowRaster,
            let context = NSGraphicsContext.current?.cgContext {
             context.saveGState()
             NSColor.windowBackgroundColor.setFill()

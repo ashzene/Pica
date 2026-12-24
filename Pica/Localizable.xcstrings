@@ -1013,6 +1013,17 @@
         }
       }
     },
+    "Choose Use Other Apps, open a status item, then move to Pica and click Measure Popup. If a menu closes too quickly, click Freeze in 3s before opening it or press ⌃⌥M while it is open. Click Go Live to resume.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "点「操作其他 App」，打开菜单栏小窗，再移回 Pica 点「测量弹窗」。如果菜单收得太快，可以先点「3 秒定格」再打开菜单，或趁菜单打开时按 ⌃⌥M。量好点「恢复实时」。"
+          }
+        }
+      }
+    },
     "Choose Window or Display…": {
       "extractionState": "manual",
       "localizations": {
@@ -1178,13 +1189,13 @@
         }
       }
     },
-    "Click Freeze in 3s and open the menu. When Pica freezes the display, click two points or drag. Click Go Live to resume. If the menu is already open, press ⌃⌥M to freeze it immediately.": {
+    "Click Measure Popup below.": {
       "extractionState": "manual",
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "点「3 秒定格」，再打开菜单。画面停住后点两次或拖动就能量，点「恢复实时」继续。菜单已打开时，按 ⌃⌥M 立即定格。"
+            "value": "点下方「测量弹窗」"
           }
         }
       }
@@ -3846,6 +3857,17 @@
         }
       }
     },
+    "Measure Popup": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "测量弹窗"
+          }
+        }
+      }
+    },
     "Measure Screen": {
       "extractionState": "manual",
       "localizations": {
@@ -5030,6 +5052,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "点与像素"
+          }
+        }
+      }
+    },
+    "Popup ready": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已留住弹窗"
           }
         }
       }

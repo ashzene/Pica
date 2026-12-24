@@ -49,7 +49,7 @@ struct LiveValues: View {
     private var prompt: String {
         if live.outside { return model.text("Line canceled") }
         if live.isStarting { return model.text("Starting live preview…") }
-        if live.passesClicks { return model.text("Preview only") }
+        if live.passesClicks { return model.text(live.meterPopup == nil ? "Preview only" : "Popup ready") }
         if live.choosingEnd { return model.text("Click the end point") }
         if live.hoveringGap { return model.text("No edge pair") }
         return model.text("Click two points")
@@ -65,7 +65,8 @@ struct LiveValues: View {
     }
 
     private var passHint: String {
-        model.text(model.shortcutRegistered ? "Freeze a popup with ⌃⌥M." : "Clicks go to the app below.")
+        if live.meterPopup != nil { return model.text("Click Measure Popup below.") }
+        return model.text(model.shortcutRegistered ? "Freeze a popup with ⌃⌥M." : "Clicks go to the app below.")
     }
 
     private func value(_ sample: LiveReadout) -> some View {

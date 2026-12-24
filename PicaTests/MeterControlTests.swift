@@ -24,6 +24,9 @@ final class MeterControlTests: XCTestCase {
         let names = MeterAction.allCases.map { $0.title(through: false, text: .chinese) }
         XCTAssertEqual(names, ["存到图库", "操作其他 App", "清屏退出"])
         XCTAssertEqual(MeterAction.switchMouse.title(through: true, text: .chinese), "继续测量")
+        XCTAssertEqual(MeterAction.switchMouse.title(through: true, popup: true, text: .chinese), "测量弹窗")
+        XCTAssertEqual(MeterAction.switchMouse.title(through: false, popup: true, text: .chinese), "操作其他 App")
+        XCTAssertEqual(MeterAction.switchMouse.title(through: true, popup: true, text: .english), "Measure Popup")
         let shortcuts = Dictionary(uniqueKeysWithValues: QuickGuide.keys)
         let save = try XCTUnwrap(shortcuts["⌘S"])
         XCTAssertTrue(AppText.chinese(save).contains("图库"))

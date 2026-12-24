@@ -3,10 +3,10 @@ import SwiftUI
 enum MeterAction: CaseIterable {
     case save, switchMouse, end
 
-    func title(through: Bool, text: AppText) -> String {
+    func title(through: Bool, popup: Bool = false, text: AppText) -> String {
         switch self {
         case .save: text("Save to Library")
-        case .switchMouse: text(through ? "Resume Measuring" : "Use Other Apps")
+        case .switchMouse: text(through ? (popup ? "Measure Popup" : "Resume Measuring") : "Use Other Apps")
         case .end: text("Clear & Exit")
         }
     }
@@ -51,7 +51,7 @@ struct MeterActions: View {
     private func action(_ item: MeterAction) -> some View {
         let saving = item == .save && model.showSaveInFooter
         let title = saving ? model.text(model.savingScreen ? "Saving…" : "Saved to Library") :
-            item.title(through: live.passesClicks, text: model.text)
+            item.title(through: live.passesClicks, popup: live.meterPopup != nil, text: model.text)
         let shortcut = item.key(registered: model.liveShortcutRegistered)
         return Button {
             switch item {
