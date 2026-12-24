@@ -153,6 +153,14 @@ private final class LiveSurface: NSView {
         if session.removeVisibleLine(item.tag) { owner?.refresh() }
     }
 
+    override func rightMouseDown(with event: NSEvent) {
+        if session.cancelStartPoint() {
+            owner?.refresh()
+            return
+        }
+        super.rightMouseDown(with: event)
+    }
+
     override func mouseDown(with event: NSEvent) {
         guard let window, !session.dragging || session.choosingEnd else { return }
         do {

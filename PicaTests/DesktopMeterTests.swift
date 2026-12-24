@@ -229,4 +229,95 @@ final class DesktopMeterTests: XCTestCase {
         XCTAssertEqual(model.meter.screen, .stopped)
         XCTAssertNil(model.prepareSaveSelection())
     }
+
+    func testSmallMotionOnOneSnappedEdgeStillPlacesTheStartButARealPixelDragIsKept() async throws {
+        let model = RulerModel()
+        let session = LiveMeasurement(model: model)
+        let screen = try LiveScreen(id: 9, frame: CGRect(x: 0, y: 0, width: 180, height: 120), scale: 2)
+        let image = try Raster(width: 360, height: 240) { c in
+            c.setFillColor(CGColor(gray: 1, alpha: 1))
+            c.fill(CGRect(x: 56, y: 0, width: 79, height: 240))
+        }
+        // A tiny sideways tremor can leave both ends snapped to the same edge.
+        try session.press(at: CGPoint(x: 28, y: 60), on: screen, raster: image)
+        session.release(at: CGPoint(x: 28.5, y: 60))
+        XCTAssertTrue(session.choosingEnd)
+        XCTAssertNil(model.personal)
+        let tip = CGPoint(x: 67, y: 75)
+        try session.press(at: tip, on: screen, raster: image)
+        session.release(at: tip)
+        XCTAssertEqual(session.readout?.length, 39.5)
+        try session.press(at: CGPoint(x: 50, y: 83), on: screen, raster: image, flags: .shift)
+        session.release(at: CGPoint(x: 50.5, y: 83))
+        XCTAssertFalse(session.choosingEnd)
+        XCTAssertEqual(session.readout?.length, 0.5)
+        XCTAssertEqual(model.personal?.journal.readings.count, 2)
+    }
+
+    func testDeleteAndRightClickCancelOnlyThePendingPointThenEscapeRemovesEverything() async throws {
+        try await withDisplay { model, panel, _ in
+            let session = try XCTUnwrap(model.live)
+            try click(panel, x: 51, y: 103)
+            try click(panel, x: 84, y: 105)
+            let stored = model.board.journal
+            @MainActor func key(_ code: UInt16, _ text: String) throws {
+                let e = try XCTUnwrap(NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: [],
+                    timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: panel.windowNumber,
+                    context: nil, characters: text, charactersIgnoringModifiers: text, isARepeat: false, keyCode: code))
+                NSApp.sendEvent(e)
+            }
+            try click(panel, x: 36, y: 42, shift: true)
+            try key(51, "\u{7f}")
+            XCTAssertFalse(session.choosingEnd)
+            XCTAssertNil(session.stillImage(on: panel.source))
+            XCTAssertEqual(model.board.journal, stored)
+            try click(panel, x: 34, y: 57)
+            XCTAssertTrue(session.choosingEnd)
+            guard session.choosingEnd else { return }
+            let right = try XCTUnwrap(NSEvent.mouseEvent(with: .rightMouseDown, location: CGPoint(x: 36, y: 57),
+                modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime,
+                windowNumber: panel.windowNumber, context: nil, eventNumber: 6, clickCount: 1, pressure: 1))
+            panel.sendEvent(right)
+            XCTAssertFalse(session.choosingEnd)
+            XCTAssertEqual(model.board.journal, stored)
+            try click(panel, x: 41, y: 56)
+            try key(53, "\u{1B}")
+            XCTAssertFalse(panel.isVisible)
+            XCTAssertNil(model.live)
+            XCTAssertNil(session.lens)
+            XCTAssertFalse(session.hasInk)
+            XCTAssertEqual(model.board.journal, stored)
+        }
+    }
+
+    func testAcrossDisplaysOrTwoClicksInPlaceNeverCommitOrReuseTheStart() async throws {
+        let model = RulerModel()
+        model.snap = false
+        let session = LiveMeasurement(model: model)
+        let first = try LiveScreen(id: 2, frame: CGRect(x: 0, y: 0, width: 200, height: 150), scale: 1)
+        let second = try LiveScreen(id: 4, frame: CGRect(x: 200, y: 0, width: 100, height: 75), scale: 2)
+        let image = try Raster(width: 200, height: 150) { _ in }
+        let start = CGPoint(x: 44, y: 55), other = CGPoint(x: 250, y: 50)
+        for _ in 0..<2 {
+            try session.press(at: start, on: first, raster: image)
+            session.release(at: start)
+        }
+        XCTAssertNil(model.personal)
+        XCTAssertFalse(session.dragging)
+        try session.press(at: start, on: first, raster: image)
+        session.release(at: start)
+        session.drag(to: other)
+        XCTAssertTrue(session.outside)
+        try session.press(at: other, on: second, raster: image)
+        session.release(at: other)
+        XCTAssertFalse(session.dragging)
+        XCTAssertNil(session.lens)
+        XCTAssertNil(model.personal)
+        try session.press(at: other, on: second, raster: image)
+        let end = CGPoint(x: 254, y: 53)
+        session.release(at: end)
+        XCTAssertEqual(session.readout?.length, 5)
+        XCTAssertEqual(session.readout?.reading.line.length, 10)
+        XCTAssertEqual(session.ink(on: second).map(\.tag), ["A"])
+    }
 }

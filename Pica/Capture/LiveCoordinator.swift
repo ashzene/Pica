@@ -417,6 +417,10 @@ final class LiveCoordinator: NSObject {
         if event.keyCode == 53 { finish(); return true }
         if let preferencesWindow, event.window === preferencesWindow { return false }
         if session.passesClicks { return false }
+        if !event.isARepeat, (event.keyCode == 51 || event.keyCode == 117), session.cancelStartPoint() {
+            refresh()
+            return true
+        }
         if let up = event.rulerZoomIn {
             model.stepMagnification(up: up)
             return true

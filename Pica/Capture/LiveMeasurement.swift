@@ -79,6 +79,15 @@ final class LiveMeasurement {
     var choosingEnd: Bool { gesture?.phase == .choosingEnd }
     var twoPointLine: Bool { gesture.map { $0.phase != .pressed } ?? false }
 
+    @discardableResult
+    func cancelStartPoint() -> Bool {
+        guard choosingEnd else { return false }
+        gesture = nil
+        pointerLens = nil
+        outside = false
+        return true
+    }
+
     /// Hold just one grid, independently of the stream. A held image
     /// joins the workspace only when a nonempty line is committed.
     private var held: (screen: LiveScreen, image: Raster)?
@@ -413,7 +422,7 @@ final class LiveMeasurement {
         guard !passesClicks else { return }
         if choosingEnd {
             guard screen == gesture?.screen else {
-                gesture = nil
+                cancelStartPoint()
                 outside = true
                 return
             }
@@ -487,18 +496,21 @@ final class LiveMeasurement {
         guard !choosingEnd else { return }
         drag(to: position, flags: flags)
         guard let completed = gesture else { return }
-        if !outside, !completed.gap, completed.clickedID == nil,
-           completed.phase == .pressed, completed.press == position {
+        // A tiny motion along the same snapped position is still a click.
+        // Never absorb even a one-pixel drag when it has distinct endpoints.
+        let samePoint = completed.start.point == completed.tip.point
+        let click = completed.press == position || (samePoint && completed.press.distance(to: position) <= 1.5)
+        if !outside, !completed.gap, completed.clickedID == nil, completed.phase == .pressed, click {
             gesture?.phase = .choosingEnd
             return
         }
         gesture = nil
-        guard !outside else { return }
+        guard !outside else { pointerLens = nil; return }
         if let id = completed.clickedID {
             workingBoard?.toggleReference(id)
             return
         }
-        guard completed.start.point != completed.tip.point else { return }
+        guard !samePoint else { return }
         if let board = workingBoard, board.picture(completed.picture.id) != nil {
             board.show(completed.picture.id)
         } else {
