@@ -82,7 +82,7 @@ final class LiveMeasurement {
     /// joins the workspace only when a nonempty line is committed.
     private var held: (screen: LiveScreen, image: Raster)?
     var isHoldingImage: Bool { held != nil }
-    var canHoldImage: Bool { studyScreen == nil && !isStarting && !previewing }
+    var canHoldImage: Bool { studyScreen == nil && !isStarting && !previewing && !passesClicks }
 
     func stillImage(on screen: LiveScreen) -> Raster? {
         if let gesture, gesture.screen == screen { return gesture.picture.raster }
@@ -148,6 +148,25 @@ final class LiveMeasurement {
     var dragging: Bool { gesture != nil }
     var isStarting = true
     var windowOnly = false
+    var isDesktop: Bool { studyScreen == nil && !windowOnly }
+    private(set) var passesClicks = false
+
+    /// Keep committed marks, their images and the reference. A held desktop
+    /// must never hide the real controls that now receive the user's clicks.
+    func allowClicksThrough(_ enabled: Bool) {
+        guard isDesktop, enabled != passesClicks else { return }
+        passesClicks = enabled
+        gesture = nil
+        held = nil
+        adjustment = nil
+        lastDrop = nil
+        pointerLens = nil
+        pointer = nil
+        outside = false
+        highlighted = nil
+        gapHeld = false
+        inspecting = false
+    }
     var inspecting = false
     var power: Int { inspecting ? min(64, model.lensPower * 2) : model.lensPower }
     var keepsPrevious: Bool { gesture?.keep ?? true }
@@ -175,7 +194,7 @@ final class LiveMeasurement {
     private(set) var pointer: CGPoint?
 
     var pointerLoupe: LiveLens? {
-        guard (inspecting || model.liveLoupe), !isStarting, !outside,
+        guard !passesClicks, (inspecting || model.liveLoupe), !isStarting, !outside,
               pointer != nil || adjustedLine != nil else { return nil }
         return lens
     }
@@ -252,6 +271,7 @@ final class LiveMeasurement {
     private func hoverHit(at position: CGPoint, on screen: LiveScreen, raster: some PixelSource,
                           flags: NSEvent.ModifierFlags) -> SnapResult {
         let point = screen.source(position)
+        if passesClicks { return SnapResult(point: point.roundedToPixel()) }
         if hoveringGap {
             gapPreview = GapFinder.resolve(point, raster: raster, zoom: 1 / screen.scale,
                                            alternate: flags.contains(.option))
@@ -361,6 +381,7 @@ final class LiveMeasurement {
     }
 
     func updateHighlight(at point: CGPoint, on screen: LiveScreen, label: Int? = nil) {
+        guard !passesClicks else { return }
         // The raw pointer can land on an older stroke when the new end
         // snaps a pixel away. Keep the result stable through a little jitter.
         if let lastDrop, !gapHeld, lastDrop.pointer.distance(to: point) <= 2,
@@ -388,6 +409,7 @@ final class LiveMeasurement {
 
     func press(at position: CGPoint, on screen: LiveScreen, raster incoming: Raster, flags: NSEvent.ModifierFlags = [],
                label: Int? = nil) throws {
+        guard !passesClicks else { return }
         if choosingEnd {
             guard screen == gesture?.screen else {
                 gesture = nil

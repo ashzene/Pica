@@ -31,8 +31,26 @@ final class LiveCoordinator: NSObject {
     }
 
     func toggle() {
-        if model.live != nil { finish() }
-        else { begin() }
+        guard let session = model.live else { begin(); return }
+        guard session.isDesktop, !session.isStarting else { finish(); return }
+        setClickThrough(!session.passesClicks)
+    }
+
+    /// Switching input ownership must not replace the capture or its geometry.
+    /// Only the drawing panels change hit testing. The meter stays interactive.
+    private func setClickThrough(_ enabled: Bool) {
+        guard let session = model.live, session.isDesktop, enabled != session.passesClicks else { return }
+        session.allowClicksThrough(enabled)
+        for panel in panels { panel.ignoresMouseEvents = enabled }
+        if !enabled, !panels.isEmpty {
+            model.showMain()
+            let panel = panels.first { $0.source.contains(NSEvent.mouseLocation) } ?? panels[0]
+            panel.makeKeyAndOrderFront(nil)
+            panel.makeFirstResponder(panel.contentView)
+            model.mainWindow?.orderFront(nil)
+        }
+        refresh()
+        tick()
     }
 
     private func mayBegin() -> Bool {
@@ -200,10 +218,15 @@ final class LiveCoordinator: NSObject {
         } else {
             panels = feeds.map { LivePanel(feed: $0, session: session, owner: self) }
         }
-        for panel in panels { panel.orderFront(nil) }
+        for panel in panels {
+            panel.ignoresMouseEvents = session.passesClicks
+            panel.orderFront(nil)
+        }
         let current = panels.first { $0.source.id == panelScreen } ?? panels.first
-        current?.makeKeyAndOrderFront(nil)
-        current?.makeFirstResponder(current?.contentView)
+        if !session.passesClicks {
+            current?.makeKeyAndOrderFront(nil)
+            current?.makeFirstResponder(current?.contentView)
+        }
         window.orderFront(nil)
         session.isStarting = false
         let refresh = Timer(timeInterval: 1.0 / 60, repeats: true) { [weak self] _ in
@@ -343,7 +366,9 @@ final class LiveCoordinator: NSObject {
 
     private func listen() {
         let center = NotificationCenter.default
-        for name in [NSApplication.didResignActiveNotification, NSApplication.willHideNotification,
+        center.addObserver(self, selector: #selector(switchApplications),
+                           name: NSApplication.didResignActiveNotification, object: nil)
+        for name in [NSApplication.willHideNotification,
                      NSApplication.didChangeScreenParametersNotification, NSApplication.willTerminateNotification] {
             center.addObserver(self, selector: #selector(stop), name: name, object: nil)
         }
@@ -351,8 +376,10 @@ final class LiveCoordinator: NSObject {
                      NSWindow.willEnterFullScreenNotification] {
             center.addObserver(self, selector: #selector(closing(_:)), name: name, object: nil)
         }
+        NSWorkspace.shared.notificationCenter.addObserver(self, selector: #selector(switchApplications),
+            name: NSWorkspace.activeSpaceDidChangeNotification, object: nil)
         for name in [NSWorkspace.willSleepNotification, NSWorkspace.screensDidSleepNotification,
-                     NSWorkspace.sessionDidResignActiveNotification, NSWorkspace.activeSpaceDidChangeNotification] {
+                     NSWorkspace.sessionDidResignActiveNotification] {
             NSWorkspace.shared.notificationCenter.addObserver(self, selector: #selector(stop), name: name, object: nil)
         }
         keys = NSEvent.addLocalMonitorForEvents(matching: [.keyDown, .keyUp, .flagsChanged]) { [weak self] event in
@@ -362,6 +389,14 @@ final class LiveCoordinator: NSObject {
     }
 
     @objc private func stop() { finish() }
+
+    @objc private func switchApplications() {
+        guard let session = model.live, session.isDesktop else { finish(); return }
+        // A space transition can also arrive as Pica opens. Only give up
+        // input when another application actually takes the foreground.
+        if session.isStarting && NSApp.isActive { return }
+        setClickThrough(true)
+    }
 
     @objc private func closing(_ notification: Notification) {
         if let window = notification.object as? NSWindow, window === model.mainWindow { finish() }
@@ -384,6 +419,7 @@ final class LiveCoordinator: NSObject {
         }
         if event.keyCode == 53 { finish(); return true }
         if let preferencesWindow, event.window === preferencesWindow { return false }
+        if session.passesClicks { return false }
         if let up = event.rulerZoomIn {
             model.stepMagnification(up: up)
             return true

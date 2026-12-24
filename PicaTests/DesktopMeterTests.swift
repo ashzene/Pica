@@ -104,4 +104,69 @@ final class DesktopMeterTests: XCTestCase {
             XCTAssertFalse(session.choosingEnd)
         }
     }
+
+    func testGlobalSwitchLetsMouseThroughEveryPartOfTheVisibleOverlayAndBack() async throws {
+        try await withDisplay { model, panel, _ in
+            let session = try XCTUnwrap(model.live)
+            try click(panel, x: 33, y: 63)
+            try click(panel, x: 84, y: 63)
+            try click(panel, x: 33, y: 111, shift: true)
+            try click(panel, x: 85, y: 112)
+            try click(panel, x: 50, y: 63)
+            XCTAssertEqual(model.board.journal.fixedID, 1)
+            let old = model.board.journal
+            let contents = session.ink(on: panel.source)
+            XCTAssertEqual(contents.count, 2)
+            let points = [CGPoint(x: 53, y: 63), CGPoint(x: 34, y: 111), CGPoint(x: 140, y: 92)]
+                .map { panel.convertPoint(toScreen: $0) }
+            @MainActor func front(at point: CGPoint) -> Int {
+                NSWindow.windowNumber(at: point, belowWindowWithWindowNumber: 0)
+            }
+            @MainActor func checkOwnership(_ belongsToPanel: Bool) async throws {
+                // AppKit updates hit testing on the next WindowServer transaction.
+                for _ in 0..<60 {
+                    if points.allSatisfy({ (front(at: $0) == panel.windowNumber) == belongsToPanel }) { return }
+                    try await Task.sleep(for: .milliseconds(12))
+                }
+                for point in points { XCTAssertEqual(front(at: point) == panel.windowNumber, belongsToPanel) }
+            }
+            panel.display()
+            try await checkOwnership(true)
+            model.performShortcut(.live)
+            XCTAssertTrue(panel.ignoresMouseEvents)
+            XCTAssertTrue(panel.isVisible)
+            XCTAssertTrue(model.live === session)
+            XCTAssertEqual(session.ink(on: panel.source), contents)
+            try await checkOwnership(false)
+            guard model.live != nil else { return }
+            model.performShortcut(.live)
+            XCTAssertFalse(panel.ignoresMouseEvents)
+            try await checkOwnership(true)
+            XCTAssertEqual(model.board.journal, old)
+            XCTAssertEqual(session.readout?.comparison?.difference, 1)
+        }
+    }
+
+    func testAppSwitchKeepsLinesReleasesFrozenDesktopAndDoesNotStealInputBack() async throws {
+        try await withDisplay { model, panel, _ in
+            let session = try XCTUnwrap(model.live)
+            try click(panel, x: 49, y: 60)
+            try click(panel, x: 90, y: 59)
+            model.liveControl.toggleHold()
+            XCTAssertTrue(session.isHoldingImage)
+            try click(panel, x: 32, y: 23, shift: true)
+            XCTAssertTrue(session.choosingEnd)
+            NotificationCenter.default.post(name: NSApplication.didResignActiveNotification, object: NSApp)
+            XCTAssertTrue(model.live === session)
+            XCTAssertTrue(panel.ignoresMouseEvents)
+            XCTAssertTrue(panel.isVisible)
+            XCTAssertFalse(session.isHoldingImage)
+            XCTAssertNil(session.stillImage(on: panel.source))
+            XCTAssertFalse(session.choosingEnd)
+            XCTAssertEqual(session.ink(on: panel.source).map(\.tag), ["A"])
+            NotificationCenter.default.post(name: NSApplication.didBecomeActiveNotification, object: NSApp)
+            XCTAssertTrue(panel.ignoresMouseEvents)
+            XCTAssertEqual(model.personal?.journal.readings.count, 1)
+        }
+    }
 }
