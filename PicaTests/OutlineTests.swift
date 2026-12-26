@@ -17,6 +17,34 @@ final class OutlineTests: XCTestCase {
         }
     }
 
+    func testCachedContourUsesCurrentSystemBlueAndStaysOnePointInside() async throws {
+        for scale: CGFloat in [1, 2] {
+            let screen = try LiveScreen(id: 3, frame: CGRect(x: 0, y: 0, width: 140, height: 110), scale: scale)
+            let guides = WindowOutlines(screen: screen, localFrame: CGRect(x: 20, y: 10, width: 100, height: 90),
+                                        radius: 17)
+            // Reuse the same path when appearance changes without moving a window.
+            for name: NSAppearance.Name in [.aqua, .darkAqua, .accessibilityHighContrastAqua,
+                                             .accessibilityHighContrastDarkAqua, .aqua] {
+                let appearance = try XCTUnwrap(NSAppearance(named: name))
+                let output = try image(on: screen) { context in
+                    appearance.performAsCurrentDrawingAppearance {
+                        guides.draw(in: context)
+                        context.setFillColor(NSColor.systemBlue.cgColor)
+                        context.fill(CGRect(x: 60, y: 40, width: 5, height: 5))
+                    }
+                }
+                let blue = output.hex(at: CGPoint(x: 62 * scale, y: 42 * scale))
+                XCTAssertEqual(blue.count, 7, "Expect an opaque system swatch")
+                let x = 20 * scale
+                for offset in -1...Int(scale) {
+                    let color = output.hex(at: CGPoint(x: x + CGFloat(offset), y: 45 * scale))
+                    XCTAssertEqual(color, (0..<Int(scale)).contains(offset) ? blue : "Clear",
+                                   "\(name.rawValue), \(scale)×, pixel \(offset)")
+                }
+            }
+        }
+    }
+
     func testNearbyHairlinesAndAdjacentStrokesKeepTheirOwnSourcePixelsInALoupeCrop() async throws {
         for scale: CGFloat in [1, 2] {
             let screen = try LiveScreen(id: 1, frame: CGRect(x: 200, y: -80, width: 370, height: 350), scale: scale)

@@ -97,7 +97,8 @@ final class WindowOutlines {
         // One inside stroke. A halo on either side could look like a second
         // border even where the source has only one.
         context.addPath(path)
-        context.setStrokeColor(CGColor(srgbRed: 0, green: 0.53, blue: 0.56, alpha: 0.90))
+        // Resolve the system color at draw time, even when the path is reused.
+        context.setStrokeColor(NSColor.systemBlue.cgColor)
         context.setLineWidth(width)
         context.strokePath()
     }
