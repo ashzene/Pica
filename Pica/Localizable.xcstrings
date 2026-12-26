@@ -6965,7 +6965,7 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "在录屏列表里打开 Pica 的开关。找不到 Pica 时，把左侧图标拖进去。"
+            "value": "在录屏列表中打开 Pica 的开关。\n找不到 Pica 时，把左侧图标拖进去。"
           }
         }
       }

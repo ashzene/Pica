@@ -1,12 +1,14 @@
 # Pica
 
-**macOS 屏幕尺 · Build 14**
+**macOS 屏幕尺 · Build 15**
 
 正常打开 Pica，按 macOS 提示允许录屏。小窗会放大指针下的画面，开始测量时留在原位。点一下起点，移到终点再点一下，斜线也能量。也可以按住左键直接拖动。点错起点按 Delete 或右键取消。
 
+**录屏列表里找不到 Pica 时**，点小窗里的「打开系统设置…」。把旁边的尺子图标拖进录屏列表，再打开 Pica 的开关。已经列出 Pica 时直接打开开关即可。如果系统不接受拖入，点图标在访达中找到当前版本，用列表下的「＋」添加。所有授权都由你在系统中确认。
+
 | 想做什么 | 操作 |
 | --- | --- |
-| 量很小的倾斜 | 接近水平或垂直时，Pica 会自动对齐。想保留细微的倾角，按住 **⌥ Option** 暂停吸附和对齐，或在设置里关闭自动对齐。 |
+| 量很小的倾斜 | 按住 **⌥ Option** 暂停吸附和对齐，或在设置里关闭自动对齐。按 **S** 关闭边缘和中点吸附后，拖动会保留倾角，点两下仍会在接近水平或垂直时自动对齐。 |
 | 连续测量 | 直接点两下或拖动就能加线。默认和上一条比较。点线或数字设为基准，再点一次取消。想从旧线上起笔，按住 Shift 再点。 |
 | 保留线段去操作别的窗口 | 按 **⌃⌥L** 或点「操作其他 App」。鼠标可以穿过线段，再按一次继续测量。切到其他 App 时自动放行。 |
 | 看清边缘 | 点放大镜或按 **⌘+ / ⌘−**，按住 **Z** 临时放大。**⌘,** 可选倍率、精度、置顶与语言。 |
@@ -26,7 +28,7 @@ This local project includes two languages. The English Build 8 review project is
 
 Open `Pica.xcodeproj` in Xcode 27 or later, select **Pica** and **My Mac**, and press **⌘R**. The app targets macOS 15 or later. It uses local signing and system frameworks, with no external packages. The sample needs no sign-in, internet connection, screen permission or personal images.
 
-A normal launch requests screen recording through macOS and starts a live view of the desktop when permission is available. If macOS has already recorded a denial, Pica offers a link to the relevant privacy setting. **Already allowed? → Show This Copy in Finder** identifies the exact build. A locally signed update may require a fresh grant. If macOS asks to quit and reopen, save any work first.
+A normal launch requests screen recording through macOS and starts a live view of the desktop when permission is available. To grant access later, click **Open System Settings**. Turn on Pica in the list. If Pica is missing, drag the ruler icon from the panel beside Settings into the list, then confirm in macOS. If the list refuses the drop, click the icon to reveal this copy in Finder and add it with **+**. A locally signed update may require a fresh grant. Save your work before quitting if macOS asks to reopen the app.
 
 Opening an image or measurement set directly in Finder opens the file without starting a live preview. For practice without sharing your screen, use **Help → Try Live Measure on the Sample** or **Help → Reset Spacing Study**.
 

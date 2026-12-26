@@ -19,6 +19,7 @@ This is a working prototype and a record of its development. OpenAI Codex wrote 
 - After using Build 12, the student asked for continuous measurements without a modifier, a stationary meter, a clearer menu bar ruler and visible help for saving and operating other apps. They reported the workspace memory warning and the difficulty of measuring Toss and Pin popovers.
 - They chose one current image per display, a fresh group after Escape and an editable history until they close a group. They chose a separate, normally hidden local library as the destination for Command-S. Desktop export is a separate action.
 - After trying Build 13, the student reported that two clicks could not measure a diagonal. They requested the same two-point gesture in any direction while keeping free dragging.
+- The student requested a way to drag the running app into the permission list and asked for a review of bugs and performance.
 
 These statements describe product direction. The student has not claimed to have written the code, performed the automated checks or independently validated this version.
 
@@ -37,6 +38,7 @@ OpenAI Codex, including a separate Codex research pass on Apple design guidance,
 - Codex also chose the shape checks for detached accents, exact-image reuse within a display session, label and leader placement in review, and Shift-Z to frame all lines on the current image.
 - For Build 13, Codex implemented the new mouse behavior, meter and status icon, in-memory group compression, marked-screen renderer, private library, export and editing workflow. Codex designed the nonactivating panel, the temporary popup preview and the three-second freeze option. Codex wrote the checks using controlled windows and Toss samples.
 - For Build 14, Codex diagnosed the forced axis lock, chose the alignment tolerances, implemented diagonal previews and updated both languages. Codex tested clicks, drags, snapping and reopening a saved group.
+- For Build 15, Codex reviewed the permission interaction in Still, implemented a draggable app icon and a panel beside System Settings, and tested the file URL, panel placement and focus behavior. Codex also diagnosed labels obscuring strokes in large groups, revised collision detection and optimized drawing, comparison and hit testing.
 - Drafted the app copy, help, documentation, companion exercises, design notes, project background based on the student's description and this disclosure. No application essay is included.
 
 The macOS app performs its calculations locally. It does not call an AI model or remote service at runtime.
@@ -48,6 +50,7 @@ The student's earlier work provided motivation and test cases. The original wind
 - The student's [Toss interface manual](https://github.com/ashzene/Toss/blob/733399326fc6e02d28fd4bb4704994793a514f61/docs/ui-guidelines.md#L81) defines distances to visible glyphs, controls and separator endpoints. [Spec 145](https://github.com/ashzene/Toss/commit/52b4b645fdacf9c498acd8f96b47e45f19cb4b34), [Spec 153](https://github.com/ashzene/Toss/commit/a2fb381765ef23c8e62ee7ac884a98908358448e) and the [guideline version tree through Spec 156](https://github.com/ashzene/Toss/blob/733399326fc6e02d28fd4bb4704994793a514f61/docs/drawings/Guidelines%20Worktree.pdf) document changes in how that spacing was defined.
 - The local Pin source at revision `22e728b`, `Sources/Pin/StatusPopover.swift`, lines 114–115, sets horizontal and vertical padding. A declared padding by itself cannot establish the visible distance from a window edge to a glyph.
 - The separate local dimension check used Toss for iPhone+iPad, build 230, revision `737ee08`. The app has no dependency on that project.
+- The local Still project, Sources/Still/AccessSetup.swift, served as a reference for the drag interaction and placement of the temporary panel. Pica uses AppKit and its own localized views. No Still assets or libraries are bundled.
 - Apple's [Digital Color Meter guide](https://support.apple.com/guide/digital-color-meter/welcome/mac) and [Human Interface Guidelines for macOS](https://developer.apple.com/design/human-interface-guidelines/designing-for-macos) informed the inspection workflow and use of native controls.
 
 ## Before any application
