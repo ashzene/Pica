@@ -325,7 +325,12 @@ extension Annotations {
         let selected = live == nil ? board?.selected?.id : live?.readout?.reading.id
         let fixedID = board?.journal.fixedID
         let background = raster
+        let adjustedID = live?.adjustedLine?.id
+        let highlightedID = live?.highlighted
+        let showLabels = model.showLabels
+        func emphasized(_ id: Int) -> Bool { id == draftID || id == adjustedID || id == highlightedID }
         let details = readings.map { item -> String in
+            guard showLabels || emphasized(item.id) else { return "" }
             let value = live?.value(for: item)
             var detail = value.map { model.caption($0.length, estimated: false) } ?? model.lengthText(item)
             if fixedID == item.id { detail += "  ·  " + model.text("Ref") }
@@ -335,13 +340,13 @@ extension Annotations {
             }
             return detail
         }
-        let columns = model.showLabels && readings.count >= 4 ? LiveLabelColumns.layout(
+        let columns = showLabels && readings.count >= 4 ? LiveLabelColumns.layout(
             protectedStrokes, captions: zip(readings, details).map { $0.tag + "  " + $1 },
             fontSize: labelFontSize, in: bounds, avoiding: occupied) : [:]
         for (index, item) in readings.enumerated() {
             let isDraft = item.id == draftID
-            let adjusting = item.id == live?.adjustedLine?.id
-            let active = isDraft || adjusting || item.id == live?.highlighted
+            let adjusting = item.id == adjustedID
+            let active = emphasized(item.id)
             let fixed = fixedID == item.id
             let color = fixed ? Ink.orange : (active || item.id == selected ? Ink.blue : Ink.graphite)
             raster = readings.count <= 100 ? (background ?? live?.sourcePicture(for: item)?.raster) : nil
@@ -352,7 +357,7 @@ extension Annotations {
                 Ink.chip(slot.text, rect: slot.rect, fill: color)
                 occupied.append(slot.rect.insetBy(dx: -3, dy: -2))
             }
-            let caption = slot == nil && (model.showLabels || active) ? details[index] : nil
+            let caption = slot == nil && (showLabels || active) ? details[index] : nil
             line(item.line, tag: item.tag, caption: caption, color: color,
                  active: adjusting ? model.board.activeEnd : (active ? .end : nil), handles: active)
             if occupied.count > count, let rect = occupied.last, !isDraft { labels.append((rect, item.id)) }

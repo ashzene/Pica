@@ -95,6 +95,37 @@ final class MeasurementTests: XCTestCase {
         XCTAssertEqual(comparison.difference, hypot(401.0, 402.0) / 2 - 20, accuracy: 1e-10)
     }
 
+    func testLookupAndComparisonWithHolesAfterDeletingLines() throws {
+        var journal = Journal()
+        let source = UUID()
+        for i in 1...300 {
+            let line = Segment(start: .zero, end: CGPoint(x: i, y: 0))
+            XCTAssertEqual(journal.add(line, source: source)?.id, i)
+        }
+        let removed = Set((2...300).filter { $0.isMultiple(of: 3) || (151...224).contains($0) })
+        journal.remove(removed)
+        var last: Int?
+        for id in 1...300 {
+            if removed.contains(id) {
+                XCTAssertNil(journal.reading(id))
+                XCTAssertNil(journal.reference(for: id))
+            } else {
+                XCTAssertEqual(journal.reading(id)?.id, id)
+                XCTAssertEqual(journal.reference(for: id)?.id, last)
+                last = id
+            }
+        }
+        XCTAssertEqual(journal.reference(for: 301)?.id, last)
+        for id in [Int.min, -1, 0, 302, Int.max] {
+            XCTAssertNil(journal.reading(id))
+            XCTAssertNil(journal.reference(for: id))
+        }
+        journal.rename(226, name: "Inset")
+        journal.revise(226, line: Segment(start: .zero, end: CGPoint(x: 26, y: 0)))
+        XCTAssertEqual(journal.reading(226)?.name, "Inset")
+        XCTAssertEqual(journal.reading(226)?.line.length, 26)
+    }
+
     func testUndoAndInvalidEdits() throws {
         var j = Journal()
         var history = History()

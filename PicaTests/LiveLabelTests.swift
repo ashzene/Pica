@@ -4,6 +4,42 @@ import XCTest
 
 @MainActor
 final class LiveLabelTests: XCTestCase {
+    func testHiddenLabelsShowOnlyTheHoveredReadingAndKeepTheNewestCrossingOnTop() throws {
+        let model = RulerModel()
+        model.showLabels = false
+        model.snap = false
+        let session = LiveMeasurement(model: model)
+        session.isStarting = false
+        model.live = session
+        defer { model.liveControl.finish() }
+        let canvas = CGRect(x: 0, y: 0, width: 480, height: 320)
+        let screen = try LiveScreen(id: 3, frame: canvas, scale: 2)
+        let raster = try Raster(width: 960, height: 640) { _ in }
+        let center = CGPoint(x: 240, y: 160)
+        for offset in [-60, 60] {
+            try session.press(at: CGPoint(x: 160, y: 160 - offset), on: screen, raster: raster, flags: .option)
+            session.release(at: CGPoint(x: 320, y: 160 + offset), flags: .option)
+        }
+        XCTAssertEqual(session.line(at: center, on: screen)?.id, 2)
+        XCTAssertNil(session.line(at: .zero, on: screen))
+        for (pointer, expected) in [(center, [2]), (CGPoint(x: 200, y: 190), [1]), (.zero, [])] {
+            session.updateHighlight(at: pointer, on: screen)
+            _ = try Raster(width: 960, height: 640) { context in
+                context.translateBy(x: 0, y: 640)
+                context.scaleBy(x: 2, y: -2)
+                NSGraphicsContext.saveGraphicsState()
+                defer { NSGraphicsContext.restoreGraphicsState() }
+                NSGraphicsContext.current = NSGraphicsContext(cgContext: context, flipped: true)
+                let boxes = LiveRuler(session: session, screen: screen).draw(in: canvas, avoiding: nil)
+                XCTAssertEqual(boxes.map(\.id), expected)
+            }
+        }
+        XCTAssertTrue(session.removeVisibleLine(2))
+        XCTAssertEqual(session.line(at: center, on: screen)?.id, 1)
+        model.board.undo()
+        XCTAssertEqual(session.line(at: center, on: screen)?.id, 2)
+    }
+
     func testLargeGroupsKeepEachNumberClearOfOtherStrokes() throws {
         let canvas = CGRect(x: 0, y: 0, width: 1440, height: 900)
         let lines = (0..<102).map { i -> Segment in

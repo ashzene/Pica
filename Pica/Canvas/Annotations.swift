@@ -271,15 +271,19 @@ struct Annotations {
         var lowest = CGFloat.infinity
         for gap: CGFloat in [7, 17, 32, 54] {
             for (i, offset) in offsets.enumerated() {
+                var cost = gap * 0.55 + CGFloat(i) * 1.2 + (i >= 2 ? 12 : 0)
+                // All remaining costs are nonnegative. Once a nearby
+                // placement wins, skip the more distant collision tests.
+                guard cost < lowest else { continue }
                 let x = middle.x + offset.x * (size.width / 2 + gap) - size.width / 2
                 let y = middle.y + offset.y * (size.height / 2 + gap) - size.height / 2
                 let origin = CGPoint(x: min(safe.maxX - size.width, max(safe.minX, x.rounded())),
                                      y: min(safe.maxY - size.height, max(safe.minY, y.rounded())))
                 let candidate = CGRect(origin: origin, size: size)
-                var cost = gap * 0.55 + CGFloat(i) * 1.2 + (i >= 2 ? 12 : 0)
                 if alignCallouts ? !available(candidate) : occupied.contains(where: { $0.intersects(candidate) }) {
                     cost += 1800
                 }
+                guard cost < lowest else { continue }
                 if line.distance(to: CGPoint(x: candidate.midX, y: candidate.midY)) < 5
                     || candidate.insetBy(dx: -3, dy: -3).contains(middle)
                     || candidate.insetBy(dx: -4, dy: -4).contains(line.start)

@@ -103,15 +103,31 @@ struct Journal: Equatable, Sendable {
     var fixed: Reading? { reading(fixedID) }
     var referenceForNext: Reading? { target == nil ? (fixed ?? readings.last) : nil }
 
+    // IDs are strictly increasing, including after a file is reopened.
+    // Usually the ID gives the row directly. Deletions can leave gaps.
+    private func index(for id: Int) -> Int? {
+        guard id > 0, id < nextID else { return nil }
+        if id <= readings.count, readings[id - 1].id == id { return id - 1 }
+        var low = 0, high = min(id, readings.count)
+        while low < high {
+            let mid = low + (high - low) / 2
+            let current = readings[mid].id
+            if current == id { return mid }
+            if current < id { low = mid + 1 }
+            else { high = mid }
+        }
+        return nil
+    }
+
     func reading(_ id: Int?) -> Reading? {
-        guard let id else { return nil }
-        return readings.first { $0.id == id }
+        guard let id, let index = index(for: id) else { return nil }
+        return readings[index]
     }
 
     func reference(for id: Int) -> Reading? {
         // A live preview uses exactly the next identifier, without committing it.
         if id == nextID { return referenceForNext }
-        guard target == nil, let index = readings.firstIndex(where: { $0.id == id }) else { return nil }
+        guard target == nil, let index = index(for: id) else { return nil }
         if let fixed { return fixed.id == id ? nil : fixed }
         return index == 0 ? nil : readings[index - 1]
     }
@@ -155,13 +171,13 @@ struct Journal: Equatable, Sendable {
 
     mutating func revise(_ id: Int, line: Segment) {
         guard line.length.isFinite, line.length > 0,
-              let index = readings.firstIndex(where: { $0.id == id }) else { return }
+              let index = index(for: id) else { return }
         readings[index].line = line
         selectedID = id
     }
 
     mutating func rename(_ id: Int, name: String) {
-        guard let index = readings.firstIndex(where: { $0.id == id }) else { return }
+        guard let index = index(for: id) else { return }
         let clean = String(name.trimmingCharacters(in: .whitespacesAndNewlines).prefix(64))
         guard readings[index].name != clean else { return }
         readings[index].name = clean

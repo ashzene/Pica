@@ -333,7 +333,8 @@ final class LiveMeasurement {
     }
 
     func ink(on screen: LiveScreen) -> [Reading] {
-        workingBoard?.journal.readings.filter { visibleScreen(for: $0.id) == screen } ?? []
+        guard let journal = workingBoard?.journal, let screens = marks[journal.sequenceID] else { return [] }
+        return journal.readings.filter { screens[$0.id] == screen }
     }
 
     /// Never save a different, unmarked desktop just because the pointer
@@ -409,19 +410,29 @@ final class LiveMeasurement {
     }
 
     func line(at position: CGPoint, on screen: LiveScreen) -> Reading? {
+        guard let journal = workingBoard?.journal, let screens = marks[journal.sequenceID] else { return nil }
         let point = screen.source(position)
-        let nearest = ink(on: screen).reversed().min { $0.line.distance(to: point) < $1.line.distance(to: point) }
-        guard let nearest, nearest.line.distance(to: point) <= 5 * screen.scale else { return nil }
+        var nearest: Reading?
+        var radius = 5 * screen.scale
+        // Later strokes win ties at crossings. Test each segment only once.
+        for line in journal.readings where screens[line.id] == screen {
+            let distance = line.line.distance(to: point)
+            if distance <= radius {
+                nearest = line
+                radius = distance
+            }
+        }
         return nearest
     }
 
     func resolve(_ point: CGPoint, raster: some PixelSource, on screen: LiveScreen, from start: CGPoint? = nil,
                  flags: NSEvent.ModifierFlags = []) -> SnapResult {
         let bypass = flags.contains(.option)
+        let snap = model.snap && !bypass
         return EdgeFinder.resolve(point, raster: raster, zoom: 1 / screen.scale, anchor: start,
-                                  snap: model.snap && !bypass, lockAxis: flags.contains(.control),
+                                  snap: snap, lockAxis: flags.contains(.control),
                                   straighten: model.straighten && !bypass, placement: twoPointLine ? .twoClicks : .drag,
-                                  radius: model.snapRadius, lines: ink(on: screen).map(\.line))
+                                  radius: model.snapRadius, lines: snap ? ink(on: screen).map(\.line) : [])
     }
 
     private func matchingPicture(_ raster: Raster, on screen: LiveScreen) -> Picture? {
