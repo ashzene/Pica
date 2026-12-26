@@ -1,6 +1,6 @@
 # Pica
 
-**macOS 屏幕尺 · Build 16**
+**macOS 屏幕尺 · Build 17**
 
 正常打开 Pica，按 macOS 提示允许录屏。小窗会放大指针下的画面，开始测量时留在原位。点一下起点，移到终点再点一下，斜线也能量。也可以按住左键直接拖动。点错起点按 Delete 或右键取消。
 
@@ -11,7 +11,7 @@
 | 量很小的倾斜 | 按住 **⌥ Option** 暂停吸附和对齐，或在设置里关闭自动对齐。按 **S** 关闭边缘和中点吸附后，拖动会保留倾角，点两下仍会在接近水平或垂直时自动对齐。 |
 | 连续测量 | 直接点两下或拖动就能加线。默认和上一条比较。点线或数字设为基准，再点一次取消。想从旧线上起笔，按住 Shift 再点。 |
 | 从终点续画 | 画完 A，按 **⌘M**，再点一下，B 就从 A 的终点开始。重复即可接着画。右键点旧线或读数，选「从终点续画」可指定起点。右键或 Delete 取消待画的线。 |
-| 区分接近的颜色 | 测量时默认显示窗口轮廓。靠近低对比度的横线、竖线和双描边时，局部会分色。按住 **Z** 看放大镜外框的刻度。按 **E** 查看原画面，或在「…」和设置中切换「辅助描边」。 |
+| 区分接近的颜色 | 测量时，1 pt 宽的系统蓝细线勾出可见的窗口轮廓，当前测量线保留深蓝色和两端短横。靠近低对比度的横线、竖线和双描边时，局部会分色。按住 **Z** 看放大镜外框的刻度。按 **E** 查看原画面，或在「…」和设置中切换「辅助描边」。 |
 | 保留线段去操作别的窗口 | 按 **⌃⌥L** 或点「操作其他 App」。鼠标可以穿过线段，再按一次继续测量。切到其他 App 时自动放行。 |
 | 看清边缘 | 点放大镜或按 **⌘+ / ⌘−**，按住 **Z** 临时放大。**⌘,** 可选倍率、精度、置顶与语言。 |
 | 量菜单栏弹窗 | 先点「操作其他 App」，打开顶部小窗，移回 Pica，点「测量弹窗」。如果菜单一碰就收，先点「3 秒定格」，再打开菜单，量完点「恢复实时」。 |
@@ -44,7 +44,7 @@ Opening an image or measurement set directly in Finder opens the file without st
 | Drag instead | Press and drag with the left button. Release to keep a nonzero line. Both gestures use the pixels from the first press. Keep both points on the same display. You can compare separate lines from different displays. |
 | Compare | Measure again to add a line. Each new line compares to the previous one. Click a line or number to pin it, then click again to unpin. Hold Shift to start on an existing line. Undo with **⌘Z**. |
 | Continue from a line | Press **⌘M** after a measurement and click the next point. The newest visible line supplies the exact starting coordinate, including any fractional adjustment. To use an older line, right-click it or its label and choose **Continue from End**. Right-click or press Delete to cancel the new start. |
-| See a faint edge | **E** toggles window outlines. Move closer to reveal faint horizontal or vertical rules. Hold **Z** to see colored ticks on the rim of the pointer loupe. **More** and **Settings** also offer a switch. Outlines disappear when clicks pass through or you end measurement. |
+| See a faint edge | **E** toggles 1 pt window outlines in macOS system blue. The active measurement keeps its darker blue and end caps. Move closer to reveal faint horizontal or vertical rules. Hold **Z** to see colored ticks on the rim of the pointer loupe. **More** and **Settings** also offer a switch. Outlines disappear when clicks pass through or you end measurement. |
 | Use another app | **⌃⌥L** or **Use Other Apps** lets the pointer pass through the marks. The meter continues to follow it. Switching apps also turns on click-through. Press **⌃⌥L** again or click **Resume Measuring** to add or select lines. |
 | Magnify | Use the buttons under the preview, **⌘+ / ⌘−** or Settings for 4× to 64×. Hold **Z** to double the zoom up to 64× and see pixels near the pointer. **L** toggles that loupe. **T** moves the meter. |
 | Hold a frame | **F** holds the current display for several measurements. Press again to resume. Switching to click-through releases the held image. Live capture continues in either mode. |
