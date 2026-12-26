@@ -20,7 +20,7 @@
 
 - **保住弹窗的画面。** 当鼠标可以操作其他应用时，Pica 用[不激活应用的小窗](../Pica/App/BackgroundMeter.swift)显示同一组控件。手离开状态栏移回 Pica 时，左侧临时显示[弹窗缩略图](../Deliverables/Checks/popup.png)。点「测量弹窗」后在定格画面上操作。打开菜单后立刻按 ⌃⌥M 也能定格。[Apple 对临时弹出窗口的说明](https://developer.apple.com/documentation/appkit/nspopover/behavior-swift.enum/transient)指出其他交互也可能使窗口消失。第三方应用依然控制自己的菜单。
 - **看清边界。** 放大图固定在小窗，让指针附近留给原图。按住 Z 时可直接在[指针附近查看像素](../Deliverables/Checks/pointer-drag.png)。这块区域与小窗共用同一份像素，空间狭小就只保留小窗。喜欢它一直跟着指针时，按 L。
-- **辨认颜色相近的边。** 测量时用青色勾出可见的窗口轮廓。靠近细线时，局部强调相邻的像素边界。在[放大镜的边框](../Deliverables/Checks/outlines-loupe-dark.png)上看两条刻度的位置。按 E 可核对原图。取色、吸附和保存都使用原始像素，穿透和退出时隐藏轮廓。
+- **辨认颜色相近的边。** 测量时用 1 pt 宽的系统蓝细线勾出窗口轮廓。测量线保留深蓝色、白色衬边和端点刻度。靠近细线时，局部强调相邻的像素边界。在[放大镜的边框](../Deliverables/Checks/outlines-loupe-dark.png)上看两条刻度的位置。按 E 可核对原图。取色、吸附和保存都使用原始像素，穿透和退出时隐藏轮廓。
 - **连续量相接的两段。** 第一次量完后，[读数下方直接显示「从 A 的终点续画 ⌘M」](../Deliverables/Checks/diagonal-finished-meter.png)。新起点直接取用保存的坐标，保留微调过的小数部分。当差值占用了第二行，仍可从「更多」续画。右键点旧线或数字可明确选用更早的终点。
 - **分清多条短线。** [十二条线的示例](../Deliverables/Checks/dense-horizontal.png)把数字错开到两列，数字和测量线都能点击。刚松手的一小段抖动仍显示刚量的线。用方向键微调时，预览跟着端点。
 - **把保存和导出分开。** 小窗底排直接写出「存到图库 ⌘S」「操作其他 App ⌃⌥L」「清屏退出 Esc」。从标题栏或按 ⌘3 打开[图库](../Deliverables/Checks/gallery-2.png)。先看整张图，按 ⌘C 复制或另存 PNG。另存可编辑文件时，可以勾选图片和线段。每张选中的截图都会完整写入。

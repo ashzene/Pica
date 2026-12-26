@@ -161,7 +161,7 @@ The fixed sRGB tokens describe ink drawn over arbitrary images. The window, insp
 
 **Reference orange** takes precedence on a pinned line, even when selected. A pin, “Base” or “Ref” identifies its role. The same orange traces detected edges, dashed gap previews and midpoint diamonds.
 
-**Window outlines** mark exposed window boundaries in teal while the user measures. Close to the pointer, mint and violet strokes help distinguish neighboring faint rules. Separate ticks on the loupe rim line up with the original pixel columns or rows. Leave the magnified pixels uncovered. E toggles these cues. Click-through and Escape remove them from the desktop.
+**Window outlines** use a single 1 pt stroke in macOS system blue just inside each exposed window boundary during measurement. Resolve the color at draw time so cached paths follow appearance changes. Keep the darker measurement line, white halo and end caps distinct. Close to the pointer, mint and violet strokes help distinguish neighboring faint rules. Separate ticks on the loupe rim line up with the original pixel columns or rows. Leave the magnified pixels uncovered. E toggles these cues. Click-through and Escape remove them from the desktop.
 
 ### Neutral
 

@@ -4,9 +4,9 @@
 
 ## 先看效果
 
-选 **Build 16**。在「小窗、深色、展开、测量、Toss、语言」之间切换。「测量」里能看到[窗口轮廓和放大镜边框上的两条刻度](../Deliverables/Checks/outlines-loupe-dark.png)。单击预览能看原图。这里是构建时的测试截图。改完工程后在 Xcode 里按 ⌘R 查看运行效果。Build 13 到 16 的预览都在本机。查看 Build 7 到 12 的预览需要连接保存它们的外接盘。
+选 **Build 17**。在「小窗、深色、展开、测量、Toss、语言」之间切换。「测量」里能看到[系统蓝窗口轮廓和放大镜边框上的双色刻度](../Deliverables/Checks/outlines-loupe-dark.png)。单击预览能看原图。这里是构建时的测试截图。改完工程后在 Xcode 里按 ⌘R 查看运行效果。Build 13 到 17 的预览都在本机。查看 Build 7 到 12 的预览需要连接保存它们的外接盘。
 
-- 点「打开 Build 16」。按 macOS 提示允许 Pica 录屏，小窗就会[放大鼠标下的画面](../Deliverables/Checks/desktop-ready.png)。本地签名更新后可能需要重新授权。在「已经允许了？」里点「在访达中显示此版本」可以确认正在运行的副本。原来的 [Build 15](../Deliverables/Build%2015/Pica.app) 和[工程包](../Deliverables/Build%2015/Pica-Local.zip)已经归档。
+- 点「打开 Build 17」。按 macOS 提示允许 Pica 录屏，小窗就会[放大鼠标下的画面](../Deliverables/Checks/desktop-ready.png)。本地签名更新后可能需要重新授权。在「已经允许了？」里点「在访达中显示此版本」可以确认正在运行的副本。原来的 [Build 16](../Deliverables/Build%2016/Pica.app) 和[工程包](../Deliverables/Build%2016/Pica-Local.zip)已经归档。
 - 如录屏列表里找不到 Pica，点[打开系统设置](../Deliverables/Checks/access.png)，将[引导窗中的图标](../Deliverables/Checks/access-guide.png)拖到列表，再打开开关。若拖不进去，点图标在访达中定位，用「＋」添加。
 - [点一次起点](../Deliverables/Checks/first.png)，向任意方向移动鼠标，看[斜线预览和长度](../Deliverables/Checks/desktop-diagonal.png)，再点终点确认。接近[水平](../Deliverables/Checks/desktop-end.png)或[垂直](../Deliverables/Checks/vertical.png)时会自动对齐。想保留小倾角就按住 ⌥。点错起点按 Delete 或右键取消。
 - 量好 A 后，按 ⌘M，或点[读数下方的「从 A 的终点续画」](../Deliverables/Checks/diagonal-finished-meter.png)。再点一次确定 B 的终点。右键点旧线或读数，可以指定从哪一条线接着量。看[相接的两条线](../Deliverables/Checks/continue-diagonal.png)和[差值](../Deliverables/Checks/continue-delta.png)。
@@ -43,5 +43,5 @@
 1. aSquare 读取 `~/Documents/ChatGPT/pica/Deliverables/Pica.app`。旧版位于 `Build N/Pica.app`，首版位于 `Preview/Pica.app`。编号和版本来自 App 的 Info.plist。启动另一个版本前，先自行保存并退出正在用的 Pica。
 2. [Builds.json](Builds.json) 中的 `versionCommit` 指引入该构建号的提交。它用于定位版本树节点。要核对完整复现信息，请看[验证记录](Verification.md)。其他节点的中文标题按完整 Git 提交号保存在 `~/Library/Application Support/asquare/PicaHistoryTitles.zh-Hans.json`，保留英文 Git 记录。
 3. 新构建发布时，把上一版应用、Checks 和已有的复核包一起归档。新版本的截图放入当前 Checks，更新 Builds.json 中的对应条目。aSquare 不会替你重新编译或覆盖历史应用。
-4. 「显示本地工程包」对应 [Build 16 双语工程](../Deliverables/Pica-Local.zip)。选择 Build 8 后，「显示英文复核包」对应[原来的英文版](../Deliverables/Build%208/Pica-SSC-Review.zip)。切换显示语言不会改变工程的内容。两份工程均没有提交给 Apple。
+4. 「显示本地工程包」对应 [Build 17 双语工程](../Deliverables/Pica-Local.zip)。选择 Build 8 后，「显示英文复核包」对应[原来的英文版](../Deliverables/Build%208/Pica-SSC-Review.zip)。切换显示语言不会改变工程的内容。两份工程均没有提交给 Apple。
 5. aSquare 的接入和检查由 Codex 完成。窗口截图、Toss 样本和 aSquare 数据在两份工程之外。
