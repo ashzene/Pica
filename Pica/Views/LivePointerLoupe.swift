@@ -35,8 +35,12 @@ enum LivePointerLoupe {
         guard let rect = frame(at: point, cursor: cursor, avoiding: blockers, in: viewport.bounds) else { return }
         RulerCanvas.drawLoupeBody(rect, context: ctx)
         let aperture = CGRect(x: rect.minX + 5, y: rect.minY + 5, width: rect.width - 10, height: rect.height - 34)
+        let cell = CGFloat(session.power) / backing
         RulerCanvas.drawPixels(of: lens.raster, centeredAt: lens.local.point, inside: aperture,
-                               cell: CGFloat(session.power) / backing, backing: backing, context: ctx, hit: lens.local)
+                               cell: cell, backing: backing, context: ctx, hit: lens.local)
+        if session.outlinesActive {
+            NearbyEdges.drawRim(lens, aperture: aperture, cell: cell, in: ctx)
+        }
         let font = NSFont.monospacedDigitSystemFont(ofSize: 13, weight: .semibold)
         let power = Ink.text("\(session.power)×", font: font, color: .white)
         let y = aperture.maxY + 6

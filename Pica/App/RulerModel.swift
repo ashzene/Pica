@@ -114,6 +114,12 @@ final class RulerModel {
     var snap = true { didSet { savePreferences() } }
     var loupe = true { didSet { savePreferences() } }
     var liveLoupe = false { didSet { savePreferences() } }
+    var showOutlines = true {
+        didSet {
+            savePreferences()
+            if live != nil { liveControl.refresh() }
+        }
+    }
     var straighten = true { didSet { savePreferences() } }
     var rulers = true { didSet { savePreferences() } }
     var showLabels = true { didSet { savePreferences() } }
@@ -231,6 +237,7 @@ final class RulerModel {
             snap = settings["snap"] as? Bool ?? true
             loupe = settings["lens"] as? Bool ?? true
             liveLoupe = settings["liveLens"] as? Bool ?? false
+            showOutlines = settings["outlines"] as? Bool ?? true
         }
     }
 
@@ -241,7 +248,8 @@ final class RulerModel {
             "trailingZeros": trailingZeros, "arrowStep": arrowStep.rawValue,
             "hotKey": globalShortcut, "liveHotKey": globalLiveShortcut, "meterOnTop": meter.onTop,
             "straighten": straighten, "rulers": rulers,
-            "labels": showLabels, "snap": snap, "lens": loupe, "liveLens": liveLoupe
+            "labels": showLabels, "snap": snap, "lens": loupe, "liveLens": liveLoupe,
+            "outlines": showOutlines
         ], forKey: "RulerPreferences")
     }
 

@@ -247,6 +247,7 @@ struct Workbench: View {
                 Button("Save Measurement Set…") { model.saveMeasurementSet() }.disabled(!model.canRequestSave)
             }
             Divider()
+            Toggle("Window Outlines  E", isOn: $model.showOutlines)
             Toggle("Snap to Edges and Midpoints", isOn: $model.snap)
             Toggle("Loupe by Pointer", isOn: $model.liveLoupe)
             Menu("Unit") { UnitPicker(model: model) }

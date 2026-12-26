@@ -5210,6 +5210,17 @@
         }
       }
     },
+    "Press E to show or hide window outlines. Move closer to distinguish faint rules and double borders. The loupe, snapping, and saved images use the original pixels. The outlines disappear when you use other apps or press Esc.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "按 E 显示或隐藏窗口轮廓。把指针移近浅色分隔线或双描边，就能更清楚地分辨它们。放大镜、吸附和保存图片都使用原始像素。切到「操作其他 App」或按 Esc 时，辅助描边会消失。"
+          }
+        }
+      }
+    },
     "Press ⌘M after measuring, then click the next point. To continue an earlier line, right-click the line or its label and choose Continue from End. On a still image, ⌘M uses the selected line.": {
       "extractionState": "manual",
       "localizations": {
@@ -6277,6 +6288,17 @@
         }
       }
     },
+    "Show or hide window outlines": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "显示或隐藏辅助描边"
+          }
+        }
+      }
+    },
     "Show the canvas and compare measurements (⌘2)": {
       "extractionState": "manual",
       "localizations": {
@@ -6306,6 +6328,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "保留末尾的零"
+          }
+        }
+      }
+    },
+    "Show window outlines and nearby faint lines in Live Measure (E)": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "测量时为窗口和指针附近的细线描边（E）"
           }
         }
       }
@@ -7516,6 +7549,50 @@
           "stringUnit": {
             "state": "translated",
             "value": "窗口"
+          }
+        }
+      }
+    },
+    "Window Outlines": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "辅助描边"
+          }
+        }
+      }
+    },
+    "Window Outlines  E": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "辅助描边  E"
+          }
+        }
+      }
+    },
+    "Window outlines off": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已关闭辅助描边"
+          }
+        }
+      }
+    },
+    "Window outlines on": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已开启辅助描边"
           }
         }
       }

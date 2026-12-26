@@ -29,7 +29,16 @@ final class LiveStreamTests: XCTestCase {
         model.mainWindow = meter
         meter.orderBack(nil)
         defer { model.liveControl.finish(); meter.orderOut(nil); meter.close() }
-        model.liveControl.start { [feed] }
+        var outlineReads = 0
+        model.liveControl.start(outlines: { sources in
+            outlineReads += 1
+            XCTAssertEqual(sources, [screen])
+            let area = CGRect(x: frame.minX + 20, y: 22, width: 128, height: 72)
+            let row: [String: Any] = [kCGWindowBounds as String: area.dictionaryRepresentation,
+                                      kCGWindowLayer as String: 0, kCGWindowOwnerPID as String: 74]
+            let shape = WindowOutlines(screen: screen, top: screen.frame.maxY, windows: [row], excluding: 15)
+            return [screen.id: shape]
+        }) { [feed] }
         for _ in 0..<140 {
             if NSApp.windows.contains(where: { $0 is LivePanel && $0.isVisible }) || model.notice != nil { break }
             try await Task.sleep(for: .milliseconds(25))
@@ -40,6 +49,26 @@ final class LiveStreamTests: XCTestCase {
         XCTAssertFalse(overlay.ignoresMouseEvents)
         overlay.displayIfNeeded()
         try await Task.sleep(for: .milliseconds(60))
+        func leftBorder() throws -> String {
+            let view = try XCTUnwrap(overlay.contentView)
+            let sample = try Raster(width: Int(screen.pixels.width), height: Int(screen.pixels.height)) { c in
+                c.translateBy(x: 0, y: screen.pixels.height)
+                c.scaleBy(x: screen.scale, y: -screen.scale)
+                NSGraphicsContext.saveGraphicsState()
+                defer { NSGraphicsContext.restoreGraphicsState() }
+                NSGraphicsContext.current = NSGraphicsContext(cgContext: c, flipped: true)
+                view.draw(view.bounds)
+            }
+            return sample.hex(at: CGPoint(x: 20 * screen.scale, y: 60 * screen.scale))
+        }
+        XCTAssertEqual(outlineReads, 1)
+        XCTAssertNotEqual(try leftBorder(), "Clear")
+        model.liveControl.toggle()
+        XCTAssertTrue(overlay.ignoresMouseEvents)
+        XCTAssertEqual(try leftBorder(), "Clear")
+        XCTAssertEqual(outlineReads, 1)
+        model.liveControl.toggle()
+        XCTAssertNotEqual(try leftBorder(), "Clear")
         let empty = CGPoint(x: frame.minX + 92, y: frame.minY + 71)
         XCTAssertEqual(NSWindow.windowNumber(at: empty, belowWindowWithWindowNumber: 0), overlay.windowNumber,
                        "Even a fully clear patch of desktop must belong to the ruler while it is active")
@@ -144,11 +173,13 @@ final class LiveStreamTests: XCTestCase {
         XCTAssertTrue(model.ready)
         XCTAssertFalse(overlay.isVisible)
         XCTAssertNil(try feed.latest())
+        let readsAtExit = outlineReads
         XCTAssertEqual(meter.level, .floating)
         XCTAssertEqual(model.personal?.journal.readings.count, 3)
         XCTAssertEqual(model.personal?.journal.fixedID, 1)
         XCTAssertTrue(overlay.ignoresMouseEvents)
         try await Task.sleep(for: .milliseconds(60))
+        XCTAssertEqual(readsAtExit, outlineReads)
         XCTAssertNotEqual(NSWindow.windowNumber(at: empty, belowWindowWithWindowNumber: 0), overlay.windowNumber)
     }
 

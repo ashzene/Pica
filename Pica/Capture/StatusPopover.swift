@@ -16,11 +16,13 @@ import AppKit
         let popup: StatusPopover
         let image: Raster
         let preview: CGImage?
+        let outlines: WindowOutlines?
         var screen: LiveScreen { popup.screen }
 
-        @MainActor init(_ popup: StatusPopover, image: Raster) {
+        @MainActor init(_ popup: StatusPopover, image: Raster, outlines: WindowOutlines? = nil) {
             self.popup = popup
             self.image = image
+            self.outlines = outlines
             preview = image.image.cropping(to: popup.pixels)
         }
     }
