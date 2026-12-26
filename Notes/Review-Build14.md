@@ -1,6 +1,6 @@
 # Build 14 斜线测量复核
 
-复核范围为 `283b30a` 到 `d11baac`。以下两项独立复核只读了代码、文档和测试。复核后的回归结果见 [Build 15 验证记录](Verification.md)。
+复核范围为 `283b30a` 到 `d11baac`。以下两项独立复核只读了代码、文档和测试。复核后的回归结果见 [Build 15 验证记录](Verification-Build15.md)。
 
 ## Standards
 

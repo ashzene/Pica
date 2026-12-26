@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: 'self' file:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <title>Pica 使用手册 · 看见半个点</title>
 <style>
 :root {
@@ -102,6 +102,15 @@ code { font-family:ui-monospace,"SFMono-Regular",monospace; font-size:.88em }
 .note,footer { color:var(--muted) }
 .note { margin-top:12px }
 .body > .note:first-child { margin-top:0 }
+.edge-study { width:min(100%,600px); margin:18px 0 24px }
+.edge-study .group { width:max-content; margin-bottom:12px }
+.edge-study .group span { padding:2px 10px }
+.edge-study img { display:block; width:100%; height:auto; border-radius:12px }
+.edge-study a { display:none; border-radius:12px }
+.edge-study:has(#edges-off:checked) .off,
+.edge-study:has(#edges-on:checked) .on,
+.edge-study:has(#edges-loupe:checked) .loupe { display:block }
+.edge-study figcaption { display:block; padding-top:8px }
 .gap-study { display:flex; align-items:center; flex-wrap:wrap; column-gap:32px; row-gap:14px; margin-top:18px }
 .gap-study canvas { display:block; width:min(256px,100%); height:auto; border-radius:12px }
 .gap-study figcaption { flex:1 1 212px; display:block; padding:0; font-size:15px; color:var(--ink) }
@@ -354,12 +363,13 @@ footer .wrap { min-height:86px }
   <article id="start">
     <h2>打开 Pica，点两次就能量</h2>
     <div class="body">
-      <p>Build 15 打开后会向 macOS 申请录屏权限。允许后，<a href="../Deliverables/Checks/desktop-ready.png">小窗左边</a>会放大鼠标下的画面。需要换中文时，按 <kbd>⌘,</kbd>，选 <strong>语言 / Language → 简体中文</strong>。</p>
+      <p>Build 16 打开后会向 macOS 申请录屏权限。允许后，<a href="../Deliverables/Checks/desktop-ready.png">小窗左边</a>会放大鼠标下的画面。需要换中文时，按 <kbd>⌘,</kbd>，选 <strong>语言 / Language → 简体中文</strong>。</p>
       <p><strong>找不到录屏开关时</strong>，点<a href="../Deliverables/Checks/access.png">「打开系统设置…」</a>。列表里有 Pica 就打开开关。没有时，把<a href="../Deliverables/Checks/access-guide.png">旁边小窗的尺子图标</a>拖到列表里，再按系统提示确认。若系统不接受拖入，点图标在访达里定位当前版本，用列表下方的「＋」添加。</p>
       <ol>
         <li><strong>点一下起点。</strong>从空白一侧靠近窗口边缘。看准放大图里的十字线，点一下。<a href="../Deliverables/Checks/first.png">小窗会提示你点终点</a>。点错了就按右键或 <kbd>Delete</kbd> 取消这次起点。</li>
         <li><strong>移到另一边，再点一下。</strong>斜着移动就能量<a href="../Deliverables/Checks/desktop-diagonal-ink.png">两点之间的直线距离</a>。看见<a href="../Deliverables/Checks/desktop-diagonal.png">「斜线 · 点击确定」</a>时，再点一下即可。也可以按住左键自由拖动。接近<a href="../Deliverables/Checks/desktop-end.png">水平</a>或<a href="../Deliverables/Checks/vertical.png">垂直</a>时会自动对齐。要保留很小的倾角，按住 <kbd>⌥ Option</kbd> 暂停吸附和对齐。按 <kbd>S</kbd> 关闭吸附后，拖动保留倾角，点两下仍可自动对齐。</li>
         <li><strong>直接再量一条。</strong>松手后线会留下。再点两下或拖动就能加线。默认 B 和 A 比，C 和 B 比。点 A 或它的数字，<a href="../Deliverables/Checks/desktop-group.png">其余线都改和 A 比</a>。再点一次取消基准。想从已有的线上起笔时，按住 <kbd>Shift</kbd> 再点。</li>
+        <li><strong>从刚才的终点接着量。</strong>量完 A，按 <kbd>⌘M</kbd> 或点<a href="../Deliverables/Checks/diagonal-finished-meter.png">「从 A 的终点续画」</a>。直接点下一个位置，就有了<a href="../Deliverables/Checks/continue-diagonal.png">和 A 相接的 B</a>，小窗给出<a href="../Deliverables/Checks/continue-delta.png">两段的差值</a>。再按 ⌘M 就能接着画 C。第二行显示差值时，也能从「更多」续画。想改从更早的线开始，右键点那条线或它的读数，选「从终点续画」。右键或 <kbd>Delete</kbd> 可取消待画的起点。</li>
         <li><strong>让鼠标穿过线段。</strong>按 <kbd>⌃⌥L</kbd> 或点「操作其他 App」。线留在屏幕原位，可以直接点线下的按钮。切到别的 App 时也会自动放行。<a href="../Deliverables/Checks/through.png">小窗仍跟随鼠标</a>。再按一次快捷键恢复测量。</li>
         <li><strong>想保留整张图就按 <kbd>⌘S</kbd>。</strong>也可以点「存到图库」。Pica 会保存这块屏幕上的内容和标线，测量可以继续。按 <kbd>⌘3</kbd> 打开<a href="../Deliverables/Checks/gallery-2.png">图库</a>，用 <kbd>⌘C</kbd> 复制带标注的图片。</li>
         <li><strong>清屏退出。</strong>在 Pica 按 <kbd>Esc</kbd> 或点「清屏退出」，标线消失，屏幕预览停止。别的 App 在前台时，先按 <kbd>⌃⌥L</kbd> 回来。下一组从 A 开始。按 <kbd>⌘2</kbd> <a href="../Deliverables/Checks/stopped-all.png">回看之前的组</a>，点<a href="../Deliverables/Checks/expanded.png">左下角组名</a>切换。按 <kbd>⌘1</kbd> 收回小窗。空格只清屏，保留实时预览。</li>
@@ -368,7 +378,21 @@ footer .wrap { min-height:86px }
       <h3>量 Toss 或 Pin 顶部弹出的小窗</h3>
       <p>点「操作其他 App」，打开菜单栏里的小窗，再把鼠标移回 Pica。等左边<a href="../Deliverables/Checks/popup.png">出现弹窗缩略图</a>，点「测量弹窗」。定格后可以放心点选两端。即使原来的 App 收起小窗，<a href="../Deliverables/Checks/popup-marked.png">定格画面上的线</a>仍能量。量完点「恢复实时」。</p>
       <p>Toss 230 会在你点其他窗口时收起弹窗。想让鼠标留在弹窗附近，可以先点「3 秒定格」，在倒数结束前打开它。也可以在弹窗打开时直接按 <kbd>⌃⌥M</kbd>。Pica 无法控制其他 App 在什么时候收起自己的窗口。</p>
-      <h3>看清边缘，复核半个点的差别</h3>
+      <h3 id="edges">看清颜色相近的边</h3>
+      <p>按 <kbd>E</kbd> 切换辅助描边。测量时，青色细线勾出屏幕上露出的窗口边缘。指针移近两道相邻的细线时，按住 <kbd>Z</kbd>，看放大镜边框上的彩色刻度。也可以在「更多」或「设置 → 测量」里开关描边。</p>
+      <figure class="edge-study">
+        <fieldset class="group" aria-label="切换示例，比较前面窗口的左边缘">
+          <label><input type="radio" name="edges" id="edges-off"><span>原图</span></label>
+          <label><input type="radio" name="edges" id="edges-on" checked><span>辅助描边</span></label>
+          <label><input type="radio" name="edges" id="edges-loupe"><span>局部放大</span></label>
+        </fieldset>
+        <a class="off" href="../Deliverables/Checks/outlines-off-dark.png"><img width="1200" height="696" src="../Deliverables/Checks/outlines-off-dark.png" alt="前后两个深色窗口的左边框和分隔线颜色相近。点击查看原尺寸。"></a>
+        <a class="on" href="../Deliverables/Checks/outlines-on-dark.png"><img width="1200" height="696" src="../Deliverables/Checks/outlines-on-dark.png" alt="青色勾出两扇窗口各自露出的部分，前窗左侧有两条相邻的细线。点击查看原尺寸。"></a>
+        <a class="loupe" href="../Deliverables/Checks/outlines-loupe-dark.png"><img width="1200" height="696" src="../Deliverables/Checks/outlines-loupe-dark.png" alt="放大镜上下各有两枚相邻的刻度，对准两条细线的像素列。点击查看原尺寸。"></a>
+        <figcaption>切换上面的三种视图，盯着前面那扇窗口的左边缘。点图可看原尺寸。</figcaption>
+      </figure>
+      <p>窗口圆角是估算的。碰到阴影或半透明区域，按 E 关掉提示，再按住 Z 对照原始像素。描边不参与吸附、取色和读数，也不会存入图库或导出的图。点「操作其他 App」时描边隐藏，按 <kbd>Esc</kbd> 后随标线一起消失。</p>
+      <h3>复核半个点的差别</h3>
       <p>量细线之间的空白时，从空白一侧靠近两端。如果越过细线，可能吸附到它的另一边。把指针停在中间，按住 <kbd>G</kbd> 预览空隙。需要自己指定像素时，松开 G，按住 <kbd>Option</kbd> 暂停吸附，再拖动。</p>
       <p>点放大镜或用 <kbd>⌘+</kbd> 和 <kbd>⌘−</kbd> 调倍率。按住 <kbd>Z</kbd> 在<a href="../Deliverables/Checks/pointer-drag.png">指针旁临时放大</a>，松开恢复。按 <kbd>L</kbd> 切换常驻。开始测量时小窗留在原位，挡住目标才需要按 <kbd>T</kbd> 把它挪开。在设置里可以选择倍率、精度、小窗置顶和快捷键。</p>
       <p>两次点击之间、拖动期间都会<a href="../Deliverables/Checks/held-live.png">保持同一帧</a>。在同一块屏幕上完成一条线，再换另一块屏幕量一条来比较。想连续量同一帧就按 <kbd>F</kbd>，再按一次恢复。切到穿透模式也会恢复实时画面。</p>
@@ -376,6 +400,7 @@ footer .wrap { min-height:86px }
       <p>按 <kbd>U</kbd> 在 pt、px 和 CSS px 之间切换。选 CSS px、rem 或 pc 后，点读数旁的单位，把<a href="../Deliverables/Checks/web-125.png">页面缩放</a>调到和浏览器一样。默认是 100%。改动会一起校正这次测量的图像。自定义比例请在结束后按 <kbd>⌘I</kbd>。</p>
       <p>按 <kbd>⇧⌘L</kbd> 可以在 Pica 内开始或切换。<kbd>⌃⌥L</kbd> 是全局快捷键，可在设置里关闭。旁白开启或快捷键被占用时，请用小窗按钮或菜单栏的尺子。不同本地版本可能需要重新授权。点「已经允许了？」和「在访达中显示此版本」，确认系统允许的是正在运行的副本。</p>
       <h3>不共享桌面也可以练习</h3>
+      <p>在 Pica 按 <kbd>⌘O</kbd> 打开<a href="../Deliverables/Pica-Continue-Study.picaset">续画练习</a>。先切到展开窗口（<kbd>⌘2</kbd>），在画布上点蓝色的 B 线，按 <kbd>⌘M</kbd>。从 B 的下端往左移，再点一下就画出了 C。按 <kbd>⌘Z</kbd> 撤销 C，A 和 B 会留下。静态图以画布中选中的线为准，实时测量默认取刚完成的那条线。</p>
       <p>按 <kbd>⌘O</kbd> 打开<a href="../Deliverables/Pica-Diagonal-Study.picaset">两条斜线的测量集</a>。A 用两次点击量出，B 用拖动量出。两条线都横跨 60 pt，纵跨 80 pt，方向不同，<a href="../Deliverables/Checks/diagonal-pair-meter.png">长度都是 100 pt，差值是 0</a>。按 <kbd>⌘2</kbd> 可以<a href="../Deliverables/Checks/diagonal-in-workspace.png">查看两个端点</a>。</p>
       <p>先按 <kbd>Esc</kbd> 结束实时预览。在「帮助」里选「重置间距练习」，再选「在示例图上试量」。<a href="../Deliverables/Checks/study-start.png">第一条线 A</a> 是从白色相册左边缘到上方分隔线起点的距离。直接点左边缘，再点下方分隔线的起点。</p>
       <p>A 是 16 pt，B 是 16.5 pt。按 <kbd>U</kbd> 切换为 32 和 33 px。保持默认步长，指针留在 B 上，按一次 <kbd>←</kbd>，差值回到 0。按 <kbd>⌘Z</kbd> 撤销。你也可以按住 <kbd>G</kbd> 预览空隙，然后点击确认。</p>
@@ -423,6 +448,7 @@ footer .wrap { min-height:86px }
         <summary>在静态图上怎样放大、微调和复制？</summary>
         <dl>
           <div><dt>L / S / H</dt><dd>依次切换放大镜、吸附和标签。设置里可以调吸附距离，放大镜可以从 4× 调到 64×。</dd></div>
+          <div><dt>⌘M / M</dt><dd>先选中一条线并让画布获得焦点。按 ⌘M 从它的终点续画，单按 M 从中点开始。</dd></div>
           <div><dt>⌘E</dt><dd>并排检查两端的像素，点网格或输入精确坐标。Tab 在画布上切换活动端点。</dd></div>
           <div><dt>F / Z / ⇧Z</dt><dd>按 F 看全图，按 Z 看选中的一条，按 ⇧Z 一起看本图中的所有线段。也可以点窗口下方的缩放菜单。放大画布不改变测量值。按住空格拖动平移。</dd></div>
           <div><dt>⇧⌘F</dt><dd>全屏检查当前图片。按 T 移开浮条，Return 完成线段或回到原窗口，Esc 取消当前操作或退出浮条。</dd></div>
@@ -488,7 +514,7 @@ footer .wrap { min-height:86px }
     <h2>准备参加 2027 年挑战</h2>
     <div class="body">
       <p><strong>目前这份工程适合学习与复核，直接提交有较高的资格风险。</strong> Apple 允许在具体任务上使用 AI，要求完整披露。申请人必须独立创作，能说明实质性的个人贡献和技术理解。每一道必答题都要亲自写。是否符合规则由 Apple 判断。</p>
-      <p>Build 15 是日常使用的双语分支。<a href="../Deliverables/Build%208/Pica-SSC-Review.zip">Build 8 英文复核包</a>单独保存。把双语界面切到 English 仍会保留工程中的中文资源。</p>
+      <p>Build 16 是日常使用的双语分支。<a href="../Deliverables/Build%208/Pica-SSC-Review.zip">Build 8 英文复核包</a>单独保存。把双语界面切到 English 仍会保留工程中的中文资源。</p>
       <h3>已经能说明的分工</h3>
       <p>你提出了核对自己应用和学习网页布局的需求，选择保留自由拖动、按键测空隙、直接找字边和两线中点。你确定了默认和上一条比较、随时更换基准、手动选图选线保存和可调精度。看过第一版后，你决定平时只保留像数码测色计一样的小窗，需要比较时再展开原来的画布。你还选择了从 Build 8 分支制作可以切换语言的版本。在试用反馈中，你明确了左键拖动、松手留线、Shift 追加、点击换基准和 Esc 退出的操作顺序，也提出了看清细小边缘需要的放大按钮、快捷键、倍率设置和小窗置顶。</p>
       <p>用过 Build 11 后，你提出启动直接申请整屏权限，小窗只提示下一步。你还提出用两次点选自动对齐水平或垂直方向，拖动可以量斜线，操作其他窗口时保留线段，用快捷键切换鼠标控制，按 Esc 清掉所有屏幕标线。</p>

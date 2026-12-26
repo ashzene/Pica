@@ -161,6 +161,8 @@ The fixed sRGB tokens describe ink drawn over arbitrary images. The window, insp
 
 **Reference orange** takes precedence on a pinned line, even when selected. A pin, “Base” or “Ref” identifies its role. The same orange traces detected edges, dashed gap previews and midpoint diamonds.
 
+**Window outlines** mark exposed window boundaries in teal while the user measures. Close to the pointer, mint and violet strokes help distinguish neighboring faint rules. Separate ticks on the loupe rim line up with the original pixel columns or rows. Leave the magnified pixels uncovered. E toggles these cues. Click-through and Escape remove them from the desktop.
+
 ### Neutral
 
 **Graphite** recedes behind the active line. **White** lettering and a translucent **halo** preserve contrast over dark and light pixels. The cursor loupe uses its own dark backing. The surrounding canvas uses the system window background with a subtle black wash that deepens in dark mode.
@@ -206,6 +208,8 @@ Draw a short perpendicular tick at each end of a line. For spans longer than 10 
 ## Components
 
 ### Meter and toolbar
+
+After the first reading, offer “Continue from A  ⌘M” below the number. Once a difference occupies that space, keep the command in More. Use the newest visible endpoint at its stored precision. The contextual menu on a line or its label chooses that specific endpoint. On a focused image canvas, use the selected line. Preserve the standard Minimize shortcut outside these contexts.
 
 Request desktop permission on launch. If access is missing, let the user open System Settings and drag the running app into the list. Present a temporary nonactivating panel beside Settings, with a Finder fallback. Preserve the position of the meter and leave the grant to macOS. Once approved, begin tracking without a source picker. Give the next action in the space that will hold the number. Place Save to Library, Use Other Apps and Clear & Exit in the footer with their active shortcuts. Add Library and More to the toolbar. Include Expand when there is work to review. Show a menu preview only when the pointer enters the meter over an eligible display. Offer Measure Popup in place of Resume, then Go Live when frozen. Clicking two endpoints and dragging both support diagonals. Label the actual line direction. Align near-horizontal and near-vertical spans when straightening is on. With S off, dragging is free while two clicks still straighten. Option bypasses both guides. Control locks an axis explicitly. F holds a frame and T moves the meter. Practice is available through Help. The still-image aperture accepts direct edits. The live zoom stops are 4×, 6×, 8×, 12×, 16×, 20×, 24×, 32×, 48× and 64×. Hold Z to magnify temporarily beside the cursor. L pins this option. Place the extra loupe clear of the meter, pointer and numbers. Omit it when the window is too small for safe placement. The still view also offers Fit and 2×. With no selected line, show the fitted image and an em dash. Disable actions that require a committed line during a draft.
 
