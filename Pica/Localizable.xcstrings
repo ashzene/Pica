@@ -5210,13 +5210,13 @@
         }
       }
     },
-    "Press E to show or hide window outlines. Move closer to distinguish faint rules and double borders. The loupe, snapping, and saved images use the original pixels. The outlines disappear when you use other apps or press Esc.": {
+    "Press E to show or hide window outlines. Move close to a faint rule or a double border. Hold Z to see colored ticks on the loupe rim. The loupe, snapping, and saved images use the original pixels. The outlines disappear when you use other apps or press Esc.": {
       "extractionState": "manual",
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "按 E 显示或隐藏窗口轮廓。把指针移近浅色分隔线或双描边，就能更清楚地分辨它们。放大镜、吸附和保存图片都使用原始像素。切到「操作其他 App」或按 Esc 时，辅助描边会消失。"
+            "value": "按 E 显示或隐藏窗口轮廓。移近颜色相似的细线或双描边，按住 Z，放大镜外框的小刻度会对准这些线。放大镜、吸附和保存图片都使用原始像素。切到「操作其他 App」或按 Esc，辅助描边就会消失。"
           }
         }
       }

@@ -1,6 +1,6 @@
 # Pica
 
-**macOS 屏幕尺 · Build 15**
+**macOS 屏幕尺 · Build 16**
 
 正常打开 Pica，按 macOS 提示允许录屏。小窗会放大指针下的画面，开始测量时留在原位。点一下起点，移到终点再点一下，斜线也能量。也可以按住左键直接拖动。点错起点按 Delete 或右键取消。
 
@@ -10,6 +10,8 @@
 | --- | --- |
 | 量很小的倾斜 | 按住 **⌥ Option** 暂停吸附和对齐，或在设置里关闭自动对齐。按 **S** 关闭边缘和中点吸附后，拖动会保留倾角，点两下仍会在接近水平或垂直时自动对齐。 |
 | 连续测量 | 直接点两下或拖动就能加线。默认和上一条比较。点线或数字设为基准，再点一次取消。想从旧线上起笔，按住 Shift 再点。 |
+| 从终点续画 | 画完 A，按 **⌘M**，再点一下，B 就从 A 的终点开始。重复即可接着画。右键点旧线或读数，选「从终点续画」可指定起点。右键或 Delete 取消待画的线。 |
+| 区分接近的颜色 | 测量时默认显示窗口轮廓。靠近低对比度的横线、竖线和双描边时，局部会分色。按住 **Z** 看放大镜外框的刻度。按 **E** 查看原画面，或在「…」和设置中切换「辅助描边」。 |
 | 保留线段去操作别的窗口 | 按 **⌃⌥L** 或点「操作其他 App」。鼠标可以穿过线段，再按一次继续测量。切到其他 App 时自动放行。 |
 | 看清边缘 | 点放大镜或按 **⌘+ / ⌘−**，按住 **Z** 临时放大。**⌘,** 可选倍率、精度、置顶与语言。 |
 | 量菜单栏弹窗 | 先点「操作其他 App」，打开顶部小窗，移回 Pica，点「测量弹窗」。如果菜单一碰就收，先点「3 秒定格」，再打开菜单，量完点「恢复实时」。 |
@@ -17,6 +19,8 @@
 | 清屏 | 在 Pica 按 **Esc** 或点「清屏退出」。下组从 A 开始。其他 App 在前台时，可按 **⌃⌥L** 回来。 |
 | 回看或修改 | 按 **⌘2** 展开，点左下角组名切换。按 **⇧Z** 看本图的所有线，**⌘1** 回到小窗。旧组保留到手动关闭或退出 Pica。回看屏幕或编辑图库副本时，**⌘S** 另存一版。 |
 | 保存可编辑文件 | 桌面测量和回看时按 **⇧⌘S**，可手动选图、选线，另存为本地 `.picaset`。打开外部文件后按 **⌘S** 可保存测量集。 |
+
+描边只供观察。放大镜、取色和吸附都读取原始像素，图库及导出的图片只保留实际标线和读数。窗口圆角是近似的，透明边距和阴影可能与轮廓有出入。切到「操作其他 App」时，辅助描边会隐藏，已经量好的线留在屏幕上。按 Esc 结束这一组。
 
 截图会包含整块显示器上其他 App 的可见内容。切到「操作其他 App」时仍在预览。没有录屏权限也能从「帮助」打开练习，或按 **⌘O** 打开截图和测量集。从访达直接打开文件时，Pica 不会自动开启桌面预览。
 
@@ -39,6 +43,8 @@ Opening an image or measurement set directly in Finder opens the file without st
 | Click two points | Click the start, move in any direction and click to finish. The meter previews the length and shows whether the line is horizontal, vertical or diagonal. Right-click or press Delete to discard a pending start. |
 | Drag instead | Press and drag with the left button. Release to keep a nonzero line. Both gestures use the pixels from the first press. Keep both points on the same display. You can compare separate lines from different displays. |
 | Compare | Measure again to add a line. Each new line compares to the previous one. Click a line or number to pin it, then click again to unpin. Hold Shift to start on an existing line. Undo with **⌘Z**. |
+| Continue from a line | Press **⌘M** after a measurement and click the next point. The newest visible line supplies the exact starting coordinate, including any fractional adjustment. To use an older line, right-click it or its label and choose **Continue from End**. Right-click or press Delete to cancel the new start. |
+| See a faint edge | **E** toggles window outlines. Move closer to reveal faint horizontal or vertical rules. Hold **Z** to see colored ticks on the rim of the pointer loupe. **More** and **Settings** also offer a switch. Outlines disappear when clicks pass through or you end measurement. |
 | Use another app | **⌃⌥L** or **Use Other Apps** lets the pointer pass through the marks. The meter continues to follow it. Switching apps also turns on click-through. Press **⌃⌥L** again or click **Resume Measuring** to add or select lines. |
 | Magnify | Use the buttons under the preview, **⌘+ / ⌘−** or Settings for 4× to 64×. Hold **Z** to double the zoom up to 64× and see pixels near the pointer. **L** toggles that loupe. **T** moves the meter. |
 | Hold a frame | **F** holds the current display for several measurements. Press again to resume. Switching to click-through releases the held image. Live capture continues in either mode. |
@@ -71,7 +77,7 @@ Imported images live in separate measurement sets.
 | Freeze another app | Finish live measurement first. Press ⌃⌥M with the pointer on the desired display or ⇧⌘M inside Pica. The image workspace also has a picker for a one-off still. A 3 or 5 second delay can help with menus. |
 | See the full image | ⇧⌘F shows the current image full screen. From the meter, a corner magnifier follows your pointer on the frozen image. T moves the floating controls. Return finishes a line or goes back to your window. Esc cancels a gesture or leaves the overlay. |
 | Place a line | Drag or click both ends. Shift locks an axis. Option bypasses snapping. Hold Command to start on an existing handle. Hold G for a gap, adding Shift for the other axis. Click or press Return to keep a preview. |
-| Adjust the result | Drag a handle or use ⌘E. ⌘N enters a new line by coordinates. M starts at the selected line’s midpoint. S, L and H toggle snapping, the loupe and labels. Space-drag pans a zoomed image. |
+| Adjust the result | Drag a handle or use ⌘E. ⌘N enters a new line by coordinates. With the canvas focused, ⌘M continues from the selected line’s end. M starts at its midpoint. S, L and H toggle snapping, the loupe and labels. Space-drag pans a zoomed image. |
 | Zoom in on measurements | In the expanded canvas, **Z** frames the selected line, **⇧Z** frames all lines on the current image and **F** fits the full image. The zoom menu also offers these commands. |
 | Compare a group | New lines compare with their predecessors across images. Pin a row or press R for a shared reference. ⇧⌘T sets a target, optionally one per axis. Paired targets skip diagonals. With three or more lines and a target or pinned reference, click the largest difference to find its line. |
 | Choose precision | **Measure → Precision** sets 0–6 decimal places, trailing zeros and a ¼, ½, 1 or 10 px arrow step. Shift-arrow moves by 10 px and Option-arrow by ½ px. |
@@ -90,6 +96,8 @@ Imported images live in separate measurement sets.
 ## Files and privacy
 
 Desktop mode reads the connected displays and excludes Pica’s own windows. Screen recording permission covers visible content from other apps. Pica omits the cursor and audio. Switching mouse control keeps the preview running. Use **Esc** in Pica or **Clear & Exit** to stop it.
+
+For [window outlines](Pica/Capture/WindowOutlines.swift), Pica uses the visible window stack to derive temporary, anonymous shapes. Rounded corners are approximate. Custom transparent margins, shadows and translucent windows can differ from these shapes. [Nearby detail](Pica/Capture/NearbyEdges.swift) uses a small region of the original image. Short strokes, curves and textures may go unmarked. These visual guides never enter the snap calculation, pixel sampler, library image or exported file.
 
 A group holds the latest measured frame for each display and all the lines placed on it. A new line can change the backdrop under older lines. Press **F** to hold an image for several measurements. A new group is created only on the first completed line after restarting. Earlier groups stay editable in memory, using lossless compression for inactive screen images. Close a group or quit to release its unsaved contents. Pica remembers control preferences.
 
