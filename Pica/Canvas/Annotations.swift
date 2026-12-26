@@ -114,6 +114,36 @@ enum Ink {
     }
 }
 
+/// A callout only collides with items that share a vertical range with it.
+/// Keep the exact segment and rectangle tests, but skip unrelated rows.
+struct CalloutRows {
+    private let origin: CGFloat
+    private let scale: CGFloat
+    private var rows: [[Int]]
+
+    init(bounds: CGRect) {
+        let count = Int(min(64, max(1, bounds.height / 48)))
+        origin = bounds.minY
+        scale = CGFloat(count) / max(1, bounds.height)
+        rows = Array(repeating: [], count: count)
+    }
+
+    private func row(_ y: CGFloat) -> Int {
+        Int(min(CGFloat(rows.count - 1), max(0, (y - origin) * scale)))
+    }
+
+    mutating func add(_ index: Int, from a: CGFloat, to b: CGFloat) {
+        for i in row(min(a, b))...row(max(a, b)) { rows[i].append(index) }
+    }
+
+    func contains(from a: CGFloat, to b: CGFloat, matching test: (Int) -> Bool) -> Bool {
+        for i in row(min(a, b))...row(max(a, b)) {
+            if rows[i].contains(where: test) { return true }
+        }
+        return false
+    }
+}
+
 /// Places callouts in view space, leaving the measured edge visible. Size of the
 /// callout is independent of line length and remains legible at fit-to-window zoom.
 @MainActor
@@ -121,16 +151,45 @@ struct Annotations {
     var viewport: Viewport
     var bounds: CGRect
     var raster: Raster? = nil
-    var occupied: [CGRect] = []
+    private(set) var occupied: [CGRect] = []
     var labelFontSize: CGFloat = 11.5
     var alignCallouts = false
-    var protectedStrokes = [Segment]()
+    private(set) var protectedStrokes = [Segment]()
     var lastCallout: (line: Segment, rect: CGRect)?
+    private(set) var strokeRows: CalloutRows?
+    private(set) var boxRows: CalloutRows?
 
     mutating func protect(_ readings: [Reading]) {
-        protectedStrokes = readings.map {
-            Segment(start: viewport.view($0.line.start), end: viewport.view($0.line.end))
+        protectedStrokes.removeAll(keepingCapacity: true)
+        strokeRows = readings.count >= 24 ? CalloutRows(bounds: bounds) : nil
+        boxRows = strokeRows
+        if boxRows != nil {
+            for (i, rect) in occupied.enumerated() { boxRows?.add(i, from: rect.minY, to: rect.maxY) }
         }
+        for reading in readings {
+            protectStroke(Segment(start: viewport.view(reading.line.start), end: viewport.view(reading.line.end)))
+        }
+    }
+
+    mutating func protectStroke(_ line: Segment) {
+        strokeRows?.add(protectedStrokes.count, from: line.start.y, to: line.end.y)
+        protectedStrokes.append(line)
+    }
+
+    mutating func reserve(_ rect: CGRect) {
+        boxRows?.add(occupied.count, from: rect.minY, to: rect.maxY)
+        occupied.append(rect)
+    }
+
+    private func collides(with box: CGRect, excluding line: Segment? = nil) -> Bool {
+        func hit(_ stroke: Segment) -> Bool { stroke != line && stroke.crosses(box) }
+        guard let strokeRows else { return protectedStrokes.contains(where: hit) }
+        return strokeRows.contains(from: box.minY, to: box.maxY) { hit(protectedStrokes[$0]) }
+    }
+
+    private func occupiedByLabel(_ rect: CGRect) -> Bool {
+        guard let boxRows else { return occupied.contains { $0.intersects(rect) } }
+        return boxRows.contains(from: rect.minY, to: rect.maxY) { occupied[$0].intersects(rect) }
     }
 
     mutating func line(_ segment: Segment, tag: String, caption: String?, color: NSColor,
@@ -165,9 +224,9 @@ struct Annotations {
         let link = leader(from: line, to: rect)
         if link.length > 5, link.length < 60, !blocked(link, from: line) {
             Ink.path(link.start, link.end, color.withAlphaComponent(0.85), width: 1, dash: hint ? [2, 2] : [])
-            if !protectedStrokes.isEmpty { protectedStrokes.append(link) }
+            if !protectedStrokes.isEmpty { protectStroke(link) }
         }
-        occupied.append(rect.insetBy(dx: -3, dy: -2))
+        reserve(rect.insetBy(dx: -3, dy: -2))
         Ink.chip(label, rect: rect, fill: color)
     }
 
@@ -183,11 +242,13 @@ struct Annotations {
     }
 
     private func blocked(_ link: Segment, from line: Segment) -> Bool {
-        if occupied.contains(where: link.crosses) { return true }
+        if let boxRows {
+            if boxRows.contains(from: link.start.y, to: link.end.y, matching: { link.crosses(occupied[$0]) }) { return true }
+        } else if occupied.contains(where: link.crosses) { return true }
         // A leader passing through a second measurement looks attached to it.
         let area = CGRect(x: min(link.start.x, link.end.x), y: min(link.start.y, link.end.y),
                           width: abs(link.dx), height: abs(link.dy)).insetBy(dx: -1, dy: -1)
-        return protectedStrokes.contains { $0 != line && $0.crosses(area) }
+        return collides(with: area, excluding: line)
     }
 
     private func callout(tag: String, caption: String, line: Segment, normal: CGPoint) -> (NSAttributedString, CGRect)? {
@@ -211,9 +272,9 @@ struct Annotations {
     /// crossing a label even when both endpoints are outside the rectangle.
     private func available(_ rect: CGRect) -> Bool {
         let hit = rect.insetBy(dx: -3, dy: -2)
-        guard bounds.contains(hit), !occupied.contains(where: { $0.intersects(hit) }) else { return false }
+        guard bounds.contains(hit), !occupiedByLabel(hit) else { return false }
         let box = rect.insetBy(dx: -6, dy: -6)
-        return !protectedStrokes.contains { $0.crosses(box) }
+        return !collides(with: box)
     }
 
     /// Search a bounded set of adjacent rows and columns for dense groups.
@@ -257,7 +318,7 @@ struct Annotations {
         } else { return nil }
         let avoid = rect.insetBy(dx: -5, dy: -5)
         guard bounds.contains(avoid), !avoid.contains(line.start), !avoid.contains(line.end), !avoid.contains(p),
-              !occupied.contains(where: { $0.intersects(rect) }) else { return nil }
+              !occupiedByLabel(rect) else { return nil }
         return available(rect) ? rect : nil
     }
 
@@ -280,7 +341,7 @@ struct Annotations {
                 let origin = CGPoint(x: min(safe.maxX - size.width, max(safe.minX, x.rounded())),
                                      y: min(safe.maxY - size.height, max(safe.minY, y.rounded())))
                 let candidate = CGRect(origin: origin, size: size)
-                if alignCallouts ? !available(candidate) : occupied.contains(where: { $0.intersects(candidate) }) {
+                if alignCallouts ? !available(candidate) : occupiedByLabel(candidate) {
                     cost += 1800
                 }
                 guard cost < lowest else { continue }
@@ -349,7 +410,7 @@ extension RulerCanvas {
         var pen = Annotations(viewport: v, bounds: safe, raster: visible.count <= 100 ? picture.raster : nil,
                               alignCallouts: !compact)
         if model.showLabels && !compact { pen.protect(visible.filter { $0.id != editing?.id }) }
-        if !controlFrame.isEmpty { pen.occupied.append(controlFrame.insetBy(dx: -6, dy: -6)) }
+        if !controlFrame.isEmpty { pen.reserve(controlFrame.insetBy(dx: -6, dy: -6)) }
         let selection = board.selected
         if let selection, selection.id != editing?.id {
             let isFixed = board.journal.fixedID == selection.id

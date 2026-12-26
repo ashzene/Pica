@@ -205,7 +205,7 @@ extension CanvasTests {
         let viewport = Viewport(size: bounds.size, bounds: bounds, scale: 1, origin: .zero)
         var pen = Annotations(viewport: viewport, bounds: bounds, occupied: [previous], alignCallouts: true)
         let line = Segment(start: CGPoint(x: 180, y: 132), end: CGPoint(x: 232, y: 132))
-        pen.protectedStrokes = [line]
+        pen.protectStroke(line)
         let result = try draw(width: 410, height: 150) { _ in
             pen.line(line, tag: "C", caption: "20 pt", color: Ink.graphite)
         }

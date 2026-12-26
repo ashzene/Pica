@@ -277,7 +277,7 @@ struct LiveRuler {
         let model = session.model
         let viewport = Viewport(size: screen.pixels, bounds: bounds, scale: 1 / screen.scale, origin: .zero)
         var pen = Annotations(viewport: viewport, bounds: bounds, labelFontSize: 13, alignCallouts: true)
-        if let meter { pen.occupied.append(meter.insetBy(dx: -6, dy: -6)) }
+        if let meter { pen.reserve(meter.insetBy(dx: -6, dy: -6)) }
         let draft = screen == session.activeScreen ? session.draft : nil
         let adding = (draft?.line.length ?? 0) > 0
         var readings = session.ink(on: screen)
@@ -287,7 +287,7 @@ struct LiveRuler {
             let inset = SpacingStudy.measure(index, on: model.practice.current.raster)
             // These marks show where to aim. They must never become clickable readings.
             pen.line(inset, tag: "", caption: nil, color: Ink.orange, hint: true)
-            pen.protectedStrokes.append(Segment(start: viewport.view(inset.start), end: viewport.view(inset.end)))
+            pen.protectStroke(Segment(start: viewport.view(inset.start), end: viewport.view(inset.end)))
         }
         if let draft, session.twoPointLine {
             Ink.disk(viewport.view(draft.line.start), radius: 4, fill: .white, stroke: Ink.blue, width: 2)
@@ -355,7 +355,7 @@ extension Annotations {
             if let slot {
                 Ink.path(slot.from, slot.to, color.withAlphaComponent(0.8), width: 1)
                 Ink.chip(slot.text, rect: slot.rect, fill: color)
-                occupied.append(slot.rect.insetBy(dx: -3, dy: -2))
+                reserve(slot.rect.insetBy(dx: -3, dy: -2))
             }
             let caption = slot == nil && (showLabels || active) ? details[index] : nil
             line(item.line, tag: item.tag, caption: caption, color: color,

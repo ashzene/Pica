@@ -59,6 +59,34 @@ final class LiveLabelTests: XCTestCase {
         }
     }
 
+    func testMixedDirectionsClearAStrokeThatRunsThroughManyRows() throws {
+        let canvas = CGRect(x: 0, y: 0, width: 1024, height: 820)
+        let meter = CGRect(x: 6, y: 6, width: 180, height: 86)
+        var lines = [Segment(start: CGPoint(x: 512, y: 810), end: CGPoint(x: 512, y: 10))]
+        for col in 0..<4 {
+            for row in 0..<10 {
+                let x = 212 + col * 202
+                let y = 42 + 80 * row
+                let line = Segment(start: CGPoint(x: x, y: y), end: CGPoint(x: x + 63, y: y + 18))
+                lines.append(row.isMultiple(of: 2) ? line : Segment(start: line.end, end: line.start))
+            }
+        }
+        let boxes = try draw(lines, in: canvas, reserved: meter)
+        XCTAssertEqual(boxes.count, lines.count)
+        for (i, box) in boxes.enumerated() {
+            XCTAssertFalse(box.rect.intersects(meter))
+            XCTAssertFalse(box.rect.minX <= 512 && box.rect.maxX >= 512)
+            XCTAssertFalse(boxes.prefix(i).contains { $0.rect.intersects(box.rect) })
+            for line in lines.dropFirst() {
+                for step in 0...12 {
+                    let t = CGFloat(step) / 12
+                    let p = CGPoint(x: line.start.x + t * line.dx, y: line.start.y + t * line.dy)
+                    XCTAssertFalse(box.rect.contains(p))
+                }
+            }
+        }
+    }
+
     func testTwelveCloseMeasurementsHaveSeparateClickableNumbersClearOfTheRuler() throws {
         for vertical in [false, true] {
             let canvas = CGRect(x: 0, y: 0, width: 620, height: 380)

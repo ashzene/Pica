@@ -157,7 +157,7 @@ final class IntegrationTests: XCTestCase {
                     XCTAssertFalse(label.intersects(region), "At \(width) pt, \(label) obscures \(region)")
                 }
                 XCTAssertFalse(pen.occupied.contains { $0.intersects(label) })
-                pen.occupied.append(label)
+                pen.reserve(label)
             }
         }
     }
