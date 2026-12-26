@@ -12,13 +12,13 @@
 
 ## 在其他 App 上量一条边
 
-打开 [Pica 小窗](../Deliverables/Checks/desktop-ready.png)即向系统申请整屏权限。获准后，指针下的像素直接显示在左边，右边只告诉你下一步。点下起点，画面停在这一帧。移动鼠标预览水平或垂直间距，点终点确认。直接拖动可以量斜线。按 F 定格整帧，方便反复量相邻的间距。需要练习时从「帮助」打开。
+打开 [Pica 小窗](../Deliverables/Checks/desktop-ready.png)即向系统申请整屏权限。获准后，指针下的像素直接显示在左边，右边只告诉你下一步。点下起点，画面停在这一帧。向任意方向移动鼠标，小窗根据[实际线段](../Deliverables/Checks/desktop-diagonal-ink.png)显示[方向与距离](../Deliverables/Checks/desktop-diagonal.png)，再点一下确定。接近水平或垂直时会自动对齐。也可以直接拖动。按 F 定格整帧，方便反复量相邻的间距。需要练习时从「帮助」打开。
 
 - **让鼠标回到原来的 App。** 点「操作其他 App」或按 ⌃⌥L，屏幕上的线保留，鼠标点击穿过它们。切换到其他 App 时也会放行，并解除临时定格。再次按 ⌃⌥L 恢复测量。在 Pica 中按 Esc 清屏并停止预览。
 
 - **保住弹窗的画面。** 当鼠标可以操作其他应用时，Pica 用[不激活应用的小窗](../Pica/App/BackgroundMeter.swift)显示同一组控件。手离开状态栏移回 Pica 时，左侧临时显示[弹窗缩略图](../Deliverables/Checks/popup.png)。点「测量弹窗」后在定格画面上操作。打开菜单后立刻按 ⌃⌥M 也能定格。[Apple 对临时弹出窗口的说明](https://developer.apple.com/documentation/appkit/nspopover/behavior-swift.enum/transient)指出其他交互也可能使窗口消失。第三方应用依然控制自己的菜单。
 - **看清边界。** 放大图固定在小窗，让指针附近留给原图。按住 Z 时可直接在[指针附近查看像素](../Deliverables/Checks/pointer-drag.png)。这块区域与小窗共用同一份像素，空间狭小就只保留小窗。喜欢它一直跟着指针时，按 L。
-- **分清多条短线。** [Build 12 的十二条线示例](../Deliverables/Build%2012/Checks/dense-horizontal.png)把数字错开到两列，数字和测量线都能点击。刚松手的一小段抖动仍显示刚量的线。用方向键微调时，预览跟着端点。
+- **分清多条短线。** [十二条线的示例](../Deliverables/Checks/dense-horizontal.png)把数字错开到两列，数字和测量线都能点击。刚松手的一小段抖动仍显示刚量的线。用方向键微调时，预览跟着端点。
 - **把保存和导出分开。** 小窗底排直接写出「存到图库 ⌘S」「操作其他 App ⌃⌥L」「清屏退出 Esc」。从标题栏或按 ⌘3 打开[图库](../Deliverables/Checks/gallery-2.png)。先看整张图，按 ⌘C 复制或另存 PNG。另存可编辑文件时，可以勾选图片和线段。每张选中的截图都会完整写入。
 
 ## 窗口和检查器

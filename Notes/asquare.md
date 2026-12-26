@@ -4,14 +4,15 @@
 
 ## 先看效果
 
-选 **Build 13**。在「小窗、深色、展开、测量、Toss、语言」之间切换。单击预览能看原图。这里是构建时的测试截图。改完工程后在 Xcode 里按 ⌘R 查看运行效果。
+选 **Build 14**。在「小窗、深色、展开、测量、Toss、语言」之间切换。「测量」里能看到[两点之间的斜线](../Deliverables/Checks/desktop-diagonal-ink.png)。单击预览能看原图。这里是构建时的测试截图。改完工程后在 Xcode 里按 ⌘R 查看运行效果。Build 14 和 Build 13 的图都在本机，更早的历史预览需要连接保存它们的外接盘。
 
-- 点「打开 Build 13」。按 macOS 提示允许 Pica 录屏，小窗就会[放大鼠标下的画面](../Deliverables/Checks/desktop-ready.png)。本地签名更新后可能需要重新授权。在「已经允许了？」里点「在访达中显示此版本」可以确认正在运行的副本。原来的 [Build 12](../Deliverables/Build%2012/Pica.app) 和[工程包](../Deliverables/Build%2012/Pica-Local.zip)已经归档。
-- [点一次起点](../Deliverables/Checks/first.png)，移动鼠标看[对齐方向和距离](../Deliverables/Checks/desktop-end.png)，点终点确认。量斜线就拖动。点错起点按 Delete 或右键取消。
+- 点「打开 Build 14」。按 macOS 提示允许 Pica 录屏，小窗就会[放大鼠标下的画面](../Deliverables/Checks/desktop-ready.png)。本地签名更新后可能需要重新授权。在「已经允许了？」里点「在访达中显示此版本」可以确认正在运行的副本。原来的 [Build 13](../Deliverables/Build%2013/Pica.app) 和[工程包](../Deliverables/Build%2013/Pica-Local.zip)已经归档。
+- [点一次起点](../Deliverables/Checks/first.png)，向任意方向移动鼠标，看[斜线预览和长度](../Deliverables/Checks/desktop-diagonal.png)，再点终点确认。接近[水平](../Deliverables/Checks/desktop-end.png)或[垂直](../Deliverables/Checks/vertical.png)时会自动对齐。想保留小倾角就按住 ⌥。点错起点按 Delete 或右键取消。
+- [打开两条斜线的测量集](../Deliverables/Pica-Diagonal-Study.picaset)，[A 是两次点击，B 是自由拖动](../Deliverables/Checks/diagonal-pair.png)。切到 px 观察 2× 图上的 200 px。
 - 点两下或拖动直接加线。从已有的线上起笔时按 Shift。默认和上一条比，点线或数字换基准，再点一次取消。[查看三条线](../Deliverables/Checks/desktop-group.png)。
 - 按 ⌃⌥L 或点「操作其他 App」进入[穿透状态](../Deliverables/Checks/through.png)。线留在屏幕原位，可以直接点下面的控件。再按一次继续测量。切到别的 App 时也会自动放行。在 Pica 内按 Esc 或点「清屏退出」清屏并停止预览。下一组从 A 开始。⌘2 展开回看，点左下角组名切换，⌘1 收回。
 - 放大镜按钮或 ⌘+ 和 ⌘− 调倍率。按住 Z 在[指针旁临时放大](../Deliverables/Checks/pointer-drag.png)，松开复原。L 切换常驻，F 定格或恢复。方向键微调，Tab 换端点，⌘Z 撤销。按 ⌘, 打开设置，可选倍率、精度、置顶和「语言 / Language」。
-- 想先练习，可以从「帮助」打开示例，或试着量出[三行练习图](Pica-Guide.html#target)里 1 px 的差别。按 ⌘O 打开[四条实测线](../Deliverables/Pica-Desktop-Study.picaset)，按 ⇧Z [放大所有线段](../Deliverables/Build%2012/Checks/desktop-review.png)，点 B 可以看到[多了半个点](../Deliverables/Build%2012/Checks/pair.png)。
+- 想先练习，可以从「帮助」打开示例，或试着量出[三行练习图](Pica-Guide.html#target)里 1 px 的差别。按 ⌘O 打开[四条实测线](../Deliverables/Pica-Desktop-Study.picaset)，按 ⇧Z [放大所有线段](../Deliverables/Checks/desktop-review.png)，点 B 可以看到[多了半个点](../Deliverables/Checks/desktop-compare.png)。
 - 点「操作其他 App」，打开顶部菜单，再把鼠标移回 Pica。看到[弹窗缩略图](../Deliverables/Checks/popup.png)后点「测量弹窗」。如果菜单收得快，先点「3 秒定格」再开菜单，或打开后按 ⌃⌥M。量完点「恢复实时」。
 - 在测量或回看时按 ⌘S，把整屏和标线存到[本机图库](../Deliverables/Checks/gallery-2.png)。⌘3 打开图库，⌘C 复制，⇧⌘S 导出 PNG，默认目录为桌面。分享前先确认其他窗口的内容也能公开。
 - 要保留可编辑文件，在测量或回看时按 ⇧⌘S，勾选图片和线段，保存为 `.picaset`。打开外部测量集时，⌘S 可以保存测量集。
@@ -36,5 +37,5 @@
 1. aSquare 读取 `~/Documents/ChatGPT/pica/Deliverables/Pica.app`。旧版位于 `Build N/Pica.app`，首版位于 `Preview/Pica.app`。编号和版本来自 App 的 Info.plist。启动另一个版本前，先自行保存并退出正在用的 Pica。
 2. [Builds.json](Builds.json) 中的 `versionCommit` 指引入该构建号的提交。它用于定位版本树节点。要核对完整复现信息，请看[验证记录](Verification.md)。其他节点的中文标题按完整 Git 提交号保存在 `~/Library/Application Support/asquare/PicaHistoryTitles.zh-Hans.json`，保留英文 Git 记录。
 3. 新构建发布时，把上一版应用、Checks 和已有的复核包一起归档。新版本的截图放入当前 Checks，更新 Builds.json 中的对应条目。aSquare 不会替你重新编译或覆盖历史应用。
-4. 「显示本地工程包」对应 [Build 13 双语工程](../Deliverables/Pica-Local.zip)。选择 Build 8 后，「显示英文复核包」对应[原来的英文版](../Deliverables/Build%208/Pica-SSC-Review.zip)。切换显示语言不会改变工程的内容。两份工程均没有提交给 Apple。
+4. 「显示本地工程包」对应 [Build 14 双语工程](../Deliverables/Pica-Local.zip)。选择 Build 8 后，「显示英文复核包」对应[原来的英文版](../Deliverables/Build%208/Pica-SSC-Review.zip)。切换显示语言不会改变工程的内容。两份工程均没有提交给 Apple。
 5. aSquare 的接入和检查由 Codex 完成。窗口截图、Toss 样本和 aSquare 数据在两份工程之外。
