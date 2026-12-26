@@ -5,6 +5,70 @@ import XCTest
 
 @MainActor
 final class LiveStreamTests: XCTestCase {
+    /// A disconnected capture service can drop the reply entirely. In that
+    /// case the meter must remain usable without a screen-wide input panel.
+    func testLostStartReplyReleasesTheMeterAndAllowsAnotherAttempt() async throws {
+        let model = RulerModel()
+        let screen = try LiveScreen(id: 9, frame: CGRect(x: 0, y: 0, width: 80, height: 80), scale: 1)
+        var stops = 0
+        var attempts = 0
+        func makeFeed() throws -> LiveFeed {
+            try LiveFeed(screen: screen, startTimeout: .milliseconds(20)) { _ in
+                LiveFeed.Channel(begin: { _ in attempts += 1 }, stop: { stops += 1 })
+            }
+        }
+        defer { model.liveControl.finish() }
+        for expected in 1...2 {
+            let feed = try makeFeed()
+            model.liveControl.start { [feed] }
+            XCTAssertTrue(model.live?.isStarting == true)
+            for _ in 0..<100 where model.live != nil { try await Task.sleep(for: .milliseconds(10)) }
+            XCTAssertNil(model.live)
+            XCTAssertEqual(model.notice?.message, model.text.errorMessage(CaptureError.startTimedOut))
+            XCTAssertFalse(NSApp.windows.contains { $0 is LivePanel && $0.isVisible })
+            XCTAssertEqual(attempts, expected)
+            XCTAssertEqual(stops, expected)
+            XCTAssertNil(try feed.latest())
+            model.notice = nil
+            XCTAssertTrue(model.ready)
+        }
+    }
+
+    func testCancelledStartStopsEvenIfTheServiceRepliesAfterEscape() async throws {
+        let screen = try LiveScreen(id: 9, frame: CGRect(x: 0, y: 0, width: 80, height: 80), scale: 1)
+        var stops = 0
+        var completion: (@Sendable (Error?) -> Void)?
+        let feed = try LiveFeed(screen: screen) { _ in
+            LiveFeed.Channel(begin: { completion = $0 }, stop: { stops += 1 })
+        }
+        let task = Task { try await feed.start() }
+        for _ in 0..<100 where completion == nil { try await Task.sleep(for: .milliseconds(5)) }
+        let reply = try XCTUnwrap(completion)
+        task.cancel()
+        do { try await task.value; XCTFail("Cancelled feed started") }
+        catch is CancellationError {}
+        XCTAssertEqual(stops, 1)
+        reply(nil)
+        for _ in 0..<100 where stops == 1 { try await Task.sleep(for: .milliseconds(5)) }
+        feed.stop()
+        XCTAssertEqual(stops, 2, "A late success must be stopped without completing the request again")
+        XCTAssertNil(try feed.latest())
+    }
+
+    func testExplicitStartFailureIsPreservedAndDeliveredOnlyOnce() async throws {
+        let screen = try LiveScreen(id: 9, frame: CGRect(x: 0, y: 0, width: 80, height: 80), scale: 1)
+        let feed = try LiveFeed(screen: screen) { _ in
+            LiveFeed.Channel(begin: { reply in
+                reply(CaptureError.windowUnavailable)
+                reply(CaptureError.displayUnavailable)
+            }, stop: { XCTFail("No stream was opened") })
+        }
+        do { try await feed.start(); XCTFail("Expected the system error") }
+        catch CaptureError.windowUnavailable {}
+        feed.stop()
+        XCTAssertNil(try feed.latest())
+    }
+
     func testNativeDragShiftDragReferenceAndEscapeThroughAppKit() async throws {
         guard let display = NSScreen.main else { throw XCTSkip("No window server") }
         let frame = CGRect(x: display.frame.minX + 44, y: floor(display.frame.midY), width: 210, height: 120)

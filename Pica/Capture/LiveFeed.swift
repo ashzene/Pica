@@ -68,13 +68,26 @@ private final class LiveOutput: NSObject, SCStreamOutput, SCStreamDelegate, @unc
 
 @MainActor
 final class LiveFeed {
-    private let stream: SCStream
+    struct Channel {
+        let begin: (@escaping @Sendable (Error?) -> Void) -> Void
+        let stop: @MainActor () -> Void
+    }
+    private let channel: Channel
     private let output: LiveOutput
+    private let startTimeout: Duration
+    private var pending: CheckedContinuation<Void, Error>?
     private enum Phase { case ready, starting, running, stopped }
     private var phase = Phase.ready
     var screen: LiveScreen { output.screen }
 
-    init(filter: SCContentFilter, screen: LiveScreen) throws {
+    init(screen: LiveScreen, startTimeout: Duration = .seconds(5),
+         connect: (any SCStreamOutput & SCStreamDelegate) throws -> Channel) throws {
+        output = LiveOutput(screen: screen)
+        self.startTimeout = startTimeout
+        channel = try connect(output)
+    }
+
+    convenience init(filter: SCContentFilter, screen: LiveScreen) throws {
         guard filter.contentRect.size == screen.frame.size,
               abs(CGFloat(filter.pointPixelScale) - screen.scale) < 0.001 else { throw PictureError.differentScale }
         let config = SCStreamConfiguration()
@@ -91,40 +104,73 @@ final class LiveFeed {
         config.colorSpaceName = CGColorSpace.sRGB
         config.minimumFrameInterval = CMTime(value: 1, timescale: 30)
         config.queueDepth = 3
-        output = LiveOutput(screen: screen)
-        stream = SCStream(filter: filter, configuration: config, delegate: output)
-        let queue = DispatchQueue(label: "Pica.live.screen.\(screen.id)", qos: .userInteractive)
-        try stream.addStreamOutput(output, type: .screen, sampleHandlerQueue: queue)
+        try self.init(screen: screen) { output in
+            let stream = SCStream(filter: filter, configuration: config, delegate: output)
+            let queue = DispatchQueue(label: "Pica.live.screen.\(screen.id)", qos: .userInteractive)
+            try stream.addStreamOutput(output, type: .screen, sampleHandlerQueue: queue)
+            return Channel(begin: { stream.startCapture(completionHandler: $0) },
+                           stop: { [weak stream] in stream?.stopCapture { _ in } })
+        }
     }
 
     func start() async throws {
         guard phase == .ready else { throw CancellationError() }
+        try Task.checkCancellation()
         phase = .starting
-        do {
-            try await stream.startCapture()
-        } catch {
-            phase = .stopped
-            output.close()
-            throw error
+        // If the capture service disconnects it can drop the reply, before
+        // the coordinator even reaches the deadline for the first frame.
+        let deadline = Task { [weak self, startTimeout] in
+            do { try await Task.sleep(for: startTimeout) } catch { return }
+            if self?.phase == .starting { self?.end(CaptureError.startTimedOut) }
         }
-        // stop() can run during the await. Only the successful start owns
-        // the matching stop until the stream is handed to the coordinator.
-        if phase == .stopped || Task.isCancelled {
-            phase = .stopped
-            output.close()
-            try? await stream.stopCapture()
+        defer { deadline.cancel() }
+        try await withTaskCancellationHandler {
+            try await withCheckedThrowingContinuation { reply in
+                pending = reply
+                channel.begin { [weak self, stop = channel.stop] error in
+                    Task { @MainActor in
+                        guard let self, self.phase != .stopped else {
+                            // A stop sent while starting may have arrived too early.
+                            if error == nil { stop() }
+                            return
+                        }
+                        self.completeStart(error)
+                    }
+                }
+            }
+        } onCancel: {
+            Task { @MainActor [weak self] in self?.stop() }
+        }
+        guard phase == .running, !Task.isCancelled else {
+            stop()
             throw CancellationError()
         }
-        phase = .running
+    }
+
+    private func completeStart(_ error: Error?) {
+        guard let waiting = pending else { return }
+        pending = nil
+        if let error {
+            phase = .stopped
+            output.close()
+            waiting.resume(throwing: error)
+        } else {
+            phase = .running
+            waiting.resume()
+        }
     }
 
     func latest() throws -> LiveFrame? { try output.latest() }
 
-    func stop() {
+    func stop() { end(CancellationError()) }
+
+    private func end(_ reason: Error) {
         guard phase != .stopped else { return }
-        let wasRunning = phase == .running
+        let requested = phase != .ready
         phase = .stopped
         output.close()
-        if wasRunning { stream.stopCapture { _ in } }
+        pending?.resume(throwing: reason)
+        pending = nil
+        if requested { channel.stop() }
     }
 }

@@ -13,6 +13,7 @@ extension NSScreen {
 
 enum CaptureError: LocalizedError {
     case displayUnavailable
+    case startTimedOut
     case badScale
     case windowUnavailable
     case windowTooLarge
@@ -20,6 +21,7 @@ enum CaptureError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .displayUnavailable: "The selected display is no longer available."
+        case .startTimedOut: "Screen capture didn’t respond. Start measuring again."
         case .windowUnavailable: "Select one window to measure it live."
         case .windowSizeChanged: "The window changed size. Select it again to measure on the new pixel grid."
         case .windowTooLarge: "The window must fit on a display at its original scale. Make it smaller or use Freeze Screen."

@@ -5925,6 +5925,17 @@
         }
       }
     },
+    "Screen capture didn’t respond. Start measuring again.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "屏幕捕捉没有响应。请重新开始测量。"
+          }
+        }
+      }
+    },
     "Screen preview stopped": {
       "extractionState": "manual",
       "localizations": {
