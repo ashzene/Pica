@@ -4,6 +4,25 @@ import XCTest
 
 @MainActor
 final class LiveLabelTests: XCTestCase {
+    func testLargeGroupsKeepEachNumberClearOfOtherStrokes() throws {
+        let canvas = CGRect(x: 0, y: 0, width: 1440, height: 900)
+        let lines = (0..<102).map { i -> Segment in
+            let x = CGFloat(65 + (i / 17) * 228)
+            let y = CGFloat(64 + (i % 17) * 48)
+            return Segment(start: CGPoint(x: x, y: y), end: CGPoint(x: x + 76, y: y))
+        } + [Segment(start: CGPoint(x: 36, y: 45), end: CGPoint(x: 187, y: 45))]
+        let boxes = try draw(lines, in: canvas, reserved: nil)
+        XCTAssertEqual(Set(boxes.map(\.id)), Set(1...lines.count))
+        for (index, box) in boxes.enumerated() {
+            XCTAssertTrue(canvas.contains(box.rect))
+            XCTAssertFalse(boxes.prefix(index).contains { $0.rect.intersects(box.rect) })
+            XCTAssertFalse(lines.contains { line in
+                box.rect.minY <= line.start.y && line.start.y <= box.rect.maxY &&
+                    box.rect.minX <= line.end.x && line.start.x <= box.rect.maxX
+            }, "Label \(box.id) overlaps a measurement")
+        }
+    }
+
     func testTwelveCloseMeasurementsHaveSeparateClickableNumbersClearOfTheRuler() throws {
         for vertical in [false, true] {
             let canvas = CGRect(x: 0, y: 0, width: 620, height: 380)

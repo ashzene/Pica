@@ -45,7 +45,16 @@ enum Ink {
         NSAttributedString(string: string, attributes: [.font: font, .foregroundColor: color])
     }
 
-    static func chip(_ label: NSAttributedString, rect: CGRect, fill: NSColor) {
+    // Many labels share a shape. Reuse just the solid background and its
+    // blurred shadow. Captured pixels, text and coordinates never enter it.
+    private static let backgrounds: NSCache<NSString, CGImage> = {
+        let cache = NSCache<NSString, CGImage>()
+        cache.totalCostLimit = 4 * 1024 * 1024
+        cache.countLimit = 96
+        return cache
+    }()
+
+    private static func paintBackground(_ rect: CGRect, fill: NSColor) {
         NSGraphicsContext.saveGraphicsState()
         let shadow = NSShadow()
         shadow.shadowOffset = CGSize(width: 0, height: -1)
@@ -56,6 +65,50 @@ enum Ink {
         fill.setFill()
         pill.fill()
         NSGraphicsContext.restoreGraphicsState()
+    }
+
+    private static func background(_ rect: CGRect, fill: NSColor) {
+        guard let context = NSGraphicsContext.current?.cgContext else { return }
+        let transform = context.ctm
+        let scale = transform.a
+        guard (scale == 1 || scale == 2), transform.d == -scale, transform.b == 0, transform.c == 0,
+              transform.tx == transform.tx.rounded(), transform.ty == transform.ty.rounded(),
+              rect == rect.integral, rect.width <= 512, rect.height <= 48,
+              let tone = [blue, orange, graphite].firstIndex(of: fill) else {
+            paintBackground(rect, fill: fill)
+            return
+        }
+        let box = rect.insetBy(dx: -8, dy: -8)
+        let width = Int(box.width * scale), height = Int(box.height * scale)
+        let key = "\(tone).\(width).\(height).\(Int(scale))" as NSString
+        let image: CGImage
+        if let saved = backgrounds.object(forKey: key) {
+            image = saved
+        } else {
+            guard let raster = try? Raster(width: width, height: height, render: { buffer in
+                buffer.translateBy(x: 0, y: CGFloat(height))
+                buffer.scaleBy(x: scale, y: -scale)
+                NSGraphicsContext.saveGraphicsState()
+                defer { NSGraphicsContext.restoreGraphicsState() }
+                NSGraphicsContext.current = NSGraphicsContext(cgContext: buffer, flipped: true)
+                paintBackground(CGRect(origin: CGPoint(x: 8, y: 8), size: rect.size), fill: fill)
+            }) else {
+                paintBackground(rect, fill: fill)
+                return
+            }
+            image = raster.image
+            backgrounds.setObject(image, forKey: key, cost: height * width * 4)
+        }
+        context.saveGState()
+        context.translateBy(x: box.minX, y: box.maxY)
+        context.scaleBy(x: 1, y: -1)
+        context.interpolationQuality = .none
+        context.draw(image, in: CGRect(origin: .zero, size: box.size))
+        context.restoreGState()
+    }
+
+    static func chip(_ label: NSAttributedString, rect: CGRect, fill: NSColor) {
+        background(rect, fill: fill)
         let size = label.size()
         label.draw(at: CGPoint(x: (rect.midX - size.width / 2).rounded(), y: (rect.midY - size.height / 2).rounded()))
     }
@@ -75,7 +128,6 @@ struct Annotations {
     var lastCallout: (line: Segment, rect: CGRect)?
 
     mutating func protect(_ readings: [Reading]) {
-        guard readings.count <= 100 else { return }
         protectedStrokes = readings.map {
             Segment(start: viewport.view($0.line.start), end: viewport.view($0.line.end))
         }
