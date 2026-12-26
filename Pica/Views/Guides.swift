@@ -24,7 +24,7 @@ struct ScreenAccess: View {
                 Button("Enable Quick Capture…") { proceed { model.capture.enableQuickCapture() } }
                 Text("Enable Screen Recording in Privacy & Security to measure your desktop.")
                     .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
-                ScreenAccessLinks()
+                ScreenAccessLinks(model: model)
             }
             HStack {
                 Button("Open an Image…") { proceed { model.openImage() } }
@@ -46,34 +46,28 @@ struct ScreenAccess: View {
 /// The Finder link always points to the running bundle. A local update
 /// and its archived versions can share the same app name and identifier.
 private struct ScreenAccessLinks: View {
-    var beforeOpeningSettings: (() -> Void)? = nil
+    let model: RulerModel
     @State private var showingHelp = false
 
     var body: some View {
         HStack(spacing: 16) {
-            Button("Open System Settings…") {
-                if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture") {
-                    beforeOpeningSettings?()
-                    NSWorkspace.shared.open(url)
-                }
-            }
+            Button("Open System Settings…") { model.openRecordingSettings() }
             Button("Already allowed?") { showingHelp = true }
-                .popover(isPresented: $showingHelp) { RunningCopyHelp() }
+                .popover(isPresented: $showingHelp) { RunningCopyHelp(text: model.text) }
         }
         .buttonStyle(.link).font(.callout)
     }
 }
 
 struct RunningCopyHelp: View {
+    let text: AppText
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 8) {
-                Image(nsImage: NSApp.applicationIconImage)
-                    .resizable().frame(width: 30, height: 30).accessibilityHidden(true)
-                let build = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String
-                Text(verbatim: build.map { "Pica · Build " + $0 } ?? "Pica").font(.headline)
+                ScreenAccessIcon(text: text).frame(width: 44, height: 44)
+                Text(verbatim: ScreenAccessIcon.versionTitle).font(.headline)
             }
             Text("If you have several copies of Pica, check that Screen & System Audio Recording allows the one you’re running.")
             Button("Show This Copy in Finder") {

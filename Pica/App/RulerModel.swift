@@ -101,6 +101,7 @@ final class RulerModel {
     var inOverlay = false
     var live: LiveMeasurement?
     @ObservationIgnored lazy var backgroundMeter = BackgroundMeter(model: self)
+    @ObservationIgnored let recordingGuide = RecordingGuide()
     @ObservationIgnored lazy var liveControl = LiveCoordinator(model: self)
     var barAtTop = false
     private(set) var shortcutRegistered = false

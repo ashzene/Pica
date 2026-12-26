@@ -38,6 +38,11 @@ extension RulerModel {
         // dismissal that happened during it takes precedence.
         guard meter.screen == .requesting else { return }
         meter.screen = approved ? .stopped : .needsAccess
-        if approved && ready { start() }
+        if approved {
+            recordingGuide.dismiss()
+            if ready { start() }
+        } else if shouldAsk && !Self.isTesting {
+            recordingGuide.followSettings(host: mainWindow, text: text)
+        }
     }
 }

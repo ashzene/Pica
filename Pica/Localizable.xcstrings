@@ -1266,6 +1266,17 @@
         }
       }
     },
+    "Click to show this copy in Finder.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "点一下，在访达中显示当前版本。"
+          }
+        }
+      }
+    },
     "Click two more points to add a line": {
       "extractionState": "manual",
       "localizations": {
@@ -2010,6 +2021,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "连按两下图片，在适合窗口与实际像素之间切换。"
+          }
+        }
+      }
+    },
+    "Drag Pica to the list": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "将 Pica 拖到录屏列表"
+          }
+        }
+      }
+    },
+    "Drag Pica to the screen recording list": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "将 Pica 拖到录屏列表"
           }
         }
       }
@@ -3226,6 +3259,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "水平 · 点击确定"
+          }
+        }
+      }
+    },
+    "If Pica is there, turn it on. You can also use + to add it.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "列表中已有 Pica 就打开开关。也可以点「＋」添加。"
           }
         }
       }
@@ -6915,13 +6959,13 @@
         }
       }
     },
-    "Turn on Pica in System Settings to magnify and measure anywhere on your screen.": {
+    "Turn on Pica to measure your screen. If it’s missing, drag this icon into the list.": {
       "extractionState": "manual",
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "在系统设置中允许 Pica 录屏，即可测量整个屏幕。"
+            "value": "在录屏列表里打开 Pica 的开关。找不到 Pica 时，把左侧图标拖进去。"
           }
         }
       }

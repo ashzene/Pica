@@ -11,19 +11,20 @@ struct DesktopStandby: View {
             switch model.meter.screen {
             case .needsAccess:
                 VStack(alignment: .leading, spacing: 8) {
-                    Text("Allow Screen Recording").font(.headline)
-                    Text("Turn on Pica in System Settings to magnify and measure anywhere on your screen.")
-                        .foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                    HStack(spacing: 12) {
-                        Button("Open System Settings…") {
-                            if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture") {
-                                NSWorkspace.shared.open(url)
-                            }
+                    HStack(spacing: 14) {
+                        ScreenAccessIcon(text: model.text).frame(width: 60, height: 60)
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text("Allow Screen Recording").font(.headline)
+                            Text("Turn on Pica to measure your screen. If it’s missing, drag this icon into the list.")
+                                .foregroundStyle(.secondary)
+                                .fixedSize(horizontal: false, vertical: true)
                         }
-                        .keyboardShortcut(.defaultAction)
+                    }
+                    HStack(spacing: 12) {
+                        Button("Open System Settings…") { model.openRecordingSettings() }
+                            .keyboardShortcut(.defaultAction)
                         Button("Already allowed?") { showingHelp = true }
-                            .buttonStyle(.link).popover(isPresented: $showingHelp) { RunningCopyHelp() }
+                            .buttonStyle(.link).popover(isPresented: $showingHelp) { RunningCopyHelp(text: model.text) }
                     }.padding(.top, 4)
                 }.padding(.horizontal, 21)
             case .opening, .requesting:

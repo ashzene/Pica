@@ -115,6 +115,7 @@ struct Workbench: View {
             model.meterBecameActive()
         }
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+            if model.recordingGuide.panel != nil { model.recordingGuide.dismiss() }
             model.backgroundMeter.sync(active: true)
             model.meterBecameActive()
         }
@@ -127,7 +128,10 @@ struct Workbench: View {
         .onChange(of: model.live?.passesClicks) { _, _ in
             model.backgroundMeter.sync(active: NSApp.isActive)
         }
-        .onDisappear { model.backgroundMeter.dismiss() }
+        .onDisappear {
+            model.recordingGuide.dismiss()
+            model.backgroundMeter.dismiss()
+        }
         .onReceive(NotificationCenter.default.publisher(for: NSWindow.didBecomeKeyNotification)) { note in
             if (note.object as? NSWindow) === model.mainWindow { model.meterBecameActive() }
         }
