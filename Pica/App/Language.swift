@@ -70,6 +70,12 @@ struct AppText: Sendable {
         value == "Clear" ? self("Clear") : value
     }
 
+    func finishHint(_ line: Segment) -> String {
+        if line.dy == 0 { return self("Horizontal · Click to finish") }
+        if line.dx == 0 { return self("Vertical · Click to finish") }
+        return self("Diagonal · Click to finish")
+    }
+
     func pictureName(_ picture: Picture) -> String {
         if picture.kind == .practice { return self("Spacing Study") }
         guard picture.usesSystemName else { return picture.name }

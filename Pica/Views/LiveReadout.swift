@@ -65,9 +65,9 @@ struct LiveValues: View {
         if live.isStarting { return "" }
         if live.outside { return model.text("Stay on one display") }
         if live.passesClicks { return passHint }
-        if live.choosingEnd { return model.text("Snaps to horizontal or vertical.") }
+        if live.choosingEnd { return model.text("Hold ⌥ to place it freely.") }
         if live.hoveringGap { return model.text("Release G to cancel.") }
-        return model.text("Or drag to measure at any angle.")
+        return model.text("Click or drag at any angle.")
     }
 
     private var passHint: String {
@@ -99,8 +99,7 @@ struct LiveValues: View {
 
     @ViewBuilder private func comparison(_ sample: LiveReadout) -> some View {
         if live.twoPointLine {
-            Text(model.text(live.lens?.source.alignment == .vertical ?
-                            "Vertical · Click to finish" : "Horizontal · Click to finish"))
+            Text(model.text.finishHint(sample.reading.line))
                 .foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.75)
         } else if live.hoveringGap {
             Text("Click to keep").foregroundStyle(.secondary)

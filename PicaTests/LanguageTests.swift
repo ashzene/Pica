@@ -27,6 +27,14 @@ import XCTest
         XCTAssertEqual(AppText.chinese("Show This Copy in Finder"), "在访达中显示此版本")
     }
 
+    func testClickHintUsesTheMeasuredDirectionEvenWithNoSnapGuide() async {
+        let line = Segment(start: .zero, end: CGPoint(x: 60, y: 80))
+        XCTAssertEqual(AppText.chinese.finishHint(line), "斜线 · 点击确定")
+        XCTAssertEqual(AppText.english.finishHint(line), "Diagonal · Click to finish")
+        XCTAssertEqual(AppText.chinese.finishHint(Segment(start: .zero, end: CGPoint(x: -8, y: 0))), "水平 · 点击确定")
+        XCTAssertEqual(AppText.chinese.finishHint(Segment(start: .zero, end: CGPoint(x: 0, y: 2))), "垂直 · 点击确定")
+    }
+
     func testChoiceSurvivesRelaunchAndFollowsSystemAgain() async throws {
         let suite = "PicaTests." + UUID().uuidString
         let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))

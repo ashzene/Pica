@@ -169,7 +169,7 @@ struct QuickGuide: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
                     if page == 0 {
-                        note("Two clicks", "Click a start and an end to measure the nearest horizontal or vertical distance. Drag for any angle. Measure again to add a line. Click a line or label to pin the reference. Right-click or Delete cancels the start.")
+                        note("Two clicks", "Click two points or drag to measure any angle. Pica straightens nearly horizontal or vertical lines. Measure again to add a line. Click a line or label to pin it as the reference. Right-click or press Delete to cancel the start.")
                         note("Fine-tune a live line", "Move to a line and use the arrows to adjust its end. Tab switches ends. You can also right-click a line or its number and choose Adjust Start or Adjust End. The loupe uses the original pixels until you move the pointer. Use Delete for one line or Command-Z to undo.")
                         note("Save a screen image", "Press ⌘S to save the marked display to Pica Library. Open it with ⌘3 to copy, edit or export a PNG. Saving edits creates a new copy. Esc clears the screen. Use ⌘2 to review groups until you close them or quit.")
                         note("Look closer", "Press Command-Plus or Command-Minus to change the zoom. Hold Z to see the pixels next to the pointer, even during a drag. Press L to keep that loupe open. On crowded windows use the meter. T moves it out of the way.")
@@ -177,7 +177,7 @@ struct QuickGuide: View {
                         note("Measure a popup", "Choose Use Other Apps, open a status item, then move to Pica and click Measure Popup. If a menu closes too quickly, click Freeze in 3s before opening it or press ⌃⌥M while it is open. Click Go Live to resume.")
                         note("Hold a moving image", "Pica holds the image between clicks or during a drag. Press F to hold it for several lines. Switching to another app restores the live image.")
                         note("Browser zoom", "Choose a web unit. Click the unit next to the reading and match Page to your browser’s zoom. Use ⌘I after measuring for a custom ratio.")
-                        note("Finish a live measurement", "Hold Option to ignore snapping or press Control during a drag to lock an axis. Space clears the labels and lines from the screen. Esc stops the preview and restores normal clicks. Completed lines stay in memory.")
+                        note("Finish a live measurement", "Hold Option to bypass snapping and alignment. Hold Control to lock an axis. Space clears the labels and lines. Esc restores normal clicks. Completed lines stay in memory.")
                         note("Start in the meter", "Use the zoom buttons in the meter or press Command-Plus and Command-Minus. In Settings, change magnification or turn off Keep Meter on Top.")
                         note("Try the spacing study", "Compare Insets measures the second gap. Open Expand to see both lines. Try dragging from the album list’s left edge to the start of the lower divider.")
                         note("Switch views", "Use Command-2 for the full canvas and comparisons. Choose Meter or press Command-1 to return to the same line.")

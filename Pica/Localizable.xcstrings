@@ -1222,13 +1222,13 @@
         }
       }
     },
-    "Click a start and an end to measure the nearest horizontal or vertical distance. Drag for any angle. Measure again to add a line. Click a line or label to pin the reference. Right-click or Delete cancels the start.": {
+    "Click or drag at any angle.": {
       "extractionState": "manual",
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "点起点和终点，自动量水平或垂直距离。直接拖动可量斜线。接着量就会加一条。点线段或数字固定基准。右键或 Delete 可以取消起点。"
+            "value": "支持斜线，也可拖动测量"
           }
         }
       }
@@ -1295,6 +1295,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "在屏幕上点两次或拖动即可测量（%@）"
+          }
+        }
+      }
+    },
+    "Click two points or drag to measure any angle. Pica straightens nearly horizontal or vertical lines. Measure again to add a line. Click a line or label to pin it as the reference. Right-click or press Delete to cancel the start.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "点起点和终点，或直接拖动，都能量斜线。接近水平或垂直时会自动对齐。继续测量即可加线。点线或数字设为基准。右键或 Delete 取消起点。"
           }
         }
       }
@@ -1944,6 +1955,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "要从图库删除这张图吗？"
+          }
+        }
+      }
+    },
+    "Diagonal · Click to finish": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "斜线 · 点击确定"
           }
         }
       }
@@ -3087,13 +3109,13 @@
         }
       }
     },
-    "Hold Option to ignore snapping or press Control during a drag to lock an axis. Space clears the labels and lines from the screen. Esc stops the preview and restores normal clicks. Completed lines stay in memory.": {
+    "Hold Option to bypass snapping and alignment. Hold Control to lock an axis. Space clears the labels and lines. Esc restores normal clicks. Completed lines stay in memory.": {
       "extractionState": "manual",
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "按住 Option 暂停吸附，拖动中加按 Control 锁定方向。空格键清除屏幕标注。Esc 停止实时预览，鼠标恢复正常，量好的线会留在内存里。"
+            "value": "按住 Option 暂停吸附和对齐，按住 Control 锁定水平或垂直方向。空格键清除屏幕标注。Esc 停止实时预览，鼠标恢复正常，量好的线会留在内存里。"
           }
         }
       }
@@ -3160,6 +3182,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "定格当前画面，方便连续测量（F）。按 Esc 结束共享。"
+          }
+        }
+      }
+    },
+    "Hold ⌥ to place it freely.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "按住 ⌥ 暂停吸附和对齐"
           }
         }
       }
@@ -4770,17 +4803,6 @@
         }
       }
     },
-    "Or drag to measure at any angle.": {
-      "extractionState": "manual",
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "拖动可测任意角度"
-          }
-        }
-      }
-    },
     "Original length. One image pixel spans %@.": {
       "extractionState": "manual",
       "localizations": {
@@ -6284,17 +6306,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "吸附到边缘和中点（S）。按住 Option 暂停吸附，按住 G 测量间距。"
-          }
-        }
-      }
-    },
-    "Snaps to horizontal or vertical.": {
-      "extractionState": "manual",
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "自动对齐到水平或垂直方向"
           }
         }
       }
