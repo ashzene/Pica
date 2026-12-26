@@ -165,6 +165,7 @@ struct QuickGuide: View {
                 VStack(alignment: .leading, spacing: 14) {
                     if page == 0 {
                         note("Two clicks", "Click two points or drag to measure any angle. Pica straightens nearly horizontal or vertical lines. Measure again to add a line. Click a line or label to pin it as the reference. Right-click or press Delete to cancel the start.")
+                        note("Continue from End", "Press ⌘M after measuring, then click the next point. To continue an earlier line, right-click the line or its label and choose Continue from End. On a still image, ⌘M uses the selected line.")
                         note("Fine-tune a live line", "Move to a line and use the arrows to adjust its end. Tab switches ends. You can also right-click a line or its number and choose Adjust Start or Adjust End. The loupe uses the original pixels until you move the pointer. Use Delete for one line or Command-Z to undo.")
                         note("Save a screen image", "Press ⌘S to save the marked display to Pica Library. Open it with ⌘3 to copy, edit or export a PNG. Saving edits creates a new copy. Esc clears the screen. Use ⌘2 to review groups until you close them or quit.")
                         note("Look closer", "Press Command-Plus or Command-Minus to change the zoom. Hold Z to see the pixels next to the pointer, even during a drag. Press L to keep that loupe open. On crowded windows use the meter. T moves it out of the way.")
@@ -223,6 +224,7 @@ struct QuickGuide: View {
     static let keys = [
         ("⌃⌥L", "Start measuring or switch mouse control from any app"),
         ("⇧⌘L", "Start measuring or switch mouse control in Pica"),
+        ("⌘M", "Continue from End"),
         ("F", "Hold or resume the image in Live Measure"),
         ("Shift-drag", "Keep adding lines. Use Shift to start on top of another line."),
         ("Hold Z", "Temporarily magnify the live preview"),

@@ -124,6 +124,7 @@ private final class LiveSurface: NSView {
         add(fixed ? model.text("Compare with Previous") : model.text("Use %@ as Reference", line.tag),
             #selector(toggleReference(_:)))
         menu.addItem(.separator())
+        add(model.text("Continue from End"), #selector(startAtEnd(_:)))
         add(model.text("Adjust Start"), #selector(adjustStart(_:)))
         add(model.text("Adjust End"), #selector(adjustEnd(_:)))
         menu.addItem(.separator())
@@ -143,6 +144,11 @@ private final class LiveSurface: NSView {
         guard visibleLine(item.tag) != nil else { return }
         session.model.board.toggleReference(item.tag)
         owner?.refresh()
+    }
+
+    @objc private func startAtEnd(_ item: NSMenuItem) {
+        guard visibleLine(item.tag) != nil else { return }
+        owner?.continueLine(from: item.tag)
     }
 
     @objc private func adjustStart(_ item: NSMenuItem) {

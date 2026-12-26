@@ -100,6 +100,28 @@ final class CanvasTests: XCTestCase {
         XCTAssertTrue(canvas.markings.labels.isEmpty)
     }
 
+    func testCommandMStartsAtTheSelectedEndWhilePlainMStillStartsAtMidpoint() async throws {
+        let model = RulerModel()
+        model.showStudyDifference()
+        let canvas = RulerCanvas(model: model, backdrop: CanvasBackdrop(), fullScreen: false)
+        canvas.frame = CGRect(x: 0, y: 0, width: 800, height: 600)
+        canvas.refresh()
+        func key(_ flags: NSEvent.ModifierFlags) throws -> Bool {
+            let event = try XCTUnwrap(NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: flags,
+                timestamp: 0, windowNumber: 0, context: nil, characters: "m",
+                charactersIgnoringModifiers: "m", isARepeat: false, keyCode: 46))
+            return canvas.handleKey(event)
+        }
+        let line = try XCTUnwrap(model.board.selected?.line)
+        XCTAssertFalse(try key([.command, .shift]))
+        XCTAssertTrue(try key(.command))
+        XCTAssertTrue(canvas.awaiting)
+        XCTAssertEqual(canvas.anchor, line.end)
+        canvas.cancelDraft()
+        XCTAssertTrue(try key([]))
+        XCTAssertEqual(canvas.anchor, line.midpoint)
+    }
+
     func testOneSourcePixelAcrossViewScalesAndExactMidpoint() async throws {
         let model = RulerModel()
         model.showStudyDifference()

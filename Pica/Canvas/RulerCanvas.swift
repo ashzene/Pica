@@ -611,10 +611,18 @@ final class RulerCanvas: NSView {
 
     func beginAtMidpoint() {
         guard let selected = board.selected else { return }
+        beginLine(at: selected.line.midpoint)
+    }
+
+    func beginAtEnd() {
+        guard let selected = board.selected else { return }
+        beginLine(at: selected.line.end)
+    }
+
+    private func beginLine(at point: CGPoint) {
         window?.makeFirstResponder(self)
         setGapHeld(false)
         cancelDraft()
-        let point = selected.line.midpoint
         anchor = point
         target = SnapResult(point: point)
         draft = Segment(start: point, end: point)
@@ -640,6 +648,8 @@ final class RulerCanvas: NSView {
     override func performKeyEquivalent(with event: NSEvent) -> Bool {
         if let window, window.firstResponder === self {
             if adjustZoom(event) { return true }
+            if event.continuesMeasurement, window.attachedSheet == nil, NSApp.modalWindow == nil,
+               model.live == nil, handleKey(event) { return true }
             if event.type == .keyDown, event.charactersIgnoringModifiers?.lowercased() == "s",
                event.modifierFlags.intersection([.command, .shift, .control, .option]) == .command,
                !fullScreen, window.attachedSheet == nil, NSApp.modalWindow == nil, model.prefersLibrarySave {

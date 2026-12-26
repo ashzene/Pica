@@ -1,6 +1,11 @@
 import AppKit
 
 extension NSEvent {
+    var continuesMeasurement: Bool {
+        type == .keyDown && charactersIgnoringModifiers?.lowercased() == "m" &&
+            modifierFlags.intersection([.command, .shift, .control, .option]) == .command
+    }
+
     /// Arrow distances are in the source picture's pixels, at any loupe power.
     func rulerNudge(step: ArrowStep) -> CGPoint? {
         guard type == .keyDown, modifierFlags.isDisjoint(with: [.command, .control]) else { return nil }
@@ -41,6 +46,8 @@ extension RulerCanvas {
         let key = event.charactersIgnoringModifiers?.lowercased()
         if flags.contains(.command) {
             switch key {
+            case "m" where event.continuesMeasurement && board.selected != nil:
+                if !event.isARepeat, anchor == nil, !gapHeld, !isPanning { beginAtEnd() }
             case "c":
                 if flags.contains(.option) { model.copy(.table) }
                 else { model.copy(flags.contains(.shift) ? .detail : .value) }
@@ -140,6 +147,7 @@ extension RulerCanvas {
             menu.addItem(.separator())
             add(board.journal.fixedID == line.id ? model.text("Compare with Previous") : model.text("Use %@ as Reference", line.tag),
                 #selector(pinLine))
+            add(model.text("Continue from End"), #selector(startAtEnd))
             add(model.text("Start at Midpoint"), #selector(startAtCenter))
             if !fullScreen {
                 add(model.text("Edit Endpoints…"), #selector(editCoordinates))
@@ -161,6 +169,7 @@ extension RulerCanvas {
     @objc private func copyDetails() { model.copy(.detail) }
     @objc private func pinLine() { if let line = board.selected { board.toggleReference(line.id) } }
     @objc private func startAtCenter() { beginAtMidpoint() }
+    @objc private func startAtEnd() { beginAtEnd() }
     @objc private func deleteLine() { if let line = board.selected { board.remove(line.id) } }
     @objc private func editCoordinates() { model.sheet = .endpoints }
     @objc private func revealLine() { zoomToSelection() }

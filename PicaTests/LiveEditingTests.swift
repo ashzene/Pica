@@ -4,6 +4,71 @@ import XCTest
 
 @MainActor
 final class LiveEditingTests: XCTestCase {
+    func testCommandMContinuesAtTheNewestVisibleEndEvenWhenHoveringTheReference() async throws {
+        let model = RulerModel()
+        let set = try Measurements(model)
+        defer { model.liveControl.finish() }
+        try set.drag(row: 0, width: 26)
+        model.board.setReference(1)
+        try set.drag(row: 1, width: 26.5)
+        XCTAssertTrue(set.session.adjust(by: CGPoint(x: 0.25, y: -0.5), at: .zero))
+        let end = try XCTUnwrap(model.board.selected?.line.end)
+        set.session.highlighted = 1
+        model.snap = true
+        XCTAssertTrue(try set.key(46, "m", .command))
+        XCTAssertTrue(set.session.choosingEnd)
+        XCTAssertEqual(set.session.draft?.line.start, end)
+        XCTAssertEqual(set.tags, ["A", "B"])
+        let point = CGPoint(x: 90, y: 20)
+        set.session.drag(to: point, flags: .option)
+        let preview = try XCTUnwrap(set.session.draft?.line)
+        try set.session.press(at: point, on: set.screen, raster: set.raster, flags: .option)
+        set.session.release(at: point, flags: .option)
+        XCTAssertEqual(preview, Segment(start: end, end: set.screen.source(point)))
+        XCTAssertEqual(model.board.selected?.line, preview)
+        XCTAssertEqual(set.tags, ["A", "B", "C"])
+        XCTAssertEqual(model.board.journal.fixedID, 1)
+    }
+
+    func testContinuingFollowsTheOriginalDisplayAndLeavesAnUncommittedFrameOutOfHistory() async throws {
+        let model = RulerModel()
+        let set = try Measurements(model)
+        defer { model.liveControl.finish() }
+        let other = try LiveScreen(id: 9, frame: CGRect(x: -320, y: -50, width: 320, height: 200), scale: 1)
+        try set.drag(row: 0, width: 26)
+        let start = CGPoint(x: -270, y: 60)
+        let end = CGPoint(x: -310, y: 105)
+        try set.session.press(at: start, on: other, raster: set.raster)
+        set.session.release(at: end)
+        let second = try XCTUnwrap(model.board.selected)
+        let changed = try Raster(width: 320, height: 200) { $0.fill(CGRect(x: 1, y: 1, width: 10, height: 10)) }
+        XCTAssertTrue(try set.session.continueFromEnd { screen in
+            XCTAssertEqual(screen, other)
+            return changed
+        })
+        XCTAssertEqual(set.session.activeScreen, other)
+        XCTAssertEqual(set.session.draft?.line.start, other.source(end))
+        XCTAssertTrue(set.session.stillImage(on: other) === changed)
+        XCTAssertTrue(try set.key(51, "\u{7f}"))
+        XCTAssertTrue(model.board.picture(second.source)?.raster === set.raster)
+        XCTAssertEqual(model.board.journal.readings.count, 2)
+        set.session.hold(changed, on: other)
+        XCTAssertTrue(try set.session.continueFromEnd { _ in XCTFail("A held image must not be replaced"); return nil })
+        try set.session.press(at: start, on: other, raster: set.raster)
+        set.session.release(at: start)
+        XCTAssertEqual(model.board.selected?.line, Segment(start: other.source(end), end: other.source(start)))
+        XCTAssertTrue(model.board.picture(second.source)?.raster === changed)
+        set.session.allowClicksThrough(true)
+        XCTAssertFalse(try set.key(46, "m", .command))
+        set.session.allowClicksThrough(false)
+        for flags: NSEvent.ModifierFlags in [[.command, .shift], [.control, .option], [.command, .option]] {
+            XCTAssertFalse(try set.key(46, "m", flags))
+        }
+        set.session.clearInk()
+        XCTAssertTrue(try set.key(46, "m", .command))
+        XCTAssertFalse(set.session.choosingEnd)
+    }
+
     func testSaveOnlyThisGroupAfterEscapeOmitsOtherLinesAndDoesNotReviveHiddenReferences() async throws {
         let model = RulerModel()
         let set = try Measurements(model)

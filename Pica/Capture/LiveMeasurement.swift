@@ -445,6 +445,52 @@ final class LiveMeasurement {
         }
     }
 
+    private func stagedPicture(_ raster: Raster, on screen: LiveScreen) throws -> Picture {
+        if let studyScreen {
+            guard screen == studyScreen, raster === model.practice.current.raster else { throw PictureError.differentScale }
+            return model.practice.current
+        } else if let previous = matchingPicture(raster, on: screen) {
+            // Stage the pixels until the second click. Cancelling, hovering
+            // and clicking a reference must never replace a saved backdrop.
+            return previous.withPixels(from: raster)
+        } else {
+            return Picture(name: screen.isWindow ? "Window" : "Display", raster: raster, kind: .capture,
+                              calibration: Calibration(pixelsPerPoint: screen.scale, browserZoom: pageZoom),
+                              scaleHint: "From ScreenCaptureKit")
+        }
+    }
+
+    /// A changing hover or a pinned comparison must not redirect a chain.
+    /// Only an explicit context-menu action chooses an older segment.
+    var lastVisibleLine: Reading? {
+        workingBoard?.journal.readings.last { visibleScreen(for: $0.id) != nil }
+    }
+
+    @discardableResult
+    func continueFromEnd(of id: Int? = nil, latest: (LiveScreen) throws -> Raster?) throws -> Bool {
+        guard !isStarting, !passesClicks, !previewing, popupCountdown == nil,
+              let board = workingBoard, let id = id ?? lastVisibleLine?.id,
+              let line = board.journal.reading(id), let screen = visibleScreen(for: id),
+              let previous = board.picture(line.source) else { return false }
+        let raster = try stillImage(on: screen) ?? latest(screen) ?? previous.raster
+        guard raster.size == screen.pixels else { throw PictureError.differentScale }
+        let picture = try stagedPicture(raster, on: screen)
+        // Reuse the stored boundary verbatim, including fractional nudges.
+        // Simulating a mouse press would round it, snap it or select the old line.
+        let end = SnapResult(point: line.line.end)
+        let position = CGPoint(x: screen.frame.minX + end.point.x / screen.scale,
+                               y: screen.frame.maxY - end.point.y / screen.scale)
+        gesture = Gesture(phase: .choosingEnd, screen: screen, picture: picture, press: position,
+                          start: end, gap: false, clickRadius: 0, tip: end)
+        pointerLens = LiveLens(raster: raster, source: end, local: end, screen: screen)
+        pointer = position
+        adjustment = nil
+        highlighted = nil
+        lastDrop = nil
+        outside = false
+        return true
+    }
+
     func press(at position: CGPoint, on screen: LiveScreen, raster incoming: Raster, flags: NSEvent.ModifierFlags = [],
                label: Int? = nil) throws {
         guard !passesClicks else { return }
@@ -477,19 +523,7 @@ final class LiveMeasurement {
             point = resolve(raw, raster: raster, on: screen, flags: flags)
             end = point
         }
-        let picture: Picture
-        if let studyScreen {
-            guard screen == studyScreen, raster === model.practice.current.raster else { throw PictureError.differentScale }
-            picture = model.practice.current
-        } else if let previous = matchingPicture(raster, on: screen) {
-            // Stage the pixels until the second click. Cancelling, hovering
-            // and clicking a reference must never replace a saved backdrop.
-            picture = previous.withPixels(from: raster)
-        } else {
-            picture = Picture(name: screen.isWindow ? "Window" : "Display", raster: raster, kind: .capture,
-                              calibration: Calibration(pixelsPerPoint: screen.scale, browserZoom: pageZoom),
-                              scaleHint: "From ScreenCaptureKit")
-        }
+        let picture = try stagedPicture(raster, on: screen)
         pointerLens = LiveLens(raster: picture.raster, source: end, local: end, screen: screen)
         highlighted = nil
         // Allow a little motion when clicking a label or the stroke itself.

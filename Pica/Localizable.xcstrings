@@ -1607,6 +1607,28 @@
         }
       }
     },
+    "Continue from %@  ⌘M": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "从 %@ 的终点续画  ⌘M"
+          }
+        }
+      }
+    },
+    "Continue from End": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "从终点续画"
+          }
+        }
+      }
+    },
     "Coordinates": {
       "extractionState": "manual",
       "localizations": {
@@ -5184,6 +5206,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "按 Control + Option + L 就能点线条下面的按钮。再按一次继续测量。点「清屏退出」或在 Pica 中按 Esc 可以清掉所有线。"
+          }
+        }
+      }
+    },
+    "Press ⌘M after measuring, then click the next point. To continue an earlier line, right-click the line or its label and choose Continue from End. On a still image, ⌘M uses the selected line.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "画完一条线，按 ⌘M，再点一下新终点。要从更早的线接着画，右键点线或读数，选「从终点续画」。在静态图上，⌘M 从选中线段的终点开始。"
           }
         }
       }

@@ -239,6 +239,10 @@ struct Workbench: View {
                 }.disabled(!live.canHoldImage)
             }
             if live.hasInk {
+                if let last = live.lastVisibleLine, !live.passesClicks {
+                    Button(model.text("Continue from %@  ⌘M", last.tag)) { model.liveControl.continueLine() }
+                        .disabled(live.previewing)
+                }
                 Button("Clear Onscreen Lines") { live.clearInk(); model.liveControl.refresh() }.disabled(live.dragging)
                 Button("Save Measurement Set…") { model.saveMeasurementSet() }.disabled(!model.canRequestSave)
             }

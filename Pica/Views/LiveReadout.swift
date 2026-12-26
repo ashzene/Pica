@@ -117,6 +117,10 @@ struct LiveValues: View {
             Text("Calibration required").foregroundStyle(.secondary)
         } else if model.unit.isWeb {
             Text(model.text("Page %@", live.pageZoomLabel)).foregroundStyle(.secondary)
+        } else if !live.dragging, let last = live.lastVisibleLine {
+            Button(model.text("Continue from %@  ⌘M", last.tag)) { model.liveControl.continueLine() }
+                .buttonStyle(.link).lineLimit(1).minimumScaleFactor(0.78)
+                .help(model.text("Continue from End"))
         } else {
             Text("Click two more points to add a line").foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.78)
         }

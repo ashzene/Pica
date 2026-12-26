@@ -406,6 +406,18 @@ final class LiveCoordinator: NSObject {
         tick()
     }
 
+    func continueLine(from id: Int? = nil) {
+        guard let session = model.live, !session.previewing, !session.passesClicks else { return }
+        do {
+            let started = try session.continueFromEnd(of: id) { screen in
+                guard let panel = panels.first(where: { $0.source == screen }) else { return nil }
+                return try panel.windowRaster ?? panel.feed?.latest()?.snapshot()
+            }
+            if started { refresh() }
+            else { model.announce(model.text("Measure a line first."), symbol: "ruler") }
+        } catch { failed(error) }
+    }
+
     func requestSaveScreen() {
         if model.canSaveScreen { saveScreen() }
         else if !model.isSaving {
@@ -582,6 +594,8 @@ final class LiveCoordinator: NSObject {
         }
         if event.modifierFlags.contains(.command) {
             switch key {
+            case "m" where event.continuesMeasurement:
+                if !event.isARepeat { continueLine() }
             case "w": finish()
             case "c" where event.modifierFlags.isDisjoint(with: [.option, .shift]):
                 if session.readout != nil, !session.previewing { model.copy(.value) }

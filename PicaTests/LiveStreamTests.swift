@@ -46,7 +46,7 @@ final class LiveStreamTests: XCTestCase {
         XCTAssertGreaterThan(meter.level.rawValue, overlay.level.rawValue)
         XCTAssertFalse(model.ready)
         XCTAssertNil(model.prepareSaveSelection(), "Do not offer the practice image while waiting for a live line")
-        func zoom(_ key: String, code: UInt16) throws {
+        func command(_ key: String, code: UInt16) throws {
             let event = try XCTUnwrap(NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: .command,
                 timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: overlay.windowNumber,
                 context: nil, characters: key, charactersIgnoringModifiers: key, isARepeat: false, keyCode: code))
@@ -71,9 +71,9 @@ final class LiveStreamTests: XCTestCase {
             try mouse(.leftMouseDragged, x, y)
             XCTAssertEqual(model.live?.readout?.length, x - 20)
             if row == 1 {
-                try zoom("=", code: 24)
+                try command("=", code: 24)
                 XCTAssertEqual(model.lensPower, 16)
-                try zoom("-", code: 27)
+                try command("-", code: 27)
                 XCTAssertEqual(model.lensPower, 12)
                 try holdZoom(true)
                 XCTAssertEqual(model.live?.power, 24)
@@ -96,6 +96,20 @@ final class LiveStreamTests: XCTestCase {
             modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: overlay.windowNumber,
             context: nil, eventNumber: 3, clickCount: 1, pressure: 1))
         let menu = try XCTUnwrap(overlay.contentView?.menu(for: secondary))
+        try command("m", code: 46)
+        XCTAssertEqual(model.live?.draft?.line.start, model.board.journal.reading(3)?.line.end)
+        XCTAssertFalse(meter.isMiniaturized)
+        try mouse(.leftMouseDown, 108, 79)
+        try mouse(.leftMouseUp, 108, 79)
+        XCTAssertEqual(model.board.selected?.tag, "D")
+        XCTAssertEqual(model.board.selected?.line.start, model.board.journal.reading(3)?.line.end)
+        model.board.undo()
+        let extend = try XCTUnwrap(menu.items.firstIndex { $0.title == model.text("Continue from End") })
+        menu.performActionForItem(at: extend)
+        XCTAssertEqual(model.live?.draft?.line.start, model.board.journal.reading(2)?.line.end)
+        try mouse(.rightMouseDown, 88, 32)
+        XCTAssertEqual(model.live?.choosingEnd, false)
+        XCTAssertEqual(model.live?.ink(on: screen).count, 3)
         let adjust = try XCTUnwrap(menu.items.firstIndex { $0.title == model.text("Adjust Start") })
         menu.performActionForItem(at: adjust)
         XCTAssertEqual(model.board.selected?.tag, "B")
