@@ -57,8 +57,7 @@ final class LiveCoordinator: NSObject {
         guard let popup = findPopup(feeds.map(\.screen)),
               let feed = feeds.first(where: { $0.screen == popup.screen }),
               let image = try? feed.latest()?.snapshot() else { return nil }
-        let outlines = model.showOutlines ? readOutlines?([popup.screen])[popup.screen.id] : nil
-        return StatusPopover.Snapshot(popup, image: image, outlines: outlines)
+        return StatusPopover.Snapshot(popup, image: image)
     }
 
     func trackMeter(_ inside: Bool) {
@@ -285,10 +284,13 @@ final class LiveCoordinator: NSObject {
     /// A press can arrive before the next scheduled geometry refresh. Save
     /// the geometry with the underlying pixels for the full two-click gesture.
     func pinOutlines(on screen: LiveScreen) {
-        guard let readOutlines, let session = model.live, session.outlinesActive,
+        guard let readOutlines, let session = model.live, !session.passesClicks,
               session.stillImage(on: screen) == nil, let panel = panels.first(where: { $0.source == screen })
         else { return }
-        if let frame = try? panel.feed?.latest(), panel.outlineFrame === frame { return }
+        if let frame = try? panel.feed?.latest() {
+            if panel.outlineFrame === frame { return }
+            panel.outlineFrame = frame
+        }
         panel.updateOutlines(readOutlines([screen])[screen.id])
     }
 
@@ -429,7 +431,7 @@ final class LiveCoordinator: NSObject {
     }
 
     private func freeze(_ image: Raster, on screen: LiveScreen, outlines: WindowOutlines? = nil) {
-        let shapes = outlines ?? (model.showOutlines ? readOutlines?([screen])[screen.id] : nil)
+        let shapes = outlines ?? readOutlines?([screen])[screen.id]
         setClickThrough(false)
         if let shapes { panels.first { $0.source == screen }?.updateOutlines(shapes) }
         model.live?.hold(image, on: screen)
@@ -442,6 +444,13 @@ final class LiveCoordinator: NSObject {
     func toggleHold() {
         guard let session = model.live, session.canHoldImage else { return }
         if session.isHoldingImage {
+            // The live source may already be idle on a newer frame. Never
+            // leave a dismissed popup's geometry on top of that frame.
+            for panel in panels where session.isDesktop && session.stillImage(on: panel.source) != nil {
+                panel.outlineFrame = nil
+                panel.updateOutlines(nil)
+            }
+            nextOutlineRead = 0
             session.resumeImage()
         } else {
             let position = NSEvent.mouseLocation

@@ -1,12 +1,13 @@
 import AppKit
 
 /// Some status items dismiss themselves on any mouse down outside their app.
-/// Check only when entering the meter or returning to measurement. Never
-/// inspect titles or app names, and don't retain a list of visible windows.
+/// Check only when entering the meter or returning to measurement. Reuse
+/// the anonymous shapes from this lookup before the popover can disappear.
 @MainActor struct StatusPopover {
     let screen: LiveScreen
     /// Top-left origin in the display's local point coordinates.
     let frame: CGRect
+    var outlines: WindowOutlines?
     var pixels: CGRect {
         frame.applying(CGAffineTransform(scaleX: screen.scale, y: screen.scale)).integral
             .intersection(CGRect(origin: .zero, size: screen.pixels))
@@ -16,13 +17,12 @@ import AppKit
         let popup: StatusPopover
         let image: Raster
         let preview: CGImage?
-        let outlines: WindowOutlines?
+        @MainActor var outlines: WindowOutlines? { popup.outlines }
         var screen: LiveScreen { popup.screen }
 
-        @MainActor init(_ popup: StatusPopover, image: Raster, outlines: WindowOutlines? = nil) {
+        @MainActor init(_ popup: StatusPopover, image: Raster) {
             self.popup = popup
             self.image = image
-            self.outlines = outlines
             preview = image.image.cropping(to: popup.pixels)
         }
     }
@@ -59,7 +59,9 @@ import AppKit
                     bounds.width < frame.width * 0.9 && bounds.height < frame.height
             }) {
                 let local = bounds.offsetBy(dx: -grid.frame.minX, dy: grid.frame.maxY - top)
-                return StatusPopover(screen: grid, frame: local.intersection(CGRect(origin: .zero, size: grid.frame.size)))
+                let outlines = WindowOutlines(screen: grid, top: top, windows: windows, excluding: pid)
+                return StatusPopover(screen: grid, frame: local.intersection(CGRect(origin: .zero, size: grid.frame.size)),
+                                      outlines: outlines)
             }
         }
         return nil

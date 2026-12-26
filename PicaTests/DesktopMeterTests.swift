@@ -329,6 +329,46 @@ final class DesktopMeterTests: XCTestCase {
         }
     }
 
+    func testOutlinesCanBeRevealedAfterTheOriginalPopupHasClosed() async throws {
+        try await withDisplay { model, panel, _ in
+            let grid = panel.source
+            let controller = model.liveControl
+            let session = try XCTUnwrap(model.live)
+            let row: [String: Any] = [
+                kCGWindowLayer as String: NSWindow.Level.statusBar.rawValue, kCGWindowOwnerPID as String: 42,
+                kCGWindowBounds as String: CGRect(x: grid.frame.minX + 31, y: 32, width: 119, height: 85)
+                    .dictionaryRepresentation
+            ]
+            model.showOutlines = false
+            controller.findPopup = { displays in
+                StatusPopover.locate(in: displays, top: grid.frame.maxY, windows: [row], excluding: 77)
+            }
+            controller.toggle()
+            controller.trackMeter(true)
+            controller.findPopup = { _ in nil }
+            controller.toggle()
+            XCTAssertTrue(session.isHoldingImage)
+            @MainActor func sample() throws -> String {
+                let view = try XCTUnwrap(panel.contentView)
+                let result = try Raster(width: Int(grid.pixels.width), height: Int(grid.pixels.height)) { c in
+                    c.translateBy(x: 0, y: grid.pixels.height)
+                    c.scaleBy(x: grid.scale, y: -grid.scale)
+                    NSGraphicsContext.saveGraphicsState()
+                    defer { NSGraphicsContext.restoreGraphicsState() }
+                    NSGraphicsContext.current = NSGraphicsContext(cgContext: c, flipped: true)
+                    view.draw(view.bounds)
+                }
+                return result.hex(at: CGPoint(x: 31 * grid.scale, y: 74 * grid.scale))
+            }
+            XCTAssertEqual(try sample(), "#FFFFFF")
+            model.showOutlines = true
+            XCTAssertNotEqual(try sample(), "#FFFFFF")
+            controller.toggleHold()
+            XCTAssertFalse(session.isHoldingImage)
+            XCTAssertEqual(try sample(), "Clear", "Resuming live input must drop the old popup border.")
+        }
+    }
+
     func testReturningFromAStatusPopupKeepsTheFrameBeforeTheMouseDown() async throws {
         try await withDisplay { model, panel, source in
             let session = try XCTUnwrap(model.live)
