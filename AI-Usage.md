@@ -18,6 +18,7 @@ This is a working prototype and a record of its development. OpenAI Codex wrote 
 - They proposed measuring with two clicks and automatically choosing the closest horizontal or vertical direction. They wanted to keep the drag gesture, switch mouse control with a shortcut, leave measurements visible over other apps and clear every mark with Escape.
 - After using Build 12, the student asked for continuous measurements without a modifier, a stationary meter, a clearer menu bar ruler and visible help for saving and operating other apps. They reported the workspace memory warning and the difficulty of measuring Toss and Pin popovers.
 - They chose one current image per display, a fresh group after Escape and an editable history until they close a group. They chose a separate, normally hidden local library as the destination for Command-S. Desktop export is a separate action.
+- After trying Build 13, the student reported that two clicks could not measure a diagonal. They requested the same two-point gesture in any direction while keeping free dragging.
 
 These statements describe product direction. The student has not claimed to have written the code, performed the automated checks or independently validated this version.
 
@@ -35,6 +36,7 @@ OpenAI Codex, including a separate Codex research pass on Apple design guidance,
 - For Build 12, Codex implemented launch and file-open behavior, two-click projection and snapping, Shift on either click, the click-through overlay, the revised compact window and tests. Codex chose Control-Option-L for the switch and kept Escape local to Pica so other apps retain keyboard control. It also wrote the test fixtures and measured the displays and window behavior described in the local notes.
 - Codex also chose the shape checks for detached accents, exact-image reuse within a display session, label and leader placement in review, and Shift-Z to frame all lines on the current image.
 - For Build 13, Codex implemented the new mouse behavior, meter and status icon, in-memory group compression, marked-screen renderer, private library, export and editing workflow. Codex designed the nonactivating panel, the temporary popup preview and the three-second freeze option. Codex wrote the checks using controlled windows and Toss samples.
+- For Build 14, Codex diagnosed the forced axis lock, chose the alignment tolerances, implemented diagonal previews and updated both languages. Codex tested clicks, drags, snapping and reopening a saved group.
 - Drafted the app copy, help, documentation, companion exercises, design notes, project background based on the student's description and this disclosure. No application essay is included.
 
 The macOS app performs its calculations locally. It does not call an AI model or remote service at runtime.

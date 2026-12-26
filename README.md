@@ -1,11 +1,12 @@
 # Pica
 
-**macOS 屏幕尺 · Build 13**
+**macOS 屏幕尺 · Build 14**
 
-正常打开 Pica，按 macOS 提示允许录屏。小窗会放大指针下的画面，开始测量时留在原位。点起点、点终点，Pica 自动取更接近的水平或垂直方向。要量斜线就按住左键拖动。点错起点按 Delete 或右键取消。
+正常打开 Pica，按 macOS 提示允许录屏。小窗会放大指针下的画面，开始测量时留在原位。点一下起点，移到终点再点一下，斜线也能量。也可以按住左键直接拖动。点错起点按 Delete 或右键取消。
 
 | 想做什么 | 操作 |
 | --- | --- |
+| 量很小的倾斜 | 接近水平或垂直时，Pica 会自动对齐。想保留细微的倾角，按住 **⌥ Option** 暂停吸附和对齐，或在设置里关闭自动对齐。 |
 | 连续测量 | 直接点两下或拖动就能加线。默认和上一条比较。点线或数字设为基准，再点一次取消。想从旧线上起笔，按住 Shift 再点。 |
 | 保留线段去操作别的窗口 | 按 **⌃⌥L** 或点「操作其他 App」。鼠标可以穿过线段，再按一次继续测量。切到其他 App 时自动放行。 |
 | 看清边缘 | 点放大镜或按 **⌘+ / ⌘−**，按住 **Z** 临时放大。**⌘,** 可选倍率、精度、置顶与语言。 |
@@ -17,7 +18,7 @@
 
 截图会包含整块显示器上其他 App 的可见内容。切到「操作其他 App」时仍在预览。没有录屏权限也能从「帮助」打开练习，或按 **⌘O** 打开截图和测量集。从访达直接打开文件时，Pica 不会自动开启桌面预览。
 
-Pica is a desktop ruler for macOS. Click two points, drag a diagonal, or compare a group of insets over several windows. Under **Pica → 语言 / Language** or **Settings** (⌘,), choose Simplified Chinese, English or Follow System. The preference stays on this Mac. System dialogs follow macOS.
+Pica is a desktop ruler for macOS. Click two points or drag to measure in any direction. Compare distances across windows. Under **Pica → 语言 / Language** or **Settings** (⌘,), choose Simplified Chinese, English or Follow System. The preference stays on this Mac. System dialogs follow macOS.
 
 This local project includes two languages. The English Build 8 review project is archived separately. The student defined the problem and key interactions. OpenAI Codex wrote the Swift implementation and tests. Read [Authorship and AI use](AI-Usage.md) before considering a Swift Student Challenge application. The extent of assistance presents a significant eligibility risk.
 
@@ -33,15 +34,15 @@ Opening an image or measurement set directly in Finder opens the file without st
 
 | Task | Action |
 | --- | --- |
-| Align a line | Click the start. Move toward the other edge to preview a horizontal or vertical distance. Click to finish. Right-click or press Delete to discard a pending start. |
-| Measure at an angle | Press and drag with the left button. Release to keep a nonzero line. Both gestures use the pixels from the first press. Keep both points on the same display. You can compare separate lines from different displays. |
+| Click two points | Click the start, move in any direction and click to finish. The meter previews the length and shows whether the line is horizontal, vertical or diagonal. Right-click or press Delete to discard a pending start. |
+| Drag instead | Press and drag with the left button. Release to keep a nonzero line. Both gestures use the pixels from the first press. Keep both points on the same display. You can compare separate lines from different displays. |
 | Compare | Measure again to add a line. Each new line compares to the previous one. Click a line or number to pin it, then click again to unpin. Hold Shift to start on an existing line. Undo with **⌘Z**. |
 | Use another app | **⌃⌥L** or **Use Other Apps** lets the pointer pass through the marks. The meter continues to follow it. Switching apps also turns on click-through. Press **⌃⌥L** again or click **Resume Measuring** to add or select lines. |
 | Magnify | Use the buttons under the preview, **⌘+ / ⌘−** or Settings for 4× to 64×. Hold **Z** to double the zoom up to 64× and see pixels near the pointer. **L** toggles that loupe. **T** moves the meter. |
 | Hold a frame | **F** holds the current display for several measurements. Press again to resume. Switching to click-through releases the held image. Live capture continues in either mode. |
 | Measure a gap | Hold **G** in the space and click. Add Option for the other axis. With text near a straight edge, the preview can follow the outer stroke onto a nearby row. Drag for a specific row. |
 | Correct an endpoint | Hover over the line or number. Arrows move the end in original pixels. **Tab** switches ends. A right-click offers both ends, reference, copy and deletion. **Delete** removes a line. **⌘Z** undoes an edit. |
-| Control the guides | **S** toggles snapping. Option temporarily bypasses it. During a drag, Control locks an axis. **H** toggles labels. Space clears the onscreen marks and keeps the readings. |
+| Control the guides | **S** toggles edge and midpoint snapping. Hold Option to bypass snapping and automatic alignment, or Control to lock an axis. **H** toggles labels. Space clears the onscreen marks and keeps the readings. |
 | Switch units | **U** cycles pt, px and CSS px. For CSS px, rem and pc, set **Page** to match browser zoom. The default is 100%. Changes apply to this session’s captures together. Undo with **⌘Z**. |
 | Measure a menu | Click **Use Other Apps**, open the status item and move back over Pica. When its preview appears, click **Measure Popup**. For a menu that dismisses on any outside click, choose **Freeze in 3s** before opening it, or press **⌃⌥M** while it is open. The frozen pixels stay available even if the app closes its own menu. Choose **Go Live** to resume. |
 | Save | Click **Save to Library** or press **⌘S** in Pica to keep the marked display without ending the session. Use **⌘3** for Pica Library. |
@@ -77,6 +78,7 @@ Imported images live in separate measurement sets.
 
 ## What a number means
 
+- **Alignment.** With straightening on, two clicks line up when the longer span is at least 4 pt and at least five times the shorter span. The offset must also be within the snap distance, capped at 6 pt. Dragging retains its tighter tolerance. For a slight intentional tilt, hold Option or disable straightening in Settings.
 - **Geometry.** The top-left image boundary is (0, 0). Moving right increases x and moving down increases y. A span from x = 10 to x = 50 is 40 px. Straight-line distance is √(Δx² + Δy²). Angles increase clockwise from the right. Pica stores original image coordinates. With matching scales, it takes the difference in source pixels before converting. Across images, each line uses its own calibration. Zooming the canvas only changes the view.
 - **Points and pixels.** A point is a macOS layout unit. At 2×, 1 pt spans 2 image pixels along either axis. Pica checks captured pixel dimensions against the reported scale. A scaled display can have a different physical panel resolution. For an imported image, a filename suffix or DPI offers a starting estimate. Verify it with **⌘I**. Use **Confirm Scale** if the suggestion is correct, or set the actual ratio. Editing only web or physical units keeps the point scale unverified. A comparison can also depend on an estimated scale on a different image. In that case, click **Verify A…** in the inspector to check line A without leaving your current line. A resized image may need a custom ratio. Undo a scale change with **⌘Z**. The original coordinates stay intact.
 - **Web.** The default estimate assumes 1 CSS px per point at 100% page zoom. Enter a zoom percentage, an image-pixel ratio or the known CSS width of a line. An explicit ratio stays fixed when the point scale changes. Set the root font for rem. One CSS pica is 16 CSS px. At 2× and 125% zoom, a 17 CSS px width may be drawn as 43 image pixels and measure 17.2 CSS px. The original stylesheet cannot be reconstructed from a screenshot.
