@@ -38,12 +38,13 @@ enum EdgeFinder {
             let ax = abs(raw.x - anchor.x)
             let ay = abs(raw.y - anchor.y)
             // Decide from the pointer, before a nearby corner can change the intended axis.
-            // Two clicks allow a little more drift than a drag, but share its
-            // angle and minimum span. Cap drift even on a long, shallow line.
+            // On a short inset the second click can be just inside the target
+            // edge. Allow 4 pt of drift across 19 pt, but cap drift on long lines.
             let drift = min(ax, ay) * zoom
             let reach = min(6, radius)
+            let ratio: CGFloat = twoClicks ? 4 : 5
             let nearAxis = straighten && (snap || twoClicks) &&
-                max(ax, ay) >= 5 * min(ax, ay) && max(ax, ay) * zoom >= 4
+                max(ax, ay) >= ratio * min(ax, ay) && max(ax, ay) * zoom >= 4
             let tolerance = twoClicks ? reach : min(2.5, reach)
             var align = lockAxis || (nearAxis && drift <= tolerance)
             if nearAxis && !align && drift <= reach {

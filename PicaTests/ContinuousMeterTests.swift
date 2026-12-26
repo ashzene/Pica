@@ -32,6 +32,30 @@ final class ContinuousMeterTests: XCTestCase {
         }
     }
 
+    func testClicksAllowFourPointsOfDriftAtAShortInsetButKeepASteeperLine() async throws {
+        let model = RulerModel()
+        let live = LiveMeasurement(model: model)
+        let screen = try LiveScreen(id: 5, frame: CGRect(x: 0, y: 0, width: 100, height: 100), scale: 2)
+        let image = try Raster(width: 200, height: 200) { c in
+            c.setFillColor(CGColor(gray: 1, alpha: 1))
+            c.fill(CGRect(x: 40, y: 0, width: 160, height: 200))
+        }
+        // A 20 pt inset with both clicks one point inside the gap. The
+        // horizontal distance to the pointer is only 19 pt before snapping.
+        let start = CGPoint(x: 1, y: 50)
+        try live.press(at: start, on: screen, raster: image)
+        live.release(at: start)
+        live.drag(to: CGPoint(x: 19, y: 54))
+        XCTAssertEqual(live.readout?.length, 20)
+        live.drag(to: CGPoint(x: 19, y: 55))
+        XCTAssertEqual(live.readout?.length, hypot(20, 5))
+        let end = CGPoint(x: 19, y: 46)
+        try live.press(at: end, on: screen, raster: image)
+        live.release(at: end)
+        XCTAssertEqual(live.readout?.length, 20)
+        XCTAssertEqual(model.personal?.selected?.line.dy, 0)
+    }
+
     func testOnlyClicksGetExtraAlignmentToleranceAndOptionBypassesIt() async throws {
         let model = RulerModel()
         let live = LiveMeasurement(model: model)
