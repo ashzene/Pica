@@ -14,6 +14,8 @@
 
 打开 [Pica 小窗](../Deliverables/Checks/desktop-ready.png)即向系统申请整屏权限。获准后，指针下的像素直接显示在左边，右边只告诉你下一步。点下起点，画面停在这一帧。向任意方向移动鼠标，小窗根据[实际线段](../Deliverables/Checks/desktop-diagonal-ink.png)显示[方向与距离](../Deliverables/Checks/desktop-diagonal.png)，再点一下确定。接近水平或垂直时会自动对齐。也可以直接拖动。按 F 定格整帧，方便反复量相邻的间距。需要练习时从「帮助」打开。
 
+- **找到正在运行的版本。** [录屏授权小窗](../Deliverables/Checks/access.png)可直接打开系统设置。[引导窗](../Deliverables/Checks/access-guide.png)显示构建号，用当前应用的文件地址提供拖拽。鼠标点一下图标也能在访达中找到它。用户可在[系统录屏设置](https://support.apple.com/zh-cn/guide/mac-help/mchld6aa7d23/mac)中打开开关或通过「＋」添加。
+
 - **让鼠标回到原来的 App。** 点「操作其他 App」或按 ⌃⌥L，屏幕上的线保留，鼠标点击穿过它们。切换到其他 App 时也会放行，并解除临时定格。再次按 ⌃⌥L 恢复测量。在 Pica 中按 Esc 清屏并停止预览。
 
 - **保住弹窗的画面。** 当鼠标可以操作其他应用时，Pica 用[不激活应用的小窗](../Pica/App/BackgroundMeter.swift)显示同一组控件。手离开状态栏移回 Pica 时，左侧临时显示[弹窗缩略图](../Deliverables/Checks/popup.png)。点「测量弹窗」后在定格画面上操作。打开菜单后立刻按 ⌃⌥M 也能定格。[Apple 对临时弹出窗口的说明](https://developer.apple.com/documentation/appkit/nspopover/behavior-swift.enum/transient)指出其他交互也可能使窗口消失。第三方应用依然控制自己的菜单。
