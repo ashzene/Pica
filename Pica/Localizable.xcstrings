@@ -7498,6 +7498,17 @@
         }
       }
     },
+    "With snapping off, only two clicks straighten. Hold Option for an exact angle.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "实时测量中关闭吸附后，只有点两下才自动对齐。按住 ⌥ 可保留轻微倾斜。"
+          }
+        }
+      }
+    },
     "Zoom In": {
       "extractionState": "manual",
       "localizations": {

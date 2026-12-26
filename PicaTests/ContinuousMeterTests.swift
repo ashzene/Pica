@@ -4,6 +4,34 @@ import XCTest
 
 @MainActor
 final class ContinuousMeterTests: XCTestCase {
+    func testTurningOffEdgeSnapKeepsTwoClickAlignmentAndLetsDragsStayFree() async throws {
+        let screen = try LiveScreen(id: 9, frame: CGRect(x: 0, y: 0, width: 120, height: 120), scale: 2)
+        let raster = try Raster(width: 240, height: 240) { _ in }
+        let start = CGPoint(x: 40, y: 40)
+        for target in [CGPoint(x: 70, y: 41), CGPoint(x: 39, y: 70)] {
+            for clicks in [false, true] {
+                for flags: NSEvent.ModifierFlags in [[], .option] {
+                    for straighten in [false, true] {
+                        let model = RulerModel()
+                        model.snap = false
+                        model.straighten = straighten
+                        let live = LiveMeasurement(model: model)
+                        try live.press(at: start, on: screen, raster: raster)
+                        if clicks { live.release(at: start) }
+                        live.drag(to: target, flags: flags)
+                        let length: CGFloat = clicks && straighten && flags.isEmpty ? 30 : hypot(30, 1)
+                        let preview = try XCTUnwrap(live.readout)
+                        XCTAssertEqual(preview.length, length)
+                        if clicks { try live.press(at: target, on: screen, raster: raster, flags: flags) }
+                        live.release(at: target, flags: flags)
+                        XCTAssertEqual(model.personal?.selected?.line, preview.reading.line)
+                        XCTAssertEqual(live.readout?.length, length)
+                    }
+                }
+            }
+        }
+    }
+
     func testClickDiagonalsKeepBothCoordinatesInEveryDirectionAndScale() async throws {
         for scale: CGFloat in [1, 2] {
             let screen = try LiveScreen(id: 7, frame: CGRect(x: -320, y: -100, width: 320, height: 200), scale: scale)

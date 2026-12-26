@@ -122,6 +122,7 @@ struct Preferences: View {
                     Text(Readout.number(model.snapRadius) + " pt").monospacedDigit().frame(width: 45)
                 }
                 Toggle("Straighten nearly horizontal or vertical lines", isOn: $model.straighten)
+                    .help("With snapping off, only two clicks straighten. Hold Option for an exact angle.")
                 Toggle("Show measurement labels", isOn: $model.showLabels)
                 Toggle("Show coordinate rulers", isOn: $model.rulers)
             }

@@ -25,9 +25,28 @@ struct SnapResult: Equatable {
 /// instead of tracing the entire image. A thin rule's endpoint is allowed to win
 /// even when only one row has a color change.
 enum EdgeFinder {
+    /// Distances here are in view points. Two clicks allow a small amount
+    /// of aiming error. A drag stays free when edge snapping is off.
+    enum Placement {
+        case drag, twoClicks
+
+        func aligns(dx: CGFloat, dy: CGFloat, reach: CGFloat, snap: Bool, bridgesGap: () -> Bool) -> Bool {
+            let span = max(dx, dy), drift = min(dx, dy)
+            guard span >= 4, drift <= reach else { return false }
+            switch self {
+            case .twoClicks:
+                // Both clicks can be just inside a short inset. Allow
+                // 4 pt of drift over 19 pt, before finding the far edge.
+                return span >= 4 * drift
+            case .drag:
+                return snap && span >= 5 * drift && (drift <= 2.5 || bridgesGap())
+            }
+        }
+    }
+
     static func resolve(_ location: CGPoint, raster: some PixelSource, zoom: CGFloat,
                         anchor: CGPoint? = nil, snap: Bool = true, lockAxis: Bool = false,
-                        straighten: Bool = true, twoClicks: Bool = false,
+                        straighten: Bool = true, placement: Placement = .drag,
                         radius: CGFloat = 6, lines: [Segment] = []) -> SnapResult {
         let raw = location.clamped(to: raster.size)
         var result = SnapResult(point: raw.roundedToPixel())
@@ -38,18 +57,9 @@ enum EdgeFinder {
             let ax = abs(raw.x - anchor.x)
             let ay = abs(raw.y - anchor.y)
             // Decide from the pointer, before a nearby corner can change the intended axis.
-            // On a short inset the second click can be just inside the target
-            // edge. Allow 4 pt of drift across 19 pt, but cap drift on long lines.
-            let drift = min(ax, ay) * zoom
             let reach = min(6, radius)
-            let ratio: CGFloat = twoClicks ? 4 : 5
-            let nearAxis = straighten && (snap || twoClicks) &&
-                max(ax, ay) >= ratio * min(ax, ay) && max(ax, ay) * zoom >= 4
-            let tolerance = twoClicks ? reach : min(2.5, reach)
-            var align = lockAxis || (nearAxis && drift <= tolerance)
-            if nearAxis && !align && drift <= reach {
-                align = GapFinder.bridges(anchor, raw, vertical: ay > ax,
-                                          raster: raster, zoom: zoom, tolerance: reach)
+            let align = lockAxis || straighten && placement.aligns(dx: ax * zoom, dy: ay * zoom, reach: reach, snap: snap) {
+                GapFinder.bridges(anchor, raw, vertical: ay > ax, raster: raster, zoom: zoom, tolerance: reach)
             }
             if align {
                 if ax >= ay {

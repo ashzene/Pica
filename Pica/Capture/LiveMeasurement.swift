@@ -420,7 +420,7 @@ final class LiveMeasurement {
         let bypass = flags.contains(.option)
         return EdgeFinder.resolve(point, raster: raster, zoom: 1 / screen.scale, anchor: start,
                                   snap: model.snap && !bypass, lockAxis: flags.contains(.control),
-                                  straighten: model.straighten && !bypass, twoClicks: twoPointLine,
+                                  straighten: model.straighten && !bypass, placement: twoPointLine ? .twoClicks : .drag,
                                   radius: model.snapRadius, lines: ink(on: screen).map(\.line))
     }
 
