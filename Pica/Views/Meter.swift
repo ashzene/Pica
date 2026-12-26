@@ -62,6 +62,7 @@ struct LiveMeter: View {
         .frame(width: MeterState.desktopSize.width, height: MeterState.desktopSize.height)
             .background(MeterWindowLink(model: model))
             .onChange(of: model.snap) { model.liveControl.refresh() }
+            .onChange(of: model.straighten) { model.liveControl.refresh() }
             .onChange(of: model.snapRadius) { model.liveControl.refresh() }
             .onChange(of: model.showLabels) { model.liveControl.draw() }
             .onChange(of: model.liveLoupe) { model.liveControl.draw() }

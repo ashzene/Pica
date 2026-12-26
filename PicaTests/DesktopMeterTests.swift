@@ -54,22 +54,22 @@ final class DesktopMeterTests: XCTestCase {
         }
     }
 
-    func testTwoClicksProjectToNearestAxisAndRetainFirstFrame() async throws {
+    func testNearAxisClicksProjectBeforeSamplingAndRetainFirstFrame() async throws {
         let model = RulerModel()
         let session = LiveMeasurement(model: model)
         let screen = try LiveScreen(id: 7, frame: CGRect(x: -150, y: 75, width: 150, height: 110), scale: 2)
         let original = try Raster(width: 300, height: 220) { c in
             // Quartz draws upwards. The two horizontal bars occupy source rows
-            // 80..<110 and 35..<55. The second click is over the shorter bar.
+            // 92..<110 and 79..<89. The second click is over the shorter bar.
             c.setFillColor(CGColor(gray: 0, alpha: 1))
             c.fill(CGRect(x: 0, y: 0, width: 300, height: 220))
             c.setFillColor(CGColor(gray: 1, alpha: 1))
-            c.fill(CGRect(x: 40, y: 110, width: 53, height: 30))
-            c.fill(CGRect(x: 40, y: 165, width: 45, height: 20))
+            c.fill(CGRect(x: 40, y: 110, width: 53, height: 18))
+            c.fill(CGRect(x: 40, y: 131, width: 45, height: 10))
         }
         let changed = try Raster(width: 300, height: 220) { _ in }
         let a = CGPoint(x: -129, y: 137.5)
-        let b = CGPoint(x: -104, y: 162.5)
+        let b = CGPoint(x: -104, y: 142.5)
         try session.press(at: a, on: screen, raster: original)
         session.release(at: a)
         XCTAssertNil(model.personal)
@@ -84,6 +84,31 @@ final class DesktopMeterTests: XCTestCase {
         XCTAssertEqual(line.end, CGPoint(x: 93, y: line.start.y))
         XCTAssertTrue(model.personal?.current.raster === original)
         XCTAssertEqual(session.ink(on: screen).count, 1)
+    }
+
+    func testDiagonalBetweenCornersSnapsInBothDimensionsUnlessOptionIsHeld() async throws {
+        let screen = try LiveScreen(id: 9, frame: CGRect(x: 0, y: 0, width: 160, height: 140), scale: 2)
+        let image = try Raster(width: 320, height: 280) { c in
+            c.setFillColor(CGColor(gray: 1, alpha: 1))
+            c.fill(CGRect(x: 60, y: 70, width: 120, height: 160))
+        }
+        let a = CGPoint(x: 31, y: 114)
+        let b = CGPoint(x: 89, y: 36)
+        let corners = Segment(start: CGPoint(x: 60, y: 50), end: CGPoint(x: 180, y: 210))
+        let raw = Segment(start: screen.source(a), end: screen.source(b))
+        for flags: NSEvent.ModifierFlags in [[], .option] {
+            let model = RulerModel()
+            let session = LiveMeasurement(model: model)
+            try session.press(at: a, on: screen, raster: image, flags: flags)
+            session.release(at: a, flags: flags)
+            session.drag(to: b, flags: flags)
+            let expected = flags.isEmpty ? corners : raw
+            XCTAssertEqual(session.readout?.reading.line, expected)
+            XCTAssertEqual(session.lens?.source.point, expected.end)
+            try session.press(at: b, on: screen, raster: image, flags: flags)
+            session.release(at: b, flags: flags)
+            XCTAssertEqual(model.personal?.selected?.line, expected)
+        }
     }
 
     // Feed only our own test window to a transparent measurement panel.
@@ -133,17 +158,45 @@ final class DesktopMeterTests: XCTestCase {
         XCTFail(model.notice?.message ?? "No live panel")
     }
 
+    private func send(_ kind: NSEvent.EventType, to panel: LivePanel, at point: CGPoint, shift: Bool = false) throws {
+        panel.sendEvent(try XCTUnwrap(NSEvent.mouseEvent(with: kind, location: point,
+            modifierFlags: shift ? .shift : [], timestamp: ProcessInfo.processInfo.systemUptime,
+            windowNumber: panel.windowNumber, context: nil, eventNumber: 4, clickCount: 1, pressure: 1)))
+    }
+
     private func click(_ panel: LivePanel, x: CGFloat, y: CGFloat, shift: Bool = false) throws {
-        for kind in [NSEvent.EventType.leftMouseDown, .leftMouseUp] {
-            panel.sendEvent(try XCTUnwrap(NSEvent.mouseEvent(with: kind, location: CGPoint(x: x, y: y),
-                modifierFlags: shift ? .shift : [], timestamp: ProcessInfo.processInfo.systemUptime,
-                windowNumber: panel.windowNumber, context: nil, eventNumber: 4, clickCount: 1, pressure: 1)))
-        }
+        let point = CGPoint(x: x, y: y)
+        try send(.leftMouseDown, to: panel, at: point, shift: shift)
+        try send(.leftMouseUp, to: panel, at: point, shift: shift)
     }
 
     func testStartingWithThePointerOnTheButtonDoesNotSendTheMeterToACorner() async throws {
         try await withDisplay(nearPointer: true) { model, _, _ in
             XCTAssertTrue(model.live?.isDesktop == true)
+        }
+    }
+
+    func testTwoClicksShowAndKeepTheSameDiagonalAsAFreeDrag() async throws {
+        try await withDisplay { model, panel, _ in
+            let live = try XCTUnwrap(model.live)
+            try click(panel, x: 40, y: 120)
+            let end = panel.convertPoint(toScreen: CGPoint(x: 100, y: 40))
+            live.drag(to: end)
+            XCTAssertEqual(live.readout?.length, 100)
+            try click(panel, x: 100, y: 40)
+            let line = try XCTUnwrap(model.personal?.selected?.line)
+            XCTAssertEqual(line.end, panel.source.source(end))
+            XCTAssertEqual(line.length, 100 * panel.source.scale)
+            XCTAssertEqual(live.readout?.length, 100)
+
+            let tip = CGPoint(x: 215, y: 120)
+            try send(.leftMouseDown, to: panel, at: CGPoint(x: 155, y: 40))
+            try send(.leftMouseDragged, to: panel, at: tip)
+            XCTAssertEqual(live.readout?.length, 100)
+            try send(.leftMouseUp, to: panel, at: tip)
+            XCTAssertEqual(live.ink(on: panel.source).map(\.tag), ["A", "B"])
+            XCTAssertEqual(live.readout?.comparison?.difference, 0)
+            XCTAssertEqual(model.personal?.selected?.line.length, line.length)
         }
     }
 
@@ -161,7 +214,12 @@ final class DesktopMeterTests: XCTestCase {
             try click(panel, x: 87, y: 104)
             try click(panel, x: 40, y: 52)
             try click(panel, x: 90, y: 52)
-            XCTAssertEqual(live.ink(on: panel.source).count, 2)
+            try click(panel, x: 158, y: 120)
+            try click(panel, x: 188, y: 80)
+            let lines = live.ink(on: panel.source).map(\.line)
+            XCTAssertEqual(lines.map(\.length), [47, 50, 50].map { $0 * panel.source.scale })
+            XCTAssertEqual(lines.last?.dx, 30 * panel.source.scale)
+            XCTAssertEqual(lines.last?.dy, 40 * panel.source.scale)
             XCTAssertTrue(try store.list().isEmpty)
             let save = try XCTUnwrap(NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: .command,
                 timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: panel.windowNumber, context: nil,
@@ -177,10 +235,14 @@ final class DesktopMeterTests: XCTestCase {
                 characters: "\u{1B}", charactersIgnoringModifiers: "\u{1B}", isARepeat: false, keyCode: 53))
             XCTAssertTrue(model.live === live)
             XCTAssertTrue(panel.isVisible)
-            XCTAssertEqual(live.ink(on: panel.source).map(\.line.length), [47, 50].map { $0 * panel.source.scale })
+            XCTAssertEqual(live.ink(on: panel.source).map(\.line), lines)
             XCTAssertTrue(session.handle(escape))
             XCTAssertFalse(panel.isVisible)
             XCTAssertNil(model.live)
+            let item = try XCTUnwrap(model.library.items.first)
+            try await model.editLibraryItem(item)
+            XCTAssertEqual(model.board.visible.map(\.line), lines)
+            XCTAssertEqual(model.board.current.calibration.pixelsPerPoint, panel.source.scale)
         }
     }
 
@@ -217,9 +279,9 @@ final class DesktopMeterTests: XCTestCase {
             XCTAssertEqual(session.readout?.length, 53)
             XCTAssertFalse(session.choosingEnd)
             try click(panel, x: 79, y: 100, shift: true)
-            try click(panel, x: 125, y: 83)
+            try click(panel, x: 115, y: 52)
             XCTAssertEqual(session.ink(on: panel.source).map(\.tag), ["A", "B"])
-            XCTAssertEqual(session.readout?.comparison?.difference, -7)
+            XCTAssertEqual(session.readout?.comparison?.difference, 7)
             try click(panel, x: 26, y: 90)
             XCTAssertEqual(model.board.journal.fixedID, 1)
             XCTAssertFalse(session.choosingEnd)
@@ -533,7 +595,7 @@ final class DesktopMeterTests: XCTestCase {
         session.release(at: CGPoint(x: 28.5, y: 60))
         XCTAssertTrue(session.choosingEnd)
         XCTAssertNil(model.personal)
-        let tip = CGPoint(x: 67, y: 75)
+        let tip = CGPoint(x: 67, y: 64)
         try session.press(at: tip, on: screen, raster: image)
         session.release(at: tip)
         XCTAssertEqual(session.readout?.length, 39.5)

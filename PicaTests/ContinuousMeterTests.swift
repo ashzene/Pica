@@ -4,6 +4,66 @@ import XCTest
 
 @MainActor
 final class ContinuousMeterTests: XCTestCase {
+    func testClickDiagonalsKeepBothCoordinatesInEveryDirectionAndScale() async throws {
+        for scale: CGFloat in [1, 2] {
+            let screen = try LiveScreen(id: 7, frame: CGRect(x: -320, y: -100, width: 320, height: 200), scale: scale)
+            let raster = try Raster(width: Int(screen.pixels.width), height: Int(screen.pixels.height)) { _ in }
+            let a = CGPoint(x: -160, y: 0)
+            for offset in [CGPoint(x: 25, y: 25), CGPoint(x: -25, y: 25), CGPoint(x: 25, y: -25),
+                           CGPoint(x: -25, y: -25), CGPoint(x: 1 / scale, y: 1 / scale),
+                           CGPoint(x: 120, y: 7), CGPoint(x: -7, y: -80)] {
+                let model = RulerModel()
+                let live = LiveMeasurement(model: model)
+                let b = CGPoint(x: a.x + offset.x, y: a.y + offset.y)
+                try live.press(at: a, on: screen, raster: raster)
+                live.release(at: a)
+                live.drag(to: CGPoint(x: a.x + 30, y: 1))
+                XCTAssertEqual(live.readout?.length, 30)
+                live.drag(to: b)
+                let preview = try XCTUnwrap(live.readout)
+                XCTAssertEqual(preview.reading.line, Segment(start: screen.source(a), end: screen.source(b)))
+                XCTAssertEqual(try XCTUnwrap(preview.length), hypot(offset.x, offset.y), accuracy: 1e-10)
+                try live.press(at: b, on: screen, raster: raster)
+                live.release(at: b)
+                XCTAssertEqual(model.personal?.selected?.line, preview.reading.line)
+                model.selectUnit(.pixel)
+                XCTAssertEqual(live.readout?.length, preview.reading.line.length)
+            }
+        }
+    }
+
+    func testOnlyClicksGetExtraAlignmentToleranceAndOptionBypassesIt() async throws {
+        let model = RulerModel()
+        let live = LiveMeasurement(model: model)
+        let screen = try LiveScreen(id: 9, frame: CGRect(x: 0, y: 0, width: 160, height: 100), scale: 2)
+        let image = try Raster(width: 320, height: 200) { _ in }
+        let a = CGPoint(x: 30, y: 30)
+        let b = CGPoint(x: 60, y: 36)
+        try live.press(at: a, on: screen, raster: image)
+        live.drag(to: b)
+        XCTAssertEqual(live.readout?.length, hypot(30, 6))
+        live.release(at: a)
+        live.drag(to: b)
+        XCTAssertEqual(live.readout?.length, 30)
+        live.drag(to: b, flags: .option)
+        XCTAssertEqual(live.readout?.length, hypot(30, 6))
+        model.snapRadius = 2
+        live.drag(to: b)
+        XCTAssertEqual(live.readout?.length, hypot(30, 6))
+        model.snapRadius = 12
+        live.drag(to: CGPoint(x: 130, y: 37))
+        XCTAssertEqual(live.readout?.length, hypot(100, 7))
+        model.straighten = false
+        live.drag(to: b)
+        XCTAssertEqual(live.readout?.length, hypot(30, 6))
+        let diagonal = CGPoint(x: 55, y: 55)
+        live.drag(to: diagonal, flags: .control)
+        XCTAssertEqual(live.readout?.length, 25)
+        try live.press(at: diagonal, on: screen, raster: image, flags: .control)
+        live.release(at: diagonal, flags: .control)
+        XCTAssertEqual(model.personal?.selected?.line.dy, 0)
+    }
+
     func testPlainClicksAndDragsStayVisibleUntilExplicitlyCleared() async throws {
         let model = RulerModel()
         model.snap = false

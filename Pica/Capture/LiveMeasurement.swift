@@ -417,9 +417,11 @@ final class LiveMeasurement {
 
     func resolve(_ point: CGPoint, raster: some PixelSource, on screen: LiveScreen, from start: CGPoint? = nil,
                  flags: NSEvent.ModifierFlags = []) -> SnapResult {
-        EdgeFinder.resolve(point, raster: raster, zoom: 1 / screen.scale, anchor: start,
-                           snap: model.snap && !flags.contains(.option), lockAxis: flags.contains(.control),
-                           straighten: model.straighten, radius: model.snapRadius, lines: ink(on: screen).map(\.line))
+        let bypass = flags.contains(.option)
+        return EdgeFinder.resolve(point, raster: raster, zoom: 1 / screen.scale, anchor: start,
+                                  snap: model.snap && !bypass, lockAxis: flags.contains(.control),
+                                  straighten: model.straighten && !bypass, twoClicks: twoPointLine,
+                                  radius: model.snapRadius, lines: ink(on: screen).map(\.line))
     }
 
     private func matchingPicture(_ raster: Raster, on screen: LiveScreen) -> Picture? {
@@ -499,10 +501,8 @@ final class LiveMeasurement {
             guard current.press.distance(to: position) > current.clickRadius else { return }
             gesture?.clickedID = nil
         }
-        // Project before edge detection. A nearby row may have a different inset.
-        let modifiers = current.phase == .pressed ? flags : flags.union(.control)
         let tip = resolve(current.screen.source(position), raster: current.picture.raster,
-                          on: current.screen, from: current.start.point, flags: modifiers)
+                          on: current.screen, from: current.start.point, flags: flags)
         gesture?.tip = tip
         pointerLens = LiveLens(raster: current.picture.raster, source: tip, local: tip, screen: current.screen)
     }

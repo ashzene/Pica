@@ -27,7 +27,8 @@ struct SnapResult: Equatable {
 enum EdgeFinder {
     static func resolve(_ location: CGPoint, raster: some PixelSource, zoom: CGFloat,
                         anchor: CGPoint? = nil, snap: Bool = true, lockAxis: Bool = false,
-                        straighten: Bool = true, radius: CGFloat = 6, lines: [Segment] = []) -> SnapResult {
+                        straighten: Bool = true, twoClicks: Bool = false,
+                        radius: CGFloat = 6, lines: [Segment] = []) -> SnapResult {
         let raw = location.clamped(to: raster.size)
         var result = SnapResult(point: raw.roundedToPixel())
         // Project onto the chosen axis first. Sampling the pointer's original row
@@ -37,11 +38,14 @@ enum EdgeFinder {
             let ax = abs(raw.x - anchor.x)
             let ay = abs(raw.y - anchor.y)
             // Decide from the pointer, before a nearby corner can change the intended axis.
-            // Beyond the normal 2.5 pt tolerance require an uninterrupted gap.
+            // Two clicks allow a little more drift than a drag, but share its
+            // angle and minimum span. Cap drift even on a long, shallow line.
             let drift = min(ax, ay) * zoom
             let reach = min(6, radius)
-            let nearAxis = straighten && snap && max(ax, ay) >= 5 * min(ax, ay) && max(ax, ay) * zoom >= 4
-            var align = lockAxis || (nearAxis && drift <= min(2.5, reach))
+            let nearAxis = straighten && (snap || twoClicks) &&
+                max(ax, ay) >= 5 * min(ax, ay) && max(ax, ay) * zoom >= 4
+            let tolerance = twoClicks ? reach : min(2.5, reach)
+            var align = lockAxis || (nearAxis && drift <= tolerance)
             if nearAxis && !align && drift <= reach {
                 align = GapFinder.bridges(anchor, raw, vertical: ay > ax,
                                           raster: raster, zoom: zoom, tolerance: reach)
