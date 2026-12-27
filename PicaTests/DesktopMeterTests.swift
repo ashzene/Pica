@@ -505,21 +505,47 @@ final class DesktopMeterTests: XCTestCase {
 
             @MainActor func press(_ action: MeterAction) async throws {
                 let label = action.title(through: session.passesClicks, held: session.isHoldingImage, text: model.text)
-                // SwiftUI exposes the standard AppKit actions on its own accessibility nodes.
-                // Press the actual button inside this test window, without posting a system event.
-                for _ in 0..<40 {
-                    meter.layoutIfNeeded()
-                    meter.displayIfNeeded()
-                    let buttons = (host.accessibilityChildren() ?? []).map { $0 as AnyObject }
-                    if let button = buttons.first(where: { $0.accessibilityLabel?() == label }) {
-                        XCTAssertEqual(button.accessibilityRole?(), .button)
-                        XCTAssertEqual(button.accessibilityPerformPress?(), true)
-                        await Task.yield()
-                        return
-                    }
-                    try await Task.sleep(for: .milliseconds(10))
+                // SwiftUI sometimes publishes no accessibility tree for an
+                // in-process host. Check its buttons whenever available, but
+                // always exercise the actual click targets in this window.
+                meter.layoutIfNeeded()
+                meter.displayIfNeeded()
+                let nodes = (host.accessibilityChildren() ?? []).map { $0 as AnyObject }
+                if !nodes.isEmpty {
+                    let button = try XCTUnwrap(nodes.first { $0.accessibilityLabel?() == label }, label)
+                    XCTAssertEqual(button.accessibilityRole?(), .button)
                 }
-                XCTFail("No meter button named " + label)
+
+                // The middle button has a fixed width. The other three split
+                // the remaining space in the 376 × 54 pt meter footer.
+                let x: CGFloat = switch action {
+                case .save: 45
+                case .switchMouse: 147
+                case .freeze: 249
+                case .end: 332
+                }
+                func mouse(_ kind: NSEvent.EventType) throws -> NSEvent {
+                    try XCTUnwrap(NSEvent.mouseEvent(with: kind, location: CGPoint(x: x, y: 27),
+                        modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime,
+                        windowNumber: meter.windowNumber, context: nil, eventNumber: 4, clickCount: 1,
+                        pressure: kind == .leftMouseDown ? 1 : 0))
+                }
+                let through = session.passesClicks, held = session.isHoldingImage
+                let down = try mouse(.leftMouseDown)
+                // A button may enter a tracking loop during mouseDown. Queue
+                // mouseUp locally first. Neither event goes to the system.
+                meter.postEvent(try mouse(.leftMouseUp), atStart: true)
+                meter.sendEvent(down)
+                for _ in 0..<60 {
+                    try await Task.sleep(for: .milliseconds(10))
+                    switch action {
+                    case .switchMouse: if session.passesClicks != through { return }
+                    case .freeze: if session.isHoldingImage != held { return }
+                    case .save: if model.showSaveInFooter || model.pendingSave != nil { return }
+                    case .end: if model.live == nil { return }
+                    }
+                }
+                XCTFail("No response to a click on " + label)
             }
             let point = panel.convertPoint(toScreen: CGPoint(x: 53, y: 63))
             try await assertMouseTarget(panel.windowNumber, at: [point])
