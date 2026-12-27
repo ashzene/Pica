@@ -23,6 +23,8 @@ This is a working prototype and a record of its development. OpenAI Codex wrote 
 - After using Pica, the student described the difficulty of telling faint inner and outer borders apart. They chose temporary outlines for all visible windows, with extra detail near the pointer. They required unchanged measurements and removal on Escape.
 - They proposed Command-M to reuse the last measured endpoint as the exact start of the next line.
 - The student proposed switching the window outlines to Apple’s blue and chose the system blue option after comparing the previews.
+- After trying that version, the student pointed out distracting blue frames and a patch of false lines on a dark sidebar. They asked for just the nearest line in system blue, with the pointer loupe following the same choice.
+- They asked for clickable controls, clearer descriptions and easier shortcuts. They chose Option-L for mouse control and Option-F for freezing the display, matching F during measurement.
 
 These statements describe product direction. The student has not claimed to have written the code, performed the automated checks or independently validated this version.
 
@@ -44,6 +46,7 @@ OpenAI Codex, including a separate Codex research pass on Apple design guidance,
 - For Build 15, Codex reviewed the permission interaction in Still, implemented a draggable app icon and a panel beside System Settings, and tested the file URL, panel placement and focus behavior. Codex also diagnosed labels obscuring strokes in large groups, revised collision detection and optimized drawing, comparison and hit testing.
 - For Build 16, Codex designed and implemented the contour drawing, local contrast checks, loupe rim marks and E toggle. Codex implemented Command-M, added the context menu for earlier lines, and wrote the window, coordinate, image and shortcut tests.
 - For Build 17, Codex rendered the comparison, applied the dynamic macOS system blue to window outlines and added a regression test for appearance changes, placement and width.
+- For Build 18, Codex removed full-window tracing, implemented the single edge hint, filtered low-contrast texture and tested positioning, colors, measurements and image output. Codex wired up the meter buttons and global shortcuts, rewrote their help in both languages and tested the controls in isolated app windows.
 - Drafted the app copy, help, documentation, companion exercises, design notes, project background based on the student's description and this disclosure. No application essay is included.
 
 The macOS app performs its calculations locally. It does not call an AI model or remote service at runtime.
