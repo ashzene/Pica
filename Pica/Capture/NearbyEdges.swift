@@ -4,7 +4,8 @@ import AppKit
 /// the loupe is inspected, even when the lens points into a full frozen frame.
 @MainActor
 enum NearbyEdges {
-    private static let halfLength: CGFloat = 12
+    // Center a 48 pt hint on the sample and clip it at the real ends of the rule.
+    private static let halfLength: CGFloat = 24
 
     static func bounds(for lens: LiveLens) -> CGRect {
         let s = lens.screen.scale

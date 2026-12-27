@@ -64,7 +64,35 @@ final class OutlineTests: XCTestCase {
         }
     }
 
-    func testOnlyTheNearestHairlineGetsAShortBlueHintInALoupeCrop() async throws {
+    func testHintSpans48PointsButNeverExtendsPastTheActualEdge() async throws {
+        for scale: CGFloat in [1, 2] {
+            let screen = try LiveScreen(id: 1, frame: CGRect(x: 0, y: 0, width: 120, height: 120), scale: scale)
+            for vertical in [false, true] {
+                for span in [16, 90] {
+                    let raw = try image(on: screen) { c in
+                        c.setFillColor(CGColor(gray: 0.5, alpha: 1))
+                        c.fill(CGRect(origin: .zero, size: screen.frame.size))
+                        c.setFillColor(CGColor(gray: 0.48, alpha: 1))
+                        let length = CGFloat(span)
+                        let start = 60 - length / 2
+                        c.fill(vertical ? CGRect(x: 60, y: start, width: 1 / scale, height: length)
+                                        : CGRect(x: start, y: 60, width: length, height: 1 / scale))
+                    }
+                    let hit = SnapResult(point: CGPoint(x: 60 * scale, y: 60 * scale))
+                    let lens = LiveLens(raster: raw, source: hit, local: hit, screen: screen)
+                    let overlay = try image(on: screen) { NearbyEdges.draw(lens, in: $0) }
+                    let center = 60 * Int(scale)
+                    let marked = (0..<(120 * Int(scale))).filter { n in
+                        overlay.hex(at: vertical ? CGPoint(x: center, y: n) : CGPoint(x: n, y: center)) != "Clear"
+                    }
+                    let half = (span == 16 ? 8 : 24) * Int(scale)
+                    XCTAssertEqual(marked, Array((center - half)..<(center + half)))
+                }
+            }
+        }
+    }
+
+    func testOnlyTheNearestHairlineGetsABlueHintInALoupeCrop() async throws {
         for scale: CGFloat in [1, 2] {
             let screen = try LiveScreen(id: 1, frame: CGRect(x: 200, y: -80, width: 370, height: 350), scale: scale)
             for background in [14, 244] {
@@ -97,7 +125,8 @@ final class OutlineTests: XCTestCase {
                         let color = out.hex(at: CGPoint(x: column + 116, y: 204))
                         XCTAssertEqual(color, column == selected ? swatch : "Clear", "x=\(x) column=\(column)")
                     }
-                    XCTAssertEqual(out.hex(at: CGPoint(x: selected + 116, y: 204 + 14 * Int(scale))), "Clear")
+                    XCTAssertEqual(out.hex(at: CGPoint(x: selected + 116, y: 205 - 24 * Int(scale))), swatch)
+                    XCTAssertEqual(out.hex(at: CGPoint(x: selected + 116, y: 204 - 24 * Int(scale))), "Clear")
                     XCTAssertEqual(out.hex(at: CGPoint(x: 211, y: 224)), "Clear")
                 }
                 let horizontal = try render(83, 118.75)
