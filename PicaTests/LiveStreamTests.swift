@@ -3,6 +3,24 @@ import AppKit
 import XCTest
 @testable import Pica
 
+/// AppKit changes ignoresMouseEvents immediately. WindowServer commits the
+/// actual hit-test region asynchronously. Check each transition before the next.
+@MainActor
+func assertMouseTarget(_ number: Int, at points: [CGPoint], receivesClicks: Bool = true,
+                       file: StaticString = #filePath, line: UInt = #line) async throws {
+    func matches(_ point: CGPoint) -> Bool {
+        (NSWindow.windowNumber(at: point, belowWindowWithWindowNumber: 0) == number) == receivesClicks
+    }
+    for _ in 0..<60 {
+        if points.allSatisfy({ matches($0) }) { return }
+        try await Task.sleep(for: .milliseconds(12))
+    }
+    for point in points {
+        XCTAssertTrue(matches(point), "Window \(number) at \(point) expected receivesClicks=\(receivesClicks)",
+                      file: file, line: line)
+    }
+}
+
 @MainActor
 final class LiveStreamTests: XCTestCase {
     /// A disconnected capture service can drop the reply entirely. In that
@@ -103,7 +121,9 @@ final class LiveStreamTests: XCTestCase {
         XCTAssertFalse(overlay.isOpaque)
         XCTAssertFalse(overlay.ignoresMouseEvents)
         overlay.displayIfNeeded()
-        try await Task.sleep(for: .milliseconds(60))
+        let number = overlay.windowNumber
+        let empty = CGPoint(x: frame.minX + 92, y: frame.minY + 71)
+        try await assertMouseTarget(number, at: [empty])
         func leftBorder() throws -> String {
             let view = try XCTUnwrap(overlay.contentView)
             let sample = try Raster(width: Int(screen.pixels.width), height: Int(screen.pixels.height)) { c in
@@ -119,12 +139,12 @@ final class LiveStreamTests: XCTestCase {
         XCTAssertEqual(try leftBorder(), "Clear")
         model.liveControl.toggle()
         XCTAssertTrue(overlay.ignoresMouseEvents)
+        try await assertMouseTarget(number, at: [empty], receivesClicks: false)
         XCTAssertEqual(try leftBorder(), "Clear")
         model.liveControl.toggle()
+        XCTAssertFalse(overlay.ignoresMouseEvents)
+        try await assertMouseTarget(number, at: [empty])
         XCTAssertEqual(try leftBorder(), "Clear")
-        let empty = CGPoint(x: frame.minX + 92, y: frame.minY + 71)
-        XCTAssertEqual(NSWindow.windowNumber(at: empty, belowWindowWithWindowNumber: 0), overlay.windowNumber,
-                       "Even a fully clear patch of desktop must belong to the ruler while it is active")
         XCTAssertGreaterThan(meter.level.rawValue, overlay.level.rawValue)
         XCTAssertFalse(model.ready)
         XCTAssertNil(model.prepareSaveSelection(), "Do not offer the practice image while waiting for a live line")
@@ -230,8 +250,7 @@ final class LiveStreamTests: XCTestCase {
         XCTAssertEqual(model.personal?.journal.readings.count, 3)
         XCTAssertEqual(model.personal?.journal.fixedID, 1)
         XCTAssertTrue(overlay.ignoresMouseEvents)
-        try await Task.sleep(for: .milliseconds(60))
-        XCTAssertNotEqual(NSWindow.windowNumber(at: empty, belowWindowWithWindowNumber: 0), overlay.windowNumber)
+        try await assertMouseTarget(number, at: [empty], receivesClicks: false)
     }
 
     /// Use only the test host's own window. The test must never enumerate other

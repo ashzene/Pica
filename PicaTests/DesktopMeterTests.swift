@@ -479,18 +479,11 @@ final class DesktopMeterTests: XCTestCase {
             popover.orderFrontRegardless()
             defer { popover.close() }
             let point = panel.convertPoint(toScreen: CGPoint(x: 128, y: 83))
-            @MainActor func assertFront(_ expected: NSWindow) async throws {
-                for _ in 0..<60 {
-                    if NSWindow.windowNumber(at: point, belowWindowWithWindowNumber: 0) == expected.windowNumber { return }
-                    try await Task.sleep(for: .milliseconds(12))
-                }
-                XCTAssertEqual(NSWindow.windowNumber(at: point, belowWindowWithWindowNumber: 0), expected.windowNumber)
-            }
-            try await assertFront(panel)
+            try await assertMouseTarget(panel.windowNumber, at: [point])
             model.performShortcut(.live)
-            try await assertFront(popover)
+            try await assertMouseTarget(popover.windowNumber, at: [point])
             model.performShortcut(.live)
-            try await assertFront(panel)
+            try await assertMouseTarget(panel.windowNumber, at: [point])
             try click(panel, x: 44, y: 88)
             try click(panel, x: 70, y: 89)
             XCTAssertEqual(model.live?.readout?.length, 26)
@@ -528,17 +521,23 @@ final class DesktopMeterTests: XCTestCase {
                 }
                 XCTFail("No meter button named " + label)
             }
+            let point = panel.convertPoint(toScreen: CGPoint(x: 53, y: 63))
+            try await assertMouseTarget(panel.windowNumber, at: [point])
             try await press(.switchMouse)
             XCTAssertTrue(panel.ignoresMouseEvents)
+            try await assertMouseTarget(panel.windowNumber, at: [point], receivesClicks: false)
             model.performShortcut(.live)
             XCTAssertFalse(panel.ignoresMouseEvents)
+            try await assertMouseTarget(panel.windowNumber, at: [point])
             try await press(.freeze)
             XCTAssertTrue(session.isHoldingImage)
             model.performShortcut(.freeze)
             XCTAssertFalse(session.isHoldingImage)
             model.performShortcut(.live)
+            try await assertMouseTarget(panel.windowNumber, at: [point], receivesClicks: false)
             try await press(.switchMouse)
             XCTAssertFalse(panel.ignoresMouseEvents)
+            try await assertMouseTarget(panel.windowNumber, at: [point])
             model.performShortcut(.freeze)
             try await press(.freeze)
             XCTAssertFalse(session.isHoldingImage)
@@ -569,29 +568,18 @@ final class DesktopMeterTests: XCTestCase {
             XCTAssertEqual(contents.count, 2)
             let points = [CGPoint(x: 53, y: 63), CGPoint(x: 34, y: 111), CGPoint(x: 140, y: 92)]
                 .map { panel.convertPoint(toScreen: $0) }
-            @MainActor func front(at point: CGPoint) -> Int {
-                NSWindow.windowNumber(at: point, belowWindowWithWindowNumber: 0)
-            }
-            @MainActor func checkOwnership(_ belongsToPanel: Bool) async throws {
-                // AppKit updates hit testing on the next WindowServer transaction.
-                for _ in 0..<60 {
-                    if points.allSatisfy({ (front(at: $0) == panel.windowNumber) == belongsToPanel }) { return }
-                    try await Task.sleep(for: .milliseconds(12))
-                }
-                for point in points { XCTAssertEqual(front(at: point) == panel.windowNumber, belongsToPanel) }
-            }
             panel.display()
-            try await checkOwnership(true)
+            try await assertMouseTarget(panel.windowNumber, at: points)
             model.performShortcut(.live)
             XCTAssertTrue(panel.ignoresMouseEvents)
             XCTAssertTrue(panel.isVisible)
             XCTAssertTrue(model.live === session)
             XCTAssertEqual(session.ink(on: panel.source), contents)
-            try await checkOwnership(false)
+            try await assertMouseTarget(panel.windowNumber, at: points, receivesClicks: false)
             guard model.live != nil else { return }
             model.performShortcut(.live)
             XCTAssertFalse(panel.ignoresMouseEvents)
-            try await checkOwnership(true)
+            try await assertMouseTarget(panel.windowNumber, at: points)
             XCTAssertEqual(model.board.journal, old)
             XCTAssertEqual(session.readout?.comparison?.difference, 1)
         }
