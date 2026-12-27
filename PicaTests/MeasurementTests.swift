@@ -56,11 +56,27 @@ final class MeasurementTests: XCTestCase {
         let visible = [a, b, c]
         XCTAssertEqual(AngleMark(in: visible, activeID: b.id, fixedID: nil)?.degrees, 90)
         let last = try XCTUnwrap(AngleMark(in: visible, activeID: c.id, fixedID: nil))
-        XCTAssertEqual(last.degrees, 53.130102354156, accuracy: 1e-10)
+        XCTAssertEqual(last.degrees, 36.869897645844, accuracy: 1e-10)
+        let vertical = try XCTUnwrap(AngleMark(in: visible, activeID: c.id, fixedID: b.id))
+        XCTAssertEqual(vertical.degrees, 53.130102354156, accuracy: 1e-10)
         let pinned = try XCTUnwrap(AngleMark(in: visible, activeID: c.id, fixedID: a.id))
         XCTAssertEqual(pinned.degrees, 36.869897645844, accuracy: 1e-10)
         XCTAssertNil(AngleMark(in: visible, activeID: c.id, fixedID: d.id))
         XCTAssertNil(AngleMark(in: [c, d], activeID: d.id, fixedID: c.id))
+    }
+
+    func testPhotoExampleKeepsTheDiagonalsHorizontalAngleWhenContinuingVertically() throws {
+        let top = CGPoint(x: 396, y: 90)
+        let joint = CGPoint(x: 456, y: 170)
+        let vertical = Reading(id: 2, source: first, line: Segment(start: joint, end: CGPoint(x: 456, y: 240)))
+        for segment in [Segment(start: top, end: joint), Segment(start: joint, end: top)] {
+            let pair = [Reading(id: 1, source: first, line: segment), vertical]
+            let slope = try XCTUnwrap(AngleMark(in: pair, activeID: 2, fixedID: nil))
+            XCTAssertEqual(slope.vertex, joint)
+            XCTAssertEqual(slope.degrees, 53.130102354156, accuracy: 1e-10)
+            let corner = try XCTUnwrap(AngleMark(in: pair, activeID: 2, fixedID: 1))
+            XCTAssertEqual(corner.degrees, 143.130102354156, accuracy: 1e-10)
+        }
     }
 
     func testViewportRoundTripsAcrossResizeAndZoom() {

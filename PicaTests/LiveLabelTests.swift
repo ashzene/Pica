@@ -4,6 +4,42 @@ import XCTest
 
 @MainActor
 final class LiveLabelTests: XCTestCase {
+    func testTwoClicksShowOnlyTheNearHorizontalRayAndArcInTheLibrary() throws {
+        let model = RulerModel()
+        model.showLabels = true
+        model.snap = false
+        let session = LiveMeasurement(model: model)
+        model.live = session
+        session.isStarting = false
+        defer { model.liveControl.finish() }
+        let bounds = CGRect(x: 0, y: 0, width: 500, height: 340)
+        for scale: CGFloat in [1, 2] {
+            let screen = try LiveScreen(id: 4, frame: bounds, scale: scale)
+            let image = try Raster(width: Int(500 * scale), height: Int(340 * scale)) { _ in }
+            for direction in [-1, 1] {
+                session.clearInk()
+                let end = CGPoint(x: 250 + 160 * direction, y: 250)
+                for p in [CGPoint(x: 250, y: 90), end] {
+                    try session.press(at: p, on: screen, raster: image)
+                    session.release(at: p)
+                }
+                let shot = try MarkedScreen(session, screen: screen, frame: image)
+                XCTAssertTrue(shot.source.matches(image))
+                XCTAssertEqual(shot.set.journal.readings.count, 1)
+                func rayInk(_ sign: Int) -> Int {
+                    (10...21).filter { i in
+                        let x = CGFloat(250 + sign * i) * scale
+                        return shot.marks.hex(at: CGPoint(x: x, y: 250 * scale)) != "Clear"
+                    }.count
+                }
+                XCTAssertGreaterThan(rayInk(direction), 3)
+                XCTAssertEqual(rayInk(-direction), 0)
+                let arc = CGPoint(x: CGFloat(250 + 24 * direction) * scale, y: 240 * scale)
+                XCTAssertNotEqual(shot.marks.hex(at: arc), "Clear")
+            }
+        }
+    }
+
     func testCornerArcInsideTheAngleIsVisibleOnScreenAndInTheLibraryWithoutCreatingAnotherHitTarget() throws {
         let model = RulerModel()
         model.showLabels = true

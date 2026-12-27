@@ -204,13 +204,27 @@ struct Annotations {
         // Shrink the arc toward the joint before falling back to text alone.
         var radius = maximum
         var arc: CGPath?
-        while radius >= 7, radius * abs(mark.sweep) >= 2 {
+        var horizontal: Segment?
+        // A horizontal guide needs one full dash and a gap beyond the handle.
+        let minimumRadius: CGFloat = mark.isInclination ? 14 : 7
+        while radius >= minimumRadius, radius * abs(mark.sweep) >= 2 {
             let path = CGMutablePath()
             path.addArc(center: center, radius: radius, startAngle: mark.start,
                         endAngle: mark.start + mark.sweep, clockwise: mark.sweep < 0)
-            let area = path.boundingBoxOfPath.insetBy(dx: -2, dy: -2)
+            var area = path.boundingBoxOfPath.insetBy(dx: -2, dy: -2)
+            var ray: Segment?
+            if mark.isInclination {
+                // Leave the endpoint grip untouched. The dashed ray is ink
+                // only, never an extra reading or a target for snapping.
+                let side = cos(mark.start)
+                let a = CGPoint(x: center.x + 7 * side, y: center.y)
+                let b = CGPoint(x: center.x + (radius + 6) * side, y: center.y)
+                ray = Segment(start: a, end: b)
+                area = area.union(CGRect(x: min(a.x, b.x), y: a.y - 2, width: abs(a.x - b.x), height: 4))
+            }
             if bounds.contains(area), !occupiedByLabel(area) {
                 arc = path
+                horizontal = ray
                 reserve(area)
                 break
             }
@@ -231,8 +245,20 @@ struct Annotations {
                 if available(rect) { slot = rect; break search }
             }
         }
+        // A length can block the entire wedge. Try the end of its dashed
+        // reference before searching across the vertex on the opposite side.
+        if slot == nil, let horizontal {
+            let x = horizontal.end.x + cos(mark.start) * (9 + size.width / 2)
+            let rect = CGRect(x: (x - size.width / 2).rounded(), y: (center.y - size.height / 2).rounded(),
+                              width: size.width, height: size.height)
+            if available(rect) { slot = rect }
+        }
         let fallback = abs(mark.sweep) >= .pi / 2 ? point(distance) : center
         guard let rect = slot ?? nearbySlot(for: size, at: fallback) else { return }
+        if let horizontal {
+            Ink.path(horizontal.start, horizontal.end, Ink.halo, width: 3, dash: [4, 3])
+            Ink.path(horizontal.start, horizontal.end, Ink.blue, width: 1.25, dash: [4, 3])
+        }
         if let arc, let context = NSGraphicsContext.current?.cgContext {
             context.saveGState()
             context.setLineCap(.round)

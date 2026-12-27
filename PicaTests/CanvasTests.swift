@@ -74,7 +74,9 @@ final class CanvasTests: XCTestCase {
         XCTAssertNotEqual(before.hex(at: edge), "Clear")
         canvas.editing = (old.id, .end)
         canvas.anchor = old.line.start
-        canvas.updateTarget(at: v.view(CGPoint(x: 536, y: 612)), flags: [.option])
+        // Move left so the new horizontal guide cannot cover the old rightward stroke.
+        let end = CGPoint(x: 80, y: 612)
+        canvas.updateTarget(at: v.view(end), flags: [.option])
         let changing = try marks()
         XCTAssertEqual(canvas.markings.labels.count, 1)
         XCTAssertEqual(changing.hex(at: edge), "Clear")
@@ -84,9 +86,9 @@ final class CanvasTests: XCTestCase {
         XCTAssertNotEqual(moving.hex(at: v.view(draft.midpoint)), "Clear")
         canvas.commitDraft()
         canvas.refresh()
-        XCTAssertEqual(model.board.selected?.line.end, CGPoint(x: 536, y: 612))
+        XCTAssertEqual(model.board.selected?.line.end, end)
         let after = try marks()
-        XCTAssertEqual(canvas.markings.labels.count, 2)
+        XCTAssertEqual(canvas.markings.labels.count, 4, "The lens avoids both lengths, the arc and its angle")
         XCTAssertEqual(after.hex(at: edge), "Clear")
         model.board.undo()
         canvas.refresh()
@@ -131,6 +133,50 @@ final class CanvasTests: XCTestCase {
         canvas.draft = Segment(start: corner, end: CGPoint(x: 260, y: 18))
         XCTAssertFalse(hasArc(try draw(width: 500, height: 340) { _ in canvas.drawScene(in: v) }))
         XCTAssertTrue(model.board.current.raster === blank)
+    }
+
+    func testTinyDiagonalShowsDegreesWithoutPaintingAcrossTheHandles() throws {
+        let model = RulerModel()
+        model.showLabels = true
+        let bounds = CGRect(x: 0, y: 0, width: 400, height: 300)
+        let view = Viewport(size: bounds.size, bounds: bounds, scale: 1, origin: .zero)
+        let line = Segment(start: CGPoint(x: 200, y: 150), end: CGPoint(x: 212, y: 142))
+        let mark = try XCTUnwrap(AngleMark(inclination: line))
+        let layer = try draw(width: 400, height: 300) { _ in
+            var pen = Annotations(viewport: view, bounds: bounds)
+            pen.protectStroke(line)
+            pen.angle(mark, model: model)
+        }
+        for x in 198...216 {
+            XCTAssertEqual(layer.hex(at: CGPoint(x: x, y: 150)), "Clear")
+        }
+        let hasCaption = stride(from: 100, through: 300, by: 6).contains { x in
+            stride(from: 90, through: 210, by: 5).contains { y in
+                layer.hex(at: CGPoint(x: x, y: y)) != "Clear"
+            }
+        }
+        XCTAssertTrue(hasCaption)
+    }
+
+    func testInclinationStaysBesideTheRayWhenTheLengthBlocksTheBisector() throws {
+        let model = RulerModel()
+        model.showLabels = true
+        model.precision = 2
+        let bounds = CGRect(x: 0, y: 0, width: 620, height: 380)
+        let view = Viewport(size: bounds.size, bounds: bounds, scale: 1, origin: .zero)
+        let joint = CGPoint(x: 456, y: 170)
+        let diagonal = Segment(start: joint, end: CGPoint(x: 396, y: 90))
+        let slope = try XCTUnwrap(AngleMark(inclination: diagonal))
+        let layer = try draw(width: 620, height: 380) { _ in
+            var pen = Annotations(viewport: view, bounds: bounds, labelFontSize: 13)
+            pen.protectStroke(diagonal)
+            pen.protectStroke(Segment(start: joint, end: CGPoint(x: 456, y: 240)))
+            pen.reserve(CGRect(x: 318, y: 116, width: 80, height: 28))
+            pen.reserve(CGRect(x: 339, y: 192, width: 112, height: 27))
+            pen.angle(slope, model: model)
+        }
+        XCTAssertNotEqual(layer.hex(at: CGPoint(x: 380, y: 170)), "Clear")
+        XCTAssertEqual(layer.hex(at: CGPoint(x: 510, y: 170)), "Clear")
     }
 
     func testShortSecondLineLeavesRoomForTheArcBesideItsLength() throws {

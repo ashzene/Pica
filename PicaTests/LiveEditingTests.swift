@@ -5,6 +5,30 @@ import XCTest
 
 @MainActor
 final class LiveEditingTests: XCTestCase {
+    func testSingleDiagonalShowsAcuteInclinationDuringDragAndAfterReleaseInEveryDirection() throws {
+        let model = RulerModel()
+        model.precision = 2
+        model.trailingZeros = false
+        let set = try Measurements(model)
+        defer { model.liveControl.finish() }
+        var ruler: LiveRuler { LiveRuler(session: set.session, screen: set.screen) }
+        for x in [40, 120] {
+            for y in [20, 80] {
+                set.session.clearInk()
+                let end = CGPoint(x: x, y: y)
+                try set.session.press(at: CGPoint(x: 80, y: 50), on: set.screen, raster: set.raster)
+                XCTAssertNil(ruler.angleMark)
+                set.session.drag(to: end)
+                let preview = try XCTUnwrap(ruler.angleMark)
+                XCTAssertEqual(preview.vertex, CGPoint(x: 160, y: 100))
+                XCTAssertEqual(model.angleText(preview), "≈36.87°")
+                set.session.release(at: end)
+                XCTAssertEqual(ruler.angleMark, preview)
+                XCTAssertEqual(set.session.readout?.reading.line.length, 100)
+            }
+        }
+    }
+
     func testContinuingAnOlderLineMarksItsActualCornerAndLeavesTheLengthReferenceAlone() throws {
         let model = RulerModel()
         let set = try Measurements(model)
@@ -25,7 +49,7 @@ final class LiveEditingTests: XCTestCase {
         XCTAssertEqual(angle?.degrees, 90)
     }
 
-    func testContinuingShowsTheInteriorAngleDuringMotionAndAfterTheSecondClick() throws {
+    func testContinuingShowsTheInclinationUntilTheOtherLineIsPinned() throws {
         let model = RulerModel()
         let set = try Measurements(model)
         defer { model.liveControl.finish() }
@@ -40,8 +64,8 @@ final class LiveEditingTests: XCTestCase {
         set.session.drag(to: end, flags: .option)
         let preview = try XCTUnwrap(ruler.angleMark)
         XCTAssertEqual(preview.vertex, CGPoint(x: 160, y: 40))
-        XCTAssertEqual(preview.degrees, 143.130102354156, accuracy: 1e-10)
-        XCTAssertEqual(model.angleText(preview), "≈143.13°")
+        XCTAssertEqual(preview.degrees, 36.869897645844, accuracy: 1e-10)
+        XCTAssertEqual(model.angleText(preview), "≈36.87°")
         XCTAssertEqual(set.tags, ["A"])
         try set.session.press(at: end, on: set.screen, raster: set.raster, flags: .option)
         set.session.release(at: end, flags: .option)
@@ -49,10 +73,14 @@ final class LiveEditingTests: XCTestCase {
         XCTAssertEqual(set.session.readout?.comparison?.difference, -10)
         model.precision = 6
         model.selectUnit(.pixel)
-        XCTAssertEqual(model.angleText(try XCTUnwrap(ruler.angleMark)), "≈143.130102°")
+        XCTAssertEqual(model.angleText(try XCTUnwrap(ruler.angleMark)), "≈36.869898°")
         model.board.undo()
         XCTAssertNil(ruler.angleMark)
         model.board.redo()
+        XCTAssertEqual(ruler.angleMark, preview)
+        model.board.setReference(1)
+        XCTAssertEqual(model.angleText(try XCTUnwrap(ruler.angleMark)), "≈143.130102°")
+        model.board.setReference(nil)
         XCTAssertEqual(ruler.angleMark, preview)
         set.session.clearInk()
         XCTAssertNil(ruler.angleMark)

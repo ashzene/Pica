@@ -7,32 +7,56 @@ struct AngleMark: Equatable, Sendable {
     let start: CGFloat
     let sweep: CGFloat
     let extent: CGFloat
+    let isInclination: Bool
     var degrees: CGFloat { abs(sweep) * 180 / .pi }
 
+    /// Use the horizontal ray pointing toward the tip, even for a leftward
+    /// measurement. The sign only controls which side of the ray to draw on.
+    init?(inclination line: Segment) {
+        guard line.dx != 0, line.dy != 0, line.length.isFinite else { return nil }
+        vertex = line.start
+        start = line.dx > 0 ? 0 : .pi
+        let slope = atan2(line.dy, abs(line.dx))
+        sweep = line.dx > 0 ? slope : -slope
+        extent = line.length
+        isInclination = true
+    }
+
     init?(in readings: [Reading], activeID: Int?, fixedID: Int?) {
-        guard readings.count > 1 else { return nil }
-        guard let active = readings.lastIndex(where: { $0.id == activeID && $0.id != fixedID })
-                ?? readings.lastIndex(where: { $0.id != fixedID }) else { return nil }
-        let other: Int
-        if let fixedID {
-            // A reference on a different display can compare lengths but
-            // shares no physical vertex with any stroke on this one.
-            guard let pinned = readings.firstIndex(where: { $0.id == fixedID }) else { return nil }
-            other = pinned
-        } else {
-            // A user can continue an older line from its context menu.
-            // Prefer a real joint without changing the length comparison.
-            let current = readings[active]
-            func joined(_ line: Reading) -> Bool {
-                line.source == current.source && Self.joint(line.line, current.line) != nil
-            }
-            other = readings[..<active].lastIndex(where: joined)
-                ?? readings[(active + 1)...].firstIndex(where: joined)
-                ?? (active > 0 ? active - 1 : 1)
+        // A pending point or a selection on another display has no direction here.
+        guard let active = readings.lastIndex(where: { activeID == nil || $0.id == activeID }) else { return nil }
+        let current = readings[active]
+        if readings.count == 1 {
+            guard fixedID == nil || fixedID == current.id else { return nil }
+            self.init(inclination: current.line)
+            return
         }
-        let a = readings[other], b = readings[active]
-        guard a.source == b.source else { return nil }
-        self.init(a.line, b.line)
+        if let fixedID {
+            let comparison = current.id == fixedID ? readings.last { $0.id != fixedID } : current
+            guard let pinned = readings.first(where: { $0.id == fixedID }),
+                  let other = comparison, pinned.source == other.source else { return nil }
+            self.init(pinned.line, other.line)
+            return
+        }
+
+        if let slope = AngleMark(inclination: current.line) {
+            self = slope
+            return
+        }
+        // Continuing a diagonal with a vertical (or horizontal) stroke
+        // should keep the diagonal's inclination at their meeting point.
+        func joined(_ item: Reading) -> Bool {
+            item.source == current.source && Self.joint(item.line, current.line) != nil
+        }
+        let other = readings[..<active].last(where: joined)
+            ?? readings[(active + 1)...].first(where: joined)
+            ?? readings[active > 0 ? active - 1 : 1]
+        let line = other.line
+        guard other.source == current.source, let corner = AngleMark(line, current.line) else { return nil }
+        guard line.dx != 0, line.dy != 0 else { self = corner; return }
+        let p = corner.vertex
+        let tip = p.distance(to: line.start) > p.distance(to: line.end) ? line.start : line.end
+        self.init(inclination: Segment(start: p, end: tip))
     }
 
     private static func joint(_ a: Segment, _ b: Segment) -> CGPoint? {
@@ -74,6 +98,7 @@ struct AngleMark: Equatable, Sendable {
             (directionA, directionB, extent) = best
         }
         start = atan2(directionA * a.dy, directionA * a.dx)
+        isInclination = false
         let sign = directionA * directionB
         sweep = atan2(sign * cross, sign * dot)
     }
