@@ -1,47 +1,46 @@
-# Pica 1.0 · Build 18 验证记录
+# Pica 1.0 · Build 19 验证记录
 
-[打开小窗](../Deliverables/Pica.app) · [本地工程](../Deliverables/Pica-Local.zip) · [内外边对照](Pica-Guide.html#edges) · [aSquare](asquare.md) · [Build 17 记录](Verification-Build17.md)
+[打开 Pica](../Deliverables/Pica.app) · [双语工程](../Deliverables/Pica-Local.zip) · [使用指南](Pica-Guide.html#start) · [aSquare](asquare.md) · [Build 18 记录](Verification-Build18.md)
 
-## 先试两个按钮
+## 在画面上看夹角
 
-[小窗](../Deliverables/Checks/ready-dark.png)仍为 376 × 209 pt。点下面任意一个按钮就能操作。⌥ 是 Option 键。[设置](../Deliverables/Checks/settings-dark.png)中可分别关掉两个全局快捷键，按钮仍然可用。
+画好第一条线，按 **⌘M**，移动指针看[夹角预览](../Deliverables/Checks/angle-preview.png)，再点一下确定。可从旧线的右键菜单续画。点一条线作基准，再指向另一条线，就能指定要看的角。小窗继续显示长度和差值。按住 **⌥** 可以临时绕过吸附和自动对齐。
 
-| 想做什么 | 第一次按 | 再按一次 |
-| --- | --- | --- |
-| 让鼠标点到测量线下的按钮 | 点「操作其他 App」或按 ⌥L，线和读数留在原位 | 点[「继续测量」](../Deliverables/Checks/desktop-pass-dark.png)或按 ⌥L |
-| 停住正在看的画面 | 点「定格屏幕」或按 ⌥F。测量时也可按 F | 点[「恢复实时」](../Deliverables/Checks/frozen.png)或再按一次相同的键 |
-
-测量菜单栏小窗时，可以先点「操作其他 App」，打开菜单，移回 Pica 后点[「测量弹窗」](../Deliverables/Checks/popup.png)。碰到一移开就收起的菜单，先点[「3 秒定格」](../Deliverables/Checks/timer.png)，再去打开菜单。按 ⌘S 存到图库，按 Esc 清屏并结束这一组。
-
-## 蓝色短线会不会改读数
-
-| 样本 | 结果 |
+| 操作 | 实测 |
 | --- | --- |
-| 深色和浅色的两道边 | 在 2× 样本中，从[外边](../Deliverables/Checks/outlines-on-dark.png)移到[内边](../Deliverables/Checks/edge-next-dark.png)，提示从第 540 列移到第 541 列，列号从 0 算起。每次只改变一列，分别为 38 和 48 个像素。[移开后](../Deliverables/Checks/edge-away-dark.png)与[关闭提示](../Deliverables/Checks/outlines-off-dark.png)的 PNG 完全相同。 |
-| 侧边栏底纹 | 在 1×、2× 重复的微小色差纹理上检查 256 个位置，没有误画。加入一条 1 px 细线后，1,792 次检查都标在对应像素上，最长 24 pt。 |
-| 放大、吸附与导出 | 按住 Z 时，[放大镜边缘的蓝色刻度](../Deliverables/Checks/outlines-loupe-light.png)对应当前这一条。开关 E，取色、吸附位置、长度和存图保持一致。浅色和深色的 [26 pt 样本](../Deliverables/Checks/saved-dark.png)分别与 Build 17 对应的导出文件逐字节相同。 |
-| Toss 230 | 分别在 1×、2× 的浅色和深色样本上点起点和终点。每张测 24 次，共 96 次，结果都与标注一致。上下各 26 pt，左右各 20 pt。2× 使用测试窗口，1× 读取原图。 |
-| 续画与比较 | ⌘M 从前一条的精确终点[续画](../Deliverables/Checks/continue-light.png)。26 pt 接上 47 pt，差 21 pt。6 份测量集共 45 条线重新编码并载入后，坐标、基准、像素和 pt、px、CSS px 的计算都一致。 |
+| 从终点续画 | [相簿练习](../Deliverables/Checks/continue-diagonal.png)中，100 pt 接 70 pt，内角约 143.13°，长度差仍为 −30 pt。 |
+| 改变方向 | [锐角](../Deliverables/Checks/angle-corner.png)、[直角](../Deliverables/Checks/angle-right.png)和[钝角](../Deliverables/Checks/angle-obtuse.png)分别显示约 53.13°、90° 和约 126.87°。两线[交叉](../Deliverables/Checks/angle-crossing.png)时显示较小的角。 |
+| 放大或换单位 | 使用原图坐标计算，精度设置只改变显示。单条线在检查器和 CSV 中的角度仍表示方向，水平向右为零，顺时针为正。 |
+| 空间有限 | [窄角](../Deliverables/Checks/angle-thin.png)的读数放在顶点旁。[短边](../Deliverables/Checks/angle-tiny.png)和[贴边读数](../Deliverables/Checks/angle-edge.png)优先避让长度。弧线放不下时只显示角度。 |
+| 保存与编辑 | 开启标签时按 ⌘S，[图库标注](../Deliverables/Checks/angle-saved.png)保留夹角，原始位图不变。可重新打开测量、修改端点、撤销或重做。角度由线段重算。 |
 
-短线只找采样位置 5 pt 内的浅色差横竖边。极短的笔画、曲线、渐变和密集纹理可能没有提示。按 E 隐藏提示，按住 Option 可自行定位。
+同一画面只标当前一对。明确固定的基准优先，无固定基准时先找共用端点的线，再看上一条线。两线相隔 0.25 px 也不会自动延长补成角。不同图像的同名坐标不能组成夹角。测量起点或终点选得不准，依然会影响角度，尤其是短线。
 
-## 验证范围
+## 单线提示和鼠标放行
 
-- 在 macOS 26.7.3 上，从解压出的 103 个工程文件构建。Xcode 27.3（27C47），macOS 27.3 SDK。调试和优化测试分别通过 256 项。交付应用含 arm64 和 x86_64 两个架构，签名检查通过。实际运行的是 Apple 芯片版。
-- 首轮优化测试在连续切换鼠标时过早查询了目标窗口。调整测试以逐步核实点击区域。菜单栏小窗、透明区域、线段与按钮四项各重复 8 次，32 次均通过。仅测试代码观察系统更新，应用没有新增延时。
-- 通过测试窗口内的 AppKit 辅助功能动作按下四个真实按钮。与快捷键命令交替切换时，原线段保持一致。另用独立进程核对 Carbon 注册、释放和各个命令的回调。没有向其他 App 输入按键。预览图用测试窗口和已注册状态生成。
-- 图库在 1920 × 1080、3456 × 2234 和 5120 × 2880 下分别用两个进程写入、读取，导出 PNG 一致。离线手册在 13 种窗口宽度下各做 195 项组合检查，三个宽度各做 90 项图像检查。
-- aSquare 的本地扫描识别 18 个构建和这一版的 6 张预览。已校验 [Build 17 应用](../Deliverables/Build%2017/Pica.app)和[原工程](../Deliverables/Build%2017/Pica-Local.zip)的副本。Build 18 保留在本地分支，未发布。
+系统蓝提示最长 48 pt。2× 测试图中，指针从[外边](../Deliverables/Checks/outlines-on-dark.png)移向[内边](../Deliverables/Checks/edge-next-dark.png)，蓝线从第 540 列换到第 541 列（从 0 计数），各占一列。外边在断点止住，实际 62 px。内边连续，显示 96 px。[移开后](../Deliverables/Checks/edge-away-dark.png)与关掉提示的图完全相同。浅色和深色样本的存图与 Build 18 对应存图逐字节相同。1×、2× 各跑 128 个纹理位置和 896 个细线位置，未发现错误标记。
 
-## 整屏权限
+[仅预览](../Deliverables/Checks/through.png)时，鼠标可以点按和滚动其他 App，已量的线留在屏幕上。切换 App、换桌面、点「操作其他 App」或按 ⌥L 都可以进入该状态。点「继续测量」或按 ⌥L 恢复。小窗仍为 376 × 209 pt，中文浅色「仅预览」测试图与 Build 18 像素一致。
 
-已启动 Build 18。macOS 确认原录屏授权与 Build 17 签名匹配，与新签名不符。按已有授权，仅重置 Pica 的录屏许可并重开。核对时系统尚未返回允许，跨 App 的实际全屏测量仍待本人授权。上面的实测只用了测试进程自己的窗口、样本或独立快捷键测试。可在[录屏引导](../Deliverables/Checks/access.png)中打开系统设置并核对版本。
+## 构建与验证范围
 
-## 文件校验
+- macOS 26.7.3，Xcode 27.3（27C47）。将双语工程解压到新目录，104 个文件逐一核对。Release 产物包含 arm64 和 x86_64，沙盒开启，签名通过严格校验。运行测试的机器是 Apple 芯片 Mac。
+- 从工程包运行 Debug 和开启测试的优化构建，各 265 项，均无失败。独立测试窗口只捕获测试进程自己的内容。注册后的快捷键样式在测试副本中模拟，未向其他 App 发送鼠标或键盘事件。
+- 第一次全量测试中，有一项按钮测试依赖 SwiftUI 始终提供辅助功能子节点。现改为在专用测试窗口内点按实际按钮，系统提供节点时核对名称和角色。测试进程连续重启 8 次均通过。未更改小窗的实际操作。
+- 对原图坐标额外做了 23,040 次角度对照。1× 和 2× 各 6,528 个共用端点样本、4,992 个交叉样本，含反向和调换次序。最大数值误差约 1.17 × 10⁻¹³ 度。这个数字只描述输入已知坐标时的计算误差。
+- 使用独立进程读写 1×、2×、5K 的合成图库图，6 项通过。6 份测量文件中的 45 条线全部通过往返校验。Toss 230 的深浅色与两种倍率样本共 96 次点选检查通过。
+- 中英文 728 个界面条目、3 个权限和应用信息条目、91 个占位参数匹配。WebKit 在 13 种宽度上各完成 195 组指南交互，另在 3 种宽度上各验证 90 组图像读数。
+- aSquare 扫描识别 19 个构建，Build 19 对应 6 张预览。上一版的[应用](../Deliverables/Build%2018/Pica.app)、[工程](../Deliverables/Build%2018/Pica-Local.zip)和 108 张预览图已保留。应用切换前后核对了文件内容与元数据。
 
-本地分支为 `build-17/single-edge-highlight`。工程包对应提交 `ef539494892eb8a67b605a2d03cae3383d814f1e`。重复打包所得文件逐字节相同。
+## 本地交付
+
+本地分支为 `build-18/longer-edge-hint`。工程包对应提交 `84a2084b722644d4fd236ee21572a9904b012ec7`。两次打包所得文件逐字节相同。没有推送远程仓库或发布 Release。
 
 | 文件 | SHA-256 |
 | --- | --- |
-| Pica.app/Contents/MacOS/Pica | `254fff1ca532b990d4a2dac8932e3e585fc81bddd9c2164eed12700809ccee42` |
-| Pica-Local.zip | `642232b027a4539dddb93bf45e52f971b3b66e9a44f28ecca6874966ae39b5d2` |
+| Pica-Local.zip | `b08f680ae8c95601dda6c5aee10ae2af55979d7f518cc979cf2c255629f2923f` |
+| Pica.app/Contents/MacOS/Pica | `a78ec6aa6b5727fa64ed2d5dff9450d0fd512e630d3771069ed44e3357669ff2` |
+
+## 首次启动
+
+已正常退出旧版并启动 Build 19。macOS 日志显示录屏许可绑定 Build 18 的本机签名，新版签名不同。根据原有授权，仅重置了 Pica 的录屏许可，重开 Pica 并打开「屏幕与系统音频录制」。第一次重新申请后，系统尚未返回允许。跨 App 的桌面测量需要使用者亲自打开 Pica 的开关。测试进程的独立窗口不需要这项许可。
