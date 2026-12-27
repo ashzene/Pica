@@ -130,10 +130,15 @@ extension RulerModel {
             defer { NSGraphicsContext.restoreGraphicsState() }
             var pen = Annotations(viewport: Viewport(size: image.size, bounds: bounds, scale: 1 / factor, origin: .zero),
                                   bounds: bounds, raster: image)
-            for item in board.visible {
+            let visible = board.visible
+            for item in visible {
                 let base = item.id == board.journal.fixedID
                 pen.line(item.line, tag: item.tag + (base ? " · " + text("Ref") : ""), caption: caption(board.length(item, in: unit)),
                          color: base ? Ink.orange : Ink.blue, handles: false)
+            }
+            if showLabels, let mark = AngleMark(in: visible, activeID: board.selected?.id, fixedID: board.journal.fixedID) {
+                pen.protect(visible)
+                pen.angle(mark, model: self)
             }
         }
         let rep = NSBitmapImageRep(cgImage: composed.image)

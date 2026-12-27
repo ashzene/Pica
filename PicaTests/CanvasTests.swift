@@ -100,6 +100,59 @@ final class CanvasTests: XCTestCase {
         XCTAssertTrue(canvas.markings.labels.isEmpty)
     }
 
+    func testEditingACornerUpdatesThePageAndTheExportWithoutChangingTheSource() throws {
+        let model = RulerModel()
+        model.rulers = false
+        model.showLabels = true
+        let blank = try Raster(width: 500, height: 340) { _ in }
+        let p = Picture(name: "Canvas", raster: blank, kind: .capture,
+                        calibration: Calibration(pixelsPerPoint: 1), scaleHint: "")
+        XCTAssertTrue(model.accept(p))
+        let corner = CGPoint(x: 260, y: 72)
+        let first = Segment(start: CGPoint(x: 70, y: 72), end: corner)
+        let second = Segment(start: corner, end: CGPoint(x: 260, y: 282))
+        model.board.add(first)
+        model.board.add(second)
+        let canvas = RulerCanvas(model: model, backdrop: CanvasBackdrop(), fullScreen: false)
+        canvas.frame = CGRect(x: 0, y: 0, width: 500, height: 340)
+        let v = Viewport(size: blank.size, bounds: canvas.bounds, scale: 1, origin: .zero)
+        func marks() throws -> Raster {
+            try draw(width: 500, height: 340) { _ in _ = canvas.drawMarks(in: v) }
+        }
+        func hasArc(_ raster: Raster) -> Bool {
+            (9...23).contains { raster.hex(at: CGPoint(x: 260 - $0, y: 72 + $0)) != "Clear" }
+        }
+        XCTAssertTrue(hasArc(try marks()))
+        XCTAssertTrue(hasArc(try ImportedImage.decode(model.markedImage(), name: "Export.png").raster))
+        canvas.editing = (try XCTUnwrap(model.board.selected).id, .end)
+        canvas.draft = second
+        XCTAssertFalse(hasArc(try marks()), "The former corner must not stick to the cached background")
+        XCTAssertTrue(hasArc(try draw(width: 500, height: 340) { _ in canvas.drawScene(in: v) }))
+        canvas.draft = Segment(start: corner, end: CGPoint(x: 260, y: 18))
+        XCTAssertFalse(hasArc(try draw(width: 500, height: 340) { _ in canvas.drawScene(in: v) }))
+        XCTAssertTrue(model.board.current.raster === blank)
+    }
+
+    func testNarrowAngleWithNoRoomBetweenStrokesKeepsItsLabelByTheVertex() throws {
+        let model = RulerModel()
+        let image = try Raster(width: 500, height: 320) { _ in }
+        XCTAssertTrue(model.accept(Picture(name: "Thin", raster: image, kind: .capture,
+                                           calibration: Calibration(pixelsPerPoint: 1), scaleHint: "")))
+        model.rulers = false
+        model.precision = 2
+        let joint = CGPoint(x: 400, y: 140)
+        model.board.add(Segment(start: CGPoint(x: 30, y: 140), end: joint))
+        model.board.add(Segment(start: joint, end: CGPoint(x: 36, y: 124)))
+        let canvas = RulerCanvas(model: model, backdrop: CanvasBackdrop(), fullScreen: false)
+        canvas.frame = CGRect(origin: .zero, size: image.size)
+        let v = Viewport(size: image.size, bounds: canvas.bounds, scale: 1, origin: .zero)
+        let marks = try draw(width: 500, height: 320) { _ in _ = canvas.drawMarks(in: v) }
+        let adjacent = (80...200).filter { y in
+            abs(y - 140) > 10 && marks.hex(at: CGPoint(x: 400, y: y)) != "Clear"
+        }
+        XCTAssertGreaterThan(adjacent.count, 15, "Keep the degree caption beside the tip of the wedge")
+    }
+
     func testCommandMStartsAtTheSelectedEndWhilePlainMStillStartsAtMidpoint() async throws {
         let model = RulerModel()
         model.showStudyDifference()

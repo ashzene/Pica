@@ -19,7 +19,8 @@ struct MarkedScreen: Sendable {
         }
         let visible = session.stillImage(on: screen) ?? frame
         guard visible.size == screen.pixels else { throw PictureError.differentScale }
-        try self.init(model: session.model, frame: visible, scale: screen.scale, lines: lines, replacing: true)
+        try self.init(model: session.model, frame: visible, scale: screen.scale, lines: lines, replacing: true,
+                      activeID: session.readout?.reading.id)
     }
 
     /// Never start a stream just to save a past measurement. Reuse the
@@ -28,11 +29,12 @@ struct MarkedScreen: Sendable {
     init(reviewing model: RulerModel) throws {
         let picture = model.board.current
         try self.init(model: model, frame: picture.raster, scale: picture.calibration.pixelsPerPoint,
-                      lines: model.board.visible, replacing: false)
+                      lines: model.board.visible, replacing: false, activeID: model.board.selected?.id)
     }
 
     @MainActor
-    private init(model: RulerModel, frame: Raster, scale factor: CGFloat, lines: [Reading], replacing: Bool) throws {
+    private init(model: RulerModel, frame: Raster, scale factor: CGFloat, lines: [Reading], replacing: Bool,
+                 activeID: Int?) throws {
         guard let first = lines.first, factor.isFinite, factor > 0, factor <= 16 else {
             throw MeasurementFileError.invalid
         }
@@ -49,6 +51,7 @@ struct MarkedScreen: Sendable {
             let viewport = Viewport(size: frame.size, bounds: bounds, scale: 1 / factor, origin: .zero)
             var pen = Annotations(viewport: viewport, bounds: bounds, raster: frame, labelFontSize: 13, alignCallouts: true)
             _ = pen.screenLines(lines, model: model)
+            pen.angle(AngleMark(in: lines, activeID: activeID, fixedID: model.board.journal.fixedID), model: model)
         }
     }
 

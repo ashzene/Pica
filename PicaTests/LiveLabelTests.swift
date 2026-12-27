@@ -4,6 +4,54 @@ import XCTest
 
 @MainActor
 final class LiveLabelTests: XCTestCase {
+    func testCornerArcInsideTheAngleIsVisibleOnScreenAndInTheLibraryWithoutCreatingAnotherHitTarget() throws {
+        let model = RulerModel()
+        model.showLabels = true
+        model.snap = false
+        model.liveLoupe = false
+        model.precision = 0
+        model.trailingZeros = false
+        let session = LiveMeasurement(model: model)
+        model.live = session
+        session.isStarting = false
+        defer { model.liveControl.finish() }
+        let bounds = CGRect(x: 0, y: 0, width: 500, height: 340)
+        let screen = try LiveScreen(id: 4, frame: bounds, scale: 2)
+        let image = try Raster(width: 1000, height: 680) { _ in }
+        try session.press(at: CGPoint(x: 70, y: 268), on: screen, raster: image)
+        session.release(at: CGPoint(x: 260, y: 268))
+        XCTAssertTrue(try session.continueFromEnd { _ in image })
+        let tip = CGPoint(x: 260, y: 58)
+        try session.press(at: tip, on: screen, raster: image)
+        session.release(at: tip)
+        let ruler = LiveRuler(session: session, screen: screen)
+        let mark = try XCTUnwrap(ruler.angleMark)
+        XCTAssertEqual(model.angleText(mark), "90°")
+        let overlay = try Raster(width: 1000, height: 680) { context in
+            context.translateBy(x: 0, y: 680)
+            context.scaleBy(x: 2, y: -2)
+            NSGraphicsContext.saveGraphicsState()
+            defer { NSGraphicsContext.restoreGraphicsState() }
+            NSGraphicsContext.current = NSGraphicsContext(cgContext: context, flipped: true)
+            let boxes = ruler.draw(in: bounds, avoiding: nil)
+            XCTAssertEqual(boxes.map(\.id), [1, 2])
+        }
+        func ink(_ raster: Raster, _ range: ClosedRange<Int>, sign: Int = -1) -> Int {
+            range.filter { raster.hex(at: CGPoint(x: 520 + sign * $0, y: 144 + $0)) != "Clear" }.count
+        }
+        let shot = try MarkedScreen(session, screen: screen, frame: image)
+        for marks in [overlay, shot.marks] {
+            XCTAssertGreaterThan(ink(marks, 15...48), 0, "An arc goes through the inside bisector")
+            XCTAssertEqual(ink(marks, 15...48, sign: 1), 0, "No arc on the outside")
+            XCTAssertGreaterThan(ink(marks, 50...125), 15, "The degree caption fits inside this corner")
+        }
+        XCTAssertTrue(shot.source.matches(image))
+        XCTAssertEqual(shot.set.journal.readings.count, 2)
+        model.showLabels = false
+        let clean = try MarkedScreen(reviewing: model)
+        XCTAssertEqual(ink(clean.marks, 15...125), 0)
+    }
+
     func testHiddenLabelsShowOnlyTheHoveredReadingAndKeepTheNewestCrossingOnTop() throws {
         let model = RulerModel()
         model.showLabels = false

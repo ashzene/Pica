@@ -27,6 +27,42 @@ final class MeasurementTests: XCTestCase {
         }
     }
 
+    func testCrossingLinesUseTheSmallerAngleWithoutExtendingEitherLine() throws {
+        let a = Segment(start: CGPoint(x: 5, y: 20), end: CGPoint(x: 95, y: 20))
+        let b = Segment(start: CGPoint(x: 30, y: 5), end: CGPoint(x: 70, y: 35))
+        for first in [a, Segment(start: a.end, end: a.start)] {
+            for second in [b, Segment(start: b.end, end: b.start)] {
+                let corner = try XCTUnwrap(AngleMark(first, second))
+                XCTAssertEqual(corner.vertex, CGPoint(x: 50, y: 20))
+                XCTAssertEqual(corner.degrees, 36.869897645844, accuracy: 1e-10)
+            }
+        }
+        let tee = Segment(start: CGPoint(x: 45, y: 0), end: CGPoint(x: 45, y: 20))
+        XCTAssertEqual(AngleMark(a, tee)?.degrees, 90)
+        var gap = tee
+        gap.end.y -= 0.25
+        XCTAssertNil(AngleMark(a, gap), "Do not bridge a subpixel gap to manufacture a corner")
+        XCTAssertNil(AngleMark(a, Segment(start: a.start, end: a.start)))
+        XCTAssertNil(AngleMark(a, Segment(start: .zero, end: CGPoint(x: 90, y: 0))))
+        XCTAssertEqual(AngleMark(a, Segment(start: a.end, end: CGPoint(x: 110, y: 20)))?.degrees, 180)
+        XCTAssertEqual(AngleMark(a, Segment(start: a.end, end: a.start))?.degrees, 0)
+    }
+
+    func testOneCornerFollowsTheActiveLineAndRespectsAPinnedReferenceOnAnotherImage() throws {
+        let a = Reading(id: 2, source: first, line: Segment(start: .zero, end: CGPoint(x: 50, y: 0)))
+        let b = Reading(id: 5, source: first, line: Segment(start: .zero, end: CGPoint(x: 0, y: 40)))
+        let c = Reading(id: 6, source: first, line: Segment(start: .zero, end: CGPoint(x: 40, y: 30)))
+        let d = Reading(id: 7, source: second, line: a.line)
+        let visible = [a, b, c]
+        XCTAssertEqual(AngleMark(in: visible, activeID: b.id, fixedID: nil)?.degrees, 90)
+        let last = try XCTUnwrap(AngleMark(in: visible, activeID: c.id, fixedID: nil))
+        XCTAssertEqual(last.degrees, 53.130102354156, accuracy: 1e-10)
+        let pinned = try XCTUnwrap(AngleMark(in: visible, activeID: c.id, fixedID: a.id))
+        XCTAssertEqual(pinned.degrees, 36.869897645844, accuracy: 1e-10)
+        XCTAssertNil(AngleMark(in: visible, activeID: c.id, fixedID: d.id))
+        XCTAssertNil(AngleMark(in: [c, d], activeID: d.id, fixedID: c.id))
+    }
+
     func testViewportRoundTripsAcrossResizeAndZoom() {
         for width in [583, 1920, 3456, 5001] {
             for density: CGFloat in [1, 2, 3] {

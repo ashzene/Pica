@@ -257,6 +257,10 @@ final class RulerModel {
         Readout.number(value, digits: precision, signed: signed, padded: trailingZeros)
     }
 
+    func angleText(_ mark: AngleMark) -> String {
+        caption(mark.degrees, estimated: false, includeUnit: false) + "°"
+    }
+
     /// A rounded length is a display preference. Keep fractional positions
     /// visible so a quarter-pixel nudge never looks like a missed keypress.
     func coordinate(_ value: CGFloat) -> String {

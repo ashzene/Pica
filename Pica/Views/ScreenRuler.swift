@@ -272,17 +272,28 @@ private struct FloatingControls: ViewModifier {
 struct LiveRuler {
     let session: LiveMeasurement
     let screen: LiveScreen
+    private let readings: [Reading]
+    private let draft: Reading?
+    let angleMark: AngleMark?
+
+    init(session: LiveMeasurement, screen: LiveScreen) {
+        self.session = session
+        self.screen = screen
+        draft = screen == session.activeScreen ? session.draft : nil
+        var visible = session.ink(on: screen)
+        if let draft, draft.line.length > 0 { visible.append(draft) }
+        readings = visible
+        angleMark = AngleMark(in: visible, activeID: draft?.id ?? session.readout?.reading.id,
+                              fixedID: session.workingBoard?.journal.fixedID)
+    }
 
     func draw(in bounds: CGRect, avoiding meter: CGRect?, backing: CGFloat = 2) -> [(rect: CGRect, id: Int)] {
         let model = session.model
         let viewport = Viewport(size: screen.pixels, bounds: bounds, scale: 1 / screen.scale, origin: .zero)
         var pen = Annotations(viewport: viewport, bounds: bounds, labelFontSize: 13, alignCallouts: true)
         if let meter { pen.reserve(meter.insetBy(dx: -6, dy: -6)) }
-        let draft = screen == session.activeScreen ? session.draft : nil
-        let adding = (draft?.line.length ?? 0) > 0
-        var readings = session.ink(on: screen)
-        if let draft, adding { readings.append(draft) }
         let labels = pen.screenLines(readings, model: model, live: session, draftID: draft?.id)
+        pen.angle(angleMark, model: model)
         if let index = session.missingInset, !session.previewing {
             let inset = SpacingStudy.measure(index, on: model.practice.current.raster)
             // These marks show where to aim. They must never become clickable readings.

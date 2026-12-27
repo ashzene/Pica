@@ -181,6 +181,64 @@ struct Annotations {
         occupied.append(rect)
     }
 
+    /// Place this last. It must never move a length, cover a handle, or
+    /// become another clickable measurement. Keep the loupe clear of it.
+    mutating func angle(_ mark: AngleMark?, model: RulerModel) {
+        guard model.showLabels, let mark else { return }
+        let center = viewport.view(mark.vertex)
+        guard bounds.contains(center) else { return }
+        // Move a very narrow arc a little farther from the vertex so its
+        // endpoints can separate. Never extend either measured stroke.
+        let preferred = mark.sweep == 0 ? 0 : min(52, max(26, 3 / abs(mark.sweep)))
+        let radius = min(preferred, mark.extent * viewport.scale * 0.55)
+        let mid = mark.start + mark.sweep / 2
+        let dx = cos(mid), dy = sin(mid)
+        func point(_ distance: CGFloat) -> CGPoint {
+            CGPoint(x: center.x + distance * dx, y: center.y + distance * dy)
+        }
+
+        let label = Ink.text(model.angleText(mark),
+                             font: .monospacedDigitSystemFont(ofSize: labelFontSize, weight: .semibold), color: .white)
+        let size = CGSize(width: ceil(label.size().width) + 14, height: max(22, ceil(labelFontSize + 10)))
+        let distance = radius + 8 + (size.width * abs(dx) + size.height * abs(dy)) / 2
+        let arc = CGMutablePath()
+        if radius >= 7, radius * abs(mark.sweep) >= 2 {
+            arc.addArc(center: center, radius: radius, startAngle: mark.start,
+                       endAngle: mark.start + mark.sweep, clockwise: mark.sweep < 0)
+        }
+        let arcBounds = arc.boundingBoxOfPath.insetBy(dx: -2, dy: -2)
+        let showArc = !arc.isEmpty && bounds.contains(arcBounds) && !occupiedByLabel(arcBounds)
+        if showArc { reserve(arcBounds) }
+
+        // A wide, short number can fit closer to the arc just off the
+        // bisector. If the wedge is too narrow, stay beside the joint.
+        var slot: CGRect?
+        let shifts: [CGFloat] = abs(mark.sweep) < .pi / 8 ? [0] : [0, 4, -4, 8, -8]
+        search: for offset: CGFloat in [0, 7, 14, 21, 28, 35, 42] {
+            let p = point(distance + offset)
+            for shift in shifts {
+                let origin = CGPoint(x: (p.x - shift * dy - size.width / 2).rounded(),
+                                     y: (p.y + shift * dx - size.height / 2).rounded())
+                let rect = CGRect(origin: origin, size: size)
+                if available(rect) { slot = rect; break search }
+            }
+        }
+        guard let rect = slot ?? nearbySlot(for: size, at: center) else { return }
+        if showArc, let context = NSGraphicsContext.current?.cgContext {
+            context.saveGState()
+            context.setLineCap(.round)
+            for (color, width) in [(Ink.halo, CGFloat(3.5)), (Ink.blue, 1.75)] {
+                context.addPath(arc)
+                context.setStrokeColor(color.cgColor)
+                context.setLineWidth(width)
+                context.strokePath()
+            }
+            context.restoreGState()
+        }
+        reserve(rect.insetBy(dx: -3, dy: -2))
+        Ink.chip(label, rect: rect, fill: Ink.blue)
+    }
+
     private func collides(with box: CGRect, excluding line: Segment? = nil) -> Bool {
         func hit(_ stroke: Segment) -> Bool { stroke != line && stroke.crosses(box) }
         guard let strokeRows else { return protectedStrokes.contains(where: hit) }
@@ -426,6 +484,10 @@ extension RulerCanvas {
                      caption: model.showLabels && !compact ? model.caption(board.length(line, in: model.unit)) : nil,
                      color: color, handles: false)
         }
+        if !compact, draft == nil, editing == nil, !gapHeld {
+            pen.angle(AngleMark(in: visible, activeID: board.highlightedID ?? selection?.id,
+                                fixedID: board.journal.fixedID), model: model)
+        }
         if !compact && model.isPractice && model.showingTips && !gapHeld && draft == nil && board.journal.readings.count == 1 {
             let pair = model.studyPair
             if pair.0 != nil && pair.1 == nil {
@@ -463,6 +525,13 @@ extension RulerCanvas {
                 pen.line(draft, tag: "", caption: compact ? nil : direction + "   " + caption, color: Ink.orange, hint: true)
             } else {
                 pen.line(draft, tag: Readout.tag(id), caption: compact ? nil : caption, color: Ink.blue, active: editing?.end ?? .end)
+            }
+            if !compact, model.showLabels {
+                var lines = board.visible
+                if let index = lines.firstIndex(where: { $0.id == id }) { lines[index] = line }
+                else { lines.append(line) }
+                pen.protectStroke(Segment(start: v.view(draft.start), end: v.view(draft.end)))
+                pen.angle(AngleMark(in: lines, activeID: id, fixedID: board.journal.fixedID), model: model)
             }
         }
         if let target, !spaceDown {

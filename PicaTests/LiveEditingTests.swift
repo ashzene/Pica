@@ -5,6 +5,59 @@ import XCTest
 
 @MainActor
 final class LiveEditingTests: XCTestCase {
+    func testContinuingAnOlderLineMarksItsActualCornerAndLeavesTheLengthReferenceAlone() throws {
+        let model = RulerModel()
+        let set = try Measurements(model)
+        defer { model.liveControl.finish() }
+        try set.drag(row: 0, width: 60)
+        try set.drag(row: 2, width: 35)
+        XCTAssertTrue(try set.session.continueFromEnd(of: 1) { _ in set.raster })
+        let end = CGPoint(x: 80, y: 20)
+        try set.session.press(at: end, on: set.screen, raster: set.raster)
+        set.session.release(at: end)
+        var angle: AngleMark? { LiveRuler(session: set.session, screen: set.screen).angleMark }
+        XCTAssertEqual(angle?.degrees, 90)
+        XCTAssertEqual(angle?.vertex, CGPoint(x: 160, y: 40))
+        XCTAssertEqual(set.session.readout?.comparison?.reference, "B")
+        model.board.setReference(2)
+        XCTAssertNil(angle, "An explicit reference must not silently switch to a different line")
+        model.board.setReference(1)
+        XCTAssertEqual(angle?.degrees, 90)
+    }
+
+    func testContinuingShowsTheInteriorAngleDuringMotionAndAfterTheSecondClick() throws {
+        let model = RulerModel()
+        let set = try Measurements(model)
+        defer { model.liveControl.finish() }
+        model.precision = 2
+        model.trailingZeros = false
+        var ruler: LiveRuler { LiveRuler(session: set.session, screen: set.screen) }
+        try set.drag(row: 0, width: 60)
+        XCTAssertNil(ruler.angleMark)
+        XCTAssertTrue(try set.key(46, "m", .command))
+        XCTAssertNil(ruler.angleMark, "A point has no direction yet")
+        let end = CGPoint(x: 120, y: 50)
+        set.session.drag(to: end, flags: .option)
+        let preview = try XCTUnwrap(ruler.angleMark)
+        XCTAssertEqual(preview.vertex, CGPoint(x: 160, y: 40))
+        XCTAssertEqual(preview.degrees, 143.130102354156, accuracy: 1e-10)
+        XCTAssertEqual(model.angleText(preview), "≈143.13°")
+        XCTAssertEqual(set.tags, ["A"])
+        try set.session.press(at: end, on: set.screen, raster: set.raster, flags: .option)
+        set.session.release(at: end, flags: .option)
+        XCTAssertEqual(ruler.angleMark, preview)
+        XCTAssertEqual(set.session.readout?.comparison?.difference, -10)
+        model.precision = 6
+        model.selectUnit(.pixel)
+        XCTAssertEqual(model.angleText(try XCTUnwrap(ruler.angleMark)), "≈143.130102°")
+        model.board.undo()
+        XCTAssertNil(ruler.angleMark)
+        model.board.redo()
+        XCTAssertEqual(ruler.angleMark, preview)
+        set.session.clearInk()
+        XCTAssertNil(ruler.angleMark)
+    }
+
     func testCommandMContinuesAtTheNewestVisibleEndEvenWhenHoveringTheReference() async throws {
         let model = RulerModel()
         let set = try Measurements(model)
