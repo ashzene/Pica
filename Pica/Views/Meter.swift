@@ -87,7 +87,10 @@ struct LiveMeter: View {
             zoomButton(up: true, disabled: model.lensPower == stops.last)
             if live.isDesktop {
                 Spacer(minLength: 1)
-                if live.meterPopup == nil {
+                if live.isHoldingImage {
+                    Label(model.text("Frozen"), systemImage: "pause.fill")
+                        .font(.callout).foregroundStyle(.secondary).fixedSize()
+                } else if live.meterPopup == nil {
                     Button { model.liveControl.togglePopupTimer() } label: {
                         Text(timerTitle).monospacedDigit().lineLimit(1).minimumScaleFactor(0.84)
                             .frame(minWidth: 48)
@@ -103,13 +106,11 @@ struct LiveMeter: View {
     }
 
     private var timerTitle: String {
-        if live.isHoldingImage { return model.text("Go Live") }
         if live.popupCountdown != nil { return model.text("Cancel") }
         return model.text("Freeze in 3s")
     }
 
     private var timerHelp: String {
-        if live.isHoldingImage { return model.text("Resume the live image and keep all lines (F).") }
         if live.popupCountdown != nil { return model.text("Cancel the countdown without clearing lines.") }
         let hint = model.text("Click, then open a popup or menu. Pica freezes that display after three seconds.")
         return model.shortcutRegistered ? hint + " " + model.text("Already open? Press ⌥F to freeze it now.") : hint

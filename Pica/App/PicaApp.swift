@@ -69,10 +69,15 @@ struct MenuBarControls: View {
                 Button(MeterAction.switchMouse.title(through: live.passesClicks, popup: live.meterPopup != nil, text: model.text) +
                        (model.liveShortcutRegistered ? "     " + ScreenShortcut.Command.live.keyLabel : "")) { model.liveControl.toggle() }
                     .disabled(live.isStarting)
-                Button(model.text(live.isHoldingImage ? "Go Live" :
-                                    (live.popupCountdown == nil ? "Freeze in 3s" : "Cancel"))) {
-                    model.liveControl.togglePopupTimer()
+                Button(MeterAction.freeze.title(through: live.passesClicks, held: live.isHoldingImage, text: model.text) +
+                       (model.shortcutRegistered ? "     " + ScreenShortcut.Command.freeze.keyLabel : "")) {
+                    model.liveControl.freezePopup()
                 }.disabled(live.previewing || live.isStarting)
+                if !live.isHoldingImage {
+                    Button(model.text(live.popupCountdown == nil ? "Freeze in 3s" : "Cancel")) {
+                        model.liveControl.togglePopupTimer()
+                    }.disabled(live.previewing || live.isStarting)
+                }
                 Button(model.text("Save Screen to Library") + "     ⌘S") { model.liveControl.saveScreen() }
                     .disabled(!model.canSaveScreen)
             }
@@ -109,7 +114,7 @@ struct PicaCommands: Commands {
     var nextAction: String {
         guard let live = model.live else { return model.text("Start Measuring") }
         guard live.isDesktop else { return model.text("End Live Measure") }
-        return model.text(live.passesClicks ? "Resume Measuring" : "Use Other Apps")
+        return MeterAction.switchMouse.title(through: live.passesClicks, popup: live.meterPopup != nil, text: model.text)
     }
 
     var body: some Commands {

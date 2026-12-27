@@ -13,12 +13,9 @@ final class ScreenShortcut {
             }
         }
 
-        var keyLabel: String {
-            switch self {
-            case .live: "⌥L"
-            case .freeze: "⌥F"
-            }
-        }
+        private var letter: String { self == .live ? "L" : "F" }
+        var keyLabel: String { "⌥" + letter }
+        var settingsKey: String { "⌥ Option + " + letter }
 
         func key(registered: Bool) -> String {
             registered ? keyLabel : (self == .live ? "⇧⌘L" : "⇧⌘M")

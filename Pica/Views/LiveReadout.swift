@@ -64,7 +64,9 @@ struct LiveValues: View {
     private var instruction: String {
         if live.isStarting { return "" }
         if live.outside { return model.text("Stay on one display") }
-        if live.passesClicks { return passHint }
+        if live.passesClicks {
+            return live.meterPopup == nil ? model.text("Your lines stay visible. Click or scroll in other apps.") : passHint
+        }
         if live.choosingEnd { return model.text("Hold ⌥ to place it freely.") }
         if live.hoveringGap { return model.text("Release G to cancel.") }
         return model.text("Click or drag at any angle.")
@@ -72,7 +74,7 @@ struct LiveValues: View {
 
     private var passHint: String {
         if live.meterPopup != nil { return model.text("Click Measure Popup below.") }
-        return model.text(model.shortcutRegistered ? "Freeze a popup with ⌥F." : "Clicks go to the app below.")
+        return model.text("Click Resume to measure again.")
     }
 
     private func value(_ sample: LiveReadout) -> some View {

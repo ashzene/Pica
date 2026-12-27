@@ -85,6 +85,20 @@ struct RunningCopyHelp: View {
     }
 }
 
+extension ScreenShortcut.Command {
+    func settingsTitle(_ text: AppText) -> String {
+        let action: MeterAction = self == .live ? .switchMouse : .freeze
+        return action.title(through: false, text: text)
+    }
+
+    func explanation(_ text: AppText) -> String {
+        switch self {
+        case .live: text("Keep your lines and click other apps. Press again to measure.")
+        case .freeze: text("Pause a menu or popup to measure it. Press again to go live.")
+        }
+    }
+}
+
 struct Preferences: View {
     @Bindable var model: RulerModel
     var body: some View {
@@ -102,8 +116,8 @@ struct Preferences: View {
                     .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             }
             Section("Global Shortcuts") {
-                Toggle("Switch between measuring and using other apps with ⌥L", isOn: $model.globalLiveShortcut)
-                Toggle("Freeze the screen from any app with ⌥F", isOn: $model.globalShortcut)
+                shortcut(.live, isOn: $model.globalLiveShortcut)
+                shortcut(.freeze, isOn: $model.globalShortcut)
                 if (model.globalLiveShortcut || model.globalShortcut) && model.shortcutsPaused {
                     shortcutNote("Global shortcuts pause while VoiceOver is running. Use the menu bar ruler.")
                 } else if model.checkedShortcuts {
@@ -144,6 +158,25 @@ struct Preferences: View {
         .background(MeterWindowLink(model: model, settings: true))
     }
 
+    private func shortcut(_ command: ScreenShortcut.Command, isOn: Binding<Bool>) -> some View {
+        let title = command.settingsTitle(model.text)
+        let explanation = command.explanation(model.text)
+        return Toggle(isOn: isOn) {
+            VStack(alignment: .leading, spacing: 4) {
+                HStack {
+                    Text(title).fontWeight(.medium)
+                    Spacer(minLength: 8)
+                    Text(verbatim: command.settingsKey).foregroundStyle(.secondary).fixedSize()
+                }
+                Text(explanation).font(.callout).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .toggleStyle(.switch)
+        .accessibilityLabel(title + ", " + command.settingsKey)
+        .accessibilityHint(explanation)
+    }
+
     private func shortcutNote(_ text: LocalizedStringKey) -> some View {
         Text(text).font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
     }
@@ -171,8 +204,8 @@ struct QuickGuide: View {
                         note("Fine-tune a live line", "Move to a line and use the arrows to adjust its end. Tab switches ends. You can also right-click a line or its number and choose Adjust Start or Adjust End. The loupe uses the original pixels until you move the pointer. Use Delete for one line or Command-Z to undo.")
                         note("Save a screen image", "Press ⌘S to save the marked display to Pica Library. Open it with ⌘3 to copy, edit or export a PNG. Saving edits creates a new copy. Esc clears the screen. Use ⌘2 to review groups until you close them or quit.")
                         note("Look closer", "Press Command-Plus or Command-Minus to change the zoom. Hold Z to see the pixels next to the pointer, even during a drag. Press L to keep that loupe open. On crowded windows use the meter. T moves it out of the way.")
-                        note("Switch to other apps", "Press ⌥L to click through the lines. Press it again to measure. To clear the screen, click Clear & Exit or press Esc in Pica.")
-                        note("Measure a popup", "Choose Use Other Apps, open a status item, then move to Pica and click Measure Popup. If a menu closes too quickly, click Freeze in 3s before opening it or press ⌥F while it is open. Click Go Live to resume.")
+                        note("Switch to other apps", "Click Use Other Apps or press ⌥L (Option + L) to click through your lines. Click Resume or press ⌥L again to measure. Click Exit or press Esc in Pica to clear the screen.")
+                        note("Measure a popup", "Click Freeze or press ⌥F (Option + F) to hold the current screen. Click Go Live to resume. For a menu bar popup, click Use Other Apps, open the popup, then click Measure Popup. If it closes too quickly, click Freeze in 3s before opening it.")
                         note("Hold a moving image", "Pica holds the image between clicks or during a drag. Press F to hold it for several lines. Switching to another app restores the live image.")
                         note("Browser zoom", "Choose a web unit. Click the unit next to the reading and match Page to your browser’s zoom. Use ⌘I after measuring for a custom ratio.")
                         note("Finish a live measurement", "Hold Option to bypass snapping and alignment. Hold Control to lock an axis. Space clears the labels and lines. Esc restores normal clicks. Completed lines stay in memory.")

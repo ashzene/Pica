@@ -1,5 +1,6 @@
 import AppKit
 @preconcurrency import ScreenCaptureKit
+import SwiftUI
 import XCTest
 @testable import Pica
 
@@ -494,6 +495,63 @@ final class DesktopMeterTests: XCTestCase {
             try click(panel, x: 70, y: 89)
             XCTAssertEqual(model.live?.readout?.length, 26)
             XCTAssertTrue(popover.isVisible)
+        }
+    }
+
+    func testMeterButtonsAndKeyboardCommandsShareTheSameLines() async throws {
+        try await withDisplay { model, panel, _ in
+            let session = try XCTUnwrap(model.live)
+            let meter = try XCTUnwrap(model.mainWindow)
+            let host = NSHostingView(rootView: MeterActions(model: model, live: session))
+            meter.contentView = host
+            meter.setContentSize(CGSize(width: 376, height: 54))
+            try click(panel, x: 33, y: 63)
+            try click(panel, x: 84, y: 63)
+            let lines = session.ink(on: panel.source)
+            XCTAssertEqual(lines.count, 1)
+
+            @MainActor func press(_ action: MeterAction) async throws {
+                let label = action.title(through: session.passesClicks, held: session.isHoldingImage, text: model.text)
+                // SwiftUI exposes the standard AppKit actions on its own accessibility nodes.
+                // Press the actual button inside this test window, without posting a system event.
+                for _ in 0..<40 {
+                    meter.layoutIfNeeded()
+                    meter.displayIfNeeded()
+                    let buttons = (host.accessibilityChildren() ?? []).map { $0 as AnyObject }
+                    if let button = buttons.first(where: { $0.accessibilityLabel?() == label }) {
+                        XCTAssertEqual(button.accessibilityRole?(), .button)
+                        XCTAssertEqual(button.accessibilityPerformPress?(), true)
+                        await Task.yield()
+                        return
+                    }
+                    try await Task.sleep(for: .milliseconds(10))
+                }
+                XCTFail("No meter button named " + label)
+            }
+            try await press(.switchMouse)
+            XCTAssertTrue(panel.ignoresMouseEvents)
+            model.performShortcut(.live)
+            XCTAssertFalse(panel.ignoresMouseEvents)
+            try await press(.freeze)
+            XCTAssertTrue(session.isHoldingImage)
+            model.performShortcut(.freeze)
+            XCTAssertFalse(session.isHoldingImage)
+            model.performShortcut(.live)
+            try await press(.switchMouse)
+            XCTAssertFalse(panel.ignoresMouseEvents)
+            model.performShortcut(.freeze)
+            try await press(.freeze)
+            XCTAssertFalse(session.isHoldingImage)
+            let store = model.library.store
+            defer { try? FileManager.default.removeItem(at: store.directory) }
+            XCTAssertTrue(try store.list().isEmpty)
+            try await press(.save)
+            _ = await model.pendingSave?.value
+            XCTAssertEqual(try store.list().count, 1)
+            XCTAssertEqual(session.ink(on: panel.source), lines)
+            try await press(.end)
+            XCTAssertNil(model.live)
+            XCTAssertFalse(panel.isVisible)
         }
     }
 
