@@ -28,7 +28,7 @@
 
 ## 用一次失败读懂测试
 
-1. 在访达里解压[Build 19 双语工程](../Deliverables/Pica-Local.zip)，用解压出来的副本做练习。双击里面的 `Pica.xcodeproj`。顶部选 Pica 和 My Mac，按 ⌘U 跑测试。如果想先看应用，按 ⌘R，结束运行按 ⌘ 和句号键。
+1. 在访达里解压[Build 20 双语工程](../Deliverables/Pica-Local.zip)，用解压出来的副本做练习。双击里面的 `Pica.xcodeproj`。顶部选 Pica 和 My Mac，按 ⌘U 跑测试。如果想先看应用，按 ⌘R，结束运行按 ⌘ 和句号键。
 2. 按 ⇧⌘O，输入 `GapTests.swift` 打开[空隙测试](../PicaTests/GapTests.swift)，找到 `testVisibleRunAndReverseAxis`。这个测试在内存中画几个矩形，模拟光标放在空隙中央。
 3. 第一块从 x = 15 开始，宽 60。它的右边界是 75。第二块从 x = 116 开始。两者之间的空白宽 116 − 75 = 41 px。这里数的是像素边界之间的距离。想象把 41 个方格首尾相接，两边界之间刚好有 41 格。
 4. **先猜再改。** 在第二个矩形的定义中只把 `x: 116` 改成 `x: 117`，先别改下面的 `XCTAssertEqual`。你觉得终点、水平空白、垂直空白会分别变化多少？把预测写下，再点测试函数左侧的菱形运行它。

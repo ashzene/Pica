@@ -13,7 +13,7 @@ The product is a native macOS application for macOS 15 and later. Swift 6, Swift
 - Keep free dragging. Snap to the visible edge of a glyph and to the middle between two parallel lines. Hold a key for an explicit gap preview.
 - Compare a new line with the previous one. Keep the whole set and allow the user to change the reference.
 - Let the designer choose precision, including how many decimal places to display.
-- Show the angle where two measured lines meet. Preview it while the second line moves, keep the meter unchanged and include visible angle annotations when saving the marked image.
+- Show the active diagonal’s acute angle to the horizontal directly on the image. Pin a reference for the angle between two lines that meet. Keep the meter unchanged and include visible angles in annotated exports.
 - In live measurement or review, Command-S keeps a marked display in a local library. Open it with Command-3 to copy or export an image. Keep the choice of images and lines for editable measurement files.
 - Follow Apple’s native Mac utility conventions. Keep other apps’ measurements out of the defaults, demonstration and interface.
 - On a normal launch, ask macOS for desktop access and show magnified pixels under the pointer. For a missing grant, identify the running app by its draggable icon, build number and location in Finder. Click two points or drag to measure in any direction. Show the direction and length before the second click. Keep alignment for nearly horizontal and vertical spans. Keep each completed line. Click a line to change the reference and use Shift to start on an existing line. Leave marks visible over other apps and switch click-through with a shortcut. Escape ends the preview and clears the screen.
