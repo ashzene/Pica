@@ -26,6 +26,7 @@ This is a working prototype and a record of its development. OpenAI Codex wrote 
 - After trying that version, the student pointed out distracting blue frames and a patch of false lines on a dark sidebar. They asked for just the nearest line in system blue, with the pointer loupe following the same choice.
 - They asked for clickable controls, clearer descriptions and easier shortcuts. They chose Option-L for mouse control and Option-F for freezing the display, matching F during measurement.
 - The student found the previous edge hint too short. They asked for a longer hint and chose to keep the compact meter unchanged while showing the angle between two lines directly on the image.
+- After seeing the corner readout, the student asked to show the angle to the nearer horizontal ray on a diagonal.
 
 These statements describe product direction. The student has not claimed to have written the code, performed the automated checks or independently validated this version.
 
@@ -49,6 +50,7 @@ OpenAI Codex, including a separate Codex research pass on Apple design guidance,
 - For Build 17, Codex rendered the comparison, applied the dynamic macOS system blue to window outlines and added a regression test for appearance changes, placement and width.
 - For Build 18, Codex removed full-window tracing, implemented the single edge hint, filtered low-contrast texture and tested positioning, colors, measurements and image output. Codex wired up the meter buttons and global shortcuts, rewrote their help in both languages and tested the controls in isolated app windows.
 - For Build 19, Codex chose a 48-point limit for the hint, implemented the angle calculation and label placement, and updated the help. Codex chose the interior angle for connected lines and the smaller angle for crossings. The tests cover preview, editing, precision, references and saved marks.
+- For Build 20, Codex implemented the inclination readout and dashed horizontal guide, retained two-line angles for a pinned reference, and tested the geometry and rendering.
 - Drafted the app copy, help, documentation, companion exercises, design notes, project background based on the student's description and this disclosure. No application essay is included.
 
 The macOS app performs its calculations locally. It does not call an AI model or remote service at runtime.

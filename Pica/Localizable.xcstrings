@@ -562,13 +562,13 @@
         }
       }
     },
-    "Angle between lines": {
+    "Angles on the image": {
       "extractionState": "manual",
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "两线夹角"
+            "value": "画面上的角度"
           }
         }
       }
@@ -5331,13 +5331,13 @@
         }
       }
     },
-    "Press ⌘M after a line. Move the pointer to preview the angle on the image, then click to finish. To continue an earlier line, right-click it or its label and choose Continue from End. On a still image, ⌘M uses the selected line.": {
+    "Press ⌘M to start at the last endpoint. Move to preview the slope and click to finish. To use an earlier line, right-click it or its label and choose Continue from End. On a still image, ⌘M uses the selected line.": {
       "extractionState": "manual",
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "量完一条线，按 ⌘M。移动指针看图上的夹角，再点一下确定终点。想从旧线接着量，右键点线或读数，选「从终点续画」。在静态图上，⌘M 从选中线段的终点开始。"
+            "value": "量完一条线，按 ⌘M 从终点续画。移动指针看斜线和水平线的夹角，点一下确定。要从旧线接着量，右键点线或读数，选「从终点续画」。在静态图上，⌘M 从选中线段的终点开始。"
           }
         }
       }
@@ -7179,13 +7179,13 @@
         }
       }
     },
-    "Two lines that share an endpoint show the angle inside the corner. Crossing lines show the smaller angle. Pin one line and point to the other to choose a pair. Both lines must meet on the same image.": {
+    "A diagonal shows its acute angle to the horizontal in either direction. To compare two lines, pin one and point to the other. A shared endpoint shows the interior angle. A crossing shows the smaller angle.": {
       "extractionState": "manual",
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "两条线共用端点时，弧线标出内角。两线交叉时，显示较小的夹角。要指定两条线，先点一条设为基准，再把指针移到另一条上。两条线需要在同一画面上相接或相交。"
+            "value": "斜线默认标出与水平线的锐角，反向画也一样。要看两线夹角，点一条设为基准，再指向另一条。共用端点时显示内角，交叉时显示较小的角。"
           }
         }
       }
