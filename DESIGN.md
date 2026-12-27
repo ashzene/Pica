@@ -161,7 +161,9 @@ The fixed sRGB tokens describe ink drawn over arbitrary images. The window, insp
 
 **Reference orange** takes precedence on a pinned line, even when selected. A pin, “Base” or “Ref” identifies its role. The same orange traces detected edges, dashed gap previews and midpoint diamonds.
 
-**Edge hint.** Mark only the nearest faint horizontal or vertical rule within 5 pt of the sample. Draw a short stroke in macOS system blue on the original pixel grid, up to 24 pt long. Omit window perimeters. Keep the measurement stroke, white halo and end caps distinct. Use the same rule for ticks on the loupe rim and leave the magnified pixels uncovered. E toggles the hint. Click-through and Escape hide it. Sample, snap and save from the untouched image.
+**Edge hint.** Mark only the nearest faint horizontal or vertical rule within 5 pt of the sample. Draw a short stroke in macOS system blue on the original pixel grid, up to 48 pt long. Omit window perimeters. Keep the measurement stroke, white halo and end caps distinct. Use the same rule for ticks on the loupe rim and leave the magnified pixels uncovered. E toggles the hint. Click-through and Escape hide it. Sample, snap and save from the untouched image.
+
+**Angle between lines.** Keep the meter focused on length. Show a single arc and degree value on the measured image. Place the value inside the angle when space allows and near the vertex when the angle is narrow. Preserve length labels, endpoints and the actual source pixels. Use the original endpoints for the calculation, even during a drag.
 
 ### Neutral
 
