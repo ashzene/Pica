@@ -38,7 +38,7 @@ enum LivePointerLoupe {
         let cell = CGFloat(session.power) / backing
         RulerCanvas.drawPixels(of: lens.raster, centeredAt: lens.local.point, inside: aperture,
                                cell: cell, backing: backing, context: ctx, hit: lens.local)
-        if session.outlinesActive {
+        if session.edgeHintActive {
             NearbyEdges.drawRim(lens, aperture: aperture, cell: cell, in: ctx)
         }
         let font = NSFont.monospacedDigitSystemFont(ofSize: 13, weight: .semibold)

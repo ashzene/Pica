@@ -1,27 +1,21 @@
-import CoreGraphics
+import AppKit
 
 /// A visual aid on the live panel. Only the small patch already sampled for
 /// the loupe is inspected, even when the lens points into a full frozen frame.
 @MainActor
 enum NearbyEdges {
-    private static func radius(on screen: LiveScreen) -> CGFloat { min(42 * screen.scale, 80) }
+    private static let halfLength: CGFloat = 12
 
     static func bounds(for lens: LiveLens) -> CGRect {
         let s = lens.screen.scale
-        let r = radius(on: lens.screen) / s + 2
+        // Invalidate the painted segment and a small rounding margin.
+        let r = halfLength + 2
         return CGRect(x: lens.source.point.x / s - r, y: lens.source.point.y / s - r, width: r * 2, height: r * 2)
     }
 
-    private static let gradients: [CGGradient] = [
-        (0.0, 0.26, 0.35), (0.40, 1.0, 0.87), (0.61, 0.36, 1.0), (0.72, 0.53, 1.0)
-    ].map { r, g, b in
-        CGGradient(colorSpace: CGColorSpace(name: CGColorSpace.sRGB)!,
-                   colorComponents: [r,g,b,0.98, r,g,b,0.94, r,g,b,0],
-                   locations: [0,0.55,1], count: 3)!
-    }
-
-    private static func enumerate(_ lens: LiveLens, within aperture: CGSize? = nil, _ visit: (CGRect, Int) -> Void) {
-        let r = radius(on: lens.screen)
+    private static func enumerate(_ lens: LiveLens, within reach: CGFloat, _ visit: (CGRect) -> Void) {
+        // Read beyond the drawn ends to tell long rules from glyphs.
+        let r = min(42 * lens.screen.scale, 80)
         let center = lens.local.point
         let patch = CGRect(origin: center, size: .zero).insetBy(dx: -r, dy: -r).integral
             .intersection(CGRect(origin: .zero, size: lens.raster.size))
@@ -29,67 +23,81 @@ enum NearbyEdges {
         let x = Int(patch.minX)..<Int(patch.maxX)
         let y = Int(patch.minY)..<Int(patch.maxY)
         let minimum = Int(ceil(10 * lens.screen.scale))
-        func visible(_ range: Range<Int>, at value: CGFloat, extent: CGFloat?) -> Range<Int> {
-            guard let extent else { return range }
-            let half = extent / 2 + 2
+        func visible(_ range: Range<Int>, at value: CGFloat) -> Range<Int> {
+            let half = reach + 2
             return range.clamped(to: Int(floor(value - half))..<Int(ceil(value + half)))
         }
         lens.raster.withPixels { pixels in
-            scan(pixels, vertical: true, across: visible(x, at: center.x, extent: aperture?.width),
+            scan(pixels, vertical: true, across: visible(x, at: center.x),
                  along: y, minimum: minimum, visit)
-            scan(pixels, vertical: false, across: visible(y, at: center.y, extent: aperture?.height),
+            scan(pixels, vertical: false, across: visible(y, at: center.y),
                  along: x, minimum: minimum, visit)
         }
     }
 
-    static func draw(_ lens: LiveLens, in context: CGContext) {
-        let r = radius(on: lens.screen)
+    /// Only one rule may own the pointer. Rectangles are in the original
+    /// pixel grid, with an exact boundary belonging to the cell on its right
+    /// or below it, just like Raster.hex(at:).
+    private static func nearest(_ lens: LiveLens) -> CGRect? {
         let center = lens.local.point
-        let paths = gradients.map { _ in CGMutablePath() }
-        enumerate(lens) { rect, ink in paths[ink].addRect(rect) }
-        context.saveGState()
-        defer { context.restoreGState() }
-        context.scaleBy(x: 1 / lens.screen.scale, y: 1 / lens.screen.scale)
-        context.translateBy(x: lens.source.point.x - center.x, y: lens.source.point.y - center.y)
-        for (path, gradient) in zip(paths, gradients) where !path.isEmpty {
-            context.saveGState()
-            context.addPath(path)
-            context.clip()
-            context.drawRadialGradient(gradient, startCenter: center, startRadius: 0,
-                                      endCenter: center, endRadius: r, options: [])
-            context.restoreGState()
+        let reach = 5 * lens.screen.scale
+        var result: CGRect?
+        var best = reach * reach
+        enumerate(lens, within: reach) { rect in
+            let dx = max(0, rect.minX - center.x, center.x - rect.maxX)
+            let dy = max(0, rect.minY - center.y, center.y - rect.maxY)
+            let distance = dx * dx + dy * dy
+            if distance < best || (distance == best && (result == nil ||
+                (rect.contains(center) && result?.contains(center) != true))) {
+                result = rect
+                best = distance
+            }
         }
+        return result
     }
 
-    /// Project a rule onto the dark rim only where it meets the magnified
-    /// area. A one-pixel separation remains visible at the chosen loupe power.
-    static func drawRim(_ lens: LiveLens, aperture: CGRect, cell: CGFloat, in context: CGContext) {
-        let size = CGSize(width: aperture.width / cell, height: aperture.height / cell)
+    static func draw(_ lens: LiveLens, in context: CGContext) {
+        guard let rect = nearest(lens) else { return }
+        let scale = lens.screen.scale
         let center = lens.local.point
+        let half = (halfLength * scale).rounded()
+        let crop = CGRect(x: center.x.rounded() - half, y: center.y.rounded() - half,
+                          width: half * 2, height: half * 2)
+        let mark = rect.intersection(crop)
+        guard !mark.isEmpty else { return }
         context.saveGState()
         defer { context.restoreGState() }
-        enumerate(lens, within: size) { rect, ink in
-            let vertical = rect.width < rect.height
-            let x = aperture.midX + (rect.midX - center.x) * cell
-            let y = aperture.midY + (rect.midY - center.y) * cell
-            let length = min(12, max(1, min(rect.width, rect.height) * cell - 1))
-            let margin = 3 + length / 2
-            context.setFillColor(ink < 2 ? CGColor(srgbRed: 0.40, green: 1, blue: 0.87, alpha: 1) :
-                                     CGColor(srgbRed: 0.78, green: 0.62, blue: 1, alpha: 1))
-            func mark(_ box: CGRect) {
-                context.addPath(CGPath(roundedRect: box, cornerWidth: 1, cornerHeight: 1, transform: nil))
-                context.fillPath()
+        context.scaleBy(x: 1 / scale, y: 1 / scale)
+        context.translateBy(x: lens.source.point.x - center.x, y: lens.source.point.y - center.y)
+        context.setFillColor(NSColor.systemBlue.cgColor)
+        context.fill(mark)
+    }
+
+    /// Use the very same rule as the desktop. Only its projection on the
+    /// rim is blue. No part of the magnified raster is covered.
+    static func drawRim(_ lens: LiveLens, aperture: CGRect, cell: CGFloat, in context: CGContext) {
+        guard cell > 0, let rect = nearest(lens) else { return }
+        let vertical = rect.width < rect.height
+        let x = aperture.midX + (rect.midX - lens.local.point.x) * cell
+        let y = aperture.midY + (rect.midY - lens.local.point.y) * cell
+        let length = min(12, max(1, min(rect.width, rect.height) * cell - 1))
+        let margin = 3 + length / 2
+        context.saveGState()
+        defer { context.restoreGState() }
+        context.setFillColor(NSColor.systemBlue.cgColor)
+        func mark(_ box: CGRect) {
+            context.addPath(CGPath(roundedRect: box, cornerWidth: 1, cornerHeight: 1, transform: nil))
+            context.fillPath()
+        }
+        if vertical, abs(x - aperture.midX) <= aperture.width / 2 - margin {
+            for edge in [aperture.minY, aperture.maxY] where abs(y - edge) <= rect.height * cell / 2 {
+                mark(CGRect(x: x - length / 2, y: edge == aperture.minY ? edge - 4 : edge + 1,
+                            width: length, height: 3))
             }
-            if vertical, abs(x - aperture.midX) <= aperture.width / 2 - margin {
-                for edge in [aperture.minY, aperture.maxY] where abs(y - edge) <= rect.height * cell / 2 {
-                    mark(CGRect(x: x - length / 2, y: edge == aperture.minY ? edge - 4 : edge + 1,
-                                width: length, height: 3))
-                }
-            } else if !vertical, abs(y - aperture.midY) <= aperture.height / 2 - margin {
-                for edge in [aperture.minX, aperture.maxX] where abs(x - edge) <= rect.width * cell / 2 {
-                    mark(CGRect(x: edge == aperture.minX ? edge - 4 : edge + 1, y: y - length / 2,
-                                width: 3, height: length))
-                }
+        } else if !vertical, abs(y - aperture.midY) <= aperture.height / 2 - margin {
+            for edge in [aperture.minX, aperture.maxX] where abs(x - edge) <= rect.width * cell / 2 {
+                mark(CGRect(x: edge == aperture.minX ? edge - 4 : edge + 1, y: y - length / 2,
+                            width: 3, height: length))
             }
         }
     }
@@ -97,7 +105,7 @@ enum NearbyEdges {
     // Follow a coherent change along a boundary. Short changes inside glyphs
     // and isolated noise should not look like rules in a layout.
     private static func scan(_ pixels: PixelPlane, vertical: Bool, across: Range<Int>, along: Range<Int>,
-                             minimum: Int, _ visit: (CGRect, Int) -> Void) {
+                             minimum: Int, _ visit: (CGRect) -> Void) {
         let step = vertical ? 4 : pixels.bytesPerRow
         let stride = vertical ? pixels.bytesPerRow : 4
         let limit = vertical ? pixels.width : pixels.height
@@ -118,10 +126,10 @@ enum NearbyEdges {
                 }
                 if end - start >= minimum {
                     let i = n * step + ((start + end) / 2) * stride
-                    if let style = stroke(pixels, i: i, step: step, n: n, limit: limit) {
-                        let rect = vertical ? CGRect(x: n, y: start, width: style.width, height: end - start)
-                                            : CGRect(x: start, y: n, width: end - start, height: style.width)
-                        visit(rect, style.ink)
+                    if let width = strokeWidth(pixels, i: i, step: step, n: n, limit: limit) {
+                        let rect = vertical ? CGRect(x: n, y: start, width: width, height: end - start)
+                                            : CGRect(x: start, y: n, width: end - start, height: width)
+                        visit(rect)
                     }
                 }
                 start = end
@@ -130,9 +138,8 @@ enum NearbyEdges {
     }
 
     /// Each one-pixel rule creates *two* transitions. Paint its actual cell
-    /// once, without tinting the gap between two rules. An adjacent inner rim
-    /// gets a second hue so that both thin strokes remain distinguishable.
-    private static func stroke(_ p: PixelPlane, i: Int, step: Int, n: Int, limit: Int) -> (ink: Int, width: Int)? {
+    /// once, without tinting the gap between two rules.
+    private static func strokeWidth(_ p: PixelPlane, i: Int, step: Int, n: Int, limit: Int) -> Int? {
         // Resolve either a one-pixel hairline or a one-point rule at 2×.
         // The surrounding flat colors help distinguish a gap from a second rim.
         func narrowBand(from offset: Int, direction: Int, available: Int) -> Int? {
@@ -157,12 +164,40 @@ enum NearbyEdges {
                 break
             }
         }
-        var second = false
+        // Display dithering can repeat a tiny change across an otherwise flat
+        // sidebar. Allow the four transitions of two fine rules, but don't
+        // turn a train of one-level steps into separators.
+        if delta <= 2 {
+            var steps = 0
+            for position in max(1, n - 20)...min(limit - 1, n + 20) {
+                let index = i + (position - n) * step
+                if (1...2).contains(p.contrast(index - step, index)) {
+                    steps += 1
+                    if steps > 4 { return nil }
+                }
+            }
+        }
         if prior != nil {
             guard next != nil, p.contrast(before, i) != 0, p.contrast(after, i) != 0 else { return nil }
-            second = p.contrast(before, i - step) != 0 && p.contrast(after, i - step) != 0
         }
-        let luma = Int(p.bytes[i]) * 3 + Int(p.bytes[i + 1]) * 6 + Int(p.bytes[i + 2])
-        return ((second ? 2 : 0) + (luma < 1400 ? 1 : 0), next ?? 1)
+        return next ?? 1
+    }
+}
+
+extension LiveMeasurement {
+    var edgeHintActive: Bool {
+        model.live === self && model.showEdgeHint && !isStarting && !passesClicks && popupCountdown == nil
+    }
+
+    var edgeLens: LiveLens? {
+        guard edgeHintActive, !outside, pointer != nil || adjustedLine != nil else { return nil }
+        return lens
+    }
+
+    func drawEdgeHint(on screen: LiveScreen, in context: CGContext) {
+        if let lens = edgeLens, lens.screen == screen,
+           context.boundingBoxOfClipPath.intersects(NearbyEdges.bounds(for: lens)) {
+            NearbyEdges.draw(lens, in: context)
+        }
     }
 }

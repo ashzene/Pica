@@ -329,7 +329,7 @@ final class DesktopMeterTests: XCTestCase {
         }
     }
 
-    func testOutlinesCanBeRevealedAfterTheOriginalPopupHasClosed() async throws {
+    func testAClosedPopupCanBeHeldWithoutDrawingAFrameAroundIt() async throws {
         try await withDisplay { model, panel, _ in
             let grid = panel.source
             let controller = model.liveControl
@@ -339,7 +339,7 @@ final class DesktopMeterTests: XCTestCase {
                 kCGWindowBounds as String: CGRect(x: grid.frame.minX + 31, y: 32, width: 119, height: 85)
                     .dictionaryRepresentation
             ]
-            model.showOutlines = false
+            model.showEdgeHint = false
             controller.findPopup = { displays in
                 StatusPopover.locate(in: displays, top: grid.frame.maxY, windows: [row], excluding: 77)
             }
@@ -361,8 +361,8 @@ final class DesktopMeterTests: XCTestCase {
                 return result.hex(at: CGPoint(x: 31 * grid.scale, y: 74 * grid.scale))
             }
             XCTAssertEqual(try sample(), "#FFFFFF")
-            model.showOutlines = true
-            XCTAssertNotEqual(try sample(), "#FFFFFF")
+            model.showEdgeHint = true
+            XCTAssertEqual(try sample(), "#FFFFFF", "Popup geometry alone must never add a blue border.")
             controller.toggleHold()
             XCTAssertFalse(session.isHoldingImage)
             XCTAssertEqual(try sample(), "Clear", "Resuming live input must drop the old popup border.")

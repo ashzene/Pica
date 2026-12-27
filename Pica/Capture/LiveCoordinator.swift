@@ -10,9 +10,6 @@ final class LiveCoordinator: NSObject {
     private var panels: [LivePanel] = []
     private var feeds: [LiveFeed] = []
     private var displayLayout: [LiveScreen] = []
-    typealias OutlineSource = @MainActor ([LiveScreen]) -> [CGDirectDisplayID: WindowOutlines]
-    private var readOutlines: OutlineSource?
-    private var nextOutlineRead: TimeInterval = 0
     private var startup: Task<Void, Never>?
     private var timer: Timer?
     private var popupTimer: Task<Void, Never>?
@@ -43,7 +40,7 @@ final class LiveCoordinator: NSObject {
         guard session.isDesktop, !session.isStarting else { finish(); return }
         if session.passesClicks, session.popupCountdown == nil,
            let saved = session.meterPopup ?? captureStatusPopup() {
-            freeze(saved.image, on: saved.screen, outlines: saved.outlines)
+            freeze(saved.image, on: saved.screen)
             return
         }
         cancelPopupTimer()
@@ -84,14 +81,7 @@ final class LiveCoordinator: NSObject {
         guard let session = model.live, session.isDesktop, enabled != session.passesClicks else { return }
         trackMeter(false)
         session.allowClicksThrough(enabled)
-        for panel in panels {
-            panel.ignoresMouseEvents = enabled
-            if enabled {
-                panel.outlineFrame = nil
-                panel.updateOutlines(nil)
-            }
-        }
-        nextOutlineRead = 0
+        for panel in panels { panel.ignoresMouseEvents = enabled }
         if !enabled, !panels.isEmpty {
             // A hotkey can resume while a status popover belongs to another
             // app. Let the nonactivating panel receive input without switching apps.
@@ -136,7 +126,7 @@ final class LiveCoordinator: NSObject {
 
     func startDesktop() {
         guard mayBegin(), model.meter.compact else { return }
-        start(outlines: WindowOutlines.desktop) {
+        start {
             let content = try await SCShareableContent.excludingDesktopWindows(false, onScreenWindowsOnly: true)
             try Task.checkCancellation()
             let own = content.applications.filter { $0.processID == ProcessInfo.processInfo.processIdentifier }
@@ -167,9 +157,8 @@ final class LiveCoordinator: NSObject {
 
     /// The content provider can also be a single, app-owned test window.
     /// Never intercept the first click before every source has a usable frame.
-    func start(outlines: OutlineSource? = nil, _ makeFeeds: @escaping @MainActor () async throws -> [LiveFeed]) {
+    func start(_ makeFeeds: @escaping @MainActor () async throws -> [LiveFeed]) {
         guard model.ready else { return }
-        readOutlines = outlines
         startSession(.desktop(makeFeeds))
     }
 
@@ -281,19 +270,6 @@ final class LiveCoordinator: NSObject {
         tick()
     }
 
-    /// A press can arrive before the next scheduled geometry refresh. Save
-    /// the geometry with the underlying pixels for the full two-click gesture.
-    func pinOutlines(on screen: LiveScreen) {
-        guard let readOutlines, let session = model.live, !session.passesClicks,
-              session.stillImage(on: screen) == nil, let panel = panels.first(where: { $0.source == screen })
-        else { return }
-        if let frame = try? panel.feed?.latest() {
-            if panel.outlineFrame === frame { return }
-            panel.outlineFrame = frame
-        }
-        panel.updateOutlines(readOutlines([screen])[screen.id])
-    }
-
     private func redrawDetail(_ lens: LiveLens?) {
         guard let lens else { return }
         panels.first { $0.source == lens.screen }?.redrawDetail(lens)
@@ -309,16 +285,9 @@ final class LiveCoordinator: NSObject {
                        model.mainWindow?.frame.contains(position) == true)
             let flags = NSEvent.modifierFlags.intersection([.option, .control, .shift])
             var overSurface = false
-            let now = ProcessInfo.processInfo.systemUptime
-            let watch = readOutlines != nil && session.outlinesActive && now >= nextOutlineRead
-            var changedScreens: [LivePanel] = []
             for panel in panels {
                 let frame = try panel.feed?.latest()
                 if let frame, panel.source.isWindow { try panel.updateWindowImage(frame) }
-                if watch, let frame, panel.outlineFrame !== frame, session.stillImage(on: panel.source) == nil {
-                    changedScreens.append(panel)
-                    panel.outlineFrame = frame
-                }
                 guard frame != nil || session.studyScreen != nil, !session.dragging || session.choosingEnd,
                       NSMouseInRect(position, panel.source.frame, false) else { continue }
                 if model.mainWindow?.frame.contains(position) == true { continue }
@@ -353,13 +322,6 @@ final class LiveCoordinator: NSObject {
                     redrawDetail(priorDetail)
                     redrawDetail(session.edgeLens)
                 }
-            }
-            // One geometry query for all changed, unfrozen displays. Moving
-            // the mouse on a stationary desktop needs only the lens crop.
-            if !changedScreens.isEmpty, let readOutlines {
-                let shapes = readOutlines(changedScreens.map(\.source))
-                for panel in changedScreens { panel.updateOutlines(shapes[panel.source.id]) }
-                nextOutlineRead = now + 0.125
             }
             if !session.dragging, !overSurface, session.pointer != nil {
                 let visible = session.pointerLoupe != nil
@@ -417,7 +379,7 @@ final class LiveCoordinator: NSObject {
         guard let session = model.live, session.isDesktop, !session.isStarting, !session.previewing else { return }
         cancelPopupTimer()
         if session.isHoldingImage { toggleHold(); return }
-        if let popup = session.meterPopup { freeze(popup.image, on: popup.screen, outlines: popup.outlines); return }
+        if let popup = session.meterPopup { freeze(popup.image, on: popup.screen); return }
         let pointer = NSEvent.mouseLocation
         let focused = panels.first { NSMouseInRect(pointer, $0.source.frame, false) }
         guard let panel = focused ?? (panels.count == 1 ? panels.first : nil) else { return }
@@ -430,10 +392,8 @@ final class LiveCoordinator: NSObject {
         } catch { failed(error) }
     }
 
-    private func freeze(_ image: Raster, on screen: LiveScreen, outlines: WindowOutlines? = nil) {
-        let shapes = outlines ?? readOutlines?([screen])[screen.id]
+    private func freeze(_ image: Raster, on screen: LiveScreen) {
         setClickThrough(false)
-        if let shapes { panels.first { $0.source == screen }?.updateOutlines(shapes) }
         model.live?.hold(image, on: screen)
         refresh()
         tick()
@@ -444,13 +404,6 @@ final class LiveCoordinator: NSObject {
     func toggleHold() {
         guard let session = model.live, session.canHoldImage else { return }
         if session.isHoldingImage {
-            // The live source may already be idle on a newer frame. Never
-            // leave a dismissed popup's geometry on top of that frame.
-            for panel in panels where session.isDesktop && session.stillImage(on: panel.source) != nil {
-                panel.outlineFrame = nil
-                panel.updateOutlines(nil)
-            }
-            nextOutlineRead = 0
             session.resumeImage()
         } else {
             let position = NSEvent.mouseLocation
@@ -458,7 +411,6 @@ final class LiveCoordinator: NSObject {
             guard let panel = active ?? panels.first(where: { $0.source.contains(position) }) ?? panels.first else { return }
             do {
                 guard let image = try panel.windowRaster ?? panel.feed?.latest()?.snapshot() else { return }
-                pinOutlines(on: panel.source)
                 session.hold(image, on: panel.source)
             } catch { failed(error); return }
         }
@@ -471,7 +423,6 @@ final class LiveCoordinator: NSObject {
         do {
             let started = try session.continueFromEnd(of: id) { screen in
                 guard let panel = panels.first(where: { $0.source == screen }) else { return nil }
-                pinOutlines(on: screen)
                 return try panel.windowRaster ?? panel.feed?.latest()?.snapshot()
             }
             if started { refresh() }
@@ -543,8 +494,6 @@ final class LiveCoordinator: NSObject {
         panels.removeAll()
         for feed in feeds { feed.stop() }
         feeds.removeAll()
-        readOutlines = nil
-        nextOutlineRead = 0
         displayLayout.removeAll()
         if session.windowOnly { model.capture.endLiveWindow() }
         lastPoint = nil
@@ -683,9 +632,9 @@ final class LiveCoordinator: NSObject {
         if key == "l", !event.isARepeat { model.liveLoupe.toggle(); draw(); return true }
         if key == "e", event.modifierFlags.isDisjoint(with: [.option, .shift]) {
             if !event.isARepeat {
-                model.showOutlines.toggle()
-                model.announce(model.text(model.showOutlines ? "Window outlines on" : "Window outlines off"),
-                               symbol: "rectangle.dashed", duration: .seconds(1))
+                model.showEdgeHint.toggle()
+                model.announce(model.text(model.showEdgeHint ? "Edge hint on" : "Edge hint off"),
+                               symbol: "scope", duration: .seconds(1))
             }
             return true
         }

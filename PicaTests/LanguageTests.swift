@@ -27,8 +27,8 @@ import XCTest
         XCTAssertEqual(AppText.chinese("Show This Copy in Finder"), "在访达中显示此版本")
         let keys = Dictionary(uniqueKeysWithValues: QuickGuide.keys)
         XCTAssertEqual(keys["⌘M"].map { AppText.chinese($0) }, "从终点续画")
-        XCTAssertEqual(keys["E"].map { AppText.chinese($0) }, "显示或隐藏辅助描边")
-        XCTAssertEqual(AppText.chinese("Window Outlines  E"), "辅助描边  E")
+        XCTAssertEqual(keys["E"].map { AppText.chinese($0) }, "显示或隐藏单线提示")
+        XCTAssertEqual(AppText.chinese("Edge Hint  E"), "单线提示  E")
         XCTAssertEqual(AppText.chinese("Continue from %@  ⌘M", "B"), "从 B 的终点续画  ⌘M")
     }
 

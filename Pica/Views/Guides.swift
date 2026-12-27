@@ -116,7 +116,7 @@ struct Preferences: View {
                 }
             }
             Section("Measurement") {
-                Toggle("Show window outlines and nearby faint lines in Live Measure (E)", isOn: $model.showOutlines)
+                Toggle("Highlight the nearest faint edge in blue (E)", isOn: $model.showEdgeHint)
                 Toggle("Snap to edges and midpoints", isOn: $model.snap)
                 LabeledContent("Snap distance") {
                     Slider(value: $model.snapRadius, in: 2...12, step: 1).frame(width: 120)
@@ -167,7 +167,7 @@ struct QuickGuide: View {
                     if page == 0 {
                         note("Two clicks", "Click two points or drag to measure any angle. Pica straightens nearly horizontal or vertical lines. Measure again to add a line. Click a line or label to pin it as the reference. Right-click or press Delete to cancel the start.")
                         note("Continue from End", "Press ⌘M after measuring, then click the next point. To continue an earlier line, right-click the line or its label and choose Continue from End. On a still image, ⌘M uses the selected line.")
-                        note("Window Outlines", "Press E to show or hide window outlines. Move close to a faint rule or a double border. Hold Z to see colored ticks on the loupe rim. The loupe, snapping, and saved images use the original pixels. The outlines disappear when you use other apps or press Esc.")
+                        note("Edge Hint", "Move near a faint edge to highlight it in blue. With two close edges, move between them to highlight one at a time. Hold Z to see the same edge marked on the loupe rim. Press E to hide the hint. Snapping and saved images use the original pixels.")
                         note("Fine-tune a live line", "Move to a line and use the arrows to adjust its end. Tab switches ends. You can also right-click a line or its number and choose Adjust Start or Adjust End. The loupe uses the original pixels until you move the pointer. Use Delete for one line or Command-Z to undo.")
                         note("Save a screen image", "Press ⌘S to save the marked display to Pica Library. Open it with ⌘3 to copy, edit or export a PNG. Saving edits creates a new copy. Esc clears the screen. Use ⌘2 to review groups until you close them or quit.")
                         note("Look closer", "Press Command-Plus or Command-Minus to change the zoom. Hold Z to see the pixels next to the pointer, even during a drag. Press L to keep that loupe open. On crowded windows use the meter. T moves it out of the way.")
@@ -227,7 +227,7 @@ struct QuickGuide: View {
         ("⌃⌥L", "Start measuring or switch mouse control from any app"),
         ("⇧⌘L", "Start measuring or switch mouse control in Pica"),
         ("⌘M", "Continue from End"),
-        ("E", "Show or hide window outlines"),
+        ("E", "Show or hide the nearest edge hint"),
         ("F", "Hold or resume the image in Live Measure"),
         ("Shift-drag", "Keep adding lines. Use Shift to start on top of another line."),
         ("Hold Z", "Temporarily magnify the live preview"),

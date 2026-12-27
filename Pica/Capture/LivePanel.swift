@@ -12,15 +12,6 @@ final class LivePanel: NSPanel {
     private weak var owner: LiveCoordinator?
 
     let feed: LiveFeed?
-    weak var outlineFrame: LiveFrame?
-
-    func updateOutlines(_ next: WindowOutlines?) {
-        guard let view = contentView as? LiveSurface else { return }
-        if let next, view.outlines?.matches(next) == true { return }
-        guard next != nil || view.outlines != nil else { return }
-        view.outlines = next
-        view.needsDisplay = true
-    }
 
     func redrawDetail(_ lens: LiveLens) {
         if source == lens.screen { contentView?.setNeedsDisplay(NearbyEdges.bounds(for: lens)) }
@@ -90,7 +81,6 @@ private final class LiveSurface: NSView {
     weak var owner: LiveCoordinator?
     private var labels = [(rect: CGRect, id: Int)]()
     private weak var shown: LiveFrame?
-    var outlines: WindowOutlines?
     private(set) var windowRaster: Raster?
 
     func updateWindowImage(_ frame: LiveFrame) throws {
@@ -112,13 +102,6 @@ private final class LiveSurface: NSView {
         self.owner = owner
         super.init(frame: CGRect(origin: .zero, size: source.frame.size))
         autoresizingMask = [.width, .height]
-        if feed == nil {
-            let factor = SpacingStudy.density / source.scale
-            let box = SpacingStudy.panel.applying(CGAffineTransform(scaleX: factor, y: factor))
-            outlines = WindowOutlines(screen: source, localFrame: box, radius: 16 * factor)
-        } else if source.isWindow {
-            outlines = WindowOutlines(screen: source, localFrame: bounds, radius: 0)
-        }
     }
 
     required init?(coder: NSCoder) { nil }
@@ -212,7 +195,6 @@ private final class LiveSurface: NSView {
             }
             let point = window.convertPoint(toScreen: event.locationInWindow)
             let hit = label(at: convert(event.locationInWindow, from: nil))
-            owner?.pinOutlines(on: source)
             try session.press(at: point, on: source, raster: raster, flags: event.modifierFlags, label: hit)
             owner?.draw()
         } catch { owner?.failed(error) }
@@ -260,7 +242,7 @@ private final class LiveSurface: NSView {
             setAccessibilityLabel(session.studyHint)
         }
         if let context = NSGraphicsContext.current?.cgContext {
-            session.drawOutlines(on: source, windows: outlines, in: context)
+            session.drawEdgeHint(on: source, in: context)
         }
         let meter = window.flatMap { panel in
             session.model.mainWindow.map { convert(panel.convertFromScreen($0.frame), from: nil) }

@@ -2212,6 +2212,50 @@
         }
       }
     },
+    "Edge Hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "单线提示"
+          }
+        }
+      }
+    },
+    "Edge Hint  E": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "单线提示  E"
+          }
+        }
+      }
+    },
+    "Edge hint off": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "单线提示已关闭"
+          }
+        }
+      }
+    },
+    "Edge hint on": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "单线提示已开启"
+          }
+        }
+      }
+    },
     "Edge · Horizontal": {
       "extractionState": "manual",
       "localizations": {
@@ -3138,6 +3182,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "内华达山脉"
+          }
+        }
+      }
+    },
+    "Highlight the nearest faint edge in blue (E)": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "用蓝色短线提示最靠近指针的细边（E）"
           }
         }
       }
@@ -4352,6 +4407,17 @@
         }
       }
     },
+    "Move near a faint edge to highlight it in blue. With two close edges, move between them to highlight one at a time. Hold Z to see the same edge marked on the loupe rim. Press E to hide the hint. Snapping and saved images use the original pixels.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "靠近细边时，蓝色短线只标出最近的一条。移向另一条边，提示也会跟过去。按住 Z，放大镜边框上的蓝色刻度会对准同一条边。按 E 隐藏提示。吸附和保存都使用原始画面。"
+          }
+        }
+      }
+    },
     "Move the meter or full-screen controls": {
       "extractionState": "manual",
       "localizations": {
@@ -5206,17 +5272,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "按 Control + Option + L 就能点线条下面的按钮。再按一次继续测量。点「清屏退出」或在 Pica 中按 Esc 可以清掉所有线。"
-          }
-        }
-      }
-    },
-    "Press E to show or hide window outlines. Move close to a faint rule or a double border. Hold Z to see colored ticks on the loupe rim. The loupe, snapping, and saved images use the original pixels. The outlines disappear when you use other apps or press Esc.": {
-      "extractionState": "manual",
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "按 E 显示或隐藏窗口轮廓。移近颜色相似的细线或双描边，按住 Z，放大镜外框的小刻度会对准这些线。放大镜、吸附和保存图片都使用原始像素。切到「操作其他 App」或按 Esc，辅助描边就会消失。"
           }
         }
       }
@@ -6299,13 +6354,13 @@
         }
       }
     },
-    "Show or hide window outlines": {
+    "Show or hide the nearest edge hint": {
       "extractionState": "manual",
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "显示或隐藏辅助描边"
+            "value": "显示或隐藏单线提示"
           }
         }
       }
@@ -6339,17 +6394,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "保留末尾的零"
-          }
-        }
-      }
-    },
-    "Show window outlines and nearby faint lines in Live Measure (E)": {
-      "extractionState": "manual",
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "测量时为窗口和指针附近的细线描边（E）"
           }
         }
       }
@@ -7560,50 +7604,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "窗口"
-          }
-        }
-      }
-    },
-    "Window Outlines": {
-      "extractionState": "manual",
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "辅助描边"
-          }
-        }
-      }
-    },
-    "Window Outlines  E": {
-      "extractionState": "manual",
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "辅助描边  E"
-          }
-        }
-      }
-    },
-    "Window outlines off": {
-      "extractionState": "manual",
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "已关闭辅助描边"
-          }
-        }
-      }
-    },
-    "Window outlines on": {
-      "extractionState": "manual",
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "已开启辅助描边"
           }
         }
       }
