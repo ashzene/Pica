@@ -2,7 +2,7 @@
 
 2026 年 12 月 26 日 · Apple 芯片 Mac · macOS 26.7.3 · Xcode 27.3（27C47）· Swift 6.4.4
 
-[打开 Pica](../Deliverables/Build%2016/Pica.app) · [可编辑的续画练习](../Deliverables/Pica-Continue-Study.picaset) · [描边对照](Pica-Guide.html#edges) · [双语工程](../Deliverables/Build%2016/Pica-Local.zip) · [aSquare](asquare.md) · [Build 15 记录](Verification-Build15.md)
+[打开 Pica](../Deliverables/Build%2016/Pica.app) · [可编辑的续画练习](../Deliverables/Pica-Continue-Study.picaset) · [本版描边](../Deliverables/Build%2016/Checks/outlines-on-dark.png) · [双语工程](../Deliverables/Build%2016/Pica-Local.zip) · [aSquare](asquare.md) · [Build 15 记录](Verification-Build15.md)
 
 ## 从终点接着量
 
@@ -29,7 +29,7 @@
 - 用两个独立进程分别摆放测试窗口和读取窗口几何信息。前面的浮窗遮挡、移动、收起三种状态，在这台 2× Mac 上检查了 30 个位置。露出的边框、被盖住的线、圆角和本进程的窗口全部符合预期。只在空白图上绘制轮廓，未读取桌面像素。
 - [绘制和取样测试](../PicaTests/OutlineTests.swift)还覆盖了 1× 和 2×、深浅背景、屏幕交界处、相邻单像素细线、两道 1 pt 描边、柔和渐变和孤立杂点。定格菜单栏弹窗后，轮廓随定格图保留，恢复实时画面后清掉旧形状。
 - 关闭和开启提示时，吸附点、原始颜色、长度和保存图一致。在两种外观下对同一构图逐字节比较标注 PNG，浅色各 58,223 字节，深色各 57,889 字节。图中窗口来自受控的 AppKit 示例。实时来源排除 Pica 自己的窗口。
-- [窗口轮廓](../Pica/Capture/WindowOutlines.swift)依据系统提供的边框和前后顺序绘制。圆角按近似半径处理，透明留白、阴影和非矩形窗口可能会有偏差。[局部提示](../Pica/Capture/NearbyEdges.swift)重点找连续的横竖细线。极短的笔画、斜边、纹理或完全同色的线可能没有提示。此时可按 E 看原图，按住 ⌥ 自己选点。
+- [本版工程](../Deliverables/Build%2016/Pica-Local.zip)中的 `WindowOutlines.swift` 依据系统提供的边框和前后顺序绘制。圆角按近似半径处理，透明留白、阴影和非矩形窗口可能会有偏差。本版的 `NearbyEdges.swift` 重点找连续的横竖细线。极短的笔画、斜边、纹理或完全同色的线可能没有提示。此时可按 E 看原图，按住 ⌥ 自己选点。
 - 优化版受控测试中，192 × 192 px 局部样本含细线时，检测和绘制耗时中位数为 0.157 ms，95 分位为 0.175 ms。10、30、75 个模拟窗口的完整路径重建和绘制中位数分别为 2.156、3.433、7.755 ms。静止背景复用路径。这些数字只衡量绘制，不包含系统录屏和屏幕刷新。
 
 ## 回归检查与交付
