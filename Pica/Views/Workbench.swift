@@ -211,7 +211,7 @@ struct Workbench: View {
     }
 
     private var liveHint: String {
-        model.text("Click two points or drag anywhere on screen (%@)", model.liveShortcutRegistered ? "⌃⌥L" : "⇧⌘L")
+        model.text("Click two points or drag anywhere on screen (%@)", ScreenShortcut.Command.live.key(registered: model.liveShortcutRegistered))
     }
 
     private var liveButton: some View {
@@ -293,7 +293,7 @@ struct Workbench: View {
         .help(model.meter.compact ? liveHint :
             model.text("%@ (%@). Open the menu for more sources.",
                          model.delay > 0 ? model.text("Measure in %@s", String(model.delay)) : model.text("Freeze Screen"),
-                         model.shortcutRegistered ? "⌃⌥M" : "⇧⌘M"))
+                         ScreenShortcut.Command.freeze.key(registered: model.shortcutRegistered)))
         .disabled(!model.ready)
     }
 

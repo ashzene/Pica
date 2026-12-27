@@ -42,7 +42,7 @@ struct DesktopStandby: View {
                     .controlSize(.large)
                     .keyboardShortcut(.defaultAction)
                     .disabled(!model.ready)
-                    .help(model.text("Start Measuring") + (model.liveShortcutRegistered ? " (⌃⌥L)" : " (⇧⌘L)"))
+                    .help(model.text("Start Measuring") + " (" + ScreenShortcut.Command.live.key(registered: model.liveShortcutRegistered) + ")")
                     if model.hasDocument {
                         Button(model.reviewTitle + "  ⌘2") { model.showMeter(false) }
                             .buttonStyle(.link).disabled(!model.ready)

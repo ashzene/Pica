@@ -628,6 +628,9 @@ final class LiveCoordinator: NSObject {
             return true
         }
         guard !event.modifierFlags.contains(.control) else { return false }
+        // Carbon handles the global combinations. If one is disabled or
+        // unavailable, leave it to the other app instead of firing plain L/F.
+        if event.modifierFlags.contains(.option), key == "l" || key == "f" { return false }
         if key == "t", !event.isARepeat { moveMeter(); return true }
         if key == "l", !event.isARepeat { model.liveLoupe.toggle(); draw(); return true }
         if key == "e", event.modifierFlags.isDisjoint(with: [.option, .shift]) {

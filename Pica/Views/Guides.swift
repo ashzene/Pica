@@ -102,16 +102,16 @@ struct Preferences: View {
                     .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             }
             Section("Global Shortcuts") {
-                Toggle("Switch between measuring and using other apps with ⌃⌥L", isOn: $model.globalLiveShortcut)
-                Toggle("Freeze the screen from any app with ⌃⌥M", isOn: $model.globalShortcut)
+                Toggle("Switch between measuring and using other apps with ⌥L", isOn: $model.globalLiveShortcut)
+                Toggle("Freeze the screen from any app with ⌥F", isOn: $model.globalShortcut)
                 if (model.globalLiveShortcut || model.globalShortcut) && model.shortcutsPaused {
                     shortcutNote("Global shortcuts pause while VoiceOver is running. Use the menu bar ruler.")
                 } else if model.checkedShortcuts {
                     if model.globalLiveShortcut && !model.liveShortcutRegistered {
-                        shortcutNote("⌃⌥L is unavailable. Use ⇧⌘L in Pica.")
+                        shortcutNote("⌥L is unavailable. Use ⇧⌘L in Pica.")
                     }
                     if model.globalShortcut && !model.shortcutRegistered {
-                        shortcutNote("⌃⌥M is unavailable. Use ⇧⌘M in Pica.")
+                        shortcutNote("⌥F is unavailable. Use ⇧⌘M in Pica.")
                     }
                 }
             }
@@ -171,8 +171,8 @@ struct QuickGuide: View {
                         note("Fine-tune a live line", "Move to a line and use the arrows to adjust its end. Tab switches ends. You can also right-click a line or its number and choose Adjust Start or Adjust End. The loupe uses the original pixels until you move the pointer. Use Delete for one line or Command-Z to undo.")
                         note("Save a screen image", "Press ⌘S to save the marked display to Pica Library. Open it with ⌘3 to copy, edit or export a PNG. Saving edits creates a new copy. Esc clears the screen. Use ⌘2 to review groups until you close them or quit.")
                         note("Look closer", "Press Command-Plus or Command-Minus to change the zoom. Hold Z to see the pixels next to the pointer, even during a drag. Press L to keep that loupe open. On crowded windows use the meter. T moves it out of the way.")
-                        note("Switch to other apps", "Press Control + Option + L to click through the lines. Press it again to measure. To clear the screen, click Clear & Exit or press Esc in Pica.")
-                        note("Measure a popup", "Choose Use Other Apps, open a status item, then move to Pica and click Measure Popup. If a menu closes too quickly, click Freeze in 3s before opening it or press ⌃⌥M while it is open. Click Go Live to resume.")
+                        note("Switch to other apps", "Press ⌥L to click through the lines. Press it again to measure. To clear the screen, click Clear & Exit or press Esc in Pica.")
+                        note("Measure a popup", "Choose Use Other Apps, open a status item, then move to Pica and click Measure Popup. If a menu closes too quickly, click Freeze in 3s before opening it or press ⌥F while it is open. Click Go Live to resume.")
                         note("Hold a moving image", "Pica holds the image between clicks or during a drag. Press F to hold it for several lines. Switching to another app restores the live image.")
                         note("Browser zoom", "Choose a web unit. Click the unit next to the reading and match Page to your browser’s zoom. Use ⌘I after measuring for a custom ratio.")
                         note("Finish a live measurement", "Hold Option to bypass snapping and alignment. Hold Control to lock an axis. Space clears the labels and lines. Esc restores normal clicks. Completed lines stay in memory.")
@@ -224,7 +224,7 @@ struct QuickGuide: View {
     }
 
     static let keys = [
-        ("⌃⌥L", "Start measuring or switch mouse control from any app"),
+        (ScreenShortcut.Command.live.keyLabel, "Start measuring or switch mouse control from any app"),
         ("⇧⌘L", "Start measuring or switch mouse control in Pica"),
         ("⌘M", "Continue from End"),
         ("E", "Show or hide the nearest edge hint"),
@@ -238,7 +238,7 @@ struct QuickGuide: View {
         ("Space", "Clear live lines but keep the measurements"),
         ("⌘1 / ⌘2", "Show compact meter or expand to compare"),
         ("⌘,", "Open settings and change language"),
-        ("⌃⌥M", "Freeze the display under the pointer"),
+        (ScreenShortcut.Command.freeze.keyLabel, "Freeze the display under the pointer"),
         ("⇧⌘F", "Expand this image for measuring"),
         ("⌘O / ⌘V", "Open or paste images or sets"),
         ("⌘3", "Open Pica Library. Select a saved image and press ⌘C to copy it."),

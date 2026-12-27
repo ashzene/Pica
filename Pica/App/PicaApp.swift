@@ -67,7 +67,7 @@ struct MenuBarControls: View {
         if let live = model.live {
             if live.isDesktop {
                 Button(MeterAction.switchMouse.title(through: live.passesClicks, popup: live.meterPopup != nil, text: model.text) +
-                       (model.liveShortcutRegistered ? "     ⌃⌥L" : "")) { model.liveControl.toggle() }
+                       (model.liveShortcutRegistered ? "     " + ScreenShortcut.Command.live.keyLabel : "")) { model.liveControl.toggle() }
                     .disabled(live.isStarting)
                 Button(model.text(live.isHoldingImage ? "Go Live" :
                                     (live.popupCountdown == nil ? "Freeze in 3s" : "Cancel"))) {
@@ -82,9 +82,9 @@ struct MenuBarControls: View {
         } else if model.inOverlay {
             Button(model.text("Done")) { model.finishScreenMeasurement() }
         } else {
-            Button(model.text("Live Measure") + (model.liveShortcutRegistered ? "     ⌃⌥L" : "")) { model.liveControl.begin() }
+            Button(model.text("Live Measure") + (model.liveShortcutRegistered ? "     " + ScreenShortcut.Command.live.keyLabel : "")) { model.liveControl.begin() }
                 .disabled(!model.ready)
-            Button(model.text("Freeze Screen") + (model.shortcutRegistered ? "     ⌃⌥M" : "")) { model.capture.begin() }
+            Button(model.text("Freeze Screen") + (model.shortcutRegistered ? "     " + ScreenShortcut.Command.freeze.keyLabel : "")) { model.capture.begin() }
                 .disabled(!model.ready)
             Divider()
             Button(model.text("Show Pica")) { openWindow(id: "workspace"); model.showMain() }

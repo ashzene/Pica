@@ -1,4 +1,5 @@
 import AppKit
+import Carbon.HIToolbox
 import XCTest
 @testable import Pica
 
@@ -165,7 +166,8 @@ final class LiveEditingTests: XCTestCase {
         XCTAssertEqual(Command.enabled(live: false, freeze: false, voiceOver: false), [])
         XCTAssertEqual(Command.enabled(live: true, freeze: false, voiceOver: false), [.live])
         XCTAssertEqual(Command.enabled(live: false, freeze: true, voiceOver: false), [.freeze])
-        XCTAssertNotEqual(Command.freeze.keyCode, Command.live.keyCode)
+        XCTAssertEqual(Command.live.keyCode, UInt32(kVK_ANSI_L))
+        XCTAssertEqual(Command.freeze.keyCode, UInt32(kVK_ANSI_F))
 
         let model = RulerModel()
         model.sheet = .newMeasurement
@@ -185,6 +187,21 @@ final class LiveEditingTests: XCTestCase {
         XCTAssertEqual(model.board.selected?.line.length, 52)
         XCTAssertFalse(model.isCapturing)
         XCTAssertTrue(model.ready)
+    }
+
+    func testDisabledOptionShortcutsNeverFallThroughToPlainLoupeOrHold() async throws {
+        let model = RulerModel()
+        model.globalLiveShortcut = false
+        model.globalShortcut = false
+        let set = try Measurements(model)
+        defer { model.liveControl.finish() }
+        let original = model.liveLoupe
+        XCTAssertFalse(try set.key(37, "l", .option))
+        XCTAssertFalse(try set.key(3, "f", .option))
+        XCTAssertEqual(model.liveLoupe, original)
+        XCTAssertFalse(set.session.isHoldingImage)
+        XCTAssertTrue(try set.key(37, "l", []))
+        XCTAssertNotEqual(model.liveLoupe, original)
     }
 
     func testLiveShortcutMigratesThePreviousChoiceAndCanBeSetIndependently() async throws {
@@ -214,8 +231,12 @@ final class LiveEditingTests: XCTestCase {
             XCTAssertEqual(reopened.globalShortcut, settings["hotKey"])
         }
         let shortcuts = Dictionary(uniqueKeysWithValues: QuickGuide.keys)
-        let description = try XCTUnwrap(shortcuts["⌃⌥L"])
-        XCTAssertNotEqual(AppText.chinese(description), AppText.english(description))
+        for key in ["⌥L", "⌥F"] {
+            let description = try XCTUnwrap(shortcuts[key])
+            XCTAssertNotEqual(AppText.chinese(description), AppText.english(description))
+        }
+        XCTAssertNil(shortcuts["⌃⌥L"])
+        XCTAssertNil(shortcuts["⌃⌥M"])
     }
 
     func testNudgingOverAPinnedStrokeMovesThatStrokeWithoutMovingTheComparison() async throws {

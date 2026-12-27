@@ -9,7 +9,7 @@ final class MeterControlTests: XCTestCase {
         for text in [AppText.chinese, .english] {
             let controls = MeterAction.allCases
             XCTAssertEqual(controls, [.save, .switchMouse, .end])
-            XCTAssertEqual(controls.map { $0.key(registered: true) }, ["⌘S", "Control + Option + L", "Esc"])
+            XCTAssertEqual(controls.map { $0.key(registered: true) }, ["⌘S", "⌥L", "Esc"])
             XCTAssertNotEqual(MeterAction.switchMouse.title(through: false, text: text),
                               MeterAction.switchMouse.title(through: true, text: text))
             XCTAssertEqual(MeterAction.switchMouse.key(registered: false), "⇧⌘L")

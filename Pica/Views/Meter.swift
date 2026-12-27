@@ -112,7 +112,7 @@ struct LiveMeter: View {
         if live.isHoldingImage { return model.text("Resume the live image and keep all lines (F).") }
         if live.popupCountdown != nil { return model.text("Cancel the countdown without clearing lines.") }
         let hint = model.text("Click, then open a popup or menu. Pica freezes that display after three seconds.")
-        return model.shortcutRegistered ? hint + " " + model.text("Already open? Press ⌃⌥M to freeze it now.") : hint
+        return model.shortcutRegistered ? hint + " " + model.text("Already open? Press ⌥F to freeze it now.") : hint
     }
 
     private func zoomButton(up: Bool, disabled: Bool) -> some View {

@@ -14,7 +14,7 @@ enum MeterAction: CaseIterable {
     func key(registered: Bool) -> String {
         switch self {
         case .save: "⌘S"
-        case .switchMouse: registered ? "Control + Option + L" : "⇧⌘L"
+        case .switchMouse: ScreenShortcut.Command.live.key(registered: registered)
         case .end: "Esc"
         }
     }

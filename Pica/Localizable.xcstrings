@@ -529,13 +529,13 @@
         }
       }
     },
-    "Already open? Press ⌃⌥M to freeze it now.": {
+    "Already open? Press ⌥F to freeze it now.": {
       "extractionState": "manual",
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "已打开时，按 ⌃⌥M 立即定格。"
+            "value": "已打开时，按 ⌥F 立即定格。"
           }
         }
       }
@@ -1013,13 +1013,13 @@
         }
       }
     },
-    "Choose Use Other Apps, open a status item, then move to Pica and click Measure Popup. If a menu closes too quickly, click Freeze in 3s before opening it or press ⌃⌥M while it is open. Click Go Live to resume.": {
+    "Choose Use Other Apps, open a status item, then move to Pica and click Measure Popup. If a menu closes too quickly, click Freeze in 3s before opening it or press ⌥F while it is open. Click Go Live to resume.": {
       "extractionState": "manual",
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "点「操作其他 App」，打开菜单栏小窗，再移回 Pica 点「测量弹窗」。如果菜单收得太快，可以先点「3 秒定格」再打开菜单，或趁菜单打开时按 ⌃⌥M。量好点「恢复实时」。"
+            "value": "点「操作其他 App」，打开菜单栏小窗，再移回 Pica 点「测量弹窗」。如果菜单收得太快，可以先点「3 秒定格」再打开菜单，或趁菜单打开时按 ⌥F。量好点「恢复实时」。"
           }
         }
       }
@@ -2944,13 +2944,13 @@
         }
       }
     },
-    "Freeze a popup with ⌃⌥M.": {
+    "Freeze a popup with ⌥F.": {
       "extractionState": "manual",
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "按 ⌃⌥M 定格弹窗"
+            "value": "按 ⌥F 定格弹窗"
           }
         }
       }
@@ -2977,13 +2977,13 @@
         }
       }
     },
-    "Freeze the screen from any app with ⌃⌥M": {
+    "Freeze the screen from any app with ⌥F": {
       "extractionState": "manual",
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "在任意 App 中按 ⌃⌥M 定格屏幕"
+            "value": "在任意 App 中按 ⌥F 定格屏幕"
           }
         }
       }
@@ -5265,17 +5265,6 @@
         }
       }
     },
-    "Press Control + Option + L to click through the lines. Press it again to measure. To clear the screen, click Clear & Exit or press Esc in Pica.": {
-      "extractionState": "manual",
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "按 Control + Option + L 就能点线条下面的按钮。再按一次继续测量。点「清屏退出」或在 Pica 中按 Esc 可以清掉所有线。"
-          }
-        }
-      }
-    },
     "Press ⌘M after measuring, then click the next point. To continue an earlier line, right-click the line or its label and choose Continue from End. On a still image, ⌘M uses the selected line.": {
       "extractionState": "manual",
       "localizations": {
@@ -5294,6 +5283,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "按 ⌘S 将带标注的整屏图像存入 Pica 图库。按 ⌘3 可复制、编辑或导出 PNG，编辑后再存会保留两版。Esc 清屏后，按 ⌘2 可回看各组测量，直到手动关闭或退出 Pica。"
+          }
+        }
+      }
+    },
+    "Press ⌥L to click through the lines. Press it again to measure. To clear the screen, click Clear & Exit or press Esc in Pica.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "按 ⌥L 就能点线条下面的按钮。再按一次继续测量。点「清屏退出」或在 Pica 中按 Esc 可以清掉所有线。"
           }
         }
       }
@@ -6673,13 +6673,13 @@
         }
       }
     },
-    "Switch between measuring and using other apps with ⌃⌥L": {
+    "Switch between measuring and using other apps with ⌥L": {
       "extractionState": "manual",
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "按 ⌃⌥L 切换测量与操作其他 App"
+            "value": "按 ⌥L 切换测量与操作其他 App"
           }
         }
       }
@@ -7883,28 +7883,6 @@
         }
       }
     },
-    "⌃⌥L is unavailable. Use ⇧⌘L in Pica.": {
-      "extractionState": "manual",
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "⌃⌥L 暂不可用。可在 Pica 内按 ⇧⌘L。"
-          }
-        }
-      }
-    },
-    "⌃⌥M is unavailable. Use ⇧⌘M in Pica.": {
-      "extractionState": "manual",
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "⌃⌥M 暂不可用。可在 Pica 内按 ⇧⌘M。"
-          }
-        }
-      }
-    },
     "⌘ drag": {
       "extractionState": "manual",
       "localizations": {
@@ -7912,6 +7890,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "⌘ 拖动"
+          }
+        }
+      }
+    },
+    "⌥F is unavailable. Use ⇧⌘M in Pica.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "⌥F 暂不可用。可在 Pica 内按 ⇧⌘M。"
+          }
+        }
+      }
+    },
+    "⌥L is unavailable. Use ⇧⌘L in Pica.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "⌥L 暂不可用。可在 Pica 内按 ⇧⌘L。"
           }
         }
       }

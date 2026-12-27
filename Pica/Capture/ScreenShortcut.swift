@@ -8,13 +8,24 @@ final class ScreenShortcut {
 
         var keyCode: UInt32 {
             switch self {
-            case .freeze: UInt32(kVK_ANSI_M)
+            case .freeze: UInt32(kVK_ANSI_F)
             case .live: UInt32(kVK_ANSI_L)
             }
         }
 
+        var keyLabel: String {
+            switch self {
+            case .live: "⌥L"
+            case .freeze: "⌥F"
+            }
+        }
+
+        func key(registered: Bool) -> String {
+            registered ? keyLabel : (self == .live ? "⇧⌘L" : "⇧⌘M")
+        }
+
         static func enabled(live: Bool, freeze: Bool, voiceOver: Bool) -> [Command] {
-            // Control-Option is VoiceOver's own modifier.
+            // Keep the existing VoiceOver pause and menu bar alternatives.
             guard !voiceOver else { return [] }
             return allCases.filter { $0 == .live ? live : freeze }
         }
@@ -46,7 +57,7 @@ final class ScreenShortcut {
         for command in requested where keys[command] == nil {
             var ref: EventHotKeyRef?
             let ident = EventHotKeyID(signature: 0x50494341, id: command.rawValue)
-            let result = RegisterEventHotKey(command.keyCode, UInt32(controlKey | optionKey),
+            let result = RegisterEventHotKey(command.keyCode, UInt32(optionKey),
                                              ident, GetApplicationEventTarget(), 0, &ref)
             if result == noErr { keys[command] = ref }
         }

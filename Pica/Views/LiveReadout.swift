@@ -72,7 +72,7 @@ struct LiveValues: View {
 
     private var passHint: String {
         if live.meterPopup != nil { return model.text("Click Measure Popup below.") }
-        return model.text(model.shortcutRegistered ? "Freeze a popup with ⌃⌥M." : "Clicks go to the app below.")
+        return model.text(model.shortcutRegistered ? "Freeze a popup with ⌥F." : "Clicks go to the app below.")
     }
 
     private func value(_ sample: LiveReadout) -> some View {

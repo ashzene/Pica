@@ -237,7 +237,7 @@ final class LiveTests: XCTestCase {
 
     func testHelpExplainsContinuousDrawingAndBothSaveCommandsInBothLanguages() async throws {
         let shortcuts = Dictionary(uniqueKeysWithValues: QuickGuide.keys)
-        for key in ["⌃⌥L", "⇧⌘L", "⇧⌘S", "⌘S", "Shift-drag", "Hold Z", "⌘+ / ⌘−", "Shift", "Space", "Esc"] {
+        for key in ["⌥L", "⌥F", "⇧⌘L", "⇧⌘S", "⌘S", "Shift-drag", "Hold Z", "⌘+ / ⌘−", "Shift", "Space", "Esc"] {
             let description = try XCTUnwrap(shortcuts[key], key)
             XCTAssertNotEqual(AppText.chinese(description), AppText.english(description), key)
         }
