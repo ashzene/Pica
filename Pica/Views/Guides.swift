@@ -199,7 +199,7 @@ struct QuickGuide: View {
                 VStack(alignment: .leading, spacing: 14) {
                     if page == 0 {
                         note("Two clicks", "Click two points or drag to measure any angle. Pica straightens nearly horizontal or vertical lines. Measure again to add a line. Click a line or label to pin it as the reference. Right-click or press Delete to cancel the start.")
-                        note("Continue from End", "Press ⌘M after measuring, then click the next point. To continue an earlier line, right-click the line or its label and choose Continue from End. On a still image, ⌘M uses the selected line.")
+                        note("Continue from End", "Press ⌘M after a line. Move the pointer to preview the angle on the image, then click to finish. To continue an earlier line, right-click it or its label and choose Continue from End. On a still image, ⌘M uses the selected line.")
                         note("Edge Hint", "Move near a faint edge to highlight it in blue. With two close edges, move between them to highlight one at a time. Hold Z to see the same edge marked on the loupe rim. Press E to hide the hint. Snapping and saved images use the original pixels.")
                         note("Fine-tune a live line", "Move to a line and use the arrows to adjust its end. Tab switches ends. You can also right-click a line or its number and choose Adjust Start or Adjust End. The loupe uses the original pixels until you move the pointer. Use Delete for one line or Command-Z to undo.")
                         note("Save a screen image", "Press ⌘S to save the marked display to Pica Library. Open it with ⌘3 to copy, edit or export a PNG. Saving edits creates a new copy. Esc clears the screen. Use ⌘2 to review groups until you close them or quit.")
@@ -229,7 +229,8 @@ struct QuickGuide: View {
                         note("Calibrate a real length", "Measure a known distance, open Image Scale, enter its length and click Done. Physical units require a calibration for each source.")
                         note("Visible edges", "The detector looks for local color changes, including ink and shadows. Approach a letter from the empty side. Past a thin stroke you may pick up its far edge. Inspect faint or softened edges in the loupe. The color is the sRGB cell below and right of the crosshair, clamped at the border.")
                         note("Precision", "Choose Measure → Precision for decimal places and the arrow key step. ≈ marks rounding or an estimated scale. Endpoint coordinates keep fractional steps visible. Comparisons use original values. Extra digits don’t add detail to the image.")
-                        note("Coordinates", "The origin is at the top left. Angles are clockwise from the right. Length is the square root of Δx² + Δy². A midpoint can lie between pixels.")
+                        note("Angle between lines", "Two lines that share an endpoint show the angle inside the corner. Crossing lines show the smaller angle. Pin one line and point to the other to choose a pair. Both lines must meet on the same image.")
+                        note("Coordinates", "The origin is at the top left. A line’s direction is measured clockwise from the right. Length is √(Δx² + Δy²). A midpoint can lie between pixels.")
                     } else {
                         ForEach(Self.keys, id: \.0) { key, action in
                             HStack {

@@ -562,6 +562,17 @@
         }
       }
     },
+    "Angle between lines": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "两线夹角"
+          }
+        }
+      }
+    },
     "Applies to all images from this live session.": {
       "extractionState": "manual",
       "localizations": {
@@ -5320,13 +5331,13 @@
         }
       }
     },
-    "Press ⌘M after measuring, then click the next point. To continue an earlier line, right-click the line or its label and choose Continue from End. On a still image, ⌘M uses the selected line.": {
+    "Press ⌘M after a line. Move the pointer to preview the angle on the image, then click to finish. To continue an earlier line, right-click it or its label and choose Continue from End. On a still image, ⌘M uses the selected line.": {
       "extractionState": "manual",
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "画完一条线，按 ⌘M，再点一下新终点。要从更早的线接着画，右键点线或读数，选「从终点续画」。在静态图上，⌘M 从选中线段的终点开始。"
+            "value": "量完一条线，按 ⌘M。移动指针看图上的夹角，再点一下确定终点。想从旧线接着量，右键点线或读数，选「从终点续画」。在静态图上，⌘M 从选中线段的终点开始。"
           }
         }
       }
@@ -6882,13 +6893,13 @@
         }
       }
     },
-    "The origin is at the top left. Angles are clockwise from the right. Length is the square root of Δx² + Δy². A midpoint can lie between pixels.": {
+    "The origin is at the top left. A line’s direction is measured clockwise from the right. Length is √(Δx² + Δy²). A midpoint can lie between pixels.": {
       "extractionState": "manual",
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "原点在左上角。角度从水平向右开始，顺时针计算。长度等于 Δx² 与 Δy² 之和的平方根。中点可以落在像素之间。"
+            "value": "原点在左上角。单条线的方向角从水平向右开始，顺时针为正。长度等于 √(Δx² + Δy²)。中点可以落在像素之间。"
           }
         }
       }
@@ -7164,6 +7175,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "点两次"
+          }
+        }
+      }
+    },
+    "Two lines that share an endpoint show the angle inside the corner. Crossing lines show the smaller angle. Pin one line and point to the other to choose a pair. Both lines must meet on the same image.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "两条线共用端点时，弧线标出内角。两线交叉时，显示较小的夹角。要指定两条线，先点一条设为基准，再把指针移到另一条上。两条线需要在同一画面上相接或相交。"
           }
         }
       }
