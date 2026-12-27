@@ -190,7 +190,7 @@ struct Annotations {
         // Move a very narrow arc a little farther from the vertex so its
         // endpoints can separate. Never extend either measured stroke.
         let preferred = mark.sweep == 0 ? 0 : min(52, max(26, 3 / abs(mark.sweep)))
-        let radius = min(preferred, mark.extent * viewport.scale * 0.55)
+        let maximum = min(preferred, mark.extent * viewport.scale * 0.55)
         let mid = mark.start + mark.sweep / 2
         let dx = cos(mid), dy = sin(mid)
         func point(_ distance: CGFloat) -> CGPoint {
@@ -200,19 +200,27 @@ struct Annotations {
         let label = Ink.text(model.angleText(mark),
                              font: .monospacedDigitSystemFont(ofSize: labelFontSize, weight: .semibold), color: .white)
         let size = CGSize(width: ceil(label.size().width) + 14, height: max(22, ceil(labelFontSize + 10)))
-        let distance = radius + 8 + (size.width * abs(dx) + size.height * abs(dy)) / 2
-        let arc = CGMutablePath()
-        if radius >= 7, radius * abs(mark.sweep) >= 2 {
-            arc.addArc(center: center, radius: radius, startAngle: mark.start,
-                       endAngle: mark.start + mark.sweep, clockwise: mark.sweep < 0)
+        // A short leg can put its length in the outer part of the sector.
+        // Shrink the arc toward the joint before falling back to text alone.
+        var radius = maximum
+        var arc: CGPath?
+        while radius >= 7, radius * abs(mark.sweep) >= 2 {
+            let path = CGMutablePath()
+            path.addArc(center: center, radius: radius, startAngle: mark.start,
+                        endAngle: mark.start + mark.sweep, clockwise: mark.sweep < 0)
+            let area = path.boundingBoxOfPath.insetBy(dx: -2, dy: -2)
+            if bounds.contains(area), !occupiedByLabel(area) {
+                arc = path
+                reserve(area)
+                break
+            }
+            radius *= 0.75
         }
-        let arcBounds = arc.boundingBoxOfPath.insetBy(dx: -2, dy: -2)
-        let showArc = !arc.isEmpty && bounds.contains(arcBounds) && !occupiedByLabel(arcBounds)
-        if showArc { reserve(arcBounds) }
 
         // A wide, short number can fit closer to the arc just off the
         // bisector. If the wedge is too narrow, stay beside the joint.
         var slot: CGRect?
+        let distance = radius + 8 + (size.width * abs(dx) + size.height * abs(dy)) / 2
         let shifts: [CGFloat] = abs(mark.sweep) < .pi / 8 ? [0] : [0, 4, -4, 8, -8]
         search: for offset: CGFloat in [0, 7, 14, 21, 28, 35, 42] {
             let p = point(distance + offset)
@@ -223,8 +231,9 @@ struct Annotations {
                 if available(rect) { slot = rect; break search }
             }
         }
-        guard let rect = slot ?? nearbySlot(for: size, at: center) else { return }
-        if showArc, let context = NSGraphicsContext.current?.cgContext {
+        let fallback = abs(mark.sweep) >= .pi / 2 ? point(distance) : center
+        guard let rect = slot ?? nearbySlot(for: size, at: fallback) else { return }
+        if let arc, let context = NSGraphicsContext.current?.cgContext {
             context.saveGState()
             context.setLineCap(.round)
             for (color, width) in [(Ink.halo, CGFloat(3.5)), (Ink.blue, 1.75)] {

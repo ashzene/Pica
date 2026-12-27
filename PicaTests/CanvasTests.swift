@@ -133,6 +133,28 @@ final class CanvasTests: XCTestCase {
         XCTAssertTrue(model.board.current.raster === blank)
     }
 
+    func testShortSecondLineLeavesRoomForTheArcBesideItsLength() throws {
+        let model = RulerModel()
+        let bounds = CGRect(x: 0, y: 0, width: 620, height: 380)
+        let v = Viewport(size: bounds.size, bounds: bounds, scale: 1, origin: .zero)
+        let joint = CGPoint(x: 456, y: 170)
+        let a = Segment(start: CGPoint(x: 396, y: 90), end: joint)
+        let b = Segment(start: joint, end: CGPoint(x: 456, y: 240))
+        let caption = CGRect(x: 339, y: 192, width: 113, height: 27)
+        let mark = try XCTUnwrap(AngleMark(a, b))
+        let layer = try draw(width: 620, height: 380) { _ in
+            var pen = Annotations(viewport: v, bounds: bounds, labelFontSize: 13, alignCallouts: true)
+            pen.protectStroke(a)
+            pen.protectStroke(b)
+            pen.reserve(caption)
+            pen.angle(mark, model: model)
+        }
+        XCTAssertTrue((7...26).contains { layer.hex(at: CGPoint(x: 456 - $0, y: 170)) != "Clear" })
+        for y in 192..<219 {
+            XCTAssertFalse((339..<452).contains { layer.hex(at: CGPoint(x: $0, y: y)) != "Clear" })
+        }
+    }
+
     func testNarrowAngleWithNoRoomBetweenStrokesKeepsItsLabelByTheVertex() throws {
         let model = RulerModel()
         let image = try Raster(width: 500, height: 320) { _ in }
