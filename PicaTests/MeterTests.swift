@@ -42,6 +42,38 @@ final class MeterTests: XCTestCase {
         }
     }
 
+    func testLineShortcutsRevealOffscreenAnchorsAtTheCurrentMagnification() throws {
+        let model = RulerModel()
+        model.showStudyDifference()
+        let line = Segment(start: CGPoint(x: 101.5, y: 202), end: CGPoint(x: 502, y: 308.25))
+        model.board.add(line)
+        model.board.activeEnd = .start
+        let view = meter(model)
+        for action in LineAnchor.allCases {
+            model.meter.power = 4
+            view.focusMeter()
+            let before = try XCTUnwrap(view.viewport)
+            let point = action == .midpoint ? CGPoint(x: 301.75, y: 255.125) : line.end
+            XCTAssertFalse(aperture.contains(before.view(point)))
+            view.beginLine(at: action)
+            view.refresh()
+            let shown = try XCTUnwrap(view.viewport)
+            XCTAssertEqual(shown.scale, before.scale)
+            XCTAssertEqual(view.anchor, point)
+            XCTAssertEqual(view.target?.point, point)
+            XCTAssertTrue(aperture.contains(shown.view(point)))
+            view.zoom(factor: 1.25)
+            let zoomed = try XCTUnwrap(view.viewport)
+            XCTAssertTrue(aperture.contains(zoomed.view(point)))
+            XCTAssertEqual(zoomed.origin.x * 2, (zoomed.origin.x * 2).rounded())
+            XCTAssertEqual(zoomed.origin.y * 2, (zoomed.origin.y * 2).rounded())
+            XCTAssertTrue(view.cancelInteraction())
+            XCTAssertEqual(model.board.activeEnd, .start)
+            XCTAssertEqual(model.board.selected?.line, line)
+            XCTAssertTrue(aperture.contains(try XCTUnwrap(view.viewport).view(line.start)))
+        }
+    }
+
     func testComparisonDoesNotResetChosenMagnification() async throws {
         let model = RulerModel()
         let view = meter(model)

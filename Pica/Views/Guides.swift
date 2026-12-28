@@ -199,7 +199,7 @@ struct QuickGuide: View {
                 VStack(alignment: .leading, spacing: 14) {
                     if page == 0 {
                         note("Two clicks", "Click two points or drag to measure any angle. Pica straightens nearly horizontal or vertical lines. Measure again to add a line. Click a line or label to pin it as the reference. Right-click or press Delete to cancel the start.")
-                        note("Continue from End", "Press ⌘M to start at the last endpoint. Move to preview the slope and click to finish. To use an earlier line, right-click it or its label and choose Continue from End. On a still image, ⌘M uses the selected line.")
+                        note("Start from a line", "Press ⌘M for the midpoint or ⌘J for the end. Move the pointer and click to finish. Live Measure uses the last visible line. Right-click an earlier line or its label to choose either point. On a still image, select a line first.")
                         note("Edge Hint", "Move near a faint edge to highlight it in blue. With two close edges, move between them to highlight one at a time. Hold Z to see the same edge marked on the loupe rim. Press E to hide the hint. Snapping and saved images use the original pixels.")
                         note("Fine-tune a live line", "Move to a line and use the arrows to adjust its end. Tab switches ends. You can also right-click a line or its number and choose Adjust Start or Adjust End. The loupe uses the original pixels until you move the pointer. Use Delete for one line or Command-Z to undo.")
                         note("Save a screen image", "Press ⌘S to save the marked display to Pica Library. Open it with ⌘3 to copy, edit or export a PNG. Saving edits creates a new copy. Esc clears the screen. Use ⌘2 to review groups until you close them or quit.")
@@ -260,7 +260,8 @@ struct QuickGuide: View {
     static let keys = [
         (ScreenShortcut.Command.live.keyLabel, "Start measuring or switch mouse control from any app"),
         ("⇧⌘L", "Start measuring or switch mouse control in Pica"),
-        ("⌘M", "Continue from End"),
+        (LineAnchor.midpoint.keyLabel, LineAnchor.midpoint.title),
+        (LineAnchor.end.keyLabel, LineAnchor.end.title),
         ("E", "Show or hide the nearest edge hint"),
         ("F", "Hold or resume the image in Live Measure"),
         ("Shift-drag", "Keep adding lines. Use Shift to start on top of another line."),

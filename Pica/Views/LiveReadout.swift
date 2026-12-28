@@ -117,12 +117,23 @@ struct LiveValues: View {
             Text("Axis targets skip diagonals.").foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.75)
         } else if live.hasMeasurements && live.workingBoard?.journal.referenceForNext != nil && live.dragging {
             Text("Calibration required").foregroundStyle(.secondary)
+        } else if !live.dragging, let last = live.lastVisibleLine {
+            HStack(spacing: 10) {
+                Text(last.tag).foregroundStyle(.secondary)
+                ForEach(LineAnchor.allCases, id: \.self) { anchor in
+                    let name = model.text(anchor.shortTitle)
+                    let action = anchor.label(model.text, line: last.tag)
+                    Button(name + " " + anchor.keyLabel) {
+                        model.liveControl.continueLine(at: anchor, from: last.id)
+                    }
+                    .buttonStyle(.link)
+                    .help(action)
+                    .accessibilityLabel(action)
+                }
+            }
+            .lineLimit(1).minimumScaleFactor(0.82)
         } else if model.unit.isWeb {
             Text(model.text("Page %@", live.pageZoomLabel)).foregroundStyle(.secondary)
-        } else if !live.dragging, let last = live.lastVisibleLine {
-            Button(model.text("Continue from %@  ⌘M", last.tag)) { model.liveControl.continueLine() }
-                .buttonStyle(.link).lineLimit(1).minimumScaleFactor(0.78)
-                .help(model.text("Continue from End"))
         } else {
             Text("Click two more points to add a line").foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.78)
         }

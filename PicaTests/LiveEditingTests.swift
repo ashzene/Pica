@@ -35,7 +35,7 @@ final class LiveEditingTests: XCTestCase {
         defer { model.liveControl.finish() }
         try set.drag(row: 0, width: 60)
         try set.drag(row: 2, width: 35)
-        XCTAssertTrue(try set.session.continueFromEnd(of: 1) { _ in set.raster })
+        XCTAssertTrue(try set.session.continueLine(at: .end, of: 1) { _ in set.raster })
         let end = CGPoint(x: 80, y: 20)
         try set.session.press(at: end, on: set.screen, raster: set.raster)
         set.session.release(at: end)
@@ -49,7 +49,7 @@ final class LiveEditingTests: XCTestCase {
         XCTAssertEqual(angle?.degrees, 90)
     }
 
-    func testContinuingShowsTheInclinationUntilTheOtherLineIsPinned() throws {
+    func testCommandJUsesTheEndAndShowsInclinationUntilTheOtherLineIsPinned() throws {
         let model = RulerModel()
         let set = try Measurements(model)
         defer { model.liveControl.finish() }
@@ -58,7 +58,13 @@ final class LiveEditingTests: XCTestCase {
         var ruler: LiveRuler { LiveRuler(session: set.session, screen: set.screen) }
         try set.drag(row: 0, width: 60)
         XCTAssertNil(ruler.angleMark)
+        XCTAssertTrue(try set.key(38, "j", .command, repeatKey: true))
+        XCTAssertFalse(set.session.choosingEnd)
+        XCTAssertTrue(try set.key(38, "j", .command))
+        XCTAssertTrue(set.session.choosingEnd)
+        // A second shortcut must leave the pending endpoint in place.
         XCTAssertTrue(try set.key(46, "m", .command))
+        XCTAssertEqual(set.session.draft?.line.start, CGPoint(x: 160, y: 40))
         XCTAssertNil(ruler.angleMark, "A point has no direction yet")
         let end = CGPoint(x: 120, y: 50)
         set.session.drag(to: end, flags: .option)
@@ -86,7 +92,7 @@ final class LiveEditingTests: XCTestCase {
         XCTAssertNil(ruler.angleMark)
     }
 
-    func testCommandMContinuesAtTheNewestVisibleEndEvenWhenHoveringTheReference() async throws {
+    func testCommandMStartsAtTheNewestVisibleMidpointEvenWhenHoveringTheReference() async throws {
         let model = RulerModel()
         let set = try Measurements(model)
         defer { model.liveControl.finish() }
@@ -94,19 +100,21 @@ final class LiveEditingTests: XCTestCase {
         model.board.setReference(1)
         try set.drag(row: 1, width: 26.5)
         XCTAssertTrue(set.session.adjust(by: CGPoint(x: 0.25, y: -0.5), at: .zero))
-        let end = try XCTUnwrap(model.board.selected?.line.end)
+        // At 2× the two measured points are (40, 80) and (93.25, 79.5).
+        let midpoint = CGPoint(x: 66.625, y: 79.75)
         set.session.highlighted = 1
         model.snap = true
         XCTAssertTrue(try set.key(46, "m", .command))
         XCTAssertTrue(set.session.choosingEnd)
-        XCTAssertEqual(set.session.draft?.line.start, end)
+        XCTAssertEqual(set.session.draft?.line.start, midpoint)
+        XCTAssertEqual(set.session.lens?.source.point, midpoint)
         XCTAssertEqual(set.tags, ["A", "B"])
         let point = CGPoint(x: 90, y: 20)
         set.session.drag(to: point, flags: .option)
         let preview = try XCTUnwrap(set.session.draft?.line)
         try set.session.press(at: point, on: set.screen, raster: set.raster, flags: .option)
         set.session.release(at: point, flags: .option)
-        XCTAssertEqual(preview, Segment(start: end, end: set.screen.source(point)))
+        XCTAssertEqual(preview, Segment(start: midpoint, end: set.screen.source(point)))
         XCTAssertEqual(model.board.selected?.line, preview)
         XCTAssertEqual(set.tags, ["A", "B", "C"])
         XCTAssertEqual(model.board.journal.fixedID, 1)
@@ -124,7 +132,7 @@ final class LiveEditingTests: XCTestCase {
         set.session.release(at: end)
         let second = try XCTUnwrap(model.board.selected)
         let changed = try Raster(width: 320, height: 200) { $0.fill(CGRect(x: 1, y: 1, width: 10, height: 10)) }
-        XCTAssertTrue(try set.session.continueFromEnd { screen in
+        XCTAssertTrue(try set.session.continueLine(at: .end) { screen in
             XCTAssertEqual(screen, other)
             return changed
         })
@@ -135,7 +143,7 @@ final class LiveEditingTests: XCTestCase {
         XCTAssertTrue(model.board.picture(second.source)?.raster === set.raster)
         XCTAssertEqual(model.board.journal.readings.count, 2)
         set.session.hold(changed, on: other)
-        XCTAssertTrue(try set.session.continueFromEnd { _ in XCTFail("A held image must not be replaced"); return nil })
+        XCTAssertTrue(try set.session.continueLine(at: .end) { _ in XCTFail("A held image must not be replaced"); return nil })
         try set.session.press(at: start, on: other, raster: set.raster)
         set.session.release(at: start)
         XCTAssertEqual(model.board.selected?.line, Segment(start: other.source(end), end: other.source(start)))

@@ -258,7 +258,7 @@ final class WorkspaceTests: XCTestCase {
         XCTAssertTrue(canvas.cancelInteraction())
         XCTAssertFalse(canvas.gapHeld)
         XCTAssertNil(canvas.gap)
-        canvas.beginAtMidpoint()
+        canvas.beginLine(at: .midpoint)
         XCTAssertTrue(canvas.cancelInteraction())
         XCTAssertNil(canvas.anchor)
         XCTAssertFalse(canvas.cancelInteraction())

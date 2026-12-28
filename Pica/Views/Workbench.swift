@@ -240,8 +240,12 @@ struct Workbench: View {
             }
             if live.hasInk {
                 if let last = live.lastVisibleLine, !live.passesClicks {
-                    Button(model.text("Continue from %@  ⌘M", last.tag)) { model.liveControl.continueLine() }
+                    ForEach(LineAnchor.allCases, id: \.self) { anchor in
+                        Button(anchor.label(model.text, line: last.tag)) {
+                            model.liveControl.continueLine(at: anchor, from: last.id)
+                        }
                         .disabled(live.previewing)
+                    }
                 }
                 Button("Clear Onscreen Lines") { live.clearInk(); model.liveControl.refresh() }.disabled(live.dragging)
                 Button("Save Measurement Set…") { model.saveMeasurementSet() }.disabled(!model.canRequestSave)

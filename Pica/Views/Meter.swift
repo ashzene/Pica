@@ -261,8 +261,9 @@ private struct MeterValues: View {
                 if board.selected != nil {
                     Divider()
                     Button("Rename…") { model.sheet = .rename }
-                    Button("Continue from End") { model.workCanvas?.beginAtEnd() }
-                    Button("Start at Midpoint") { model.workCanvas?.beginAtMidpoint() }
+                    ForEach(LineAnchor.allCases, id: \.self) { anchor in
+                        Button(anchor.label(model.text)) { model.workCanvas?.beginLine(at: anchor) }
+                    }
                 }
                 Button("Add by Coordinates…") { model.sheet = .newMeasurement }
                 Divider()

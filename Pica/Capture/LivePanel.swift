@@ -128,6 +128,7 @@ private final class LiveSurface: NSView {
         add(fixed ? model.text("Compare with Previous") : model.text("Use %@ as Reference", line.tag),
             #selector(toggleReference(_:)))
         menu.addItem(.separator())
+        add(model.text("Start at Midpoint"), #selector(startAtMidpoint(_:)))
         add(model.text("Continue from End"), #selector(startAtEnd(_:)))
         add(model.text("Adjust Start"), #selector(adjustStart(_:)))
         add(model.text("Adjust End"), #selector(adjustEnd(_:)))
@@ -150,9 +151,14 @@ private final class LiveSurface: NSView {
         owner?.refresh()
     }
 
+    @objc private func startAtMidpoint(_ item: NSMenuItem) {
+        guard visibleLine(item.tag) != nil else { return }
+        owner?.continueLine(at: .midpoint, from: item.tag)
+    }
+
     @objc private func startAtEnd(_ item: NSMenuItem) {
         guard visibleLine(item.tag) != nil else { return }
-        owner?.continueLine(from: item.tag)
+        owner?.continueLine(at: .end, from: item.tag)
     }
 
     @objc private func adjustStart(_ item: NSMenuItem) {

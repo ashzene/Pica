@@ -349,7 +349,7 @@ final class MeasurementSetTests: XCTestCase {
             view.refresh()
             XCTAssertTrue(model.canRequestSave)
             XCTAssertEqual(model.ready, !view.fullScreen)
-            view.beginAtMidpoint()
+            view.beginLine(at: .midpoint)
             let start = try XCTUnwrap(view.anchor)
             XCTAssertNil(model.prepareSaveSelection())
             XCTAssertEqual(view.anchor, start)

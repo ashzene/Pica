@@ -716,13 +716,13 @@
         }
       }
     },
-    "Begin the next line at the exact midpoint (M)": {
+    "Begin the next line at the exact midpoint (⌘M or M)": {
       "extractionState": "manual",
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "从所选线段的精确中点开始测量（M）"
+            "value": "从所选线段的精确中点开始测量（⌘M 或 M）"
           }
         }
       }
@@ -1629,17 +1629,6 @@
         }
       }
     },
-    "Continue from %@  ⌘M": {
-      "extractionState": "manual",
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "从 %@ 的终点续画  ⌘M"
-          }
-        }
-      }
-    },
     "Continue from End": {
       "extractionState": "manual",
       "localizations": {
@@ -1647,6 +1636,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "从终点续画"
+          }
+        }
+      }
+    },
+    "Continue from End of %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "从 %@ 的终点续画"
           }
         }
       }
@@ -5331,13 +5331,13 @@
         }
       }
     },
-    "Press ⌘M to start at the last endpoint. Move to preview the slope and click to finish. To use an earlier line, right-click it or its label and choose Continue from End. On a still image, ⌘M uses the selected line.": {
+    "Press ⌘M for the midpoint or ⌘J for the end. Move the pointer and click to finish. Live Measure uses the last visible line. Right-click an earlier line or its label to choose either point. On a still image, select a line first.": {
       "extractionState": "manual",
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "量完一条线，按 ⌘M 从终点续画。移动指针看斜线和水平线的夹角，点一下确定。要从旧线接着量，右键点线或读数，选「从终点续画」。在静态图上，⌘M 从选中线段的终点开始。"
+            "value": "按 ⌘M 从中点开始，按 ⌘J 从终点续画。移动指针，点一下确定。实时测量默认用最后一条可见的线。要用旧线，右键点线或读数，选择中点或终点。在静态图上先选中一条线。"
           }
         }
       }
@@ -6651,6 +6651,17 @@
         }
       }
     },
+    "Start at Midpoint of %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "从 %@ 的中点开始"
+          }
+        }
+      }
+    },
     "Start at the selected midpoint": {
       "extractionState": "manual",
       "localizations": {
@@ -6658,6 +6669,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "从所选线段的中点开始"
+          }
+        }
+      }
+    },
+    "Start from a line": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "从已有线段起笔"
           }
         }
       }

@@ -56,7 +56,7 @@ final class LiveLabelTests: XCTestCase {
         let image = try Raster(width: 1000, height: 680) { _ in }
         try session.press(at: CGPoint(x: 70, y: 268), on: screen, raster: image)
         session.release(at: CGPoint(x: 260, y: 268))
-        XCTAssertTrue(try session.continueFromEnd { _ in image })
+        XCTAssertTrue(try session.continueLine(at: .end) { _ in image })
         let tip = CGPoint(x: 260, y: 58)
         try session.press(at: tip, on: screen, raster: image)
         session.release(at: tip)

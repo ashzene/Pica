@@ -57,12 +57,26 @@ final class CanvasContainer: NSView {
 final class CanvasMarkings: NSView {
     weak var owner: RulerCanvas?
     private(set) var labels: [CGRect] = []
+    private var lineLabels: [(rect: CGRect, id: Int)] = []
+    private var drawnViewport: Viewport?
+    private var drawnSource: UUID?
+
+    func labelID(at point: CGPoint, in viewport: Viewport, source: UUID) -> Int? {
+        guard drawnViewport == viewport, drawnSource == source else { return nil }
+        return lineLabels.last { $0.rect.contains(point) }?.id
+    }
+
     override var isFlipped: Bool { true }
     override func hitTest(_ point: NSPoint) -> NSView? { nil }
 
     override func draw(_ dirtyRect: NSRect) {
         guard let owner, let viewport = owner.viewport else { return }
-        let layout = owner.drawMarks(in: viewport)
+        drawnSource = owner.picture.id
+        drawnViewport = viewport
+        lineLabels.removeAll(keepingCapacity: true)
+        let layout = owner.drawMarks(in: viewport) { rect, id in
+            self.lineLabels.append((rect, id))
+        }
         if labels != layout {
             labels = layout
             // Core Animation can request the front layer before drawing this

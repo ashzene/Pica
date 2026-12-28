@@ -467,7 +467,7 @@ final class LiveMeasurement {
     }
 
     @discardableResult
-    func continueFromEnd(of id: Int? = nil, latest: (LiveScreen) throws -> Raster?) throws -> Bool {
+    func continueLine(at anchor: LineAnchor, of id: Int? = nil, latest: (LiveScreen) throws -> Raster?) throws -> Bool {
         guard !isStarting, !passesClicks, !previewing, popupCountdown == nil,
               let board = workingBoard, let id = id ?? lastVisibleLine?.id,
               let line = board.journal.reading(id), let screen = visibleScreen(for: id),
@@ -475,14 +475,14 @@ final class LiveMeasurement {
         let raster = try stillImage(on: screen) ?? latest(screen) ?? previous.raster
         guard raster.size == screen.pixels else { throw PictureError.differentScale }
         let picture = try stagedPicture(raster, on: screen)
-        // Reuse the stored boundary verbatim, including fractional nudges.
-        // Simulating a mouse press would round it, snap it or select the old line.
-        let end = SnapResult(point: line.line.end)
-        let position = CGPoint(x: screen.frame.minX + end.point.x / screen.scale,
-                               y: screen.frame.maxY - end.point.y / screen.scale)
+        // Keep the anchor in the source grid. A simulated click would round
+        // a fractional midpoint or snap it back onto the original stroke.
+        let start = SnapResult(point: anchor.point(on: line.line))
+        let position = CGPoint(x: screen.frame.minX + start.point.x / screen.scale,
+                               y: screen.frame.maxY - start.point.y / screen.scale)
         gesture = Gesture(phase: .choosingEnd, screen: screen, picture: picture, press: position,
-                          start: end, gap: false, clickRadius: 0, tip: end)
-        pointerLens = LiveLens(raster: raster, source: end, local: end, screen: screen)
+                          start: start, gap: false, clickRadius: 0, tip: start)
+        pointerLens = LiveLens(raster: raster, source: start, local: start, screen: screen)
         pointer = position
         adjustment = nil
         highlighted = nil

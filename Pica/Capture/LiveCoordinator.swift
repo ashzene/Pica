@@ -418,10 +418,10 @@ final class LiveCoordinator: NSObject {
         tick()
     }
 
-    func continueLine(from id: Int? = nil) {
+    func continueLine(at anchor: LineAnchor, from id: Int? = nil) {
         guard let session = model.live, !session.previewing, !session.passesClicks else { return }
         do {
-            let started = try session.continueFromEnd(of: id) { screen in
+            let started = try session.continueLine(at: anchor, of: id) { screen in
                 guard let panel = panels.first(where: { $0.source == screen }) else { return nil }
                 return try panel.windowRaster ?? panel.feed?.latest()?.snapshot()
             }
@@ -605,9 +605,11 @@ final class LiveCoordinator: NSObject {
             return true
         }
         if event.modifierFlags.contains(.command) {
+            if let anchor = event.measurementAnchor {
+                if !event.isARepeat { continueLine(at: anchor) }
+                return true
+            }
             switch key {
-            case "m" where event.continuesMeasurement:
-                if !event.isARepeat { continueLine() }
             case "w": finish()
             case "c" where event.modifierFlags.isDisjoint(with: [.option, .shift]):
                 if session.readout != nil, !session.previewing { model.copy(.value) }

@@ -1,4 +1,14 @@
 import AppKit
+import Observation
+
+/// Menu commands observe gesture boundaries, never pointer motion.
+@MainActor @Observable
+private final class CanvasGesture {
+    var anchor: CGPoint?
+    var gapHeld = false
+    var isPanning = false
+    var spaceDown = false
+}
 
 @MainActor
 final class RulerCanvas: NSView {
@@ -19,7 +29,11 @@ final class RulerCanvas: NSView {
     }
     var target: SnapResult? { didSet { updateMeter() } }
     var controlFrame = CGRect.zero
-    private(set) var gapHeld = false
+    private let gesture = CanvasGesture()
+    private(set) var gapHeld: Bool {
+        get { gesture.gapHeld }
+        set { gesture.gapHeld = newValue }
+    }
     private var keptGapID: Int?
     private(set) var gap: Gap? {
         didSet {
@@ -40,15 +54,25 @@ final class RulerCanvas: NSView {
     var editing: (id: Int, end: Segment.End)? {
         didSet { if oldValue?.id != editing?.id { markings.needsDisplay = true } }
     }
-    var anchor: CGPoint?
+    var anchor: CGPoint? {
+        get { gesture.anchor }
+        set { gesture.anchor = newValue }
+    }
     var keyboardTarget = false
     var pointer: CGPoint?
-    var isPanning = false
-    var spaceDown = false
+    var isPanning: Bool {
+        get { gesture.isPanning }
+        set { gesture.isPanning = newValue }
+    }
+    var spaceDown: Bool {
+        get { gesture.spaceDown }
+        set { gesture.spaceDown = newValue }
+    }
     var startedAt: CGPoint?
     private var didDrag = false
     var completing = false
     var awaiting: Bool { anchor != nil && startedAt == nil }
+    var canBeginLine: Bool { board.selected != nil && anchor == nil && !gapHeld && !isPanning && !spaceDown }
     private var lastID: UUID?
     private var lastSelectionID: Int?
     private var fitMode = true
@@ -226,8 +250,11 @@ final class RulerCanvas: NSView {
             return
         }
         fitMode = false
+        // When zooming a pending line, follow its start rather than the
+        // active handle on the previously selected measurement.
         viewport = Viewport.magnified(picture.raster.size, inside: bounds, displayScale: backing,
-                                      power: model.meter.power, line: line, active: board.activeEnd)
+                                      power: model.meter.power, line: line, active: board.activeEnd,
+                                      focus: awaiting ? anchor : nil)
     }
 
     /// Live values only invalidate the readout. Coalesce the target, draft
@@ -391,6 +418,7 @@ final class RulerCanvas: NSView {
     }
 
     func cancelDraft() {
+        let restoreMeter = compact && awaiting
         anchor = nil
         draft = nil
         editing = nil
@@ -399,6 +427,7 @@ final class RulerCanvas: NSView {
         lastDrag = nil
         completing = false
         didDrag = false
+        if restoreMeter { focusMeter() }
         needsDisplay = true
     }
 
@@ -609,25 +638,25 @@ final class RulerCanvas: NSView {
         needsDisplay = true
     }
 
-    func beginAtMidpoint() {
-        guard let selected = board.selected else { return }
-        beginLine(at: selected.line.midpoint)
-    }
-
-    func beginAtEnd() {
-        guard let selected = board.selected else { return }
-        beginLine(at: selected.line.end)
-    }
-
-    private func beginLine(at point: CGPoint) {
+    func beginLine(at start: LineAnchor) {
+        guard canBeginLine, let selected = board.selected else { return }
+        let point = start.point(on: selected.line)
         window?.makeFirstResponder(self)
-        setGapHeld(false)
-        cancelDraft()
         anchor = point
         target = SnapResult(point: point)
         draft = Segment(start: point, end: point)
         keyboardTarget = true
+        revealPoint(point)
         needsDisplay = true
+    }
+
+    private func revealPoint(_ point: CGPoint) {
+        guard !fullScreen, !fitMode, var v = viewport else { return }
+        let cursor = v.view(point)
+        guard !v.bounds.contains(cursor) else { return }
+        if compact { focusMeter(); return }
+        v.pan(dx: v.bounds.midX - cursor.x, dy: v.bounds.midY - cursor.y)
+        viewport = v
     }
 
     func inspectEndpoint() {
@@ -635,20 +664,14 @@ final class RulerCanvas: NSView {
         keyboardTarget = true
         target = SnapResult(point: selected.line[board.activeEnd])
         pointer = nil
-        if var v = viewport, !fullScreen {
-            let cursor = v.view(selected.line[board.activeEnd])
-            if !v.bounds.insetBy(dx: -4, dy: -4).contains(cursor) {
-                v.pan(dx: v.bounds.midX - cursor.x, dy: v.bounds.midY - cursor.y)
-                viewport = v
-            }
-        }
+        revealPoint(selected.line[board.activeEnd])
         needsDisplay = true
     }
 
     override func performKeyEquivalent(with event: NSEvent) -> Bool {
         if let window, window.firstResponder === self {
             if adjustZoom(event) { return true }
-            if event.continuesMeasurement, window.attachedSheet == nil, NSApp.modalWindow == nil,
+            if event.measurementAnchor != nil, window.attachedSheet == nil, NSApp.modalWindow == nil,
                model.live == nil, handleKey(event) { return true }
             if event.type == .keyDown, event.charactersIgnoringModifiers?.lowercased() == "s",
                event.modifierFlags.intersection([.command, .shift, .control, .option]) == .command,

@@ -25,7 +25,7 @@ This is a working prototype and a record of its development. OpenAI Codex wrote 
 - After trying Build 13, the student reported that two clicks could not measure a diagonal. They requested the same two-point gesture in any direction while keeping free dragging.
 - The student requested a way to drag the running app into the permission list and asked for a review of bugs and performance.
 - After using Pica, the student described the difficulty of telling faint inner and outer borders apart. They chose temporary outlines for all visible windows, with extra detail near the pointer. They required unchanged measurements and removal on Escape.
-- They proposed Command-M to reuse the last measured endpoint as the exact start of the next line.
+- Ashley clarified that M stands for midpoint. They requested Command-M to start at the exact middle of a measured line and a separate shortcut to keep the existing endpoint action.
 - The student proposed switching the window outlines to Apple’s blue and chose the system blue option after comparing the previews.
 - After trying that version, the student pointed out distracting blue frames and a patch of false lines on a dark sidebar. They asked for just the nearest line in system blue, with the pointer loupe following the same choice.
 - They asked for clickable controls, clearer descriptions and easier shortcuts. They chose Option-L for mouse control and Option-F for freezing the display, matching F during measurement.
@@ -66,6 +66,7 @@ OpenAI Codex, including a separate Codex research pass on Apple design guidance,
 - For Build 19, Codex chose a 48-point limit for the hint, implemented the angle calculation and label placement, and updated the help. Codex chose the interior angle for connected lines and the smaller angle for crossings. The tests cover preview, editing, precision, references and saved marks.
 - For Build 20, Codex implemented the inclination readout and dashed horizontal guide, retained two-line angles for a pinned reference, and tested the geometry and rendering.
 - In a follow-up review of Build 20, Codex reproduced and fixed six issues with angle selection, boundary labels, PNG exports and saving custom scales. Codex wrote the six regression tests, generated a practice file and checked compatibility with existing measurement sets.
+- For Build 21, Codex chose Command-J for joining a line at its endpoint, implemented both shortcuts and meter actions, updated both languages and tested the starting coordinates and menu behavior. During release review Codex also fixed offscreen starting points, clicks on earlier labels, interrupted drafts and missing meter actions in web units.
 - Drafted the app copy, help, documentation, companion exercises, design notes, project background based on the student's description and this disclosure. No application essay is included.
 
 The macOS app performs its calculations locally. It does not call an AI model or remote service at runtime.

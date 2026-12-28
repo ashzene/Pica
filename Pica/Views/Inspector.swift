@@ -481,8 +481,9 @@ struct Inspector: View {
                     }
                 }
                 HStack {
-                    Button("Start at Midpoint") { model.canvas?.beginAtMidpoint() }
-                        .controlSize(.small).help("Begin the next line at the exact midpoint (M)")
+                    Button("Start at Midpoint") { model.canvas?.beginLine(at: .midpoint) }
+                        .disabled(model.canvas?.canBeginLine != true)
+                        .controlSize(.small).help("Begin the next line at the exact midpoint (⌘M or M)")
                     Spacer()
                     Menu(model.text("Arrows · %@", model.arrowStep.label)) {
                         Picker("Arrow Key Step", selection: $model.arrowStep) {

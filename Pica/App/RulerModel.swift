@@ -134,8 +134,8 @@ final class RulerModel {
     @ObservationIgnored private var voiceOverObservation: NSKeyValueObservation?
     @ObservationIgnored var incoming: [ImageRequest] = []
     @ObservationIgnored weak var mainWindow: NSWindow?
-    @ObservationIgnored weak var workCanvas: RulerCanvas?
-    @ObservationIgnored weak var fullCanvas: RulerCanvas?
+    weak var workCanvas: RulerCanvas?
+    weak var fullCanvas: RulerCanvas?
     @ObservationIgnored lazy var capture = CaptureCoordinator(model: self)
     @ObservationIgnored private var toastTask: Task<Void, Never>?
     @ObservationIgnored private var started = false

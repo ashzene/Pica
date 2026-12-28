@@ -504,7 +504,7 @@ extension RulerCanvas {
         hasRulers ? CGRect(x: 21, y: 21, width: max(0, bounds.width - 21), height: max(0, bounds.height - 21)) : bounds
     }
 
-    func drawMarks(in v: Viewport) -> [CGRect] {
+    func drawMarks(in v: Viewport, recordLabel: (CGRect, Int) -> Void = { _, _ in }) -> [CGRect] {
         let safe = visibleArea
         if v.scale >= 9 || (compact && v.scale * (window?.backingScaleFactor ?? 2) >= 4) {
             drawCellGrid(v, in: safe)
@@ -514,20 +514,22 @@ extension RulerCanvas {
                               alignCallouts: !compact)
         if model.showLabels && !compact { pen.protect(visible.filter { $0.id != editing?.id }) }
         if !controlFrame.isEmpty { pen.reserve(controlFrame.insetBy(dx: -6, dy: -6)) }
-        let selection = board.selected
-        if let selection, selection.id != editing?.id {
-            let isFixed = board.journal.fixedID == selection.id
-            pen.line(selection.line, tag: selection.tag + (isFixed ? " · " + model.text("Ref") : ""),
-                     caption: model.showLabels && !compact ? model.caption(board.length(selection, in: model.unit)) : nil,
-                     color: isFixed ? Ink.orange : Ink.blue, active: draft == nil ? board.activeEnd : nil)
-        }
-        for line in visible.reversed() where line.id != selection?.id && line.id != editing?.id {
+        func drawLine(_ line: Reading, selected: Bool) {
             let isBase = board.journal.fixedID == line.id
-            let hovered = board.highlightedID == line.id
-            let color = isBase ? Ink.orange : (hovered ? Ink.blue : Ink.graphite)
+            let emphasized = selected || board.highlightedID == line.id
+            let color = isBase ? Ink.orange : (emphasized ? Ink.blue : Ink.graphite)
+            let count = pen.occupied.count
             pen.line(line.line, tag: line.tag + (isBase ? " · " + model.text("Ref") : ""),
                      caption: model.showLabels && !compact ? model.caption(board.length(line, in: model.unit)) : nil,
-                     color: color, handles: false)
+                     color: color, active: selected && draft == nil ? board.activeEnd : nil, handles: selected)
+            // Only drawn length labels are actionable. Angles and the
+            // floating controls also reserve space but never select a line.
+            if pen.occupied.count > count, let box = pen.occupied.last { recordLabel(box, line.id) }
+        }
+        let selection = board.selected
+        if let selection, selection.id != editing?.id { drawLine(selection, selected: true) }
+        for line in visible.reversed() where line.id != selection?.id && line.id != editing?.id {
+            drawLine(line, selected: false)
         }
         if !compact, draft == nil, editing == nil, !gapHeld {
             pen.angle(AngleMark(in: visible, activeID: board.highlightedID ?? selection?.id,

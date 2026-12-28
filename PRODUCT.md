@@ -20,7 +20,7 @@ The product is a native macOS application for macOS 15 and later. Swift 6, Swift
 - Offer buttons for saving, passing clicks through, freezing and exiting. Show the active shortcuts on those buttons. Let Option-L switch mouse control and Option-F freeze or resume the screen. Keep the latest measured frame per display. Retain editable groups in memory when leaving live preview.
 - Show one system blue hint of up to 48 pt at the nearest faint rule. Point to the same rule on the loupe rim. Omit window outlines and keep all hints out of measurements and saved images. Hide the hint on click-through and remove it on Escape.
 - Preserve the pixels of short-lived menus when the underlying app dismisses them. Support a timed freeze and a direct keyboard shortcut.
-- After a measurement, Command-M uses its precise endpoint for the next start. Repeating this action should feel like measuring a path with successive clicks. Allow an explicit choice of an earlier line without changing the comparison reference.
+- After a measurement, Command-M starts the next line at the previous line’s exact midpoint. Command-J joins the next line to its endpoint. Allow an explicit choice of an earlier line without changing the comparison reference.
 - Open as a small floating ruler in the spirit of Digital Color Meter. Show the magnified pixels beside a live measurement. Expand the same window into the existing canvas and comparison list on demand.
 
 The separate Toss 230 audit checks 20 pt to the separator endpoints and 26 pt to the title ink and bottom control. These are test expectations for that build only.

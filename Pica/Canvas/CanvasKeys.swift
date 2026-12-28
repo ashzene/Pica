@@ -1,9 +1,34 @@
 import AppKit
 
+/// Keep both commands local to a focused canvas or an active measuring
+/// session so normal Mac window and text shortcuts still work elsewhere.
+enum LineAnchor: String, CaseIterable {
+    case midpoint = "m"
+    case end = "j"
+
+    var keyLabel: String { "⌘" + rawValue.uppercased() }
+    var title: String { self == .midpoint ? "Start at Midpoint" : "Continue from End" }
+    var shortTitle: String { self == .midpoint ? "Midpoint" : "End" }
+
+    func label(_ text: AppText, line: String? = nil) -> String {
+        let action = line.map { text(self == .midpoint ? "Start at Midpoint of %@" : "Continue from End of %@", $0) }
+        return (action ?? text(title)) + "  " + keyLabel
+    }
+
+    func point(on line: Segment) -> CGPoint {
+        switch self {
+        case .midpoint: line.midpoint
+        case .end: line.end
+        }
+    }
+}
+
 extension NSEvent {
-    var continuesMeasurement: Bool {
-        type == .keyDown && charactersIgnoringModifiers?.lowercased() == "m" &&
-            modifierFlags.intersection([.command, .shift, .control, .option]) == .command
+    var measurementAnchor: LineAnchor? {
+        guard type == .keyDown,
+              modifierFlags.intersection([.command, .shift, .control, .option]) == .command,
+              let key = charactersIgnoringModifiers?.lowercased() else { return nil }
+        return LineAnchor(rawValue: key)
     }
 
     /// Arrow distances are in the source picture's pixels, at any loupe power.
@@ -45,9 +70,11 @@ extension RulerCanvas {
         let flags = event.modifierFlags
         let key = event.charactersIgnoringModifiers?.lowercased()
         if flags.contains(.command) {
+            if let start = event.measurementAnchor, board.selected != nil {
+                if !event.isARepeat { beginLine(at: start) }
+                return true
+            }
             switch key {
-            case "m" where event.continuesMeasurement && board.selected != nil:
-                if !event.isARepeat, anchor == nil, !gapHeld, !isPanning { beginAtEnd() }
             case "c":
                 if flags.contains(.option) { model.copy(.table) }
                 else { model.copy(flags.contains(.shift) ? .detail : .value) }
@@ -112,7 +139,9 @@ extension RulerCanvas {
             case "s": model.snap.toggle()
             case "l": model.loupe.toggle()
             case "h": model.showLabels.toggle()
-            case "m": beginAtMidpoint()
+            case "m":
+                if !event.isARepeat { beginLine(at: .midpoint) }
+                return true
             case "t" where fullScreen: model.barAtTop.toggle()
             case "r":
                 if let selected = board.selected { board.toggleReference(selected.id) }
@@ -132,8 +161,12 @@ extension RulerCanvas {
     override func menu(for event: NSEvent) -> NSMenu? {
         guard let v = viewport else { return nil }
         let at = convert(event.locationInWindow, from: nil)
-        let hits = board.visible.filter { $0.line.distance(to: v.source(at)) * v.scale < 8 }
-        if let hit = hits.last { board.select(hit.id) }
+        let visible = board.visible
+        let label = model.showLabels ? markings.labelID(at: at, in: v, source: picture.id) : nil
+        if let hit = visible.first(where: { $0.id == label }) ??
+            visible.last(where: { $0.line.distance(to: v.source(at)) * v.scale < 8 }) {
+            board.select(hit.id)
+        }
         hideCursorInfo()
         let menu = NSMenu()
         func add(_ text: String, _ action: Selector) {
@@ -147,8 +180,10 @@ extension RulerCanvas {
             menu.addItem(.separator())
             add(board.journal.fixedID == line.id ? model.text("Compare with Previous") : model.text("Use %@ as Reference", line.tag),
                 #selector(pinLine))
-            add(model.text("Continue from End"), #selector(startAtEnd))
-            add(model.text("Start at Midpoint"), #selector(startAtCenter))
+            if canBeginLine {
+                add(model.text(LineAnchor.midpoint.title), #selector(startAtCenter))
+                add(model.text(LineAnchor.end.title), #selector(startAtEnd))
+            }
             if !fullScreen {
                 add(model.text("Edit Endpoints…"), #selector(editCoordinates))
                 add(model.text("Zoom to Line"), #selector(revealLine))
@@ -168,8 +203,8 @@ extension RulerCanvas {
     @objc private func copyValue() { model.copy(.value) }
     @objc private func copyDetails() { model.copy(.detail) }
     @objc private func pinLine() { if let line = board.selected { board.toggleReference(line.id) } }
-    @objc private func startAtCenter() { beginAtMidpoint() }
-    @objc private func startAtEnd() { beginAtEnd() }
+    @objc private func startAtCenter() { beginLine(at: .midpoint) }
+    @objc private func startAtEnd() { beginLine(at: .end) }
     @objc private func deleteLine() { if let line = board.selected { board.remove(line.id) } }
     @objc private func editCoordinates() { model.sheet = .endpoints }
     @objc private func revealLine() { zoomToSelection() }

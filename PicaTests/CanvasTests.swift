@@ -1,4 +1,5 @@
 import AppKit
+import Observation
 import XCTest
 @testable import Pica
 
@@ -295,26 +296,160 @@ final class CanvasTests: XCTestCase {
         XCTAssertGreaterThan(adjacent.count, 15, "Keep the degree caption beside the tip of the wedge")
     }
 
-    func testCommandMStartsAtTheSelectedEndWhilePlainMStillStartsAtMidpoint() async throws {
+    func testCommandMAndPlainMUseTheSelectedMidpointAndCommandJUsesTheEnd() async throws {
+        let model = RulerModel()
+        model.showStudyDifference()
+        let canvas = RulerCanvas(model: model, backdrop: CanvasBackdrop(), fullScreen: false)
+        let window = NSWindow(contentRect: CGRect(x: 0, y: 0, width: 800, height: 600),
+                              styleMask: [.titled, .miniaturizable], backing: .buffered, defer: false)
+        window.isReleasedWhenClosed = false
+        defer { window.close() }
+        window.contentView = canvas
+        XCTAssertTrue(window.makeFirstResponder(canvas))
+        canvas.refresh()
+        let line = Segment(start: CGPoint(x: 169.5, y: 162), end: CGPoint(x: 70, y: 43))
+        model.board.add(line)
+        let selected = try XCTUnwrap(model.board.selected?.id)
+        model.board.add(Segment(start: CGPoint(x: 16, y: 72), end: CGPoint(x: 39, y: 72)))
+        model.board.select(selected, end: .start)
+        func key(_ key: String, _ flags: NSEvent.ModifierFlags, repeatKey: Bool = false) throws -> Bool {
+            let event = try XCTUnwrap(NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: flags,
+                timestamp: 0, windowNumber: window.windowNumber, context: nil, characters: key,
+                charactersIgnoringModifiers: key, isARepeat: repeatKey, keyCode: key == "m" ? 46 : 38))
+            return flags.contains(.command) ? canvas.performKeyEquivalent(with: event) : canvas.handleKey(event)
+        }
+        XCTAssertFalse(try key("m", [.command, .shift]))
+        XCTAssertFalse(try key("j", [.command, .option]))
+        XCTAssertTrue(try key("m", .command, repeatKey: true))
+        XCTAssertNil(canvas.anchor)
+        XCTAssertTrue(try key("m", .command))
+        XCTAssertTrue(canvas.awaiting)
+        XCTAssertEqual(canvas.anchor, CGPoint(x: 119.75, y: 102.5))
+        XCTAssertTrue(try key("j", .command))
+        XCTAssertEqual(canvas.anchor, CGPoint(x: 119.75, y: 102.5))
+        canvas.cancelDraft()
+        XCTAssertTrue(try key("j", .command))
+        XCTAssertEqual(canvas.anchor, line.end)
+        canvas.cancelDraft()
+        XCTAssertTrue(try key("m", []))
+        XCTAssertEqual(canvas.anchor, CGPoint(x: 119.75, y: 102.5))
+        XCTAssertFalse(window.isMiniaturized)
+    }
+
+    func testMeasureMenuTracksCanvasAttachmentDraftAndCancellation() throws {
+        let model = RulerModel()
+        model.showStudyDifference()
+        let canvas = RulerCanvas(model: model, backdrop: CanvasBackdrop(), fullScreen: false)
+        func checkUpdate(to enabled: Bool, _ change: () -> Void) {
+            let updated = XCTestExpectation(description: "Update both line actions")
+            let before = withObservationTracking {
+                model.canvas?.canBeginLine == true
+            } onChange: {
+                updated.fulfill()
+            }
+            XCTAssertNotEqual(before, enabled)
+            change()
+            XCTAssertEqual(XCTWaiter.wait(for: [updated], timeout: 0.1), .completed)
+            XCTAssertEqual(model.canvas?.canBeginLine, enabled)
+        }
+        checkUpdate(to: true) { model.workCanvas = canvas }
+        checkUpdate(to: false) { canvas.beginLine(at: .midpoint) }
+        checkUpdate(to: true) { canvas.cancelDraft() }
+        checkUpdate(to: false) { canvas.setGapHeld(true) }
+        checkUpdate(to: true) { canvas.setGapHeld(false) }
+    }
+
+    func testStartingFromAnotherControlKeepsAnUnfinishedLine() throws {
         let model = RulerModel()
         model.showStudyDifference()
         let canvas = RulerCanvas(model: model, backdrop: CanvasBackdrop(), fullScreen: false)
         canvas.frame = CGRect(x: 0, y: 0, width: 800, height: 600)
         canvas.refresh()
-        func key(_ flags: NSEvent.ModifierFlags) throws -> Bool {
-            let event = try XCTUnwrap(NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: flags,
-                timestamp: 0, windowNumber: 0, context: nil, characters: "m",
-                charactersIgnoringModifiers: "m", isARepeat: false, keyCode: 46))
-            return canvas.handleKey(event)
-        }
-        let line = try XCTUnwrap(model.board.selected?.line)
-        XCTAssertFalse(try key([.command, .shift]))
-        XCTAssertTrue(try key(.command))
-        XCTAssertTrue(canvas.awaiting)
-        XCTAssertEqual(canvas.anchor, line.end)
-        canvas.cancelDraft()
-        XCTAssertTrue(try key([]))
+        canvas.beginLine(at: .end)
+        let v = try XCTUnwrap(canvas.viewport)
+        canvas.updateTarget(at: v.view(CGPoint(x: 380, y: 520)), flags: .option)
+        let draft = try XCTUnwrap(canvas.draft)
+        XCTAssertGreaterThan(draft.length, 0)
+        let event = try XCTUnwrap(NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: [],
+            timestamp: 0, windowNumber: 0, context: nil, characters: "m",
+            charactersIgnoringModifiers: "m", isARepeat: false, keyCode: 46))
+        XCTAssertTrue(canvas.handleKey(event))
+        XCTAssertEqual(canvas.draft, draft)
+        canvas.beginLine(at: .midpoint)
+        XCTAssertEqual(canvas.draft, draft)
+        canvas.commitDraft()
+        XCTAssertEqual(model.board.selected?.line, draft)
+    }
+
+    func testFocusedCanvasRevealsAHiddenMidpointWithoutMovingAnAlreadyVisiblePoint() throws {
+        let model = RulerModel()
+        model.showStudyDifference()
+        let line = Segment(start: CGPoint(x: 90, y: 270), end: CGPoint(x: 890, y: 274.5))
+        model.board.add(line)
+        let window = NSWindow(contentRect: CGRect(x: 0, y: 0, width: 720, height: 500),
+                              styleMask: [.titled, .miniaturizable], backing: .buffered, defer: false)
+        window.isReleasedWhenClosed = false
+        defer { window.close() }
+        let container = CanvasContainer(model: model, fullScreen: false)
+        window.contentView = container
+        container.layoutSubtreeIfNeeded()
+        let canvas = container.canvas
+        canvas.refresh()
+        XCTAssertTrue(window.makeFirstResponder(canvas))
+        let fitted = try XCTUnwrap(canvas.viewport)
+        canvas.zoom(to: 8, at: fitted.view(line.start))
+        let zoomed = try XCTUnwrap(canvas.viewport)
+        XCTAssertFalse(zoomed.bounds.contains(zoomed.view(line.midpoint)))
+        let event = try XCTUnwrap(NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: .command,
+            timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber, context: nil,
+            characters: "m", charactersIgnoringModifiers: "m", isARepeat: false, keyCode: 46))
+        XCTAssertTrue(window.performKeyEquivalent(with: event))
+        let shown = try XCTUnwrap(canvas.viewport)
+        XCTAssertTrue(shown.bounds.contains(shown.view(line.midpoint)))
         XCTAssertEqual(canvas.anchor, line.midpoint)
+        XCTAssertEqual(shown.scale, zoomed.scale)
+        XCTAssertTrue(canvas.cancelInteraction())
+        XCTAssertTrue(window.performKeyEquivalent(with: event))
+        XCTAssertEqual(canvas.viewport, shown)
+        XCTAssertFalse(window.isMiniaturized)
+    }
+
+    func testRightClickingAnEarlierLabelUsesThatLineForBothAnchors() throws {
+        let model = RulerModel()
+        model.showLabels = true
+        let image = try Raster(width: 800, height: 500) { _ in }
+        XCTAssertTrue(model.accept(Picture(name: "Lines", raster: image, kind: .capture,
+                                           calibration: Calibration(pixelsPerPoint: 1), scaleHint: "")))
+        let first = Segment(start: CGPoint(x: 125, y: 96), end: CGPoint(x: 375, y: 96))
+        model.board.add(first)
+        model.board.add(Segment(start: CGPoint(x: 430, y: 365), end: CGPoint(x: 650, y: 365)))
+        model.board.setReference(2)
+        let window = NSWindow(contentRect: CGRect(x: 0, y: 0, width: 800, height: 500),
+                              styleMask: [.titled], backing: .buffered, defer: false)
+        window.isReleasedWhenClosed = false
+        defer { window.close() }
+        let canvas = RulerCanvas(model: model, backdrop: CanvasBackdrop(), fullScreen: false)
+        window.contentView = canvas
+        canvas.markings.frame = canvas.bounds
+        for action in LineAnchor.allCases {
+            model.board.select(2)
+            canvas.refresh()
+            _ = try draw(width: 800, height: 500) { _ in canvas.markings.draw(canvas.bounds) }
+            XCTAssertEqual(canvas.markings.labels.count, 2)
+            let box = try XCTUnwrap(canvas.markings.labels.min { $0.midY < $1.midY })
+            let at = CGPoint(x: box.midX, y: box.midY)
+            let v = try XCTUnwrap(canvas.viewport)
+            XCTAssertGreaterThan(first.distance(to: v.source(at)) * v.scale, 8)
+            let event = try XCTUnwrap(NSEvent.mouseEvent(with: .rightMouseDown,
+                location: canvas.convert(at, to: nil), modifierFlags: [], timestamp: 0,
+                windowNumber: window.windowNumber, context: nil, eventNumber: 1, clickCount: 1, pressure: 1))
+            let menu = try XCTUnwrap(canvas.menu(for: event))
+            let item = try XCTUnwrap(menu.items.firstIndex { $0.title == model.text(action.title) })
+            menu.performActionForItem(at: item)
+            XCTAssertEqual(canvas.anchor, action == .midpoint ? first.midpoint : first.end)
+            XCTAssertEqual(model.board.journal.fixedID, 2)
+            XCTAssertTrue(canvas.cancelInteraction())
+        }
     }
 
     func testOneSourcePixelAcrossViewScalesAndExactMidpoint() async throws {
@@ -323,7 +458,7 @@ final class CanvasTests: XCTestCase {
         let canvas = RulerCanvas(model: model, backdrop: CanvasBackdrop(), fullScreen: false)
         canvas.frame = CGRect(x: 0, y: 0, width: 800, height: 600)
         canvas.refresh()
-        canvas.beginAtMidpoint()
+        canvas.beginLine(at: .midpoint)
         XCTAssertEqual(canvas.anchor?.x, 312.5)
         canvas.cancelDraft()
         for scale: CGFloat in [0.25, 0.5, 1, 4, 32] {

@@ -26,10 +26,14 @@ import XCTest
         XCTAssertEqual(AppText.chinese("Already allowed?"), "已经允许了？")
         XCTAssertEqual(AppText.chinese("Show This Copy in Finder"), "在访达中显示此版本")
         let keys = Dictionary(uniqueKeysWithValues: QuickGuide.keys)
-        XCTAssertEqual(keys["⌘M"].map { AppText.chinese($0) }, "从终点续画")
+        XCTAssertEqual(keys["⌘M"], "Start at Midpoint")
+        XCTAssertEqual(keys["⌘J"], "Continue from End")
+        XCTAssertEqual(keys["⌘M"].map { AppText.chinese($0) }, "从中点开始")
+        XCTAssertEqual(keys["⌘J"].map { AppText.chinese($0) }, "从终点续画")
         XCTAssertEqual(keys["E"].map { AppText.chinese($0) }, "显示或隐藏单线提示")
         XCTAssertEqual(AppText.chinese("Edge Hint  E"), "单线提示  E")
-        XCTAssertEqual(AppText.chinese("Continue from %@  ⌘M", "B"), "从 B 的终点续画  ⌘M")
+        XCTAssertEqual(AppText.chinese("Start at Midpoint of %@", "B"), "从 B 的中点开始")
+        XCTAssertEqual(AppText.chinese("Continue from End of %@", "B"), "从 B 的终点续画")
     }
 
     func testClickHintUsesTheMeasuredDirectionEvenWithNoSnapGuide() async {

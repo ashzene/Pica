@@ -201,14 +201,16 @@ struct PicaCommands: Commands {
             Button(model.text("Image Scale…")) { model.show(.calibration) }.keyboardShortcut("i").disabled(!canEdit)
             Button(model.text("Edit Endpoints…")) { model.show(.endpoints) }
                 .keyboardShortcut("e").disabled(!canEdit || board.selected == nil)
-            if let live = model.live {
-                Button(model.text("Continue from End")) { model.liveControl.continueLine() }
-                    .disabled(live.passesClicks || live.previewing || !live.hasInk || model.library.isKey)
-            } else {
-                Button(model.text("Continue from End")) { model.workCanvas?.beginAtEnd() }
-                    .disabled(!canEdit || board.selected == nil || model.workCanvas?.anchor != nil)
+            ForEach(LineAnchor.allCases, id: \.self) { anchor in
+                if let live = model.live {
+                    Button(anchor.label(model.text)) { model.liveControl.continueLine(at: anchor) }
+                        .disabled(live.passesClicks || live.previewing || !live.hasInk || model.library.isKey)
+                } else {
+                    Button(anchor.label(model.text)) { model.canvas?.beginLine(at: anchor) }
+                        .disabled((!canEdit && !model.inOverlay) || model.sheet != nil ||
+                                  model.library.isKey || model.canvas?.canBeginLine != true)
+                }
             }
-            Button(model.text("Start at Midpoint")) { model.canvas?.beginAtMidpoint() }.disabled(!model.hasDocument || board.selected == nil || model.sheet != nil || model.live != nil)
             Button(model.text("Use Selected as Reference")) { board.setReference(board.selected?.id) }
                 .disabled(!canEditLive || board.selected == nil || model.sheet != nil)
             Button(model.text("Set Target Length…")) { model.show(.target) }
