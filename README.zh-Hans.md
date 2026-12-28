@@ -4,7 +4,7 @@
 
 在 Mac 屏幕上直接量距离和角度。点两下或拖一下就能画线。继续画，Pica 会自动和上一条比较。也可以点任意一条线，把它设为基准。
 
-![Pica 显示斜线与水平线的夹角为 53.13°](https://raw.githubusercontent.com/ashzene/Pica/v1.0.0/Notes/Release/continue-diagonal.png)
+![Pica 在 Mac 上实时测量并比较 Toss 设置里两行快捷键的高度](Notes/Release/toss-demo.webp)
 
 ## 安装
 

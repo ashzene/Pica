@@ -4,7 +4,7 @@
 
 Measure distances and angles anywhere on your Mac. Click two points or drag a line. Draw another to compare lengths, or click any line to use it as the reference.
 
-![Pica measuring a 53.13° angle from horizontal](https://raw.githubusercontent.com/ashzene/Pica/v1.0.0/Notes/Release/continue-diagonal.png)
+![Pica measuring and comparing the heights of two shortcut rows in Toss on macOS](Notes/Release/toss-demo.webp)
 
 ## Run on a Mac
 

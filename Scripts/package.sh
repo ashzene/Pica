@@ -20,7 +20,7 @@ project=(Info.plist Pica.entitlements Pica.xcodeproj/project.pbxproj
           Pica.xcodeproj/xcshareddata/xcschemes/Pica.xcscheme README.md AI-Usage.md)
 art=(Pica/Artwork/Pica.icon/icon.json Pica/Artwork/Pica.icon/Assets/Ruler.svg
           Pica/Artwork/Pica.icon/Assets/Span.svg)
-if [[ -z "$revision" ]]; then project+=(README.zh-Hans.md Guide.md); fi
+if [[ -z "$revision" ]]; then project+=(README.zh-Hans.md Guide.md Notes/Release/toss-demo.webp); fi
 paths=("${project[@]}" Pica PicaTests)
 # Changes to the local guide or QA scripts should leave the ZIP byte-identical.
 # Xcode automatically builds untracked Swift files in its synchronized folders,
