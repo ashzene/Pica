@@ -51,7 +51,7 @@ struct ScaleEntry: Equatable {
     }
 
     var base: Calibration? {
-        guard let d = Input.positive(density, within: 0.01...100),
+        guard let d = Input.positive(density, within: Calibration.pointScaleRange),
               let z = Input.positive(zoom, within: 0.0001...10_000),
               let f = Input.positive(font, within: 0.01...10_000) else { return nil }
         let p = Input.positive(ppi, within: 0.001...1_000_000)

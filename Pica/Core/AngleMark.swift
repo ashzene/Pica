@@ -48,15 +48,30 @@ struct AngleMark: Equatable, Sendable {
         func joined(_ item: Reading) -> Bool {
             item.source == current.source && Self.joint(item.line, current.line) != nil
         }
-        let other = readings[..<active].last(where: joined)
-            ?? readings[(active + 1)...].first(where: joined)
-            ?? readings[active > 0 ? active - 1 : 1]
-        let line = other.line
-        guard other.source == current.source, let corner = AngleMark(line, current.line) else { return nil }
-        guard line.dx != 0, line.dy != 0 else { self = corner; return }
-        let p = corner.vertex
-        let tip = p.distance(to: line.start) > p.distance(to: line.end) ? line.start : line.end
-        self.init(inclination: Segment(start: p, end: tip))
+        func angle(with item: Reading) -> AngleMark? {
+            let line = item.line
+            guard item.source == current.source, let corner = AngleMark(line, current.line) else { return nil }
+            guard line.dx != 0, line.dy != 0 else { return corner }
+            let p = corner.vertex
+            let tip = p.distance(to: line.start) > p.distance(to: line.end) ? line.start : line.end
+            return AngleMark(inclination: Segment(start: p, end: tip))
+        }
+        // A continuation wins over a crossing. Otherwise skip unrelated
+        // lines, preferring earlier measurements over later ones.
+        let before = readings[..<active]
+        let after = readings[(active + 1)...]
+        if let other = before.last(where: joined) ?? after.first(where: joined) {
+            guard let mark = angle(with: other) else { return nil }
+            self = mark
+            return
+        }
+        for item in before.reversed() {
+            if let mark = angle(with: item) { self = mark; return }
+        }
+        for item in after {
+            if let mark = angle(with: item) { self = mark; return }
+        }
+        return nil
     }
 
     private static func joint(_ a: Segment, _ b: Segment) -> CGPoint? {

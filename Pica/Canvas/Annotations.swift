@@ -148,6 +148,12 @@ struct CalloutRows {
 /// callout is independent of line length and remains legible at fit-to-window zoom.
 @MainActor
 struct Annotations {
+    /// Bound the size of exported text and ticks independently of the
+    /// calibration stored in the PNG and editable measurement set.
+    static func exportScale(for pixelsPerPoint: CGFloat) -> CGFloat {
+        min(3, max(1, pixelsPerPoint))
+    }
+
     var viewport: Viewport
     var bounds: CGRect
     var raster: Raster? = nil
@@ -186,7 +192,11 @@ struct Annotations {
     mutating func angle(_ mark: AngleMark?, model: RulerModel) {
         guard model.showLabels, let mark else { return }
         let center = viewport.view(mark.vertex)
-        guard bounds.contains(center) else { return }
+        // Endpoints lie on pixel boundaries, including the right and bottom
+        // edges. Division for the bounds and multiplication for the vertex
+        // may round one representable value apart.
+        guard center.x >= bounds.minX, center.x <= bounds.maxX.nextUp,
+              center.y >= bounds.minY, center.y <= bounds.maxY.nextUp else { return }
         // Move a very narrow arc a little farther from the vertex so its
         // endpoints can separate. Never extend either measured stroke.
         let preferred = mark.sweep == 0 ? 0 : min(52, max(26, 3 / abs(mark.sweep)))

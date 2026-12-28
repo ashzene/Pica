@@ -33,15 +33,16 @@ struct MarkedScreen: Sendable {
     }
 
     @MainActor
-    private init(model: RulerModel, frame: Raster, scale factor: CGFloat, lines: [Reading], replacing: Bool,
+    private init(model: RulerModel, frame: Raster, scale: CGFloat, lines: [Reading], replacing: Bool,
                  activeID: Int?) throws {
-        guard let first = lines.first, factor.isFinite, factor > 0, factor <= 16 else {
+        guard let first = lines.first, Calibration.pointScaleRange.contains(scale) else {
             throw MeasurementFileError.invalid
         }
+        let factor = replacing ? scale : Annotations.exportScale(for: scale)
         let bounds = CGRect(x: 0, y: 0, width: frame.size.width / factor, height: frame.size.height / factor)
         set = try MeasurementSet(model.board, unit: model.unit, including: [first.source],
                                  lines: Set(lines.map(\.id)), currentFrame: replacing ? frame : nil)
-        scale = factor
+        self.scale = scale
         marks = try Raster(width: frame.width, height: frame.height) { context in
             context.translateBy(x: 0, y: frame.size.height)
             context.scaleBy(x: factor, y: -factor)
@@ -57,7 +58,7 @@ struct MarkedScreen: Sendable {
 
     init(set: MeasurementSet, marks: Raster, scale: CGFloat) throws {
         guard set.pictures.count == 1, set.pictures[0].raster.size == marks.size,
-              scale.isFinite, scale > 0, !set.journal.readings.isEmpty else { throw MeasurementFileError.invalid }
+              Calibration.pointScaleRange.contains(scale), !set.journal.readings.isEmpty else { throw MeasurementFileError.invalid }
         self.set = set
         self.marks = marks
         self.scale = scale

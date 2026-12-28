@@ -30,6 +30,19 @@ final class IntegrationTests: XCTestCase {
         XCTAssertNotEqual(result.raster.hex(at: b.line.midpoint), model.board.current.raster.hex(at: b.line.midpoint))
     }
 
+    func testMarkedImageRetainsFourTimesScaleWhenReopenedWithoutAFilenameHint() throws {
+        let model = RulerModel()
+        let image = try Raster(width: 960, height: 480) { _ in }
+        let picture = Picture(name: "Original@4x.png", raster: image, kind: .file,
+                              calibration: Calibration(pixelsPerPoint: 4), scaleHint: "From the filename")
+        XCTAssertTrue(model.accept(picture))
+        model.board.add(Segment(start: CGPoint(x: 80, y: 240), end: CGPoint(x: 880, y: 240)))
+        let png = try model.markedImage()
+        let result = try ImportedImage.decode(png, name: "Pica Markup.png")
+        XCTAssertEqual(result.raster.size, image.size)
+        XCTAssertEqual(result.scale, 4)
+    }
+
     func testImageIsolationAndReferenceAcrossImages() async throws {
         let model = RulerModel()
         let bitmap = try Raster(width: 100, height: 100) { _ in }

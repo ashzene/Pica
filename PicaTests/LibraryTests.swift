@@ -174,6 +174,28 @@ final class LibraryTests: XCTestCase {
         XCTAssertEqual(try store.list(), [item])
     }
 
+    func testLibraryCanSaveAndReopenACustomScaleAcceptedByTheEditor() async throws {
+        let model = RulerModel()
+        let store = model.library.store
+        defer { try? FileManager.default.removeItem(at: store.directory) }
+        let original = try shot(on: model)
+        for density in ["0.01", "2", "20", "100"] {
+            var editor = ScaleEntry(model.board.current.calibration, unit: .point)
+            editor.density = density
+            let scale = try XCTUnwrap(editor.base)
+            model.applyCalibration(scale, confirmingPoints: true)
+            XCTAssertTrue(model.canSaveReviewedScreen)
+            let marked = try MarkedScreen(reviewing: model)
+            let item = try store.insert(marked)
+            XCTAssertTrue(try store.list().contains(item))
+            let copy = try store.load(item)
+            XCTAssertEqual(copy.scale, scale.pixelsPerPoint)
+            XCTAssertEqual(copy.set.pictures.first?.calibration, scale)
+            XCTAssertTrue(copy.source.matches(original.source))
+            XCTAssertEqual(copy.set.journal.readings.map(\.line), original.set.journal.readings.map(\.line))
+        }
+    }
+
     func testSaveAfterEscapeAndEditingACopyKeepsBothOriginalsAndNeverRecaptures() async throws {
         let model = RulerModel()
         let library = model.library

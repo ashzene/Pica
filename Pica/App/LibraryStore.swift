@@ -64,7 +64,7 @@ struct LibraryStore: Sendable {
         let info = try read(dir.appending(path: "Info.json"), limit: 4096)
         let item = try JSONDecoder().decode(LibraryItem.self, from: info)
         try Raster.checkSize(width: item.width, height: item.height)
-        guard item.id == id, item.lineCount > 0, item.scale.isFinite, item.scale > 0, item.scale <= 16 else {
+        guard item.id == id, item.lineCount > 0, Calibration.pointScaleRange.contains(item.scale) else {
             throw MeasurementFileError.invalid
         }
         return item

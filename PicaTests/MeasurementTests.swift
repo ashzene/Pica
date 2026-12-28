@@ -65,6 +65,25 @@ final class MeasurementTests: XCTestCase {
         XCTAssertNil(AngleMark(in: [c, d], activeID: d.id, fixedID: c.id))
     }
 
+    func testUnrelatedLinesDoNotHideACrossingOnEitherSideOfTheSelection() throws {
+        let diagonal = Reading(id: 1, source: first, line: Segment(start: CGPoint(x: 10, y: 10), end: CGPoint(x: 90, y: 70)))
+        let other = Reading(id: 2, source: first, line: Segment(start: CGPoint(x: 4, y: 88), end: CGPoint(x: 88, y: 88)))
+        let vertical = Reading(id: 3, source: first, line: Segment(start: CGPoint(x: 50, y: 1), end: CGPoint(x: 50, y: 80)))
+        let elsewhere = Reading(id: 4, source: second, line: other.line)
+        for lines in [[diagonal, other, vertical], [vertical, other, diagonal], [diagonal, elsewhere, vertical]] {
+            let mark = try XCTUnwrap(AngleMark(in: lines, activeID: vertical.id, fixedID: nil))
+            XCTAssertEqual(mark.vertex, CGPoint(x: 50, y: 40))
+            XCTAssertEqual(mark.degrees, 36.869897645844, accuracy: 1e-10)
+            XCTAssertNil(AngleMark(in: lines, activeID: vertical.id, fixedID: other.id))
+            let pinned = try XCTUnwrap(AngleMark(in: lines, activeID: vertical.id, fixedID: diagonal.id))
+            XCTAssertEqual(pinned.degrees, 53.130102354156, accuracy: 1e-10)
+        }
+        let connected = Reading(id: 5, source: first, line: Segment(start: vertical.line.start, end: CGPoint(x: 70, y: 1)))
+        let joint = AngleMark(in: [connected, diagonal, vertical], activeID: vertical.id, fixedID: nil)
+        XCTAssertEqual(joint?.degrees, 90, "A shared endpoint takes precedence over a crossing")
+        XCTAssertEqual(joint?.vertex, vertical.line.start)
+    }
+
     func testPhotoExampleKeepsTheDiagonalsHorizontalAngleWhenContinuingVertically() throws {
         let top = CGPoint(x: 396, y: 90)
         let joint = CGPoint(x: 456, y: 170)

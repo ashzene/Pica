@@ -135,6 +135,80 @@ final class CanvasTests: XCTestCase {
         XCTAssertTrue(model.board.current.raster === blank)
     }
 
+    func testExportedPNGRespectsHiddenLabelsAndKeepsTheLine() throws {
+        let model = RulerModel()
+        let blank = try Raster(width: 420, height: 240) { _ in }
+        let source = Picture(name: "Blank", raster: blank, kind: .file,
+                             calibration: Calibration(pixelsPerPoint: 1), scaleHint: "")
+        XCTAssertTrue(model.accept(source))
+        model.board.add(Segment(start: CGPoint(x: 40, y: 120), end: CGPoint(x: 380, y: 120)))
+        func exported(_ labels: Bool) throws -> Raster {
+            model.showLabels = labels
+            return try ImportedImage.decode(model.markedImage(), name: "Marked.png").raster
+        }
+        func hasCaption(_ image: Raster) -> Bool {
+            // Only the label and its leader can draw outside the end ticks.
+            image.withPixels { pixels in
+                for y in 0..<image.height where abs(y - 120) > 9 {
+                    for x in 0..<image.width where pixels.bytes[y * pixels.bytesPerRow + x * 4 + 3] != 0 {
+                        return true
+                    }
+                }
+                return false
+            }
+        }
+        let hidden = try exported(false)
+        XCTAssertNotEqual(hidden.hex(at: CGPoint(x: 210, y: 120)), "Clear")
+        XCTAssertFalse(hasCaption(hidden))
+        XCTAssertTrue(hasCaption(try exported(true)))
+        XCTAssertEqual(blank.hex(at: CGPoint(x: 210, y: 120)), "Clear")
+    }
+
+    func testExportLeavesRoomForBothLabelsWhenParallelMeasurementsAreClose() throws {
+        let model = RulerModel()
+        let image = try Raster(width: 960, height: 540) { _ in }
+        model.showLabels = true
+        XCTAssertTrue(model.accept(Picture(name: "Parallel", raster: image, kind: .file,
+                                           calibration: Calibration(pixelsPerPoint: 2), scaleHint: "", verified: true)))
+        for y in [280, 244] {
+            model.board.add(Segment(start: CGPoint(x: 80, y: y), end: CGPoint(x: 880, y: y)))
+        }
+        let png = try ImportedImage.decode(model.markedImage(), name: "Parallel.png").raster
+        // A thin leader may meet a stroke. A number plate must not straddle it.
+        func ink(on y: Int) -> Int {
+            (425...535).filter { png.hex(at: CGPoint(x: $0, y: y)) != "Clear" }.count
+        }
+        for y in [280, 244] {
+            XCTAssertGreaterThan(ink(on: y), 100)
+            XCTAssertLessThan(ink(on: y - 8), 10)
+            XCTAssertLessThan(ink(on: y + 8), 10)
+        }
+        XCTAssertGreaterThan(ink(on: 208), 60)
+        XCTAssertGreaterThan(ink(on: 316), 60)
+    }
+
+    func testAngleCaptionIncludesAllImageBoundariesButSkipsOffscreenVertices() throws {
+        let model = RulerModel()
+        model.showLabels = true
+        let bounds = CGRect(x: 0, y: 0, width: 480, height: 270)
+        let view = Viewport(size: CGSize(width: 960, height: 540), bounds: bounds, scale: 0.5, origin: .zero)
+        for x in [0, 480, 960, 961] {
+            for y in [0, 270, 540, 541] where x != 480 || y != 270 {
+                let line = Segment(start: CGPoint(x: x, y: y), end: CGPoint(x: 275, y: 195))
+                let mark = try XCTUnwrap(AngleMark(inclination: line))
+                var pen = Annotations(viewport: view, bounds: bounds, alignCallouts: true)
+                pen.protectStroke(Segment(start: view.view(line.start), end: view.view(line.end)))
+                _ = try draw(width: 480, height: 270) { _ in pen.angle(mark, model: model) }
+                if x <= 960 && y <= 540 {
+                    let label = try XCTUnwrap(pen.occupied.last, "Missing degrees at \(line.start)")
+                    XCTAssertTrue(bounds.contains(label))
+                } else {
+                    XCTAssertTrue(pen.occupied.isEmpty)
+                }
+            }
+        }
+    }
+
     func testTinyDiagonalShowsDegreesWithoutPaintingAcrossTheHandles() throws {
         let model = RulerModel()
         model.showLabels = true

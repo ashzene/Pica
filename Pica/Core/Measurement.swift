@@ -81,6 +81,8 @@ enum RulerUnit: String, CaseIterable, Identifiable, Sendable, Codable {
 /// Captured screen scale, browser scale and physical calibration are independent.
 /// Zooming the canvas never changes any of them.
 struct Calibration: Equatable, Sendable, Codable {
+    static let pointScaleRange: ClosedRange<CGFloat> = 0.01...100
+
     /// A measured web scale is independent of the Mac point scale. A page
     /// zoom percentage, in contrast, is relative to that point scale.
     enum WebScale: Equatable, Sendable, Codable {
@@ -122,7 +124,7 @@ struct Calibration: Equatable, Sendable, Codable {
     }
 
     var isValid: Bool {
-        (0.01...100).contains(pixelsPerPoint) && (0.01...100).contains(browserZoom)
+        Self.pointScaleRange.contains(pixelsPerPoint) && (0.01...100).contains(browserZoom)
             && (0.01...10_000).contains(rootFont)
             && (pixelsPerInch.map { (0.001...1_000_000).contains($0) } ?? true)
     }
@@ -175,7 +177,7 @@ struct Calibration: Equatable, Sendable, Codable {
             guard (0.01...100).contains(ratio / pixelsPerPoint) else { return false }
             webScale = .imagePixelsPerCSSPixel(ratio)
         } else if unit == .point {
-            guard (0.01...100).contains(ratio) else { return false }
+            guard Self.pointScaleRange.contains(ratio) else { return false }
             if case .imagePixelsPerCSSPixel(let web) = webScale,
                !(0.01...100).contains(web / ratio) { return false }
             pixelsPerPoint = ratio

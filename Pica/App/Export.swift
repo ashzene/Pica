@@ -118,7 +118,7 @@ extension RulerModel {
     func markedImage() throws -> Data {
         let picture = board.current
         let image = picture.raster
-        let factor = min(3, max(1, picture.calibration.pixelsPerPoint))
+        let factor = Annotations.exportScale(for: picture.calibration.pixelsPerPoint)
         let size = CGSize(width: image.size.width / factor, height: image.size.height / factor)
         let bounds = CGRect(origin: .zero, size: size)
         let composed = try Raster(width: image.width, height: image.height) { ctx in
@@ -128,22 +128,20 @@ extension RulerModel {
             NSGraphicsContext.saveGraphicsState()
             NSGraphicsContext.current = NSGraphicsContext(cgContext: ctx, flipped: true)
             defer { NSGraphicsContext.restoreGraphicsState() }
-            var pen = Annotations(viewport: Viewport(size: image.size, bounds: bounds, scale: 1 / factor, origin: .zero),
-                                  bounds: bounds, raster: image)
             let visible = board.visible
+            var pen = Annotations(viewport: Viewport(size: image.size, bounds: bounds, scale: 1 / factor, origin: .zero),
+                                  bounds: bounds, raster: visible.count <= 100 ? image : nil, alignCallouts: true)
+            if showLabels { pen.protect(visible) }
             for item in visible {
                 let base = item.id == board.journal.fixedID
-                pen.line(item.line, tag: item.tag + (base ? " · " + text("Ref") : ""), caption: caption(board.length(item, in: unit)),
+                pen.line(item.line, tag: item.tag + (base ? " · " + text("Ref") : ""),
+                         caption: showLabels ? lengthText(item) : nil,
                          color: base ? Ink.orange : Ink.blue, handles: false)
             }
             if showLabels, let mark = AngleMark(in: visible, activeID: board.selected?.id, fixedID: board.journal.fixedID) {
-                pen.protect(visible)
                 pen.angle(mark, model: self)
             }
         }
-        let rep = NSBitmapImageRep(cgImage: composed.image)
-        rep.size = size
-        guard let data = rep.representation(using: .png, properties: [:]) else { throw PictureError.allocation }
-        return data
+        return try composed.png(scale: picture.calibration.pixelsPerPoint)
     }
 }
