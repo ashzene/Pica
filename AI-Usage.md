@@ -2,7 +2,11 @@
 
 This is a working prototype and a record of its development. OpenAI Codex wrote the Swift implementation and the tests in this version. The student supplied the problem, their design references and the product decisions below. The extent of AI assistance creates a significant eligibility risk for an individual Swift Student Challenge submission. This project has not been submitted to Apple.
 
-## Decisions supplied by the student
+## Product design and hands-on feedback
+
+[Ashley (@ashzene)](https://github.com/ashzene) proposed Pica while checking spacing in Toss and Pin. Ashley tried successive builds and shaped how the ruler works, from comparing multiple measurements to highlighting just one edge at a time.
+
+### Decisions supplied by Ashley
 
 - The student described the work of checking spacing in Toss, applying related design choices to Pin and learning from the layout of websites. They wanted to check the rendered result without repeatedly tracing layout code.
 - They specified a native Mac ruler, two-point dragging, a magnifier inspired by Digital Color Meter, snapping, calibrated units including points and CSS pixels, high accuracy at different backing scales and selectable precision.
