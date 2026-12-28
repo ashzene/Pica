@@ -1,6 +1,8 @@
 # 在 aSquare 里查看和修改 Pica
 
-打开 Mac 上的 [aSquare](file:///Users/ann/Desktop/2opt/Toss%20版本管理器/asquare.app)，点左上方的 **Pica**，再选 **本地构建**。带「当前」标记的一行对应 [Pica.app](../Deliverables/Pica.app)。按 ⌘F 搜索，按 ⌘R 重新扫描。
+这份说明供本机开发使用。GitHub 仓库不含 aSquare 或本地构建目录。安装包见 [GitHub Releases](https://github.com/ashzene/Pica/releases)。
+
+打开 Mac 上的 aSquare，点左上方的 **Pica**，再选 **本地构建**。带「当前」标记的一行对应 [Pica.app](../Deliverables/Pica.app)。按 ⌘F 搜索，按 ⌘R 重新扫描。
 
 ## 先看效果
 

@@ -1,6 +1,18 @@
 # Pica
 
-**macOS 屏幕尺 · Build 20**
+**macOS 屏幕尺 · Pica 1.0 · Build 20**
+
+macOS 15+ · Apple Silicon & Intel · 简体中文 / English
+
+[下载安装包 · Download DMG](https://github.com/ashzene/Pica/releases/download/v1.0.0/Pica-1.0-Build-20.dmg) · [版本说明 · Release notes](https://github.com/ashzene/Pica/releases/tag/v1.0.0) · [Build from source](#run-on-a-mac)
+
+打开磁盘映像，把 Pica 拖到「应用程序」。此版本采用本地签名，未经 Apple 公证。macOS 可能阻止启动。也可以用 Xcode 打开 `Pica.xcodeproj`，选择 **Pica → My Mac**，按 **⌘R** 运行。
+
+Drag Pica to Applications. This build uses an ad hoc signature and has not been notarized by Apple. macOS may block it. You can also run the project in Xcode.
+
+![相簿练习图上，斜线与水平线的夹角为 53.13°。Pica measuring a 53.13° inclination.](https://raw.githubusercontent.com/ashzene/Pica/v1.0.0/Notes/Release/continue-diagonal.png)
+
+## 开始测量
 
 正常打开 Pica，按 macOS 提示允许录屏。小窗会放大指针下的画面，开始测量时留在原位。点一下起点，移到终点再点一下，斜线也能量。也可以按住左键直接拖动。点错起点按 Delete 或右键取消。
 

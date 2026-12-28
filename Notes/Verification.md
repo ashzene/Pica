@@ -27,7 +27,11 @@
 
 ## 本地交付
 
-分支 `build-19/horizontal-angle`，工程版本 `48ef38ed0ba08941a0c401ff95b1ca00ba4eecc2`。重新打包得到字节相同的 ZIP。未推送或发布。
+以下为首次本地交付时的记录。原始工程包只在本机存档。公开仓库的 [Build 20 提交](https://github.com/ashzene/Pica/commit/48ef38ed0ba08941a0c401ff95b1ca00ba4eecc2) 保留相同的应用代码、Xcode 配置和测试。提交元数据与公开说明有更新，GitHub 源码归档的哈希值会不同。
+
+[安装包和版本说明](https://github.com/ashzene/Pica/releases/tag/v1.0.0) · [默认倾角](Release/continue-diagonal.png) · [固定基准后](Release/continue-pinned.png)
+
+下文引用的 `Deliverables` 路径对应开发机的本地文件。
 
 | 文件 | SHA-256 |
 | --- | --- |
